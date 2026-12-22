@@ -59,3 +59,6 @@ button{font-family:inherit;cursor:pointer}[hidden]{display:none!important}
 /* emploi */
 .cdst{font-size:13px;white-space:nowrap;color:#a3b5ac}.cdst.int{color:#f0cf85}.cdst.ok{color:#6fd6a5}#pv .cdit .cded{flex:0 0 52px;min-width:0}#pv .cdit .pvb{margin-top:10px;padding:11px 12px}#pv a.cdgo{display:block;text-decoration:none;text-align:center}
 .itfb>div{margin-top:10px;font-size:15px;line-height:1.6}.itfb small{color:#f0cf85;font-size:13px}.itn{display:block;margin-top:12px;font-size:22px;color:#f0cf85}
+/* comptes de jeu */
+.acc .acrk{font-size:22px;font-weight:700;color:#f0cf85;margin:8px 0}.acc .pvcrh{margin-top:4px}.acdf{margin-top:10px;font-size:14px;line-height:1.7}.acx{margin-top:8px;line-height:1.6}.actip{margin-top:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.22);font-size:15px;line-height:1.7}#pv .acc .acmo{flex:0 0 52px;min-width:0}
+#pv select{width:100%;padding:13px;border-radius:12px;border:1.5px solid #c9a24d44;background:#0b1511;color:#e8eef2;font:inherit;font-size:16px;margin:4px 0}#pv select:disabled{opacity:.45}

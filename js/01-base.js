@@ -1,5 +1,5 @@
 /* Petits outils communs, fenêtres, session cloud (Supabase). */
-const BUILD='1.6';
+const BUILD='1.7';
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const alIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
