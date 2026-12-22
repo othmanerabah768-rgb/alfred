@@ -2,7 +2,7 @@
 
 Assistant personnel (application web installable). Les données sont chiffrées avec le code de l’utilisateur ; ce dépôt ne contient que le programme.
 
-- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `journal.css` et `js/01…29` (`13-demarrage.js` en dernier).
+- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `journal.css`, `coran.css` et `js/01…30` (`13-demarrage.js` en dernier).
 - Après toute modification : `node tools/version.mjs` (met à jour la version dans `sw.js`), puis `node tests/run.mjs`.
 - `node tools/icons.cjs` redessine les icônes à partir de `js/09-visage.js`.
 - À servir sur la même adresse qu’OSS (`…github.io/alfred/` à côté de `…github.io/hse/`) : c’est ce qui permet de lire l’ancienne salle privée du téléphone (lecture seule, `js/12-demenagement.js`) et de partager la session cloud et les clés IA.
@@ -20,5 +20,6 @@ Assistant personnel (application web installable). Les données sont chiffrées 
 - Images de League of Legends et Wild Rift : `lol/*.json`, faites par `python3 tools/images-lol.py` et gardées sur le téléphone (cache `img-alfred`) ; en changer = refaire les fichiers puis `PVG_PK`. Riot, puis le wiki, ne servent que pour ce qui manque. Alfred n’est pas approuvé par Riot Games ; ces images appartiennent à Riot Games.
 - Stockage : IndexedDB `alfred` ; cloud : ligne `ws_state` `__alf`, fichiers `photos/<uid>/alf/`.
 - Secours (`js/29-secours.js`) : code de secours (redonne le code oublié ; le cloud ne garde que le code chiffré avec lui), une copie chiffrée par jour (`photos/<uid>/alf/sv-<date>`, 10 jours puis une par mois), vérification réelle de la copie du cloud, alerte à l’accueil si rien n’est sauvegardé. `pvMerge` réunit deux coffres sans perte ; ce qui est remplacé est d’abord mis de côté (clé `avant`).
+- Coran (`js/30-coran.js`, `coran.css`, `coran/`) : riwaya de Hafs, 604 pages. **Ne jamais modifier `coran/` à la main, ni y mettre un texte écrit par une IA** : `python3 tools/coran.py <clone de quran-ws/quran-text>` refait les fichiers depuis les paquets du Complexe du Roi Fahd (texte et police v3.0, « التفسير الميسر », « الميسر في غريب القرآن »), compare le texte entier au document officiel signe par signe et s’arrête à la moindre différence. Le téléphone vérifie l’empreinte SHA-256 de chaque fichier et le garde dans le cache `coran-alfred`. Lecture et signets : `PV.d.qr`. Le texte, les explications et les polices appartiennent au Complexe, qui en permet l’usage dans les sites et les logiciels ; les polices ne doivent pas être modifiées.
 - `chess/` : Stockfish.js 10.0.2 (GPL v3, voir `chess/Copying.txt`) et problèmes Lichess (CC0).
 - Les tests de déménagement utilisent la dernière version d’OSS qui contenait la salle (v252, commit fixé dans le workflow). En local : `HSE_DIR` = une copie de ce commit.

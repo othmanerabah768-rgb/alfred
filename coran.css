@@ -1,0 +1,43 @@
+/* القرآن الكريم (js/30-coran.js). Mushaf et Naskh : polices du Complexe du Roi Fahd, chargées par la page. */
+#pv[data-s=q],#pv [data-s=q]{--g1:#f1d694!important;--g2:#2b9a74!important}
+.qrm{font-family:Mushaf,serif}
+/* index */
+.qrix{font-family:var(--tx)}
+.qrco{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;width:100%;margin:6px 0 16px;padding:20px 18px;border-radius:26px;border:1px solid #f1d69459;background:linear-gradient(140deg,#14634a,#0b2b22 78%);color:#fff;text-align:start;font:inherit;box-shadow:0 14px 34px #0006}
+.qrco:before{content:"";position:absolute;inset:0;background:var(--zel) center/60px;opacity:.1;-webkit-mask:linear-gradient(80deg,#000,transparent);mask:linear-gradient(80deg,#000,transparent)}
+.qrco>*{position:relative}.qrco .qrros{flex:none;width:70px;height:70px;color:var(--g1)}.qrco>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.qrco small{font-size:14px;color:#c4eeda}.qrco b{font:400 30px/1.4 Naskh,serif}.qrco div>span{font-size:14px;color:#d9ece3}.qrco em{display:block;height:5px;margin-top:8px;border-radius:9px;background:#ffffff26;overflow:hidden}.qrco em i{display:block;height:100%;background:var(--g1);border-radius:9px}
+.qrli{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:8px 4px;border:0;border-bottom:1px solid #ffffff12;background:none;color:var(--clair);text-align:start;font:inherit}
+.qret{position:relative;flex:none;width:46px;height:46px;display:grid;place-items:center}.qret svg{position:absolute;inset:0}.qret i{position:relative;font-style:normal;font-weight:600;font-size:15px;color:var(--g1)}
+.qrlx{flex:1;min-width:0;display:flex;flex-direction:column}.qrlx b{font:400 23px/1.5 Naskh,serif;color:#fff}.qrlx small{font-size:13.5px;color:var(--doux)}.qrli em{font-style:normal;font-size:13.5px;color:var(--g1);white-space:nowrap}
+.qrre{display:block;width:100%;margin:10px 0;padding:14px 16px;border:1px solid var(--trait);border-radius:20px;background:linear-gradient(165deg,color-mix(in srgb,var(--g2) 12%,var(--s2)),var(--s1));color:#fff;text-align:start}.qrre small{display:block;margin-bottom:6px;font:500 13.5px var(--tx);color:var(--g1)}.qrre .qrm{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:23px;line-height:2}
+.qrso{display:block;margin:22px auto 4px;padding:12px 16px;border:0;background:none;color:var(--doux);font:500 13.5px var(--tx);text-decoration:underline;text-underline-offset:5px}
+/* page */
+.qrw{--qp:#fbf4e1;--qe:#2a2118;--qo:#b08a3e;--qc:#e9dcb6;--qv:#1d7a5a;--qh:#f0d68a;--qy:#e7efd4;margin:0 -10px}
+.qrw.nuit{--qp:#0f1c18;--qe:#ece5d3;--qo:#8f7540;--qc:#17302a;--qv:#7fd9b5;--qh:#6b5620;--qy:#17342b}
+.qrpg{position:relative;padding:26px 20px 18px;border-radius:12px;color:var(--qe);background:var(--qp);box-shadow:0 16px 40px #0008;border:1px solid var(--qo)}
+.qrpg:before,.qrpg:after{content:"";position:absolute;inset:6px;border:2px solid var(--qo);border-radius:7px;pointer-events:none}.qrpg:after{inset:11px;border-width:1px;opacity:.6}
+.qrpg>i{position:absolute;z-index:1;width:28px;height:28px;color:var(--qo);background:var(--qp);border-radius:50%}.qrpg>i svg{display:block}.qa{top:1px;right:1px}.qb{top:1px;left:1px}.qc{bottom:1px;right:1px}.qd{bottom:1px;left:1px}
+.qrtx{position:relative;font-size:var(--qf);-webkit-tap-highlight-color:transparent}.qrtx p{margin:0;line-height:2.15;text-align:justify;text-align-last:center;word-spacing:.04em}
+.qw,.qno{cursor:pointer;border-radius:7px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .2s}.qno{color:var(--qv);white-space:nowrap}.qno.bm{color:#c0392b}.nuit .qno.bm{color:#ff9d8f}.qrub{color:var(--qv)}
+.qw.ex{background-image:radial-gradient(circle,var(--qo) 1px,transparent 1.4px);background-size:6px 3px;background-repeat:repeat-x;background-position:0 94%}.nu .qw.ex{background-image:none}
+.qrtx .ay{background-color:var(--qy)}.qrtx .on{background-color:var(--qh)}.qrtx .vu{background-color:var(--qh)}
+.qrca{position:relative;display:grid;place-items:center;height:58px;margin:6px 0 8px}.qrca:not(:first-child){margin-top:20px}.qrca svg{position:absolute;inset:0;width:100%;height:100%}.qrca b{position:relative;font:400 27px/1 Naskh,serif;color:var(--qe)}
+.qrba{margin:2px 0 6px;text-align:center;font-family:Mushaf,serif;line-height:1.9}
+.qrpn{margin-top:12px;text-align:center;font:600 16px var(--tx);color:var(--qo)}
+.qrpg.vg{animation:qrvg .32s cubic-bezier(.2,.8,.3,1)}.qrpg.vd{animation:qrvd .32s cubic-bezier(.2,.8,.3,1)}@keyframes qrvg{from{transform:translateX(-46px);opacity:0}}@keyframes qrvd{from{transform:translateX(46px);opacity:0}}
+/* barre de lecture, à la place du menu */
+#pv[data-s=q]:has(.qrw) .pvn{display:none}
+.qrto{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;display:flex;gap:4px;padding:6px;border-radius:24px;border:1px solid #ffffff1f;background:#14211dee;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 16px 40px #000000a6}
+.qrto button{flex:1;min-height:50px;border:0;border-radius:18px;background:none;color:var(--clair);font:500 18px var(--tx)}.qrto button.pn{flex:2;font-size:15px;color:var(--g1);background:#ffffff0d;white-space:nowrap}.qrto button:first-child,.qrto button:last-child{font-size:28px;color:var(--g1)}.qrto button:disabled{opacity:.25}.qrto button:active{background:#ffffff1a}
+/* fiche */
+#pv .qrf{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}#pv .qrf .pvsp{pointer-events:auto;max-height:56%;padding-top:20px;box-shadow:0 -18px 50px #000000b3}
+.qrfh{position:sticky;top:-20px;z-index:1;display:flex;align-items:center;gap:6px;margin:0 -18px 6px;padding:8px 14px;background:color-mix(in srgb,var(--g2) 16%,var(--s2))}.qrfh b{flex:1;text-align:center;font:400 19px/1.4 Naskh,serif;color:#fff}#pv .qrfh .pvi{font-size:20px}#pv .qrfh .pvi:disabled{opacity:.3}
+.qrmo{padding:10px 0}.qrmo+.qrmo{border-top:1px solid #ffffff12}.qrmt{font-size:29px;line-height:1.9;color:var(--g1);text-align:center}details .qrmt{font-size:23px;text-align:start}
+.qrx{margin:2px 0;font:400 21px/1.85 Naskh,serif;color:#f1f5f2}.qrx .qrm{font-size:1.02em;color:var(--g1)}.qrmo small{color:#ffd28a;font-size:13.5px}.qrsr{display:block;margin:4px 0 12px;font-size:13px;color:var(--doux)}
+.qrf summary{min-height:46px;display:flex;align-items:center;font-weight:600;color:var(--g1);cursor:pointer}.qrf summary:before{content:"‹";margin-inline-end:10px;font-size:20px;transition:transform .2s}.qrf details[open] summary:before{transform:rotate(-90deg)}
+@media(prefers-reduced-motion:reduce){.qrpg.vg,.qrpg.vd{animation:none}}
+/* place sous la page pour que le dernier verset puisse monter au-dessus de la fiche */
+#pv[data-s=q]:has(.qrf) .pvc{padding-bottom:62vh}
+.qrfi{white-space:nowrap}
+#pv[data-s=q]:has(.qrw) .pvt b{font:400 26px/1.35 Naskh,serif}
+.altile.w[data-s=q] small{grid-column:2}
