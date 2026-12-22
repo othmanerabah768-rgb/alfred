@@ -48,10 +48,18 @@ async function agTurn(msgs,say){const c=iaCfg(),G=iaKey(c,'gem'),Q=agGroq(),mk=p
 const out=(t,x)=>{if(!t)throw {status:0,msg:'ما جاوبش هاد المرة. عاود جرب.'};return {t,refs:x.refs,pv:x.pv,st:[...x.st]}};let err=null;
 if(G){const x=mk('gem');try{return out(await agGem(pvoSys(0)+PVO_LANG,msgs.map(m=>({r:m.r,t:m.pv?AG_HID:m.t})),x),x)}catch(e){if(e&&e.ask)return e;if(!Q)throw e;if(!(e&&e.groq))err=e}say('')}
 const x=mk('groq');try{x.pv=msgs.some(m=>m.pv)?1:0;return out(await agGrq(pvoSys(1)+PVO_LANG,msgs.slice(-10),x),x)}catch(e){if(e&&e.ask)return e;throw err&&!(e&&e.status)?err:e}}
+/* ---- mail : Alfred écrit, Gmail s’ouvre déjà rempli, Othman envoie lui-même. Une adresse n’est gardée que s’il l’a écrite (discussion ou mémoire) ---- */
+function agAddr(v){v=String(v||'').trim().toLowerCase();if(!/^[^\s@,;?&]+@[^\s@,;?&]+\.[a-z]{2,}$/.test(v))return '';const O=pvoOz(),has=t=>(String(t).toLowerCase().match(/[^\s@,;:<>()«»"'،؛]+@[^\s@,;:<>()«»"'،؛]+/g)||[]).some(x=>x.replace(/[.!?؟]+$/,'')===v);return O.h.some(x=>x.r==='u'&&has(x.t))||O.mem.some(x=>has(x.t))?v:''}
+const agMailUrl=o=>'mailto:'+encodeURIComponent(o.to).replace('%40','@')+'?subject='+encodeURIComponent(o.s)+'&body='+encodeURIComponent(o.x.replace(/\r?\n/g,'\r\n'));
+function agMailCard(o,re){const c=el('div','alact agask agmail'),l=el('div'),T=(k,t,g)=>{const e=el(k,g||null,t);e.dir='auto';l.appendChild(e)};c.dir='rtl';T('small','✉️ مايل');T('div','لـ: '+(o.to||'(زيد العنوان فـ Gmail)'),'pvmeta');T('b',o.s||'(بلا موضوع)');T('div',o.x,'agmx');c.appendChild(l);
+const f=el('div','alab'),a=el('a','pvb',o.st===1?'حل مرة أخرى':'✉️ Gmail'),k=el('button','pvb g','📋 نسخ');a.href=agMailUrl(o);a.onclick=()=>{pvAway();if(o.st!==1){o.st=1;pvSv();setTimeout(re,400)}};k.onclick=()=>{navigator.clipboard.writeText(o.x).then(()=>toast('تنسخ ✅'),()=>info('ما قدرتش ننسخ.'))};f.append(a,k);
+if(!o.st){const n=el('button','pvb g','لا');n.onclick=()=>{o.st=2;pvSv();re()};f.appendChild(n)}c.appendChild(f);if(o.st)c.appendChild(el('span','alst',o.st===1?'تحل فـ Gmail، الإرسال عندك':'تلغى'));return c}
 /* ---- actions sur une ligne existante ---- */
 const AG_N={rem:['التذكير',x=>x.n],tx:['العملية',x=>x.c+' '+pvMoney(x.a)+(x.n?' · '+x.n:'')],debts:['الدين',x=>x.who+' '+pvMoney(x.a)],goals:['الهدف',x=>x.n],wish:['Envie',x=>x.n]};
 const agFind=(k,id)=>((PV.d&&PV.d[k])||[]).find(x=>String(x.id)===id);
 function agCheck(o,refs){const s=(v,n)=>String(v==null?'':v).trim().slice(0,n||200),num=v=>typeof v==='number'?v:pvNum(s(v)),pos=v=>{const n=num(v);return n>0&&n<1e8?Math.round(n*100)/100:0};
+if(o.t==='cand')return {t:'cand',to:agAddr(o.to),poste:s(o.poste,100).replace(/^candidature spontan.*$/i,''),lang:CD_L[o.lang]?o.lang:'fr'};
+if(o.t==='mail'){if(!s(o.x,3000))return null;return {t:'mail',to:agAddr(o.to),s:s(o.s,150),x:s(o.x,3000)}}
 if(o.t==='debt'){const a=pos(o.a);if(!s(o.who)||!a||!['io','om'].includes(o.dir))return null;return {t:'debt',dir:o.dir,who:s(o.who,80),a,due:alDate(o.due,''),n:s(o.n)}}
 if(o.t==='goal'){const a=pos(o.a);if(!s(o.n)||!a)return null;return {t:'goal',n:s(o.n),a,by:alDate(o.by,'')}}
 const R=(refs||{})[s(o.r)],x=R&&agFind(R.k,R.id);if(!x||!AG_N[R.k])return null;const b={t:o.t,k:R.k,id:R.id,l:AG_N[R.k][1](x)};
