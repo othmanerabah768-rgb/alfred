@@ -136,5 +136,5 @@ function pvGames(bd,re){const G=pvgD(),v=PV.gv;
  grp.forEach(([sk,lb])=>{let L=G.L.filter(g=>pvgSt(g)===sk);if(!L.length)return;if(sk==='done')L=L.slice().sort((a,b)=>(b.fin||'')<(a.fin||'')?-1:1);if(sk==='next'&&typeof pvgHlSort==='function')L=pvgHlSort(L);
  bd.appendChild(el('label','pvl',lb+' · '+L.length+(sk==='next'&&typeof pvgHlSum==='function'?pvgHlSum(L):'')));const gr=el('div','pvgl');
  L.forEach(g=>{const b=el('button','pvcard pvgi');const n=Object.keys(G.c).filter(k=>k.startsWith(g.k+'|')||(g.kind&&k.startsWith(g.kind+'|'))).length+((G.qa[g.k]||[]).length);
-  const dn=sk==='done';if(dn)b.classList.add('dn');
+  b.style.setProperty('--hu',[...g.n].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7)*137%360);b.dataset.i=g.n.slice(0,1).toUpperCase();const dn=sk==='done';if(dn)b.classList.add('dn');
   b.append(el('span','pvgie',dn?'🏆':g.kind==='lol'?'🖥':g.kind==='wr'?'📱':sk==='inf'?'♾':'🎮'),el('b',null,g.n),el('span','pvmeta',dn?String(g.fin||'').split('-').reverse().join('/')+(g.rate?' · '+pvgStars(g.rate):''):g.kind?'champions · builds · tips':(n?n+' جواب محفوظ':'tips · أسرار · مساعدة')));if(typeof pvgListX==='function')pvgListX(b,g,sk);b.onclick=()=>{PV.gv={k:g.k};PV.gq='';re()};gr.appendChild(b)});bd.appendChild(gr)})}
