@@ -122,3 +122,7 @@ html,body{background:var(--fond);font-family:var(--tx);color:var(--clair)}
 /* ---- nouvelle version prête ---- */
 .almaj{position:fixed;z-index:97;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));max-width:520px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:18px;background:#20392f;border:1px solid #f0cf854d;color:#fff;box-shadow:0 10px 30px #0008;font:500 15px/1.4 var(--tx,inherit)}.almaj span{flex:1;min-width:0}.almaj button{width:auto;margin:0;flex:none}.almaj .pvb{min-height:42px;padding:0 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#f0cf85,#d9b566);color:#1a1205;font:700 14px var(--tx)}.almaj .pvi{min-width:36px;min-height:42px;border:0;background:none;color:var(--doux);font-size:16px}
 #pv .pvol2>.pvb{flex:none}
+/* ---- secours ---- */
+#pv .svk{border-color:color-mix(in srgb,#ffc46b 45%,transparent)}#pv .svk .pvp{margin:0;font-size:15px;line-height:1.7;color:var(--clair)}
+.rkc{margin:10px 0;padding:18px 8px;border-radius:16px;text-align:center;font:600 21px/1.7 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#fff;background:#ffffff0d;border:1px dashed color-mix(in srgb,var(--g1) 55%,transparent);user-select:all;overflow-wrap:anywhere}
+#pv button.svl{width:100%;text-align:start;font:inherit;color:inherit}#pv.lk .rko{margin-top:10px;background:none;border-color:transparent;font-size:15px;color:var(--doux)}

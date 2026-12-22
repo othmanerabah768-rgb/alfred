@@ -7,8 +7,8 @@ const pvPut=async(r,k)=>{const d=await pvIdb();return new Promise((ok,ko)=>{cons
 const pvKeyOf=async(code,salt)=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
 const pvHashOf=async(code,salt)=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,256))};
 const pvEmpty=()=>({v:1});
-async function pvSave(){if(!PV.d)return;const js=JSON.stringify(PV.d);
-if(PV.enc){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},PV.key,new TextEncoder().encode(js));await pvPut({enc:1,salt:PV.salt,iv,ct})}
+async function pvSave(){if(!PV.d)return;const js=JSON.stringify(PV.d),rk=PV.d.rk;
+if(PV.enc){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},PV.key,new TextEncoder().encode(js));await pvPut(Object.assign({enc:1,salt:PV.salt,iv,ct},rk&&rk.ct?{rk:{iv:rk.iv,ct:rk.ct}}:{}))}
 else await pvPut({enc:0,salt:PV.salt,hash:PV.hash,js});try{pvDirty()}catch(_){}}
 const pvSv=()=>{clearTimeout(PV.t);PV.t=setTimeout(()=>pvSave().catch(()=>{}),250)};
 async function pvCreate(code,enc){const salt=crypto.getRandomValues(new Uint8Array(16));PV.d=pvEmpty();PV.enc=enc?1:0;PV.salt=salt;if(enc)PV.key=await pvKeyOf(code,salt);else PV.hash=await pvHashOf(code,salt);await pvSave()}

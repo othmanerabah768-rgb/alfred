@@ -5,7 +5,7 @@ const b64u=o=>Buffer.from(JSON.stringify(o)).toString('base64').replace(/=+$/,''
 const TOK='eyJhbGciOiJIUzI1NiJ9.'+b64u({sub:'u1'})+'.sig';
 const S={rows:{},obj:{}},EXT=[],GRQ=[];
 async function sb(route){const q=route.request(),u=new URL(q.url()),m=q.method(),J=(s,b)=>route.fulfill({status:s,contentType:'application/json',body:JSON.stringify(b)});
- if(u.pathname.startsWith('/storage/')){const k=u.pathname.replace(/^\/storage\/v1\/object\/(authenticated\/)?/,'');if(m==='POST'){if(k.startsWith('list/'))return J(200,[]);S.obj[k]=q.postDataBuffer();return J(200,{})}if(m==='DELETE'){delete S.obj[k];return J(200,{})}return S.obj[k]?route.fulfill({status:200,body:S.obj[k]}):J(400,{})}
+ if(u.pathname.startsWith('/storage/')){const k=u.pathname.replace(/^\/storage\/v1\/object\/(authenticated\/)?/,'');if(m==='POST'){if(k.startsWith('list/')){const b=JSON.parse(q.postData()||'{}'),pre=k.slice(5)+'/'+b.prefix;return J(200,Object.keys(S.obj).filter(x=>x.startsWith(pre)).map(x=>({name:x.slice(pre.length),metadata:{size:S.obj[x].length}})))}if(S.obj[k])return J(400,{error:'Duplicate'});S.obj[k]=q.postDataBuffer();return J(200,{})}if(m==='DELETE'){delete S.obj[k];return J(200,{})}return S.obj[k]?route.fulfill({status:200,body:S.obj[k]}):J(400,{})}
  if(u.pathname.startsWith('/auth/'))return J(200,{access_token:TOK,refresh_token:'r',expires_in:3600});
  const t=u.pathname.split('/').pop(),ws=(u.searchParams.get('ws')||'').replace('eq.',''),sel=(u.searchParams.get('select')||'').split(','),mk=r=>Object.fromEntries(sel.map(k=>[k,r[k]]));
  if(t!=='ws_state')return J(200,[]);
