@@ -41,6 +41,8 @@ button{font-family:inherit;cursor:pointer}[hidden]{display:none!important}
 #pv .albut{display:flex;align-items:center;gap:10px}.albut span{flex:1;min-width:0;overflow-wrap:anywhere}#pv .albut.ok span{text-decoration:line-through;opacity:.7}
 .alsth{display:flex;align-items:center;gap:12px;margin-bottom:12px}.alsth small{color:#a3b5ac;font-size:13px}#pv .alsth h2{margin:2px 0 0;font-size:20px;line-height:1.4}.alf.mini{width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2f6650,#14271f);border:1.5px solid #c9a24d}
 #pv .alst2 .pvp{font-size:15px;color:#d5dfd9;margin:12px 0 4px}.almood span{font-size:26px;width:40px;text-align:center}.almood span.no{opacity:.4}
+/* agent */
+#pv .agask{flex-wrap:wrap;border-color:#c9a24d}#pv .agask>div:first-child{flex:1 1 100%}.agask .pvmeta{line-height:1.6;margin-top:4px}
 /* jeux : counters, patch, progression, à venir */
 #pv .pvgcnt .pvch,#pv .pvgpr .pvch{margin-top:8px}#pv .pvgx{margin-top:6px;font-size:12px}
 #pv .pvgcc{margin:10px 0 2px}#pv .pvgcc button{display:inline-flex;align-items:center;gap:6px}#pv .pvgcc img{width:24px;height:24px;border-radius:6px}
