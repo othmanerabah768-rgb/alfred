@@ -14,7 +14,7 @@ if(p==='groq'){const b={model,temperature:.3,max_tokens:1800,messages:[{role:'sy
 const r=await iaUp('groq','/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(b)},key);if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch(_){}throw {status:r.status,msg:m.slice(0,120)}}
 const j=await r.json();return ((j.choices||[])[0]||{}).message?.content||''}
 const parts=[{text:user}];if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}});
-const b={systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts}],generationConfig:Object.assign({temperature:.3,maxOutputTokens:2048},json?{responseMimeType:'application/json'}:{})};
+const b={systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts}],generationConfig:Object.assign({temperature:.3,maxOutputTokens:4096},json?{responseMimeType:'application/json'}:{})};
 const r=await iaUp('gem','/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(b)},key);if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch(_){}throw {status:r.status,msg:m.slice(0,120)}}
 const j=await r.json(),c=(j.candidates||[])[0];if(!c)throw {status:0,msg:'réponse bloquée'};return (c.content&&c.content.parts||[]).map(x=>x.text||'').join('')}
 function iaProv(need){const c=iaCfg();if(need&&iaKey(c,need))return need;if(!need&&iaKey(c,c.p))return c.p;if(need)return null;const o=c.p==='groq'?'gem':'groq';return iaKey(c,o)?o:null}
