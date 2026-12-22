@@ -70,7 +70,7 @@ html,body{background:var(--fond);font-family:var(--tx);color:var(--clair)}
 .alsky{position:absolute;inset:0;z-index:-1;overflow:hidden}.alsky svg{width:100%;height:100%;display:block}.alhero .alsky:after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,var(--fond))}
 .alst3 circle{animation:alsc 4s ease-in-out infinite;animation-delay:calc(var(--i)*.9s)}@keyframes alsc{50%{opacity:.25}}
 .alhi{color:#fff;text-shadow:0 1px 14px #0009}.alhi b{display:block;font:600 27px/1.35 var(--ti)}.alhi small{font-size:14.5px;opacity:.95}
-.alstage{display:flex;align-items:flex-end;gap:6px;margin-top:18px;min-height:170px}.alf.big{width:160px;height:168px;flex:0 0 160px;margin:0 -8px 8px -14px;filter:drop-shadow(0 10px 18px #0009)}
+.alstage{display:flex;align-items:flex-end;gap:6px;margin-top:18px;min-height:170px}.alf.big{width:172px;height:188px;flex:0 0 172px;margin:0 -10px 4px -16px;filter:drop-shadow(0 10px 18px #0009)}
 .alsay{position:relative;margin-bottom:58px;padding:12px 15px;border-radius:20px 20px 20px 5px;background:#fbf4e3;color:#22302a;box-shadow:0 12px 28px #0006}.alsay p{margin:0;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
 .alask{position:relative;min-height:58px;margin:-20px 0 0;padding:8px;padding-inline-start:20px;border-radius:22px;border:1px solid #f0cf8573;background:#0f1a17f2;color:#b9c9c1;box-shadow:0 14px 30px #00000073}.alask i{display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:linear-gradient(180deg,#f0cf85,#d3ad59);color:#1a1205;font-size:20px}
 .alqk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 6px}.alqk button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:none;color:var(--clair);font-size:13px;line-height:1.35}.alqk .almd{width:58px;height:58px;border-radius:21px;font-size:24px}.alqk .almd .em{width:25px;height:25px}
@@ -86,12 +86,45 @@ html,body{background:var(--fond);font-family:var(--tx);color:var(--clair)}
 .altile .alti{margin-bottom:auto}.altile b{margin-top:14px;font:600 20px/1.3 var(--ti);color:#fff}.altile small{max-width:100%;font-size:13.5px;line-height:1.5;color:color-mix(in srgb,var(--g1) 62%,#d8e2dd);overflow-wrap:anywhere}
 .altile:after{content:"";position:absolute;inset:-30% -20% auto auto;width:150px;height:150px;background:var(--zel) center/52px;opacity:.1;-webkit-mask:radial-gradient(#000,transparent 70%);mask:radial-gradient(#000,transparent 70%)}
 .altile.w{grid-column:1/-1;min-height:112px;display:grid;grid-template-columns:auto 1fr auto;column-gap:14px;align-content:center;align-items:center}.altile.w .alti{grid-row:1/3;margin:0;width:56px;height:56px;border-radius:19px}.altile.w b{margin:0;align-self:end}.altile.w small{align-self:start;text-align:left}.altile.w em{grid-row:1/3;grid-column:3;font-style:normal;font-size:13px;font-weight:600;padding:6px 11px;border-radius:12px;background:var(--g1);color:#1c0a0e;white-space:nowrap}
-/* ---- Alfred bouge (seulement le buste de l’accueil ; tout s’arrête avec « réduire les animations ») ---- */
-.alf.big svg{overflow:visible}.alf.big .aft{transform-origin:120px 176px;animation:aftete 7s ease-in-out infinite}@keyframes aftete{0%,100%{transform:none}30%{transform:translateY(1.5px) rotate(-1.4deg)}65%{transform:translateY(-1px) rotate(1.6deg)}}
-.alf.big .afr{animation:afregard 9s ease-in-out infinite}@keyframes afregard{0%,38%,62%,100%{transform:none}42%,58%{transform:translateX(2.6px)}}.alf.big .m-pense .afr{animation:none}
-.alf.big .afb{transform-origin:206px 236px;animation:afsalut 2.6s ease-in-out 3}@keyframes afsalut{0%,60%,100%{transform:none}15%,45%{transform:rotate(9deg)}30%{transform:rotate(-7deg)}}
-.alf.big .afv path{animation:afvapeur 3.2s ease-in-out infinite}.alf.big .afv path+path{animation-delay:-1.6s}@keyframes afvapeur{0%{opacity:0;transform:translateY(8px)}45%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
-.alf.big .afz text{animation:afdort 3.4s ease-in-out infinite}.alf.big .afz text+text{animation-delay:.6s}@keyframes afdort{0%,100%{opacity:.2}50%{opacity:1;transform:translateY(-4px)}}
+/* ---- Alfred bouge : tout sur l’accueil ; dans les petits ronds il cligne des yeux et parle, rien d’autre (batterie). S’arrête avec « réduire les animations » ---- */
+.alf.big svg{overflow:visible}.alf.big.pop svg{transform-origin:50% 100%;animation:anpop .38s cubic-bezier(.3,1.5,.5,1)}@keyframes anpop{0%{transform:scale(.94,1.04)}}
+.alfs *{transform-box:view-box}
+.an-corps{transform-origin:530px 900px;animation:anresp 4.4s ease-in-out infinite}@keyframes anresp{50%{transform:scaleY(1.006)}}
+.an-tete{transform-origin:525px 392px;animation:antete 7s ease-in-out infinite}@keyframes antete{0%,100%{transform:rotate(-1deg)}30%{transform:translateY(1px) rotate(1.6deg)}65%{transform:rotate(-2.4deg)}}
+.an-clos{opacity:0;animation:anclos 5.2s infinite}@keyframes anclos{0%,95.4%,98.4%,100%{opacity:0}95.9%,97.9%{opacity:1}}
+.an-iris{animation:aniris 9s ease-in-out infinite}@keyframes aniris{0%,36%,62%,100%{transform:none}41%,57%{transform:translate(5px,1px)}}.m-pense .an-iris,.m-inquiet .an-iris{animation:none}
+.an-sourc{animation:ansourc 6.3s ease-in-out infinite}@keyframes ansourc{0%,70%,90%,100%{transform:none}76%,84%{transform:translateY(-3.5px)}}
+.an-moust{transform-origin:510px 320px;animation:anmoust 5.7s ease-in-out infinite}@keyframes anmoust{0%,78%,90%,100%{transform:none}82%{transform:rotate(2.2deg)}86%{transform:rotate(-2.2deg)}}
+.an-bg{transform-origin:398px 540px;animation:anbg 5s ease-in-out infinite}@keyframes anbg{50%{transform:rotate(6deg)}}
+.an-bd{transform-origin:667px 542px;animation:anbd 5s ease-in-out infinite}@keyframes anbd{50%{transform:rotate(-6deg)}}
+.an-salut{transform-origin:667px 542px;animation:ansalut 1.3s ease-in-out 4}@keyframes ansalut{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(13deg)}}
+.an-pense{transform-origin:398px 540px;animation:anpense 3.6s ease-in-out infinite}@keyframes anpense{50%{transform:rotate(1.6deg)}}
+.m-pense .an-tete{animation:antp 6s ease-in-out infinite}@keyframes antp{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(-.5deg)}}
+.m-inquiet .an-tete{animation:anti 5s ease-in-out infinite}@keyframes anti{0%,60%,100%{transform:rotate(-3deg)}72%,90%{transform:rotate(1deg)}}
+.an-montre{transform-origin:522px 550px;animation:anmontre 2s ease-in-out infinite}@keyframes anmontre{50%{transform:rotate(3deg)}}.an-aig{transform-origin:522px 532px;animation:anaig 6s steps(12) infinite}@keyframes anaig{to{transform:rotate(360deg)}}
+.m-dodo .an-tete{animation:antd 4.4s ease-in-out infinite}@keyframes antd{0%,100%{transform:rotate(3deg)}50%{transform:translateY(3px) rotate(6deg)}}
+.an-souffle{transform-origin:511px 344px;animation:ansouf 4.4s ease-in-out infinite}@keyframes ansouf{50%{transform:scale(1.35)}}
+.an-pompon{transform-origin:690px 215px;animation:anpomp 4.4s ease-in-out infinite}@keyframes anpomp{50%{transform:rotate(-14deg)}}
+.an-z text{animation:anz 3.4s ease-in-out infinite}.an-z text+text{animation-delay:.6s}@keyframes anz{0%,100%{opacity:.15}50%{opacity:1;transform:translateY(-10px)}}
+.an-suit{transform:translate(var(--ex,0px),var(--ey,0px));transition:transform .18s ease-out}
+.an-parle{transform-origin:511px 331px;animation:anparle .46s ease-in-out infinite}@keyframes anparle{0%,100%{transform:scale(.7,.3)}50%{transform:scale(.8,.78)}}
+.an-oh{transform-origin:511px 345px;animation:anoh 1.6s ease-in-out infinite}@keyframes anoh{50%{transform:scale(.8,.86)}}
+.an-larme{animation:anlarme 3s ease-in infinite}@keyframes anlarme{0%{opacity:0;transform:translateY(-8px)}20%{opacity:1}80%{opacity:1;transform:translate(3px,42px)}100%{opacity:0;transform:translate(4px,56px)}}
+.an-hop{animation:anhop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes anhop{0%{transform:translateY(46px)}}
+.an-pouce{transform-origin:667px 542px;animation:anpouce 1.5s ease-in-out infinite}@keyframes anpouce{0%,100%{transform:rotate(-3deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+.an-joieg{transform-origin:398px 540px;animation:anjoie .8s ease-in-out infinite}.an-joied{transform-origin:667px 542px;animation:anjoie .8s ease-in-out -.4s infinite}@keyframes anjoie{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.an-vole{animation:anvole 2.6s ease-out infinite}@keyframes anvole{0%{opacity:0;transform:translateY(22px)}30%{opacity:1}100%{opacity:0;transform:translateY(-32px)}}
+.an-conf{animation:anconf 2.6s linear infinite}@keyframes anconf{0%{opacity:0;transform:translateY(-60px)}12%,80%{opacity:1}100%{opacity:0;transform:translateY(330px)}}
+.an-idee{transform-origin:722px 270px;animation:anidee 1.4s ease-in-out infinite}@keyframes anidee{50%{transform:scale(1.07)}}
+.an-fume{animation:anfume 1.2s ease-out infinite}@keyframes anfume{0%{opacity:.2;transform:translateY(8px)}40%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.m-fache .an-tete{animation:anfache .5s ease-in-out infinite}@keyframes anfache{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+.m-triste .an-tete{animation:antriste 5s ease-in-out infinite}@keyframes antriste{0%,100%{transform:translateY(3px) rotate(-5deg)}50%{transform:translateY(5px) rotate(-3deg)}}
+.m-lit .an-tete{animation:none;transform:translateY(3px) rotate(-3deg)}.m-lit .an-iris{animation:anlit 1.8s steps(5) infinite}@keyframes anlit{from{transform:translateX(-3px)}to{transform:translateX(6px)}}
+.m-surpris .an-iris,.m-idee .an-iris,.m-triste .an-iris,.m-fache .an-iris,.m-surpris .an-clos,.m-dodo .an-sourc,.m-fache .an-sourc{animation:none}
+.pvoch .alf.big.alfch{width:144px;height:132px;flex:0 0 144px;margin:0 0 -12px -8px;cursor:default;clip-path:inset(-40px -40px 0)}.pvoch{align-items:flex-end}.pvoch>.pvi,.pvoch>div{align-self:center}
+@media(max-height:560px){.pvoch .alf.big.alfch{width:100px;height:92px;flex-basis:100px}}
+.alnav .alf{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}.alnav .alf.vif{transform:translateY(-6px) scale(1.18)}
+.alf:not(.big) .alfs :is(.an-corps,.an-tete,.an-sourc,.an-moust,.an-iris,.an-pompon,.an-larme){animation:none}
 /* ---- argent ---- */
 #pv .pvhero{position:relative;overflow:hidden;text-align:start;padding:20px;background:linear-gradient(140deg,color-mix(in srgb,var(--g2) 58%,#0c1c17),color-mix(in srgb,var(--g2) 18%,#0c1c17) 75%);border-color:color-mix(in srgb,var(--g1) 30%,transparent)}#pv .pvhero>*{position:relative}#pv .pvhero .pvl{color:#dff5ea;margin:0}#pv .pvhero .pvmeta{color:#cfe8dc}#pv .pvhero .pvbig{font-size:46px;margin:2px 0 4px}
 #pv .pvmn{margin:22px 0 10px;font-family:var(--ti);font-size:21px;color:#fff}#pv .pvmn .pvi{width:46px;font-size:24px}
