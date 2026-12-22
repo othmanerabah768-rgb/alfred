@@ -93,6 +93,10 @@ async function pvgChamps(kind){const L=await pvgLol();if(kind!=='wr')return L&&L
  const by={};((L&&L.ch)||[]).forEach(x=>{by[pvgCk(x[1])]=x;by[pvgCk(x[0])]=by[pvgCk(x[0])]||x});
  const ch=(await pvgWrNames()).map(n=>{const x=by[pvgCk(n)];return x?[x[0],n,x[2],x[3]]:[n.replace(/[^A-Za-z0-9]/g,''),n,'',PVG_WIKI+'Special:FilePath/'+encodeURIComponent(n.replace(/ /g,'_')+'_OriginalSquare_WR.png')]}).sort((a,b)=>a[1].localeCompare(b[1]));
  return {ch,isNew:pvgSeen('wr',ch)}}
+/* portrait d’un champion : Riot, puis le wiki, puis encore Riot ; sinon son initiale, et un nouvel essai au retour du réseau */
+function pvgPic(im,u,n,kind){const w=PVG_WIKI+'Special:FilePath/'+encodeURIComponent(String(n).replace(/ /g,'_')+'_OriginalSquare'+(kind==='wr'?'_WR':'')+'.png'),T=[u,w,u].filter((x,i,a)=>x&&(i!==1||x!==u));let i=0,ph=null;
+const go=()=>{const x=T[i];i===2?setTimeout(()=>{im.src=x+'?r=1'},1500):im.src=x};
+im.onload=()=>{if(ph){ph.replaceWith(im);ph=null}};im.onerror=()=>{if(++i<T.length){go();return}if(!ph){ph=el('span','pvgph',String(n).slice(0,1));ph.setAttribute('aria-hidden','true');im.replaceWith(ph);addEventListener('online',()=>{if(ph&&ph.isConnected){im.loading='eager';i=0;go()}},{once:true})}};go()}
 const PVG_TAG={Fighter:'🗡 Fighter',Tank:'🛡 Tank',Mage:'🔮 Mage',Assassin:'🔪 Assassin',Marksman:'🏹 ADC',Support:'💚 Support'};
 function pvgChampGrid(bd,g,re){const G=pvgD(),fav=G.fav[g.kind]=G.fav[g.kind]||[];const card=el('div','pvcard');card.appendChild(el('div','pvl','🧙 CHAMPIONS · اختار واحد باش تشوف build ديالو'));
  const s=el('input');s.placeholder='🔎 Ahri، Yasuo، Lee Sin…';s.value=PV.gq||'';card.appendChild(s);const tg=el('div','pvch');card.appendChild(tg);const grid=el('div','pvgch');card.appendChild(grid);bd.appendChild(card);
@@ -100,14 +104,14 @@ function pvgChampGrid(bd,g,re){const G=pvgD(),fav=G.fav[g.kind]=G.fav[g.kind]||[
  let C=null;const drG=()=>{grid.innerHTML='';if(!C){grid.appendChild(el('div','pvmeta pvow','كنجيب لائحة champions…'));return}if(!C.ch){grid.appendChild(el('div','pvmeta','ماقدرتش نجيب اللائحة (الإنترنت؟). كتب سمية champion فالبحث وضغط Entrée.'));return}
   const q=nrm(s.value.trim());const L=C.ch.filter(x=>(!q||nrm(x[1]).includes(q)||nrm(x[0]).includes(q))&&(!tag||(tag==='*'?fav.includes(x[0]):tag==='n'?C.isNew(x):x[2].split(',').includes(tag))));
   if(!L.length)grid.appendChild(el('div','pvmeta',tag==='n'?'حتى champion جديد ف 3 سيمانات اللخرين.':tag==='*'?'مازال ماعندك حتى champion ⭐. حل champion وضغط ⭐.':'حتى champion بهاد السمية.'));
-  L.forEach(x=>{const nw=C.isNew(x),b=el('button','pvgc'+(fav.includes(x[0])?' fav':'')+(nw?' nw':''));const im=el('img');im.loading='lazy';im.alt='';im.src=x[3];im.onerror=()=>im.remove();b.append(im,el('span',null,x[1]));if(nw)b.appendChild(el('i','pvgnw','🆕'));b.onclick=()=>{PV.gv={k:g.k,ch:x[0],cn:x[1],img:x[3]};re()};grid.appendChild(b)});
+  L.forEach(x=>{const nw=C.isNew(x),b=el('button','pvgc'+(fav.includes(x[0])?' fav':'')+(nw?' nw':''));const im=el('img');im.loading='lazy';im.alt='';b.append(im,el('span',null,x[1]));pvgPic(im,x[3],x[1],g.kind);if(nw)b.appendChild(el('i','pvgnw','🆕'));b.onclick=()=>{PV.gv={k:g.k,ch:x[0],cn:x[1],img:x[3]};re()};grid.appendChild(b)});
   grid.appendChild(el('div','pvmeta pvgct',L.length+' champions'+(g.kind==='wr'?' فـ Wild Rift':' فـ LoL PC')))};
  s.oninput=()=>{PV.gq=s.value;drG()};s.onkeydown=e=>{if(e.key==='Enter'&&s.value.trim()&&(!C||!C.ch||!grid.querySelector('.pvgc'))){PV.gv={k:g.k,ch:s.value.trim(),cn:s.value.trim()};re()}};
  drT();drG();pvgChamps(g.kind).then(x=>{C=x||{};if(grid.isConnected)drG()})}
 function pvgChampPage(bd,g,re){const v=PV.gv,G=pvgD(),fav=G.fav[g.kind]=G.fav[g.kind]||[],wr=g.kind==='wr';
  const top=el('div','pvgtop'),bk=el('button','pvi','‹ '+g.n);bk.onclick=()=>{PV.gv={k:g.k};re()};const st=el('button','pvi'+(fav.includes(v.ch)?' on':''),fav.includes(v.ch)?'⭐':'☆');st.title='Champion ديالي';
  st.onclick=()=>{const i=fav.indexOf(v.ch);if(i>=0)fav.splice(i,1);else fav.unshift(v.ch);pvSv();re()};top.append(bk,st);bd.appendChild(top);
- const hd=el('div','pvcard pvghero');const C=G.lol,src=v.img||(C&&C.v?PVO_DD+'/cdn/'+C.v+'/img/champion/'+v.ch+'.png':'');if(src){const im=el('img');im.alt='';im.src=src;im.onerror=()=>im.remove();hd.appendChild(im)}
+ const hd=el('div','pvcard pvghero');const C=G.lol,src=v.img||(C&&C.v?PVO_DD+'/cdn/'+C.v+'/img/champion/'+v.ch+'.png':'');if(src){const im=el('img');im.alt='';hd.appendChild(im);pvgPic(im,src,v.cn||v.ch,g.kind)}
  const tx=el('div');tx.append(el('h2',null,v.cn),el('div','pvmeta',wr?'📱 Wild Rift':'🖥 League of Legends PC'));hd.appendChild(tx);bd.appendChild(hd);
  const game=wr?'League of Legends: Wild Rift (la version mobile, items et runes de Wild Rift, PAS ceux du PC)':'League of Legends PC (Summoner\'s Rift)';
  pvgBlock(bd,g.kind+'|'+v.ch+'|build','🛠 Build و runes',
