@@ -2,7 +2,7 @@
 
 Assistant personnel (application web installable). Les données sont chiffrées avec le code de l’utilisateur ; ce dépôt ne contient que le programme.
 
-- Pas de construction : `index.html` charge `base.css`, `app.css` et `js/01…25` (`13-demarrage.js` en dernier).
+- Pas de construction : `index.html` charge `base.css`, `app.css` et `js/01…26` (`13-demarrage.js` en dernier).
 - Après toute modification : `node tools/version.mjs` (met à jour la version dans `sw.js`), puis `node tests/run.mjs`.
 - `node tools/icons.cjs` redessine les icônes à partir de `js/09-visage.js`.
 - À servir sur la même adresse qu’OSS (`…github.io/alfred/` à côté de `…github.io/hse/`) : c’est ce qui permet de lire l’ancienne salle privée du téléphone (lecture seule, `js/12-demenagement.js`) et de partager la session cloud et les clés IA.
@@ -11,6 +11,7 @@ Assistant personnel (application web installable). Les données sont chiffrées 
 - Mémoire des conversations (`js/23-resumes.js`) : un résumé par jour passé (`PV.d.oz.res`, 60 jours), sans les réponses privées, visible et effaçable dans 🧠.
 - Sans connexion (`js/24-hors-ligne.js`) : dépenses, rappels et affichages simples compris sans IA, et recherche dans tout ce que contient le téléphone.
 - Comptes de jeu (`js/25-comptes.js`) : rang et statistiques lus dans une capture (Riot n’a pas d’API Wild Rift), vérifiés avant d’être enregistrés, avec l’évolution (`PV.d.acc`).
+- Chess.com (`js/26-chesscom.js`) : Elo par cadence et bilan, lus par l’API publique (une requête légère, 12 h entre deux) et gardés par jour (`PV.d.cxc.s`).
 - Emploi (`js/19-candidature.js`, `js/21-emploi.js`) : mail et CV, suivi des candidatures (`PV.d.cand`, notées seulement après confirmation de l’envoi), deux relances au plus, entretien d’essai corrigé par l’IA (`PV.d.itv`).
 - Professeur d’échecs (`js/20-echecs-prof.js`) : Stockfish calcule sur le téléphone, l’IA explique ; une réponse qui cite un coup absent des lignes calculées est refusée.
 - Stockage : IndexedDB `alfred` ; cloud : ligne `ws_state` `__alf`, fichiers `photos/<uid>/alf/`.
