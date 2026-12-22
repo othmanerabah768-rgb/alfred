@@ -2,7 +2,7 @@
 
 Assistant personnel (application web installable). Les données sont chiffrées avec le code de l’utilisateur ; ce dépôt ne contient que le programme.
 
-- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `journal.css` et `js/01…28` (`13-demarrage.js` en dernier).
+- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `journal.css` et `js/01…29` (`13-demarrage.js` en dernier).
 - Après toute modification : `node tools/version.mjs` (met à jour la version dans `sw.js`), puis `node tests/run.mjs`.
 - `node tools/icons.cjs` redessine les icônes à partir de `js/09-visage.js`.
 - À servir sur la même adresse qu’OSS (`…github.io/alfred/` à côté de `…github.io/hse/`) : c’est ce qui permet de lire l’ancienne salle privée du téléphone (lecture seule, `js/12-demenagement.js`) et de partager la session cloud et les clés IA.
@@ -19,5 +19,6 @@ Assistant personnel (application web installable). Les données sont chiffrées 
 - Journal (`js/28-journal.js`, `journal.css`, `journal/`) : carnet de cuir, une page par jour. Croquis au crayon dessinés en SVG et choisis sur le téléphone d’après les mots de la page (`JR_MOTS`), dessin au doigt gardé en traits dans la page (`jr[].s`). Polices Homemade Apple (Apache 2.0) et Aref Ruqaa (SIL OFL 1.1). Aucune image de jeu.
 - Images de League of Legends et Wild Rift : `lol/*.json`, faites par `python3 tools/images-lol.py` et gardées sur le téléphone (cache `img-alfred`) ; en changer = refaire les fichiers puis `PVG_PK`. Riot, puis le wiki, ne servent que pour ce qui manque. Alfred n’est pas approuvé par Riot Games ; ces images appartiennent à Riot Games.
 - Stockage : IndexedDB `alfred` ; cloud : ligne `ws_state` `__alf`, fichiers `photos/<uid>/alf/`.
+- Secours (`js/29-secours.js`) : code de secours (redonne le code oublié ; le cloud ne garde que le code chiffré avec lui), une copie chiffrée par jour (`photos/<uid>/alf/sv-<date>`, 10 jours puis une par mois), vérification réelle de la copie du cloud, alerte à l’accueil si rien n’est sauvegardé. `pvMerge` réunit deux coffres sans perte ; ce qui est remplacé est d’abord mis de côté (clé `avant`).
 - `chess/` : Stockfish.js 10.0.2 (GPL v3, voir `chess/Copying.txt`) et problèmes Lichess (CC0).
 - Les tests de déménagement utilisent la dernière version d’OSS qui contenait la salle (v252, commit fixé dans le workflow). En local : `HSE_DIR` = une copie de ce commit.
