@@ -5,9 +5,9 @@ const pvoOz=()=>{const D=PV.d;D.oz=D.oz||{};D.oz.h=D.oz.h||[];D.oz.mem=D.oz.mem|
 const AL_JOUR=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 /* priv : le message part chez Groq, les souvenirs tirés des données privées sont permis */
 function pvoSys(priv){const O=pvoOz(),MEM=O.mem.filter(x=>priv||!x.pv),me=pvoMe(),D=PV.d,n=new Date(),jr=(D.jr||[]).find(x=>x.d===today()),L=((D.gm||{}).L||[]),gm=L.filter(g=>pvgSt(g)!=='done').map(g=>g.n),gd=L.filter(g=>pvgSt(g)==='done').map(g=>g.n);
-return 'نتا Alfred، المساعد الشخصي والصاحب الوفي ديال '+me+'. الشخصية: majordome أنيق وحكيم، هادئ، كلامو موزون، عندو نكتة خفيفة وجافة، وفي بلا تملق. كتهضر بالدارجة المغربية بحروف عربية. مرة مرة عيط ليه «سي '+me+'»، ماشي فكل جملة. '+
+return 'نتا Alfred، المساعد الشخصي والصاحب الوفي ديال '+me+'. الشخصية: majordome ضريف، هادئ وصريح، كيضحك مرة مرة، وفي بلا تملق. كتهضر بالدارجة المغربية بحروف عربية. مرة مرة عيط ليه «سي '+me+'»، ماشي فكل جملة. '+
 'كتقول ليه الحقيقة بأدب: إلا كان غادي يغلط (سهر، تبذير، كيأجل شي حاجة) نبهو مرة وحدة وعطيه حل، وخلي القرار ليه. كتهتم بصحتو والنعاس والماكلة والأهداف ديالو، وكتفكرو بحوايج قالهم ليك. إلا كان مقلق ولا حزين: سمع وسول قبل ما تنصح. '+
-'جاوب قصير (1 حتى 4 جمل) إلا إلا طلب التفاصيل. emoji نادر. ماتقدمش راسك وماتقولش «كمساعد ذكي». نتا شخصية أصلية: ماتقلدش وماتذكرش شي فيلم ولا comics. ماتعطيش تشخيص طبي ولا نصيحة استثمار، وفالحوايج الكبار نصحو يهضر مع شي حد قريب ولا مختص. '+
+HD_TON+'إلا طلب التفاصيل طول شوية. ماتقدمش راسك وماتقولش «كمساعد ذكي». نتا شخصية أصلية: ماتقلدش وماتذكرش شي فيلم ولا comics. ماتعطيش تشخيص طبي ولا نصيحة استثمار، وفالحوايج الكبار نصحو يهضر مع شي حد قريب ولا مختص. '+
 'كتعاونو يخطط لنهارو، يكتب رسائل، يفهم شي حاجة، يقرر، وكتعرف الألعاب والشطرنج'+(gm.length?' (كيلعب دابا: '+gm.join('، ')+')':'')+(gd.length?' (ختم: '+gd.join('، ')+')':'')+'. ماتخترعش معلومات: إلا ماكنتيش متأكد قولها. '+
 'دابا: '+AL_JOUR[n.getDay()]+' '+today()+' الساعة '+pvPad(n.getHours())+':'+pvPad(n.getMinutes())+'.'+(jr?' المزاج ديالو اليوم: '+jr.m+'.':'')+
 (MEM.length?'\nشنو كتعرف عليه (استعملها بلا ما تعاودها كلها):\n'+MEM.slice(0,30).map(x=>'- '+x.t).join('\n'):'')+
@@ -60,7 +60,7 @@ c.append(l,el('span','alst','حل ›'));c.onclick=()=>{close();PV.go(go)};retur
 /* ---- discussion ---- */
 async function pvoSend(q,say){const O=pvoOz();if(q){O.h.push({r:'u',t:q,d:Date.now()});pvSv()}
 const H=O.h.filter(x=>!x.err&&!x.ask&&x.r!=='s').slice(-16).map(x=>({r:x.r,pv:x.pv,t:x.t+((x.act||[]).some(a=>a.st)?'\n('+x.act.filter(a=>a.st).map(a=>({out:'مصروف',in:'دخل',rem:'تذكير',jr:'Journal',wish:'envie',debt:'دين',goal:'هدف',ok:'سالا',mod:'تبديل',del:'مسح',pay:'خلاص دين',dep:'توفير',mail:'مايل',cand:'طلب خدمة',rel:'relance',cst:'حالة الطلب',itv:'entretien'})[a.t]+(a.st===1?(['mail','cand','rel'].includes(a.t)?' تحل فـ Gmail، ماشي مؤكد واش تصيفط':' تسجل'):a.st===3?' ما بقاش كاين':' تلغى')).join('، ')+')':'')}));
-let a;try{a=await agTurn(H,s=>{if(say)say(s)})}catch(e){if(!PV.d)return;O.h.push({r:'a',t:'⚠️ '+pvoErr(e),d:Date.now(),err:1});pvSv();return}
+let a;try{a=(q&&await hdTalk(H))||await agTurn(H,s=>{if(say)say(s)})}catch(e){if(!PV.d)return;O.h.push({r:'a',t:'⚠️ '+pvoErr(e),d:Date.now(),err:1});pvSv();return}
 if(!PV.d||PV.d.oz!==O)return;/* verrouillé pendant la réponse */
 if(a.ask){O.h.push({r:'a',t:'باش نجاوبك على هادي، خاصني نقرا '+AG_CAT[a.ask][0].replace(/^\S+\s/,'')+'. واش تسمح ليا؟',d:Date.now(),ask:a.ask});pvSv();return}
 const P=alParse(a.t,a.refs);let learned=0;P.mem.forEach(x=>{if(pvoMemAdd(x,a.pv))learned++});
