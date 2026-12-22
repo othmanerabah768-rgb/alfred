@@ -171,4 +171,5 @@ put('hafs.ttf', member(Z('UthmanicHafs-v-3.0.zip'), '.ttf')); put('naskh.ttf', m
 # empreintes : le téléphone refuse un fichier abîmé
 js = os.path.join(OUT, '../js/30-coran.js')
 if os.path.exists(js):
-    s = open(js, encoding='utf-8').read(); t = re.sub(r'const QR_SHA=\{[^}]*\}', 'const QR_SHA=' + json.dumps(H, separators=(',', ':')).replace('"', "'"), s); open(js, 'w', encoding='utf-8').write(t)
+    s = open(js, encoding='utf-8').read(); H = {**json.loads(re.search(r'const QR_SHA=(\{[^}]*\})', s)[1].replace("'", '"')), **H}     # garde celle de tools/saadi.py
+    t = re.sub(r'const QR_SHA=\{[^}]*\}', 'const QR_SHA=' + json.dumps(H, separators=(',', ':')).replace('"', "'"), s); open(js, 'w', encoding='utf-8').write(t)
