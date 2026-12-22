@@ -71,7 +71,7 @@ return F}
 /* messages transmis : seulement ceux écrits depuis la nouvelle version (les anciennes réponses ratées serviraient de mauvais exemple), avec les longues pauses signalées */
 function hdH(msgs,O){const u=msgs[msgs.length-1];if(!O.nc)O.nc=u.d||Date.now();const L=msgs.filter(m=>!m.d||m.d>=O.nc).slice(-16);return L.map((m,i)=>{const g=i&&m.d&&L[i-1].d?Math.round((m.d-L[i-1].d)/36e5):0;return {r:m.r,t:(m.r==='u'&&g>=4?'(دازو '+g+' د السوايع)\n':'')+(m.pv?AG_HID:m.t)}})}
 /* {t} si c’est une simple conversation ; null : l’agent doit répondre */
-async function hdTalk(msgs){const u=msgs[msgs.length-1],b4=msgs[msgs.length-2],O=pvoOz();if(!u||u.r!=='u'||HD_REQ.test(u.t)||u.t.length>400||(b4&&b4.pv))return null;
+async function hdTalk(msgs){const u=msgs[msgs.length-1],b4=msgs[msgs.length-2],O=pvoOz();if(!u||u.r!=='u'||HD_REQ.test(u.t)||u.t.length>400||(b4&&b4.pv&&!HD_SLM.test(u.t)))return null;
 const H=hdH(msgs,O),S=hdSys(H),raw=await hdAsk(S,H,true);if(!raw)return null;let x=hdRead(raw);if(x.req)return null;
 const f=x.t?hdFaute(x.t,H):['الجواب خاوي'];if(f.length){/* une seule reprise, avec la raison */const y=hdRead(await hdAsk(S+'\n\nتنبيه: جربتي هاد الجواب وما صالحش: « '+x.t.replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,300)+' ». السبب: '+f.join('، ')+'. كتب جواب آخر كيصلح هادشي.',H,true));if(y.req)return null;if(y.t&&hdFaute(y.t,H).length<=f.length)x=y}
 if(!x.t)return null;if(O.fu&&hdEtat(H))O.fu.n=(O.fu.n||0)+1;hdNews();return {t:x.t,refs:{},pv:0,st:[]}}

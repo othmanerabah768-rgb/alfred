@@ -5,8 +5,12 @@ const iaCfg=()=>{let c={};try{c=JSON.parse(localStorage.getItem('oss-ia')||'{}')
 const iaSv=c=>{try{localStorage.setItem('oss-ia',JSON.stringify(c))}catch(_){}};
 /* v205 : clés sur le serveur (fonction Supabase « ia ») : rien de secret sur le téléphone */
 const iaKey=(c,p)=>c.srv&&c[p+'s']?'@srv':(c[p+'k']||'');
+/* serveur « ia » injoignable : deuxième essai, puis on distingue « pas de réseau » (net) de « le serveur répond, mais pas sa partie IA » (fn) */
+async function iaSrv(init){const go=()=>iaFetch(SB.url+'/functions/v1/ia',init);try{return await go()}catch(e){if(e&&e.name==='AbortError')throw e;const t=Date.brut();if(t-(iaSrv.ko||0)>2e4){await new Promise(z=>setTimeout(z,1200));try{return await go()}catch(e2){if(e2&&e2.name==='AbortError')throw e2}}iaSrv.ko=Date.brut();/* les appels suivants du même message n’attendent plus */
+
+let ok=false;try{ok=(await fetch(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key},cache:'no-store'})).ok}catch(_){}throw {status:'oss',oss:ok?'fn':'net'}}}
 async function iaUp(p,path,init,key){if(key!=='@srv')return iaFetch(IA_P[p].e+path,init);let tk;try{tk=await sbTok()}catch(e){const a=e&&e.code==='auth';if(a)alPerdu();throw {status:'oss',oss:a?'auth':'net'}}/* une panne de réseau n’est pas une déconnexion */
-const r=await iaFetch(SB.url+'/functions/v1/ia',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+tk},body:JSON.stringify({p,path,body:init&&init.body?JSON.parse(init.body):null})});
+const r=await iaSrv({method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+tk},body:JSON.stringify({p,path,body:init&&init.body?JSON.parse(init.body):null})});
 if(!r.ok){let j=null;try{j=await r.clone().json()}catch(_){}if(j&&j.oss)throw {status:'oss',oss:j.oss};if(r.status===401)throw {status:'oss',oss:'auth'};if(r.status===404&&!(j&&j.error))throw {status:'oss',oss:'nofn'}}return r}
 async function iaFetch(u,init){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),(typeof IA_TO!=='undefined'&&IA_TO)||45000);try{return await fetch(u,Object.assign({signal:ac.signal},init))}finally{clearTimeout(t)}}
 async function iaCall(p,key,model,sys,user,img,json){
@@ -55,6 +59,6 @@ iaUp=(function(old0){const old=async(...a)=>{try{return await old0(...a)}catch(e
   if(!(IA_BUSY.includes(r2.status)||r2.status===429||r2.status===413||r2.status===404||r2.status===400))return r2}
  if(r._ab)throw r._ab;return r}})(iaUp);
 function iaErr(e){const s=e&&e.status;
-if(s==='oss')return ({auth:'خاصك تعاود تدخل للحساب ديال cloud (Plus › Réglages) باش نقدر نجاوبك.',net:'ماوصلتش للسيرفر من هاد الكونيكسيون. جرب 4G ولا Wi-Fi آخر.',forbidden:'هاد الحساب ماعندوش الحق فـ IA ديال السيرفر.',nokey:'المفتاح ناقص فالسيرفر.',nofn:'الخدمة ديال IA ماراكباش فالسيرفر.'})[e.oss]||'مشكل فالسيرفر.';
+if(s==='oss')return ({auth:'خاصك تعاود تدخل للحساب ديال cloud (Plus › Réglages) باش نقدر نجاوبك.',fn:'السيرفر ديالنا كيجاوب، ولكن خدمة IA اللي فيه ما بغاتش تجاوب (fn). عاود من هنا شوية.',net:'ماوصلتش للسيرفر من هاد الكونيكسيون. جرب 4G ولا Wi-Fi آخر.',forbidden:'هاد الحساب ماعندوش الحق فـ IA ديال السيرفر.',nokey:'المفتاح ناقص فالسيرفر.',nofn:'الخدمة ديال IA ماراكباش فالسيرفر.'})[e.oss]||'مشكل فالسيرفر.';
 if(e&&e.name==='AbortError')return 'طول بزاف. عاود جرب.';if(s===401||s===403)return 'المفتاح ديال IA ما تقبلش. شوفو فـ Réglages.';if(s===429)return 'سالا الكوطا المجانية دابا. عاود من بعد شوية.';
 if(IA_BUSY.includes(s))return 'خدمة IA عامرة دابا ('+s+'). عاود من هنا دقيقة.';if(s)return 'مشكل فـ IA ('+s+')'+(e.msg?' : '+String(e.msg).slice(0,90):'')+'.';return 'ماوصلتش لـ IA. شوف الإنترنت.'}
