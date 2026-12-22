@@ -55,6 +55,6 @@ iaUp=(function(old0){const old=async(...a)=>{try{return await old0(...a)}catch(e
   if(!(IA_BUSY.includes(r2.status)||r2.status===429||r2.status===413||r2.status===404||r2.status===400))return r2}
  if(r._ab)throw r._ab;return r}})(iaUp);
 function iaErr(e){const s=e&&e.status;
-if(s==='oss')return ({auth:'خاصك تعاود تدخل للحساب ديال cloud (Plus › Réglages) باش نقدر نجاوبك.',net:'ماوصلتش للسيرفر. شوف الإنترنت وعاود.',forbidden:'هاد الحساب ماعندوش الحق فـ IA ديال السيرفر.',nokey:'المفتاح ناقص فالسيرفر.',nofn:'الخدمة ديال IA ماراكباش فالسيرفر.'})[e.oss]||'مشكل فالسيرفر.';
+if(s==='oss')return ({auth:'خاصك تعاود تدخل للحساب ديال cloud (Plus › Réglages) باش نقدر نجاوبك.',net:'ماوصلتش للسيرفر من هاد الكونيكسيون. جرب 4G ولا Wi-Fi آخر.',forbidden:'هاد الحساب ماعندوش الحق فـ IA ديال السيرفر.',nokey:'المفتاح ناقص فالسيرفر.',nofn:'الخدمة ديال IA ماراكباش فالسيرفر.'})[e.oss]||'مشكل فالسيرفر.';
 if(e&&e.name==='AbortError')return 'طول بزاف. عاود جرب.';if(s===401||s===403)return 'المفتاح ديال IA ما تقبلش. شوفو فـ Réglages.';if(s===429)return 'سالا الكوطا المجانية دابا. عاود من بعد شوية.';
 if(IA_BUSY.includes(s))return 'خدمة IA عامرة دابا ('+s+'). عاود من هنا دقيقة.';if(s)return 'مشكل فـ IA ('+s+')'+(e.msg?' : '+String(e.msg).slice(0,90):'')+'.';return 'ماوصلتش لـ IA. شوف الإنترنت.'}
