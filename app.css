@@ -36,3 +36,8 @@ button{font-family:inherit;cursor:pointer}[hidden]{display:none!important}
 @media(max-width:350px){.alf.big{width:92px;height:92px;flex-basis:92px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #pv input,#pv textarea{font-family:inherit}
+/* rituels */
+#pv .alrit{display:flex;align-items:center;gap:12px;width:100%;text-align:start;color:#eaf0ec;font:inherit;border-color:#c9a24d88;background:linear-gradient(160deg,#24402f,#15261f)}.alrit>div{flex:1;min-width:0}.alrit b{display:block;font-size:16px}.alrit small{color:#c3d2ca;font-size:14px}.alrit i{font-style:normal;color:#f0cf85;font-size:22px}
+#pv .albut{display:flex;align-items:center;gap:10px}.albut span{flex:1;min-width:0;overflow-wrap:anywhere}#pv .albut.ok span{text-decoration:line-through;opacity:.7}
+.alsth{display:flex;align-items:center;gap:12px;margin-bottom:12px}.alsth small{color:#a3b5ac;font-size:13px}#pv .alsth h2{margin:2px 0 0;font-size:20px;line-height:1.4}.alf.mini{width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2f6650,#14271f);border:1.5px solid #c9a24d}
+#pv .alst2 .pvp{font-size:15px;color:#d5dfd9;margin:12px 0 4px}.almood span{font-size:26px;width:40px;text-align:center}.almood span.no{opacity:.4}
