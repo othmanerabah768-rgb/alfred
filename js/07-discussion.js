@@ -18,7 +18,7 @@ const pvoErr=e=>(e&&e.msg&&!e.status)?e.msg:(typeof iaErr==='function'?iaErr(e):
 /* texte simple (titres, **gras**, listes) -> éléments, sans HTML de l'IA */
 /* v248 : arabe + noms latins sur la même ligne : la ligne prend le sens arabe (rtl) et chaque morceau latin
    (avec son icône) est isolé dans <bdi> ; sinon les phrases se mélangent (« Doran's Shield (كيعطي… ») */
-const PVO_AR=/[\u0600-\u06FF]/,PVO_LAT=/[A-Za-zÀ-ÿŒœ0-9](?:[A-Za-zÀ-ÿŒœ0-9]|[ '’\-\/.,:%+&]+(?=[A-Za-zÀ-ÿŒœ0-9]))*/g;
+const PVO_AR=/[\u0600-\u06FF]/,PVO_LAT=/[A-Za-zÀ-ÿŒœ0-9](?:[A-Za-zÀ-ÿŒœ0-9]|[ '’\-\/.,:%+&@_]+(?=[A-Za-zÀ-ÿŒœ0-9]))*/g;
 function pvoBidi(d,t,put){put=put||((n,x)=>n.appendChild(document.createTextNode(x)));if(!PVO_AR.test(t)){put(d,t);return}let i=0;t.replace(PVO_LAT,(m,o)=>{if(o>i)d.appendChild(document.createTextNode(t.slice(i,o)));const b=document.createElement('bdi');b.dir='ltr';put(b,m);d.appendChild(b);i=o+m.length;return m});if(i<t.length)d.appendChild(document.createTextNode(t.slice(i)))}
 function pvoDir(d,t){d.dir=PVO_AR.test(t)?'rtl':'ltr'}
 function pvoMd(t,im){const w=el('div','pvomd');const IK=im?Object.keys(im).filter(k=>k.length>2).sort((a,b)=>b.length-a.length):[],IR=IK.length?new RegExp('('+IK.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'):null;

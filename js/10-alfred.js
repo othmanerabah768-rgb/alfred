@@ -20,6 +20,7 @@ return 'نتا Alfred، المساعد الشخصي والصاحب الوفي د
 '[[do:{"t":"wish","n":"Écouteurs","a":300}]] حاجة بغا يشريها من بعد\n'+
 '[[do:{"t":"debt","dir":"om","who":"Ahmed","a":200,"due":""}]] دين جديد (om: خاصو يرد ليه، io: هو اللي خاصو يرد)\n'+
 '[[do:{"t":"goal","n":"Voyage","a":3000,"by":""}]] هدف ديال التوفير\n'+
+'[[do:{"t":"mail","to":"","s":"Objet","x":"Bonjour,\\n\\n…"}]] مايل: كتبو كامل باللغة اللي بغا (الفرنسية إلا ما قالش)، بلا [فراغات]؛ إلا ناقصة معلومة مهمة سول. to غير إلا عطاك العنوان هو، ماتخترعوش. نتا ماكتصيفطش: كيتحل فـ Gmail وهو كيضغط إرسال، قولها ليه.\n'+
 'على شي حاجة كاينة ديجا (خاصك ref من lire فهاد الدور، ماتخترعش ref): [[do:{"t":"ok","r":"R1"}]] تذكير سالا · [[do:{"t":"mod","r":"R1","set":{"d":"'+addD(today(),1)+'"}}]] بدل (تذكير: n,d,h · عملية: a,c,n,d · دين: a,who,due,n · هدف: n,a,by · envie: n,a) · [[do:{"t":"del","r":"R1"}]] مسح · [[do:{"t":"pay","r":"R1","a":100}]] خلص من دين · [[do:{"t":"dep","r":"R1","a":100}]] زاد فهدف\n'+
 'نتا agent: إلا الطلب محتاج معلومات، استعمل الأدوات خطوة بخطوة حتى تكمل، ومن بعد جاوب جواب واحد واضح. جمع كاع الأفعال اللازمة فجواب واحد. chercher_web لأي حاجة كتتبدل (أخبار، أثمنة، ماتشات، طقس) وماتحطش فيها معلومات خاصة. إلا طلب خطة ولا حصيلة، قرا اللي محتاج ومن بعد اقترح.\n'+
 'قبل ما يتسجل خاصو يضغط «سجل»، إذن ماتقولش «سجلت»، قول «وجدت ليك» ولا «أكد ليا». إلا ناقص المبلغ ولا النهار سول، ماتخمنش. حسب التواريخ (غدا، الجمعة الجاية) من تاريخ اليوم.\n'+
@@ -34,7 +35,7 @@ if(o.t==='rem'){const d=alDate(o.d,'');if(!s(o.n)||!d)return null;return {t:'rem
 if(o.t==='jr'){if(!s(o.x,4000))return null;return {t:'jr',m:pvMoods.includes(o.m)?o.m:'',x:s(o.x,4000)}}
 if(o.t==='wish'){if(!s(o.n)||!(a>0&&a<1e8))return null;return {t:'wish',n:s(o.n),a}}
 return agCheck(o,refs)}
-function alParse(t,refs){const act=[],show=[],mem=[];t=String(t||'').replace(/\[\[\s*do\s*:\s*(\{[\s\S]*?\}+)\s*\]\]/g,(_,j)=>{let o=null;try{o=alCheck(JSON.parse(j),refs)}catch(_){}if(o)act.push(o);return ''})
+function alParse(t,refs){const act=[],show=[],mem=[];t=String(t||'').replace(/\[\[\s*do\s*:\s*(\{[\s\S]*?\}+)\s*\]\]/g,(_,j)=>{let o=null;try{let v;try{v=JSON.parse(j)}catch(_){v=JSON.parse(j.replace(/\r?\n/g,'\\n'))/* retours à la ligne bruts dans un texte */}o=alCheck(v,refs)}catch(_){}if(o)act.push(o);return ''})
 .replace(/\[\[\s*show\s*:\s*(\w+)\s*\]\]/g,(_,k)=>{if(['money','rem','jr','chess','games'].includes(k)&&!show.includes(k))show.push(k);return ''})
 .replace(/\[\[\s*عقل\s*:\s*([^\]]+)\]\]/g,(_,x)=>{mem.push(x);return ''}).replace(/\[\[\s*(do|show)\b[^\n]*/g,'').replace(/\n{3,}/g,'\n\n').trim();return {t,act:act.slice(0,15),show,mem}}
 function alDo(o){const D=PV.d;if(o.t==='out'||o.t==='in'){D.tx=D.tx||[];D.tx.push({id:pvId(),t:o.t,a:o.a,c:o.c,n:o.n,d:o.d})}
@@ -43,7 +44,7 @@ else if(o.t==='jr'){D.jr=D.jr||[];const e=D.jr.find(x=>x.d===today());if(e){e.t=
 else if(o.t==='wish'){D.wish=D.wish||[];D.wish.push({id:pvId(),d:today(),n:o.n,p:o.a,pri:2,url:''})}else if(!agDo(o)){pvSv();return false}pvSv();return true}
 const alDm=d=>d===today()?'اليوم':d===addD(today(),1)?'غدا':d===addD(today(),-1)?'البارح':d.split('-').reverse().join('/');
 const alActTx=o=>o.t==='out'?['➖ مصروف',pvMoney(o.a),o.c+(o.n?' · '+o.n:'')+' · '+alDm(o.d)]:o.t==='in'?['➕ دخل',pvMoney(o.a),o.c+(o.n?' · '+o.n:'')+' · '+alDm(o.d)]:o.t==='rem'?['🔔 تذكير',o.n,alDm(o.d)+(o.h?' · '+o.h:'')]:o.t==='jr'?['📓 Journal',(o.m?o.m+' ':'')+(o.x.length>90?o.x.slice(0,90)+'…':o.x),'اليوم']:o.t==='wish'?['❤️ Envie',o.n,pvMoney(o.a)]:agTx(o);
-function alActCard(o,re){const c=el('div','alact'),[k,b,m]=alActTx(o),l=el('div');l.append(el('small',null,k));const bb=el('b',null,b);bb.dir='auto';const mm=el('div','pvmeta',m);mm.dir='auto';mm.style.whiteSpace='pre-line';l.append(bb,mm);c.appendChild(l);
+function alActCard(o,re){if(o.t==='mail')return agMailCard(o,re);const c=el('div','alact'),[k,b,m]=alActTx(o),l=el('div');l.append(el('small',null,k));const bb=el('b',null,b);bb.dir='auto';const mm=el('div','pvmeta',m);mm.dir='auto';mm.style.whiteSpace='pre-line';l.append(bb,mm);c.appendChild(l);
 if(o.st)c.appendChild(el('span','alst',o.st===1?'✅ تسجل':o.st===3?'ما بقاتش':'تلغى'));else{const f=el('div','alab'),y=el('button','pvb'+(o.t==='del'?' r':''),o.t==='del'?'مسح':'سجل'),n=el('button','pvb g','لا');y.onclick=()=>{if(o.st)return;o.st=alDo(o)?1:3;pvSv();re()};n.onclick=()=>{o.st=2;pvSv();re()};f.append(y,n);c.appendChild(f)}return c}
 /* réponses dessinées par le téléphone */
 function alShow(k,close){const D=PV.d,c=el('button','alact alsh'),l=el('div'),row=(a,b,x)=>{const r=el('div','pvcrh'),s=el('span',null,a);s.dir='auto';r.append(s,el('b',x||null,b));l.appendChild(r)};let go='h';
@@ -55,13 +56,13 @@ if(k==='games'){l.appendChild(el('small',null,'🎮 الألعاب'));const L=((
 c.append(l,el('span','alst','حل ›'));c.onclick=()=>{close();PV.go(go)};return c}
 /* ---- discussion ---- */
 async function pvoSend(q,say){const O=pvoOz();if(q){O.h.push({r:'u',t:q,d:Date.now()});pvSv()}
-const H=O.h.filter(x=>!x.err&&!x.ask&&x.r!=='s').slice(-16).map(x=>({r:x.r,pv:x.pv,t:x.t+((x.act||[]).some(a=>a.st)?'\n('+x.act.filter(a=>a.st).map(a=>({out:'مصروف',in:'دخل',rem:'تذكير',jr:'Journal',wish:'envie',debt:'دين',goal:'هدف',ok:'سالا',mod:'تبديل',del:'مسح',pay:'خلاص دين',dep:'توفير'})[a.t]+(a.st===1?' تسجل':a.st===3?' ما بقاش كاين':' تلغى')).join('، ')+')':'')}));
+const H=O.h.filter(x=>!x.err&&!x.ask&&x.r!=='s').slice(-16).map(x=>({r:x.r,pv:x.pv,t:x.t+((x.act||[]).some(a=>a.st)?'\n('+x.act.filter(a=>a.st).map(a=>({out:'مصروف',in:'دخل',rem:'تذكير',jr:'Journal',wish:'envie',debt:'دين',goal:'هدف',ok:'سالا',mod:'تبديل',del:'مسح',pay:'خلاص دين',dep:'توفير',mail:'مايل'})[a.t]+(a.st===1?(a.t==='mail'?' تحل فـ Gmail، ماشي مؤكد واش تصيفط':' تسجل'):a.st===3?' ما بقاش كاين':' تلغى')).join('، ')+')':'')}));
 let a;try{a=await agTurn(H,s=>{if(say)say(s)})}catch(e){if(!PV.d)return;O.h.push({r:'a',t:'⚠️ '+pvoErr(e),d:Date.now(),err:1});pvSv();return}
 if(!PV.d||PV.d.oz!==O)return;/* verrouillé pendant la réponse */
 if(a.ask){O.h.push({r:'a',t:'باش نجاوبك على هادي، خاصني نقرا '+AG_CAT[a.ask][0].replace(/^\S+\s/,'')+'. واش تسمح ليا؟',d:Date.now(),ask:a.ask});pvSv();return}
 const P=alParse(a.t,a.refs);let learned=0;P.mem.forEach(x=>{if(pvoMemAdd(x,a.pv))learned++});
 O.h.push(Object.assign({r:'a',t:P.t||(P.act.length?'أكد ليا هادي:':P.show.length?'ها هي:':'👍'),d:Date.now()},learned?{m:learned}:{},a.pv?{pv:1}:{},a.st.length?{st:a.st}:{},P.act.length?{act:P.act}:{},P.show.length?{show:P.show}:{}));O.h=O.h.slice(-120);pvSv()}
-const AL_SG=['شنو عندي اليوم؟','صرفت 50 درهم فالقهوة ☕','فكرني غدا فـ 6 ديال العشية…','حلل ليا مصروف هاد الشهر','رتب ليا التذكيرات ديالي','عطيني رأيك بصراحة فـ…'];
+const AL_SG=['شنو عندي اليوم؟','صرفت 50 درهم فالقهوة ☕','فكرني غدا فـ 6 ديال العشية…','حلل ليا مصروف هاد الشهر','رتب ليا التذكيرات ديالي','كتب ليا مايل لـ…','عطيني رأيك بصراحة فـ…'];
 function pvoChat(q0,send0){const o=$('#pv');if(!o||!PV.d||o.querySelector('.pvoc'))return;const O=pvoOz();
 const w=el('div','pvs pvoc'),p=el('div','pvsp');w.appendChild(p);
 const hd=el('div','pvoch'),av=alfFace('calme','pvoav'),tt=el('div'),mb=el('button','pvi','🧠'),cl=el('button','pvi','✕');const su=el('div','pvmeta','فالخدمة ديالك، سي '+pvoMe());su.dir='rtl';su.style.textAlign='left';tt.append(el('b',null,'Alfred'),su);mb.setAttribute('aria-label','شنو كيعرف عليك');cl.setAttribute('aria-label','سد');
@@ -73,7 +74,7 @@ if(!O.h.length){const g=el('div','pvom a');g.dir='rtl';pvoBidi(g,alHello()+' أ�
 O.h.forEach(x=>{const dd=x.d?day(x.d):'';if(dd&&dd!==ld){ld=dd;list.appendChild(el('div','aldy',alDm(dd)))}if(x.r==='s'){list.appendChild(el('div','aldy',x.t));return}
 const d=el('div','pvom '+x.r+(x.err?' er':''));x.t.split('\n').forEach((l,k)=>{if(k)d.appendChild(document.createTextNode('\n'));pvoBidi(d,l)});d.dir=PVO_AR.test(x.t)?'rtl':'auto';if(x.m)d.appendChild(el('div','pvmeta','🧠 عقلت عليها'));list.appendChild(d);
 if(x.st)d.appendChild(el('div','pvmeta',x.st.join(' · ')));if(x.ask)list.appendChild(agAskCard(x,()=>{if(x.askd||busy)return;x.askd=1;PV.d.ag=Object.assign({},PV.d.ag,{[x.ask]:1});pvSv();if(O.h[O.h.length-1]===x)run('');else draw()},()=>{if(x.askd)return;x.askd=2;x.show=[AG_CAT[x.ask][1]];pvSv();draw()}));
-(x.act||[]).forEach(a=>list.appendChild(alActCard(a,draw)));const pd=(x.act||[]).filter(a=>!a.st&&a.t!=='del');if(pd.length>1){const b=el('button','pvb g','✅ سجل كلشي ('+pd.length+')');b.onclick=()=>{pd.forEach(a=>{if(!a.st)a.st=alDo(a)?1:3});pvSv();draw()};list.appendChild(b)}(x.show||[]).forEach(k=>list.appendChild(alShow(k,close)))});
+(x.act||[]).forEach(a=>list.appendChild(alActCard(a,draw)));const pd=(x.act||[]).filter(a=>!a.st&&a.t!=='del'&&a.t!=='mail');if(pd.length>1){const b=el('button','pvb g','✅ سجل كلشي ('+pd.length+')');b.onclick=()=>{pd.forEach(a=>{if(!a.st)a.st=alDo(a)?1:3});pvSv();draw()};list.appendChild(b)}(x.show||[]).forEach(k=>list.appendChild(alShow(k,close)))});
 if(busy)list.appendChild(el('div','pvom a pvow',step||'Alfred كيفكر…'));list.scrollTop=list.scrollHeight};
 const send=async()=>{const q=ta.value.trim();if(!q||busy)return;if(!navigator.onLine){info('ماكاينش الإنترنت دابا.');return}ta.value='';grow();await run(q)};
 const run=async q=>{if(!navigator.onLine){info('ماكاينش الإنترنت دابا.');return}busy=1;step='';go.disabled=true;face('pense');if(q)O.h.push({r:'u',t:q,d:Date.now()});draw();if(q)O.h.pop();
