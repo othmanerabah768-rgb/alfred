@@ -58,9 +58,9 @@ if(k==='chess'){l.appendChild(el('small',null,'♟ الشطرنج'));const X=D.c
 if(k==='games'){l.appendChild(el('small',null,'🎮 الألعاب'));const L=((D.gm||{}).L||[]).filter(g=>pvgSt(g)!=='done');if(!L.length)l.appendChild(el('div','pvmeta','مازال مازدتي حتى لعبة.'));L.slice(0,6).forEach(g=>row(g.n,g.kind?'♾':'🎮'));go='g'}
 c.append(l,el('span','alst','حل ›'));c.onclick=()=>{close();PV.go(go)};return c}
 /* ---- discussion ---- */
-async function pvoSend(q,say){const O=pvoOz();if(q){O.h.push({r:'u',t:q,d:Date.now()});pvSv()}
+async function pvoSend(q,say){const O=pvoOz();if(q){const off=!navigator.onLine,x=off?hlOff(q):hlSure(q);O.h.push(Object.assign({r:'u',t:q,d:Date.now()},x?{hq:1}:{}));if(x){O.h.push(hlMsg(x));O.h=O.h.slice(-120);pvSv();return}pvSv()}
 const H=O.h.filter(x=>!x.err&&!x.ask&&x.r!=='s').slice(-24).map(x=>({r:x.r,pv:x.pv,t:x.t+((x.act||[]).some(a=>a.st)?'\n('+x.act.filter(a=>a.st).map(a=>({out:'مصروف',in:'دخل',rem:'تذكير',jr:'Journal',wish:'envie',debt:'دين',goal:'هدف',ok:'سالا',mod:'تبديل',del:'مسح',pay:'خلاص دين',dep:'توفير',mail:'مايل',cand:'طلب خدمة',rel:'relance',cst:'حالة الطلب',itv:'entretien'})[a.t]+(a.st===1?(['mail','cand','rel'].includes(a.t)?' تحل فـ Gmail، ماشي مؤكد واش تصيفط':' تسجل'):a.st===3?' ما بقاش كاين':' تلغى')).join('، ')+')':'')}));
-let a;try{a=(q&&await hdTalk(H))||await agTurn(H,s=>{if(say)say(s)})}catch(e){if(!PV.d)return;O.h.push({r:'a',t:'⚠️ '+pvoErr(e),d:Date.now(),err:1});pvSv();return}
+let a;try{a=(q&&await hdTalk(H))||await agTurn(H,s=>{if(say)say(s)})}catch(e){if(!PV.d)return;const f=q&&hlFind(q);if(q)O.h[O.h.length-1].hq=1;O.h.push(f?hlMsg(Object.assign(f,{t:'⚠️ '+pvoErr(e)+'\n'+f.t})):{r:'a',t:'⚠️ '+pvoErr(e),d:Date.now(),err:1});pvSv();return}
 if(!PV.d||PV.d.oz!==O)return;/* verrouillé pendant la réponse */
 if(a.ask){O.h.push({r:'a',t:'باش نجاوبك على هادي، خاصني نقرا '+AG_CAT[a.ask][0].replace(/^\S+\s/,'')+'. واش تسمح ليا؟',d:Date.now(),ask:a.ask});pvSv();return}
 const P=alParse(a.t,a.refs);let learned=0;P.mem.forEach(x=>{if(pvoMemAdd(x,a.pv))learned++});
@@ -79,8 +79,8 @@ const d=el('div','pvom '+x.r+(x.err?' er':''));x.t.split('\n').forEach((l,k)=>{i
 if(x.st)d.appendChild(el('div','pvmeta',x.st.join(' · ')));if(x.ask)list.appendChild(agAskCard(x,()=>{if(x.askd||busy)return;x.askd=1;PV.d.ag=Object.assign({},PV.d.ag,{[x.ask]:1});pvSv();if(O.h[O.h.length-1]===x)run('');else draw()},()=>{if(x.askd)return;x.askd=2;x.show=[AG_CAT[x.ask][1]];pvSv();draw()}));
 (x.act||[]).forEach(a=>list.appendChild(alActCard(a,draw)));const pd=(x.act||[]).filter(a=>!a.st&&a.t!=='del'&&!['mail','cand','rel','itv'].includes(a.t));if(pd.length>1){const b=el('button','pvb g','✅ سجل كلشي ('+pd.length+')');b.onclick=()=>{pd.forEach(a=>{if(!a.st)a.st=alDo(a)?1:3});pvSv();draw()};list.appendChild(b)}(x.show||[]).forEach(k=>list.appendChild(alShow(k,close)))});
 if(busy)list.appendChild(el('div','pvom a pvow',step||'Alfred كيفكر…'));list.scrollTop=list.scrollHeight};
-const send=async()=>{const q=ta.value.trim();if(!q||busy)return;if(!navigator.onLine){info('ماكاينش الإنترنت دابا.');return}ta.value='';grow();await run(q)};
-const run=async q=>{if(!navigator.onLine){info('ماكاينش الإنترنت دابا.');return}busy=1;step='';go.disabled=true;face('pense');if(q)O.h.push({r:'u',t:q,d:Date.now()});draw();if(q)O.h.pop();
+const send=async()=>{const q=ta.value.trim();if(!q||busy)return;ta.value='';grow();await run(q)};
+const run=async q=>{if(!q&&!navigator.onLine){info('ماكاينش الإنترنت دابا.');return}busy=1;step='';go.disabled=true;face('pense');if(q)O.h.push({r:'u',t:q,d:Date.now()});draw();if(q)O.h.pop();
 try{await pvoSend(q,s=>{step=s;const w1=list.querySelector('.pvow');if(w1)w1.textContent=s||'Alfred كيفكر…'})}finally{busy=0;go.disabled=false;if(w.isConnected&&PV.d){face((O.h[O.h.length-1]||{}).err?'inquiet':'calme');draw()}}};
 go.onclick=send;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};mb.onclick=()=>alMem(draw);
 o.appendChild(w);draw();soRun();if(q0){ta.value=q0;grow()}if(send0)send();else setTimeout(()=>ta.focus(),120)}
