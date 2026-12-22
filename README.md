@@ -2,7 +2,7 @@
 
 Assistant personnel (application web installable). Les données sont chiffrées avec le code de l’utilisateur ; ce dépôt ne contient que le programme.
 
-- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css` et `js/01…27` (`13-demarrage.js` en dernier).
+- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css` et `js/01…28` (`13-demarrage.js` en dernier).
 - Après toute modification : `node tools/version.mjs` (met à jour la version dans `sw.js`), puis `node tests/run.mjs`.
 - `node tools/icons.cjs` redessine les icônes à partir de `js/09-visage.js`.
 - À servir sur la même adresse qu’OSS (`…github.io/alfred/` à côté de `…github.io/hse/`) : c’est ce qui permet de lire l’ancienne salle privée du téléphone (lecture seule, `js/12-demenagement.js`) et de partager la session cloud et les clés IA.
@@ -16,6 +16,7 @@ Assistant personnel (application web installable). Les données sont chiffrées 
 - Professeur d’échecs (`js/20-echecs-prof.js`) : Stockfish calcule sur le téléphone, l’IA explique ; une réponse qui cite un coup absent des lignes calculées est refusée.
 - Apparence (`design.css`, `js/27-apparence.js`, `icones.css`, `polices/`) : une couleur par section (`data-s` → `--g1`, `--g2`), un ciel qui suit l’heure, des icônes Lucide (ISC) posées sur les symboles sans changer le texte, polices El Messiri et Readex Pro (SIL OFL 1.1, `polices/LICENCE.txt`).
 - Images de League of Legends et Wild Rift : `lol/*.json`, faites par `python3 tools/images-lol.py` et gardées sur le téléphone (cache `img-alfred`) ; en changer = refaire les fichiers puis `PVG_PK`. Riot, puis le wiki, ne servent que pour ce qui manque. Alfred n’est pas approuvé par Riot Games ; ces images appartiennent à Riot Games.
+- Bibliothèque (`js/28-bibliotheque.js`, `pdf/`, fin de `sw.js`) : PDF et vidéos lus sans connexion. Entrées : Partager (`share_target` du manifest, écrit par morceaux par le service worker), dossier relié (File System Access, rien n’est copié) ou fichiers choisis. Liste et progression dans `PV.d.bib` ; fichiers dans l’OPFS (`bib/<id>`), non chiffrés, jamais dans le cloud. `pdf/` : pdf.js 6.5.438, version « legacy » (Apache 2.0, `pdf/LICENSE` ; décodeurs : `pdf/wasm/LICENSE_*`) ; en changer = renommer aussi `VP` dans `sw.js`.
 - Stockage : IndexedDB `alfred` ; cloud : ligne `ws_state` `__alf`, fichiers `photos/<uid>/alf/`.
 - `chess/` : Stockfish.js 10.0.2 (GPL v3, voir `chess/Copying.txt`) et problèmes Lichess (CC0).
 - Les tests de déménagement utilisent la dernière version d’OSS qui contenait la salle (v252, commit fixé dans le workflow). En local : `HSE_DIR` = une copie de ce commit.
