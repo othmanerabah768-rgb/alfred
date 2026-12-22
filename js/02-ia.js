@@ -9,10 +9,6 @@ async function iaUp(p,path,init,key){if(key!=='@srv')return iaFetch(IA_P[p].e+pa
 const r=await iaFetch(SB.url+'/functions/v1/ia',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+tk},body:JSON.stringify({p,path,body:init&&init.body?JSON.parse(init.body):null})});
 if(!r.ok){let j=null;try{j=await r.clone().json()}catch(_){}if(j&&j.oss)throw {status:'oss',oss:j.oss};if(r.status===401)throw {status:'oss',oss:'auth'};if(r.status===404&&!(j&&j.error))throw {status:'oss',oss:'nofn'}}return r}
 async function iaFetch(u,init){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),(typeof IA_TO!=='undefined'&&IA_TO)||45000);try{return await fetch(u,Object.assign({signal:ac.signal},init))}finally{clearTimeout(t)}}
-async function iaModels(p,key){const g=p==='groq',r=await iaUp(p,g?'/models':'/models?pageSize=200',{headers:g?{Authorization:'Bearer '+key}:{'x-goog-api-key':key}},key);if(!r.ok)throw {status:r.status};const j=await r.json();
-return g?(j.data||[]).map(x=>x.id):(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>x.name.replace(/^models\//,''))}
-function iaPick(p,ids){if(p==='groq'){for(const m of ['llama-3.3-70b-versatile','openai/gpt-oss-120b','openai/gpt-oss-20b','llama-3.1-8b-instant'])if(ids.includes(m))return m;return ids.find(i=>!/whisper|tts|guard|distil|playai|embed|orpheus/i.test(i))||ids[0]}
-if(ids.includes('gemini-flash-latest'))return 'gemini-flash-latest';const f=ids.filter(i=>/flash/.test(i)&&!/image|tts|audio|live|embed|lite|thinking|preview|exp/.test(i)).sort().reverse();return f[0]||ids.find(i=>/flash/.test(i))||ids[0]}
 async function iaCall(p,key,model,sys,user,img,json){
 if(p==='groq'){const b={model,temperature:.3,max_tokens:1800,messages:[{role:'system',content:sys},{role:'user',content:user}]};if(json)b.response_format={type:'json_object'};
 const r=await iaUp('groq','/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(b)},key);if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch(_){}throw {status:r.status,msg:m.slice(0,120)}}
@@ -24,7 +20,9 @@ const j=await r.json(),c=(j.candidates||[])[0];if(!c)throw {status:0,msg:'répon
 function iaProv(need){const c=iaCfg();if(need&&iaKey(c,need))return need;if(!need&&iaKey(c,c.p))return c.p;if(need)return null;const o=c.p==='groq'?'gem':'groq';return iaKey(c,o)?o:null}
 const iagClean=x=>String(x||'').replace(/^\s*\*\s+/gm,'- ').replace(/\*\*|__/g,'').replace(/^#+\s*/gm,'').replace(/\*/g,'').trim();
 /* secours : autre modèle si surcharge ou quota */
-const IA_BUSY=[500,502,503,504],IA_ALT={gem:['gemini-2.5-flash','gemini-2.0-flash','gemini-flash-lite-latest','gemini-2.5-flash-lite'],groq:['openai/gpt-oss-120b','llama-3.3-70b-versatile','openai/gpt-oss-20b','moonshotai/kimi-k2-instruct-0905','meta-llama/llama-4-scout-17b-16e-instruct']};
+const IA_BUSY=[500,502,503,504],IA_ALT={gem:['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'],groq:['openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3.8-27b']};
+/* modèles vérifiés le 22/12/2026 ; un ancien modèle enregistré par OSS (arrêté depuis) est remplacé */
+const iaLive=(p,m)=>IA_ALT[p].includes(m)?m:IA_ALT[p][0];
 function iaAlts(p,path,init){let b;try{b=JSON.parse(init.body)}catch(_){return []}
 if(p==='gem'){const m=(path.match(/^\/models\/([^:]+):generateContent$/)||[])[1];if(!m)return [];return IA_ALT.gem.filter(x=>x!==m).map(x=>['/models/'+x+':generateContent',init,x])}
 if(p==='groq'&&b&&b.model&&!/image_url/.test(init.body))return IA_ALT.groq.filter(x=>x!==b.model).map(x=>[path,Object.assign({},init,{body:JSON.stringify(Object.assign({},b,{model:x}))}),x]);return []}
