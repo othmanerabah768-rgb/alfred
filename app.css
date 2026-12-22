@@ -43,3 +43,5 @@ button{font-family:inherit;cursor:pointer}[hidden]{display:none!important}
 #pv .alst2 .pvp{font-size:15px;color:#d5dfd9;margin:12px 0 4px}.almood span{font-size:26px;width:40px;text-align:center}.almood span.no{opacity:.4}
 /* ouvertures : résultats */
 #pv .cxor{display:flex;align-items:baseline;gap:8px;padding:9px 2px;border-bottom:1px solid #ffffff14}#pv .cxor span{flex:1;min-width:0}#pv .cxor b.lo{color:#ff8a7a}#pv .cxor b.hi{color:#5fd9a8}#pv .cxor small{opacity:.7;min-width:58px;text-align:end}
+/* agent */
+#pv .agask{flex-wrap:wrap;border-color:#c9a24d}#pv .agask>div:first-child{flex:1 1 100%}.agask .pvmeta{line-height:1.6;margin-top:4px}
