@@ -5,7 +5,7 @@ const R=path.join(__dirname,'..'),rd=f=>JSON.parse(fs.readFileSync(R+'/coran/'+f
 /* empreintes fixées ici aussi : changer coran/ sans refaire les vérifications fait échouer le test */
 const js=fs.readFileSync(R+'/js/30-coran.js','utf8'),H=JSON.parse(js.match(/const QR_SHA=(\{[^}]*\})/)[1].replace(/'/g,'"'));
 (async()=>{
-assert(Object.keys(H).length===6&&Object.entries(H).every(([f,h])=>crypto.createHash('sha256').update(fs.readFileSync(R+'/coran/'+f)).digest('hex')===h),'fichiers conformes à leur empreinte');
+assert(Object.keys(H).length===9&&Object.entries(H).every(([f,h])=>crypto.createHash('sha256').update(fs.readFileSync(R+'/coran/'+f)).digest('hex')===h),'fichiers conformes à leur empreinte');
 assert(T.ayat.length===6236&&T.sourates.length===114&&T.sourates.reduce((a,s)=>a+s[2],0)===6236&&T.pages.length===604&&T.juz.length===30&&T.hizb.length===60,'114 sourates, 6236 versets, 604 pages, 30 juz');
 assert(F.t.length===6236&&F.t.every(t=>t.length>3)&&S.length===6236,'un tafsir pour chaque verset');
 const W=T.ayat.map(a=>a.split(' ').filter(x=>x!=='۞').length);assert(W.reduce((a,b)=>a+b)===77432&&S.every((L,i)=>!L||L.every(([g,P])=>g&&P.length&&P.every(([b,f])=>b>=0&&b<=f&&f<W[i]))),'77432 mots, chaque explication vise des mots qui existent');
