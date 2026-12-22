@@ -49,7 +49,7 @@ const du=(await pvSyGet()).du||[];if(du.includes(m.id)){const r=await pvStor('DE
 /* réception : avec le code (à l'ouverture) ou avec la clé en cours (même sel) */
 async function pvPull(code){
 if(!pvCanCloud())return;
-try{let sy=await pvSyGet();const D0=PV.d,c=await pvCloudRow(true);
+try{let sy=await pvSyGet();const D0=PV.d,j0=JSON.stringify(D0),c=await pvCloudRow(true);
 /* plus de copie dans le cloud : on la refait en entier, documents compris */
 if(!c){await pvSySet({up:'',du:[]});if(PV.d)pvPushSoon(0);return}
 if(c.updated_at===sy.up){if((sy.lv||0)>(sy.pv||0))pvPushSoon(0);else await pvSySet({at:Date.now(),err:''});return}
@@ -59,7 +59,7 @@ const rec=pvRecIn(c.data);let cd,k=null;
 try{if(code){k=await pvKeyOf(code,rec.salt);cd=await pvDec(k,rec)}else if(PV.key&&pvSame(rec.salt,PV.salt))cd=await pvDec(PV.key,rec);else throw 0}
 catch(_){await pvSySet({err:'code'});if(sy.err!=='code'&&PV.d&&PV.rr)PV.rr();return 'code'}
 if(PV.d!==D0)return;sy=await pvSyGet();
-const dirty=(sy.lv||0)>(sy.pv||0)||!sy.up;
+const dirty=(sy.lv||0)>(sy.pv||0)||!sy.up||JSON.stringify(PV.d)!==j0;/* ou modifié pendant le téléchargement */
 if(dirty){const vu=new Set((cd.docs||[]).map(m=>m.id));await pvReDk((PV.d.docs||[]).filter(m=>!vu.has(m.id)),PV.d.dk,cd.dk);if(PV.d!==D0)return;
 const R=[PV.d.rk,cd.rk].filter(Boolean).sort((a,b)=>b.at-a.at)[0],rk=R&&(k?await rkWrap(R.r,code,R.at):R);
 PV.d=pvMerge(PV.d,cd,sy.up?0:1);if(cd.dk)PV.d.dk=cd.dk;if(rk)PV.d.rk=rk}
