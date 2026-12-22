@@ -33,7 +33,7 @@ function hlSrc(){const D=PV.d,O=pvoOz(),S=[],P=(i,k,d,t,go)=>{if(t)S.push({i,k,d
 O.mem.forEach(x=>P('🧠','عليك',x.d,x.t));(O.res||[]).forEach(x=>P('📅','ملخص',x.d,x.t));O.h.forEach(x=>{if(x.r==='u'&&!x.hq)P('💬','قلتي ليا',x.d?alIso(new Date(x.d)):'',x.t)});
 (D.jr||[]).forEach(x=>P('📓','Journal',x.d,x.t,'jr'));(D.rem||[]).forEach(x=>P('🔔',x.done?'تذكير سالا':'تذكير',x.d,x.n+(x.h?' · '+x.h:'')+(x.no?' · '+x.no:''),'rem'));(D.cand||[]).forEach(x=>P('💼','طلب خدمة',x.d,cdNm(x)+(x.poste?' · '+x.poste:'')+' · '+(CD_S[x.st]||CD_S.att)[1],'cand'));
 (D.debts||[]).forEach(x=>P('🤝',x.dir==='io'?'خاصك ترد':'خاصو يرد ليك',x.due,x.who+' · '+pvMoney(x.a)+(x.n?' · '+x.n:'')));(D.goals||[]).forEach(x=>P('🎯','هدف',x.by,x.n));(D.wish||[]).forEach(x=>P('❤️','بغيتي تشري',x.d,x.n+' · '+pvMoney(x.p)));(D.tx||[]).forEach(x=>x.n&&P(x.t==='in'?'➕':'➖','عملية',x.d,x.n+' · '+pvMoney(x.a),'money'));
-((D.gm||{}).L||[]).forEach(x=>P('🎮','لعبة','',x.n,'games'));(D.bib||[]).forEach(x=>x.hid||P(x.k==='p'?'📖':'🎬','المكتبة',x.d,x.n+(x.c?' · '+x.c:'')));return S}
+((D.gm||{}).L||[]).forEach(x=>P('🎮','لعبة','',x.n,'games'));return S}
 const hlOut=L=>L.map(x=>x.i+' '+x.k+(x.d?' ('+alDm(x.d)+')':'')+': '+x.t.replace(/\s+/g,' ').slice(0,180)).join('\n');
 function hlFind(q){const n=hlN(q),D=today();
 if(/(?:شنو|اشنو|chno|achno).{0,8}(?:كتعرف|kat3ref|عاقل|كتعقل).{0,5}(?:عليا|3liya)/.test(n)){const M=pvoOz().mem;return M.length?{t:'هادشي اللي عاقل عليه:\n'+M.slice(0,12).map(x=>'🧠 '+x.t).join('\n'),pv:M.some(x=>x.pv)?1:0}:{t:'مازال ما عاقل على والو. تقدر تزيد شي حاجة من 🧠 الفوق.'}}
