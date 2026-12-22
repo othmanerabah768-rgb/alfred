@@ -46,10 +46,10 @@ async function cxOpScan(say,alive){const X=cxOp(),G=X.opg.filter(g=>!g.z).slice(
 for(const g of G){let s=cxNew();g.u.split(' ').forEach((u,i)=>{const m=cxParse(s,u);if(!m)return;if(i>1&&s.t===g.me){const f=cxToFen({...s,hm:0}),k=f+'|'+u,a=P.get(k)||{s,f,u,n:0,op:g.n};a.n++;P.set(k,a)}s=cxMake(s,m)})}
 const L=[...P.values()].sort((a,b)=>b.n-a.n),E=new Map(),bad=[];
 for(let i=0;i<L.length;i++){if(!alive())return null;const q=L[i];say(Math.round(i/L.length*100));if(i%25===0)pvIdleReset();let r=E.get(q.f);if(!r){r=await cxGo(q.f,{d:12,mt:300,mp:3});if(!r.length)continue;E.set(q.f,r)}
-/* même position et même profondeur pour les deux coups, sinon la note varie toute seule ; un doute est revérifié plus profond */
+/* même position et même profondeur pour les deux coups, sinon la note varie toute seule ; un doute est revérifié plus profond. Le temps est large exprès : sur un téléphone lent, c’est la profondeur qui doit décider, pas la montre */
 const loss=async(d,mt)=>{const a=(await cxGo(q.f,{d,mt}))[0],b=(await cxGo(q.f,{d,mt,sm:q.u}))[0];return a&&b?{w:cxWp(a.cp),dw:cxWp(a.cp)-cxWp(b.cp)}:null};
 if(cxBook(q.f).has(q.u)||r.some(x=>x.pv[0]===q.u&&cxWp(r[0].cp)-cxWp(x.cp)<7))continue;
-let v=await loss(12,300);if(!v||v.dw<7||v.w<25)continue;v=await loss(17,1500);if(!v||v.dw<9)continue;const w=cxWp(r[0].cp);
+let v=await loss(12,1500);if(!v||v.dw<5||v.w<25)continue;v=await loss(15,6000);if(!v||v.dw<7)continue;const w=cxWp(r[0].cp);
 bad.push({q,dw:v.dw,ok:r.filter(x=>x.pv[0]!==q.u&&w-cxWp(x.cp)<=3).map(x=>x.pv[0])})}
 if(!alive())return null;let n=0;bad.sort((a,b)=>b.dw*b.q.n-a.dw*a.q.n).slice(0,12).forEach(b=>{const o=X.my.find(m=>m.f.split(' ').slice(0,4).join()===b.q.f.split(' ').slice(0,4).join());if(o){o.op=o.op||b.q.op||'?';o.k=(o.k||0)+b.q.n;return}
 X.my.unshift({f:b.q.f,ok:b.ok,pm:b.q.u,due:cxDay(),iv:0,d:cxDay(),op:b.q.op||'?',k:b.q.n});n++});X.my=X.my.slice(0,90);G.forEach(g=>g.z=1);pvSv();return {n,g:G.length}}

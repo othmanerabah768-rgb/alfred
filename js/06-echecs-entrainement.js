@@ -47,7 +47,7 @@ ev=E.map((r,i)=>Math.round(cxWp(r[0].cp*h[i].t)));
 for(let i=0;i<n;i++){if(!mine(i))continue;const a=E[i],b=cxParse(h[i],a[0].pv[0]),rp=E[i+1][0].pv[0],rm=rp&&cxParse(h[i+1],rp);
 /* une note prise un coup plus tard varie toute seule de quelques points : un coup qui paraît mauvais est comparé au meilleur depuis la même position */
 const pu=cxU(g.mv[i]),tp=a.find(x=>x.pv[0]===pu);let bs=a[0].cp,ps=tp?tp.cp:-E[i+1][0].cp;
-if(!tp&&cxWp(bs)-cxWp(ps)>6){const f=cxToFen(h[i]),x=(await cxGo(f,{d:15,mt:600}))[0],y=(await cxGo(f,{d:15,mt:600,sm:pu}))[0];if(!alive())return null;if(x&&y){bs=x.cp;ps=Math.min(x.cp,y.cp)}}
+if(!tp&&cxWp(bs)-cxWp(ps)>6){const f=cxToFen(h[i]),x=(await cxGo(f,{d:15,mt:5000}))[0],y=(await cxGo(f,{d:15,mt:5000,sm:pu}))[0];if(!alive())return null;if(x&&y){bs=x.cp;ps=Math.min(x.cp,y.cp)}}
 rows[i]=cxRow(h[i],g.mv[i],{bm:{f:b.f,t:b.t,p:b.p||0},bs,ps,ok:a.filter(x=>cxWp(a[0].cp)-cxWp(x.cp)<=4).map(x=>x.pv[0]),rep:rm?cxSan(h[i+1],rm):''},i)}}
 catch(_){if(!alive())return null;ev=null;const idx=[];for(let i=0;i<n;i++)if(mine(i))idx.push(i);for(let k=0;k<idx.length;k++){if(!alive())return null;const i=idx[k];rows[i]=cxRow(h[i],g.mv[i],cxAnalyse(h[i],g.mv[i],900),i);pct(Math.round((k+1)/idx.length*100));await new Promise(r=>setTimeout(r,12))}}
 return {n,v:2,rows,ev,sf:ev?1:0}}
