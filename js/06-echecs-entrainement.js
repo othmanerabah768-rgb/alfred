@@ -25,7 +25,7 @@ if(/ (lower|upper)bound/.test(l))return;const m=/^info .*?\bdepth (\d+)\b.*?\bsc
 c.r[k-1]={d:+m[1],cp:m[2]==='cp'?n:n>0?100000-n*100:-100000-n*100,mate:m[2]==='mate'?n:null,pv:m[4].trim().split(' ')}}
 /* une seule recherche à la fois ; score du point de vue du camp au trait */
 function cxGo(fen,o){const run=async()=>{const w=await cxEngine();let t;try{return await new Promise((ok,ko)=>{CXE.cur={r:[],ok,ko};t=setTimeout(()=>{ko(new Error('moteur bloqué'));cxEngineStop()},15000);
-const mp=o.mp||1;if(CXE.mp!==mp){CXE.mp=mp;w.postMessage('setoption name MultiPV value '+mp)}w.postMessage('position fen '+fen);w.postMessage('go depth '+(o.d||12)+(o.mt?' movetime '+o.mt:''))})}finally{clearTimeout(t)}};
+const mp=o.mp||1;if(CXE.mp!==mp){CXE.mp=mp;w.postMessage('setoption name MultiPV value '+mp)}w.postMessage('position fen '+fen);w.postMessage('go depth '+(o.d||12)+(o.mt?' movetime '+o.mt:'')+(o.sm?' searchmoves '+o.sm:''))})}finally{clearTimeout(t)}};
 const p=CXE.q.then(run);CXE.q=p.catch(()=>{});return p}
 /* ---- outils ---- */
 function cxToFen(s){let f='';for(let r=0;r<8;r++){let e=0;for(let c=0;c<8;c++){const p=s.b[r*8+c];if(!p){e++;continue}if(e){f+=e;e=0}const k=' pnbrqk'[Math.abs(p)];f+=p>0?k.toUpperCase():k}if(e)f+=e;if(r<7)f+='/'}
@@ -45,7 +45,10 @@ async function cxAnaGame(g,mine,pct,alive){const h=[cxNew()];g.mv.forEach(m=>h.p
 try{const E=[];for(let i=0;i<=n;i++){if(!alive())return null;const lg=cxLegal(h[i]);if(!lg.length)E.push([{cp:cxIn(h[i])?-100000:0,pv:[]}]);else{const r=await cxGo(cxToFen(h[i]),{d:13,mt:450,mp:3});if(!r.length)throw new Error('vide');E.push(r)}pct(Math.round(i/n*100))}
 ev=E.map((r,i)=>Math.round(cxWp(r[0].cp*h[i].t)));
 for(let i=0;i<n;i++){if(!mine(i))continue;const a=E[i],b=cxParse(h[i],a[0].pv[0]),rp=E[i+1][0].pv[0],rm=rp&&cxParse(h[i+1],rp);
-rows[i]=cxRow(h[i],g.mv[i],{bm:{f:b.f,t:b.t,p:b.p||0},bs:a[0].cp,ps:-E[i+1][0].cp,ok:a.filter(x=>cxWp(a[0].cp)-cxWp(x.cp)<=4).map(x=>x.pv[0]),rep:rm?cxSan(h[i+1],rm):''},i)}}
+/* une note prise un coup plus tard varie toute seule de quelques points : un coup qui paraît mauvais est comparé au meilleur depuis la même position */
+const pu=cxU(g.mv[i]),tp=a.find(x=>x.pv[0]===pu);let bs=a[0].cp,ps=tp?tp.cp:-E[i+1][0].cp;
+if(!tp&&cxWp(bs)-cxWp(ps)>6){const f=cxToFen(h[i]),x=(await cxGo(f,{d:15,mt:600}))[0],y=(await cxGo(f,{d:15,mt:600,sm:pu}))[0];if(!alive())return null;if(x&&y){bs=x.cp;ps=Math.min(x.cp,y.cp)}}
+rows[i]=cxRow(h[i],g.mv[i],{bm:{f:b.f,t:b.t,p:b.p||0},bs,ps,ok:a.filter(x=>cxWp(a[0].cp)-cxWp(x.cp)<=4).map(x=>x.pv[0]),rep:rm?cxSan(h[i+1],rm):''},i)}}
 catch(_){if(!alive())return null;ev=null;const idx=[];for(let i=0;i<n;i++)if(mine(i))idx.push(i);for(let k=0;k<idx.length;k++){if(!alive())return null;const i=idx[k];rows[i]=cxRow(h[i],g.mv[i],cxAnalyse(h[i],g.mv[i],900),i);pct(Math.round((k+1)/idx.length*100));await new Promise(r=>setTimeout(r,12))}}
 return {n,v:2,rows,ev,sf:ev?1:0}}
 /* ---- adversaire : niveau Elo approximatif (Stockfish regarde moins loin et choisit parfois un coup moins bon) ---- */
@@ -64,10 +67,10 @@ function cxHist(X){const t=cxDay(),l=X.h[X.h.length-1];if(l&&l[0]===t){l[1]=X.pr
 function cxRateGame(elo,res){const X=cxTr(),o=X.gr;X.gr=cxElo(X.gr,elo,res==='win'?1:res==='draw'?.5:0,X.gn);X.gn++;cxHist(X);pvSv();return X.gr-o}
 /* erreurs d'une partie analysée -> exercices */
 function cxMine(g,hist){if(g.mode!=='ai'||!g.an)return 0;const X=cxTr();let n=0;Object.keys(g.an.rows).forEach(i=>{const r=g.an.rows[i];if(!['err','blu'].includes(r.cls)||r.lost)return;const f=cxToFen(hist[i]);if(X.my.some(m=>m.f===f))return;X.my.unshift({f,ok:r.ok,pm:cxU(g.mv[i]),due:cxDay(),iv:0,d:cxDay()});n++});
-if(X.my.length>60)X.my=X.my.filter(m=>m.iv<4).concat(X.my.filter(m=>m.iv>=4)).slice(0,60);return n}
+if(X.my.length>90)X.my=X.my.filter(m=>m.iv<4).concat(X.my.filter(m=>m.iv>=4)).slice(0,90);return n}
 const CXIV=[1,3,7,21];
 function cxMyDone(m,ok){if(ok){m.iv=Math.min(4,m.iv+1);m.due=m.iv>=4?'9999':cxDay(CXIV[m.iv])}else{m.iv=0;m.due=cxDay(1)}pvSv()}
-const cxDue=()=>cxTr().my.filter(m=>m.due<=cxDay());
+const cxDue=op=>cxTr().my.filter(m=>m.due<=cxDay()&&(!op||m.op));
 /* thèmes : lettre -> [nom, conseil, leçon] */
 const CXTH={a:['مات فحركة','قبل كل حركة شوف كاع الشاهات الممكنة: وحدة منهم تقدر تكون مات.','attack'],b:['مات فجوج','ابدا بالشاهات، وشوف فين يقدر الملك يهرب من بعد كل وحدة.','attack'],c:['مات فـ 3 ولا كثر','احسب غير الحركات الإجبارية: شاه، أخذ، تهديد بالمات.','calc'],
 f:['الفورشيت','قلب على مربع كتهاجم منو جوج قطع فدقة، خصوصا بالحصان.','fork'],p:['الكلوباج','قطعة ما تقدرش تتحرك هي قطعة ضعيفة: زيد هاجمها.','pin'],s:['الأنفلاد','هاجم القطعة الغالية، وملي تهرب خود لي وراها.','pin'],d:['الهجوم المكشوف','شوف واش عندك قطعة ملي تتحرك كتفتح الطريق لقطعة أخرى.','disc'],
@@ -94,7 +97,7 @@ const good=(m,u)=>{if(u===z.sol[i])return 1;if(z.ok&&i===0&&z.ok.includes(u))ret
 const mv=async m=>{const u=cxU(m),g=good(m,u);sel=-1;hint=-1;promo=null;
 if(g){push(u);sub.textContent='';if(i===0||told0)turn();if(g===2)i=z.sol.length;else i++;if(i>=z.sol.length)tell(told0);step();return}
 told0=false;tell(false);const s=top(),n=cxMake(s,m),sn=cxSan(s,m);wait=true;H.push(n);L.push(m);k=H.length-1;say('❌ '+cxI(sn)+' ماشي هي','al');draw();
-let why='';try{const r=await Promise.race([cxGo(cxToFen(n),{d:11,mt:400}),new Promise(o=>setTimeout(()=>o(null),2500))]);const b=r&&r[0]&&r[0].pv[0]&&cxParse(n,r[0].pv[0]);if(b)why='الخصم كيرد بـ '+cxI(cxSan(n,b))+(r[0].mate>0?' وغادي يدير ليك مات.':r[0].cp>150?' وكيولي هو لي رابح.':r[0].cp>-80?' والتفوق مشى.':'. كاينة حركة أحسن.')}catch(_){}
+let why='';if(z.book)why='هاد الحركة ماشي ديال هاد الخط.';else try{const r=await Promise.race([cxGo(cxToFen(n),{d:11,mt:400}),new Promise(o=>setTimeout(()=>o(null),2500))]);const b=r&&r[0]&&r[0].pv[0]&&cxParse(n,r[0].pv[0]);if(b)why='الخصم كيرد بـ '+cxI(cxSan(n,b))+(r[0].mate>0?' وغادي يدير ليك مات.':r[0].cp>150?' وكيولي هو لي رابح.':r[0].cp>-80?' والتفوق مشى.':'. كاينة حركة أحسن.')}catch(_){}
 setTimeout(()=>{if(!host.isConnected||over)return;H.pop();L.pop();k=H.length-1;wait=false;sub.textContent=why?why+' عاود جرب.':'عاود جرب.';draw()},900)};
 const tap=q=>{if(over||wait||k!==H.length-1||promo)return;const s=top(),lg=cxLegal(s);if(sel>=0){const c=lg.filter(m=>m.f===sel&&m.t===q);if(c.length>1){promo=c;draw();return}if(c.length){mv(c[0]);return}}sel=s.b[q]*s.t>0&&q!==sel?q:-1;draw()};
 function draw(){const s=H[k],tg={};if(sel>=0)cxLegal(s).forEach(m=>{if(m.f===sel)tg[m.t]=1});bh.innerHTML='';bh.appendChild(cxBoard(s,{flip,sel:sel>=0?sel:hint,tg,lm:L[k],ck:cxIn(s)?s.b.indexOf(6*s.t):-1,onTap:tap}));ctl.innerHTML='';
@@ -103,18 +106,18 @@ if(promo){[5,4,3,2].forEach(x=>B(CXG[x]+'︎',()=>mv(promo.find(m=>m.p===x)),'ch
 if(over){B('◀',()=>{k=Math.max(0,k-1);draw()},'chc big');B('▶',()=>{k=Math.min(H.length-1,k+1);draw()},'chc big');return}
 B('💡 تلميح',()=>{if(wait||over)return;told0=false;tell(false);const m=cxParse(top(),z.sol[i]);hint=m?m.f:-1;sel=-1;sub.textContent='حرك القطعة لي مضوية.';draw()});
 B('👁 الحل',()=>{if(wait||over)return;told0=false;tell(false);sel=-1;const go=()=>{if(!host.isConnected)return;if(i<z.sol.length&&push(z.sol[i++])){wait=true;draw();setTimeout(go,800)}else fin('هادي هي الحركة: '+cxI(cxSan(H[z.pre?1:0],L[z.pre?2:1])))};go()})}
-if(z.pre){say('الخصم كيلعب…');draw();setTimeout(()=>{if(!host.isConnected)return;push(z.pre);wait=false;turn();draw()},600)}else{wait=false;turn();if(z.pm){const m=cxParse(z.s,z.pm);sub.textContent='من اللعبة ديالك: هنا لعبتي '+(m?cxI(cxSan(z.s,m)):z.pm)+' وكانت غلطة.'}draw()}}
+if(z.pre){say('الخصم كيلعب…');draw();setTimeout(()=>{if(!host.isConnected)return;push(z.pre);wait=false;turn();draw()},600)}else{wait=false;turn();if(z.pm){const m=cxParse(z.s,z.pm);sub.textContent='من اللعبة ديالك: هنا لعبتي '+(m?cxI(cxSan(z.s,m)):z.pm)+' وكانت غلطة'+(z.k>1?' (درتيها '+z.k+' مرات)':'')+'.'}draw()}}
 /* ---- séance : exercices l'un après l'autre ---- */
-function cxRun(box,re,o){const X=cxTr(),w=el('div','pvch cxt th-'+((PV.d.chess||{}).th||'vert')),hd=el('div','cxhd'),bk=el('button','pvb g','→ الرجوع'),inf=el('b'),host=el('div'),ft=el('div');w.dir='rtl';bk.onclick=()=>{PV.cxm=null;re()};hd.append(bk,inf);w.append(hd,host,ft);box.appendChild(w);const got=[];
+function cxRun(box,re,o){const X=cxTr(),w=el('div','pvch cxt th-'+((PV.d.chess||{}).th||'vert')),hd=el('div','cxhd'),bk=el('button','pvb g','→ الرجوع'),inf=el('b'),host=el('div'),ft=el('div');w.dir='rtl';bk.onclick=()=>{PV.cxm=o.op?{m:'op'}:null;re()};hd.append(bk,inf);w.append(hd,host,ft);box.appendChild(w);const got=[];
 const day=o.m==='day'?X.day:null;
-const head=()=>{inf.textContent=day?'تدريب اليوم '+Math.min(day.i+1,day.q.length)+'/'+day.q.length:o.m==='my'?'أغلاطي: '+cxDue().length:(o.th?CXTH[o.th][0]+' · ':'')+'Elo '+X.pr};
+const head=()=>{inf.textContent=day?'تدريب اليوم '+Math.min(day.i+1,day.q.length)+'/'+day.q.length:o.m==='my'?(o.op?'أغلاط الافتتاح: ':'أغلاطي: ')+cxDue(o.op).length:(o.th?CXTH[o.th][0]+' · ':'')+'Elo '+X.pr};
 const next=async()=>{if(!w.isConnected)return;ft.innerHTML='';head();let p=null,m=null;
 if(day){if(day.i>=day.q.length){cxDayEnd(w,re);return}const id=day.q[day.i];if(id.startsWith('m:'))m=X.my.find(x=>x.f===id.slice(2));}
-else if(o.m==='my'){m=cxDue()[0];if(!m){PV.cxm=null;re();return}}
+else if(o.m==='my'){m=cxDue(o.op)[0];if(!m){PV.cxm=o.op?{m:'op'}:null;re();return}}
 if(!m){let B;try{B=await cxBank()}catch(_){host.innerHTML='';host.appendChild(el('div','chp','خاصك الإنترنت أول مرة باش يتحملو التمارين. من بعد كيخدمو بلا إنترنت.'));return}
 if(!w.isConnected)return;const id=day?day.q[day.i].slice(2):null;p=(id&&B.find(x=>x.id===id))||cxPick(B,X,o.th||(day&&day.i%2?cxWeak(X):null),got);if(day){day.q[day.i]='p:'+p.id;pvSv()}got.push(p.id)}
 let res=null;const note=el('div');ft.appendChild(note);
-cxSolve(host,m?{s:cxFen(m.f),sol:[m.ok[0]],ok:m.ok,pm:m.pm}:{s:cxFen(p.f),pre:p.m[0],sol:p.m.slice(1)},ok=>{if(m){cxMyDone(m,ok);res=ok?(m.iv>=4?'🎉 هاد الغلطة صافي حفظتيها.':'📅 مزيان. غادي ترجع ليك من بعد '+CXIV[m.iv]+' أيام باش ما تنساهاش.'):'📅 غادي ترجع ليك غدا.'}else{const d=cxPzDone(p,ok);res='Elo '+cxI(X.pr+' ('+(d>=0?'+':'')+d+')')}
+cxSolve(host,m?{s:cxFen(m.f),sol:[m.ok[0]],ok:m.ok,pm:m.pm,k:m.k}:{s:cxFen(p.f),pre:p.m[0],sol:p.m.slice(1)},ok=>{if(m){cxMyDone(m,ok);res=ok?(m.iv>=4?'🎉 هاد الغلطة صافي حفظتيها.':'📅 مزيان. غادي ترجع ليك من بعد '+CXIV[m.iv]+' أيام باش ما تنساهاش.'):'📅 غادي ترجع ليك غدا.'}else{const d=cxPzDone(p,ok);res='Elo '+cxI(X.pr+' ('+(d>=0?'+':'')+d+')')}
 if(day){day.i++;if(ok)day.ok++;pvSv()}},
 ()=>{const c=el('div','pvcard');c.appendChild(el('div','chp',res||''));if(p){const t=[...p.th].filter(x=>CXTH[x]);c.appendChild(el('div','chp','🏷 '+t.map(x=>CXTH[x][0]).join(' · ')));c.appendChild(el('div','chp','💡 '+CXTH[t[0]||'m'][1]))}
 const nx=el('button','pvb cxgo',day&&day.i>=day.q.length?'🏁 النتيجة':'الموالي ◀');nx.onclick=next;ft.innerHTML='';ft.append(nx,c)})};next()}
@@ -161,7 +164,7 @@ const b=el('button','pvb cxgo',fin?'✅ كملتي تدريب اليوم · زي
 if(!on)w.appendChild(el('div','chml','8 تمارين: الأغلاط ديالك الأولى، ومن بعد تمارين على قد مستواك.'));
 const k=cxWeak(X);if(k){const p=el('div','pvcard');p.append(el('div','chp','🎯 نقطة الضعف: '+CXTH[k][0]),el('div','chml','كتنجح تقريبا فـ '+Math.round(X.th[k][0]*100)+'% من هاد النوع. '+CXTH[k][1]));const q=el('div','chr'),a=el('button','pvb','تمرن عليها'),l=el('button','pvb g','📖 الدرس');a.onclick=go({m:'free',th:k});l.onclick=()=>{PV.cxs='learn';PV.cxl=CXTH[k][2];re()};q.append(a,l);p.appendChild(q);w.appendChild(p)}
 const due=cxDue().length,act=X.my.filter(m=>m.iv<4).length,nf=Object.keys(X.fin).length;
-[['🔁 الأغلاط ديالي',due?due+' دابا':act?'رجع غدا':'0',due?go({m:'my'}):()=>info(act?'ما كاين والو اليوم. الأغلاط كيرجعو فالوقت ديالهم.':'لعب لعبة وحللها: الأغلاط ديالك كيوليو تمارين هنا.')],['🧩 تمارين بلا حدود','',go({m:'free'})],['🏁 فينالات ضد Stockfish',nf+'/'+CXFI.length,go({m:'fin'})]].forEach(([l,v,f])=>{const a=el('button','pvcard chlr');a.type='button';a.append(el('span',null,l),el('em',null,v+' ‹'));a.onclick=f;w.appendChild(a)})}
+[['🔁 الأغلاط ديالي',due?due+' دابا':act?'رجع غدا':'0',due?go({m:'my'}):()=>info(act?'ما كاين والو اليوم. الأغلاط كيرجعو فالوقت ديالهم.':'لعب لعبة وحللها: الأغلاط ديالك كيوليو تمارين هنا.')],['🧩 تمارين بلا حدود','',go({m:'free'})],['📖 مدرب الافتتاحات',(n=>n?n+' دابا':'')(cxLnDue(cxOp()).length+cxDue(1).length),go({m:'op'})],['🏁 فينالات ضد Stockfish',nf+'/'+CXFI.length,go({m:'fin'})]].forEach(([l,v,f])=>{const a=el('button','pvcard chlr');a.type='button';a.append(el('span',null,l),el('em',null,v+' ‹'));a.onclick=f;w.appendChild(a)})}
 /* ---- analyse d'une partie ---- */
 function cxReview(box,g,back){box.innerHTML='';const th=(PV.d.chess||{}).th||'vert',w=el('div','pvch th-'+th);box.appendChild(w);
 const hist=[cxNew()];g.mv.forEach(m=>hist.push(cxMake(hist[hist.length-1],m)));const mine=i=>g.mode==='ai'?((i%2===0?1:-1)===g.me):true;
@@ -199,7 +202,7 @@ const CXCR={win:'win',agreed:'draw',repetition:'draw',stalemate:'draw',insuffici
 async function cxCcSync(u){const D=PV.d,lo=u.trim().toLowerCase(),A=(await cxCcGet('https://api.chess.com/pub/player/'+encodeURIComponent(lo)+'/games/archives')).archives||[];let L=[];
 for(const a of A.slice(-2).reverse()){L=L.concat((await cxCcGet(a)).games||[]);if(L.length>=10||(D.cxc&&D.cxc.at&&D.cxc.u.toLowerCase()===lo))break}if(PV.d!==D)return 0;
 const C=D.cxc&&D.cxc.u.toLowerCase()===lo?D.cxc:(D.cxc={u:u.trim(),g:[]}),have=new Set(C.g.map(g=>g.id));let n=0;
-L=L.filter(g=>g.rules==='chess'&&g.pgn&&!/\[SetUp "1"\]/.test(g.pgn)).sort((a,b)=>a.end_time-b.end_time);
+L=L.filter(g=>g.rules==='chess'&&g.pgn&&!/\[SetUp "1"\]/.test(g.pgn)).sort((a,b)=>a.end_time-b.end_time);cxOpKeep(L,lo);
 for(const g of L.slice(-20)){const id=g.uuid||g.url;if(have.has(id))continue;const w=g.white.username.toLowerCase()===lo,me=w?g.white:g.black,op=w?g.black:g.white,mv=cxPgn(g.pgn);if(!mv||mv.length<8)continue;const d=new Date(g.end_time*1000);
 C.g.unshift({id,e:g.end_time,d:d.getFullYear()+'-'+pvPad(d.getMonth()+1)+'-'+pvPad(d.getDate()),mode:'ai',src:'cc',me:w?1:-1,mv,res:CXCR[me.result]||'loss',op:op.username,or:op.rating,tc:g.time_class});n++}
 C.g=C.g.sort((a,b)=>b.e-a.e).slice(0,20);
