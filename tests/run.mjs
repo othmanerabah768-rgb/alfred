@@ -1,0 +1,9 @@
+// node tests/run.mjs [nom]   (Playwright + Chromium). Sert Alfred sous /alfred/ et, s’il est à côté (../hse ou HSE_DIR), le vrai OSS sous /hse/ : même origine, comme sur GitHub Pages.
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {spawn,spawnSync} from 'node:child_process';
+const A=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),H=process.env.HSE_DIR||path.resolve(A,'../hse');
+const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.wasm':'application/wasm','.txt':'text/plain; charset=utf-8'};
+if(spawnSync(process.execPath,[A+'/tools/version.mjs','--check'],{stdio:'inherit'}).status)process.exit(1);
+http.createServer((q,r)=>{let u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(u.endsWith('/'))u+='index.html';const [,k]=u.split('/'),root=k==='alfred'?A:k==='hse'?H:null,f=root&&path.join(root,u.slice(k.length+2));
+if(!f||!f.startsWith(root)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(8766,async()=>{
+let bad=[];for(const f of fs.readdirSync(A+'/tests').filter(f=>f.endsWith('.test.cjs')&&(!process.argv[2]||f.includes(process.argv[2]))).sort()){console.log('\n## '+f);const o=await new Promise(ok=>{const c=spawn(process.execPath,[A+'/tests/'+f],{env:{...process.env,HAS_HSE:fs.existsSync(H+'/index.html')?'1':''},stdio:['ignore','pipe','inherit']});let s='';c.stdout.on('data',d=>{s+=d;process.stdout.write(d)});const t=setTimeout(()=>{s+='\nERR délai';c.kill()},180000);c.on('close',x=>{clearTimeout(t);ok(x||/^(FAIL|ERR)/m.test(s))})});if(o)bad.push(f)}
+console.log(bad.length?'\nÉCHEC : '+bad.join(', '):'\nTous les tests passent');process.exit(bad.length?1:0)});

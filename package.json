@@ -1,0 +1,7 @@
+{
+  "name": "alfred",
+  "private": true,
+  "description": "Alfred : assistant personnel (PWA)",
+  "scripts": {"version-sw": "node tools/version.mjs", "test": "node tests/run.mjs"},
+  "devDependencies": {"playwright": "1.63.0"}
+}

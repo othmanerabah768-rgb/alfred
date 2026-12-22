@@ -1,0 +1,15 @@
+/* Hors ligne + notification du matin. V est calculé par « node tools/version.mjs » : ne pas le changer à la main. */
+const V='alfred-93e09505ea';
+const F=['./','index.html','app.css','base.css','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','js/01-base.js','js/02-ia.js','js/03-coffre-argent-journal.js','js/04-synchro.js','js/05-echecs.js','js/06-echecs-entrainement.js','js/07-discussion.js','js/08-jeux.js','js/09-visage.js','js/10-alfred.js','js/11-accueil.js','js/12-demenagement.js','js/13-demarrage.js'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+/* OSS partage le même stockage : on n’efface que les anciennes versions d’Alfred */
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^alfred-/.test(x)&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+/* fichiers de l’application : la copie complète d’une même version ; le reste passe normalement */
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.search)return;
+e.respondWith(caches.open(V).then(c=>c.match(e.request.mode==='navigate'?'index.html':e.request)).then(h=>h||fetch(e.request)))});
+const db=()=>new Promise((ok,ko)=>{const q=indexedDB.open('alfred',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
+const op=(d,m,f)=>new Promise((ok,ko)=>{const t=d.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>ok(q.result);t.onerror=()=>ko(t.error)});
+async function jour(){const d=await db();try{const p=await op(d,'readonly',s=>s.get('plan')),n=new Date(),z=v=>String(v).padStart(2,'0'),t=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate());if(!p||!p.on||n.getHours()<9||!p.days[t]||await op(d,'readonly',s=>s.get('vu'))===t)return;
+await op(d,'readwrite',s=>s.put(t,'vu'));await self.registration.showNotification('Alfred',{body:p.days[t]===1?'عندك تذكير واحد كيتسناك اليوم.':'عندك '+p.days[t]+' تذكيرات كيتسناوك اليوم.',tag:'alfred-jour',icon:'icon-192.png',lang:'ar',dir:'rtl'})}finally{d.close()}}
+self.addEventListener('periodicsync',e=>{if(e.tag==='alfred-jour')e.waitUntil(jour().catch(()=>{}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window'}).then(L=>L.length?L[0].focus():self.clients.openWindow('./')))});

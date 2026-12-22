@@ -1,0 +1,34 @@
+/* Déménagement depuis la salle privée d’OSS. La base d’OSS (« hse-priv ») est seulement LUE : rien n’y est écrit ni effacé.
+   1) on déchiffre avec le même code ; 2) on enregistre chez Alfred ; 3) on relit et on compare octet par octet ; 4) on montre le compte. */
+function oldDb(){return new Promise(ok=>{let q;try{q=indexedDB.open('hse-priv',1)}catch(_){ok(null);return}q.onupgradeneeded=()=>{try{q.transaction.abort()}catch(_){}};q.onsuccess=()=>{const d=q.result;d.onversionchange=()=>d.close();if(!d.objectStoreNames.contains('k')){d.close();ok(null);return}ok(d)};q.onerror=e=>{e.preventDefault();ok(null)}})}
+async function oldGet(k){const d=await oldDb();if(!d)return null;return new Promise(ok=>{const q=d.transaction('k','readonly').objectStore('k').get(k);q.onsuccess=()=>{ok(q.result||null);d.close()};q.onerror=()=>{ok(null);d.close()}})}
+async function oldOpen(code,rec){try{if(rec.enc)return await pvDec(await pvKeyOf(code,rec.salt),rec);const h=await pvHashOf(code,rec.salt);if(h.length!==rec.hash.length||h.some((v,i)=>v!==rec.hash[i]))return null;return JSON.parse(rec.js)}catch(_){return null}}
+const oldRow=async full=>{const r=await sbFetch('ws_state?ws=eq.__pv&select='+(full?'data,updated_at':'updated_at'));return r[0]||null};
+async function oldDoc(m){const x=await oldGet('doc:'+m.id);if(x)return x;if(!pvCanCloud())return null;try{const r=await pvStor('GET','authenticated/photos/'+(await sbUid())+'/pv/'+encodeURIComponent(m.id));if(!r.ok)return null;const u=new Uint8Array(await r.arrayBuffer());return u.length<13?null:{iv:u.slice(0,12),ct:u.slice(12),type:m.type}}catch(_){return null}}
+const oldKeyOf=(k,v)=>k==='jr'?v.d:v.id;
+const alHash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+const oldIds=D=>{const o={};Object.keys(D).forEach(k=>{if(Array.isArray(D[k])&&D[k].every(v=>v&&typeof v==='object'&&oldKeyOf(k,v)!=null))o[k]=D[k].map(v=>k==='jr'?v.d+'|'+alHash(v.t||''):String(v.id))});return o};
+const alCount=D=>[['💰 Opérations',(D.tx||[]).length],['🔁 Charges fixes',(D.fx||[]).length],['🤝 Dettes',(D.debts||[]).length],['🎯 Objectifs',(D.goals||[]).length],['❤️ Envies',(D.wish||[]).length],['📓 Pages du journal',(D.jr||[]).length],['🗄 Documents',(D.docs||[]).length],['🔔 Rappels',(D.rem||[]).length],['♟ Parties d’échecs',(D.cxg||[]).length+(((D.cxc||{}).g)||[]).length],['🎮 Jeux',(((D.gm||{}).L)||[]).length],['💬 Messages',(((D.oz||{}).h)||[]).length],['🧠 Souvenirs',(((D.oz||{}).mem)||[]).length]];
+async function alMove(code){const rec=await oldGet('r');let D=rec?await oldOpen(code,rec):null;
+/* l’ancienne salle du cloud, si elle est plus récente (autre téléphone) ou s’il n’y a rien ici */
+if(pvCanCloud())try{const s=(await oldGet('sync'))||{},c=await oldRow(!D);if(c&&(!D||c.updated_at!==s.up)){const f=c.data?c:await oldRow(true),cd=await oldOpen(code,pvRecIn(f.data));if(cd)D=D?pvMerge(D,cd):cd}}catch(e){if(!D)throw e}
+if(!D)return null;const snap=JSON.stringify(D),salt=crypto.getRandomValues(new Uint8Array(16)),key=await pvKeyOf(code,salt),miss=[];let dk=null;if(D.dk)dk=await crypto.subtle.importKey('raw',pvUnB(D.dk),'AES-GCM',false,['decrypt']);
+for(const m of (D.docs||[])){let ok=false;const x=await oldDoc(m);if(x&&dk)try{await crypto.subtle.decrypt({name:'AES-GCM',iv:x.iv},dk,x.ct);await pvPut({iv:x.iv,ct:x.ct,type:x.type||m.type},'doc:'+m.id);ok=true}catch(_){}if(!ok)miss.push(m.n)}
+const N=Object.assign(pvEmpty(),JSON.parse(snap));N.alf={from:{at:Date.now(),iv:rec&&rec.iv?pvB64(rec.iv):'',ids:oldIds(D),n:alCount(D),miss}};if(N.oz&&(N.oz.h||[]).length)N.oz.h.push({r:'s',t:'من هنا Alfred هو اللي معاك',d:Date.now()});
+PV.enc=1;PV.hash=null;PV.salt=salt;PV.key=key;PV.d=N;clearTimeout(PV.t);
+try{await pvSave();const back=await pvDec(key,await pvGet());delete back.alf;if(back.oz&&back.oz.h&&back.oz.h.length&&back.oz.h[back.oz.h.length-1].r==='s')back.oz.h.pop();
+const sort=v=>Array.isArray(v)?v.map(sort):v&&typeof v==='object'?Object.keys(v).sort().reduce((o,k)=>(o[k]=sort(v[k]),o),{}):v;if(JSON.stringify(sort(back))!==JSON.stringify(sort(Object.assign(pvEmpty(),D))))throw new Error('vérification')}
+catch(e){PV.d=null;PV.key=null;await alClear();throw new Error('La copie n’est pas complète, elle a été annulée. L’ancienne salle est intacte. ('+(e&&e.message||e)+')')}
+return N.alf.from}
+/* si Othman ajoute encore quelque chose dans l’ancienne salle après le déménagement, Alfred va le chercher (ajouts seulement) */
+async function alOldNews(code){const D=PV.d,F=D&&D.alf&&D.alf.from;if(!F)return 0;const rec=await oldGet('r');if(!rec||!rec.enc||pvB64(rec.iv)===F.iv)return 0;const O=await oldOpen(code,rec);if(!O||PV.d!==D)return 0;let n=0;const now=oldIds(O);
+for(const k in now){const seen=new Set(F.ids[k]||[]);if(!Array.isArray(D[k]))D[k]=[];for(let i=0;i<O[k].length;i++){const v=O[k][i];if(seen.has(now[k][i]))continue;
+if(k==='jr'){const e=D.jr.find(x=>x.d===v.d);if(!e){D.jr.push(v);n++}else if(v.t&&!e.t.includes(v.t)){e.t=(e.t?e.t+'\n':'')+v.t;n++}continue}
+if(D[k].some(x=>String(x.id)===String(v.id)))continue;
+if(k==='tx'&&v.fx&&D.tx.some(x=>x.fx===v.fx&&x.d.slice(0,7)===v.d.slice(0,7)))continue;/* charge fixe déjà ajoutée ici */
+if(k==='docs'){const x=await oldDoc(v);if(!x||!O.dk)continue;let y=x;if(!D.dk)D.dk=O.dk;else if(D.dk!==O.dk){const ko=await crypto.subtle.importKey('raw',pvUnB(O.dk),'AES-GCM',false,['decrypt']),iv=crypto.getRandomValues(new Uint8Array(12));y={iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},await pvDocKey(),await crypto.subtle.decrypt({name:'AES-GCM',iv:x.iv},ko,x.ct)),type:x.type}}await pvPut({iv:y.iv,ct:y.ct,type:y.type||v.type},'doc:'+v.id)}
+if(PV.d!==D)return 0;D[k].push(v);n++}}
+F.iv=pvB64(rec.iv);Object.keys(now).forEach(k=>F.ids[k]=[...new Set((F.ids[k]||[]).concat(now[k]))]);await pvSave();return n}
+function alMovedList(re){const F=PV.d.alf.from;pvPanel('📦 اللي جا من الغرفة القديمة',p=>{const c=el('div','pvcard');F.n.filter(x=>x[1]).forEach(([l,n])=>{const r=el('div','pvrow');r.append(el('span',null,l),el('b',null,n+' ✅'));c.appendChild(r)});p.appendChild(c);if(F.miss.length){const w=el('div','pvgbad','⚠️ هاد الوثائق ماقدرتش نجيبهم، ومازالين فالغرفة القديمة: '+F.miss.join('، '));w.dir='rtl';p.appendChild(w)}
+const t=el('p','pvp','الغرفة القديمة مازالة فبلاصتها فـ OSS وما تمسح منها والو.');t.dir='rtl';p.appendChild(t)})}
+function alMovedCard(re){const F=PV.d.alf.from,c=el('div','pvcard almv');c.dir='rtl';c.append(el('b',null,F.miss.length?'📦 جبت حوايجك، ناقصين '+F.miss.length+' ديال الوثائق':'📦 جبت حوايجك كاملين من الغرفة القديمة'),el('p','pvp','دور شوية فالتطبيق وتأكد. الغرفة القديمة باقية فبلاصتها.'));const f=el('div','pvf'),a=el('button','pvb','✅ كلشي كاين'),b=el('button','pvb g','شوف اللائحة');a.onclick=()=>{PV.d.alf.ok=Date.now();pvSv();toast('على راسي 🫡');re()};b.onclick=()=>alMovedList(re);f.append(a,b);c.appendChild(f);return c}

@@ -1,0 +1,10 @@
+// Calcule la version du cache (sw.js) à partir du contenu des fichiers. --check : vérifie seulement.
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
+const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),sw=path.join(R,'sw.js'),s=fs.readFileSync(sw,'utf8');
+const F=JSON.parse(s.match(/const F=(\[[^\]]*\])/)[1].replace(/'/g,'"')).filter(f=>f!=='./');
+const page=fs.readFileSync(path.join(R,'index.html'),'utf8');
+for(const m of page.matchAll(/(?:src|href)="([^"]+)"/g))if(!F.includes(m[1])){console.error('absent de sw.js : '+m[1]);process.exit(1)}
+const h=crypto.createHash('sha256');h.update(s.replace(/const V='[^']*'/,''));for(const f of F)h.update(f).update(fs.readFileSync(path.join(R,f)));
+const v="const V='alfred-"+h.digest('hex').slice(0,10)+"'",t=s.replace(/const V='[^']*'/,()=>v);
+if(process.argv[2]==='--check'){if(t!==s){console.error('sw.js pas à jour : lancer « node tools/version.mjs »');process.exit(1)}console.log('version OK')}
+else{fs.writeFileSync(sw,t);console.log(v)}
