@@ -1,6 +1,6 @@
 /* Hors ligne + notification du matin. V est calculé par « node tools/version.mjs » : ne pas le changer à la main. */
-const V='alfred-7d83534460';
-const F=['./','index.html','app.css','base.css','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','js/01-base.js','js/02-ia.js','js/03-coffre-argent-journal.js','js/04-synchro.js','js/05-echecs.js','js/06-echecs-entrainement.js','js/07-discussion.js','js/08-jeux.js','js/09-visage.js','js/10-alfred.js','js/11-accueil.js','js/12-demenagement.js','js/14-soir-semaine.js','js/15-empreinte.js','js/16-agent.js','js/17-echecs-ouvertures.js','js/13-demarrage.js'];
+const V='alfred-506e3c0100';
+const F=['./','index.html','app.css','base.css','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','js/01-base.js','js/02-ia.js','js/03-coffre-argent-journal.js','js/04-synchro.js','js/05-echecs.js','js/06-echecs-entrainement.js','js/07-discussion.js','js/08-jeux.js','js/09-visage.js','js/10-alfred.js','js/11-accueil.js','js/12-demenagement.js','js/14-soir-semaine.js','js/17-jeux-plus.js','js/15-empreinte.js','js/16-agent.js','js/18-echecs-ouvertures.js','js/13-demarrage.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 /* OSS partage le même stockage : on n’efface que les anciennes versions d’Alfred */
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^alfred-/.test(x)&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

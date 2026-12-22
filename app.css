@@ -45,3 +45,9 @@ button{font-family:inherit;cursor:pointer}[hidden]{display:none!important}
 #pv .cxor{display:flex;align-items:baseline;gap:8px;padding:9px 2px;border-bottom:1px solid #ffffff14}#pv .cxor span{flex:1;min-width:0}#pv .cxor b.lo{color:#ff8a7a}#pv .cxor b.hi{color:#5fd9a8}#pv .cxor small{opacity:.7;min-width:58px;text-align:end}
 /* agent */
 #pv .agask{flex-wrap:wrap;border-color:#c9a24d}#pv .agask>div:first-child{flex:1 1 100%}.agask .pvmeta{line-height:1.6;margin-top:4px}
+/* jeux : counters, patch, progression, à venir */
+#pv .pvgcnt .pvch,#pv .pvgpr .pvch{margin-top:8px}#pv .pvgx{margin-top:6px;font-size:12px}
+#pv .pvgcc{margin:10px 0 2px}#pv .pvgcc button{display:inline-flex;align-items:center;gap:6px}#pv .pvgcc img{width:24px;height:24px;border-radius:6px}
+#pv .pvgpt .pvcrh{flex-wrap:wrap}#pv .pvgpt .pvb{margin-top:10px}
+#pv .pvghl{padding:10px 14px}#pv .pvghl>div:first-child{font-weight:700}
+#pv .pvgpb{font-size:11px;color:#1a1205;background:#f0cf85;border-radius:8px;padding:2px 8px;font-weight:700}
