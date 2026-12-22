@@ -58,33 +58,54 @@ if(k==='chess'){l.appendChild(el('small',null,'♟ الشطرنج'));const X=D.c
 if(k==='games'){l.appendChild(el('small',null,'🎮 الألعاب'));const L=((D.gm||{}).L||[]).filter(g=>pvgSt(g)!=='done');if(!L.length)l.appendChild(el('div','pvmeta','مازال مازدتي حتى لعبة.'));L.slice(0,6).forEach(g=>row(g.n,g.kind?'♾':'🎮'));go='g'}
 c.append(l,el('span','alst','حل ›'));c.onclick=()=>{close();PV.go(go)};return c}
 /* ---- discussion ---- */
-async function pvoSend(q,say){const O=pvoOz();if(q){const off=!navigator.onLine,x=off?hlOff(q):hlSure(q);O.h.push(Object.assign({r:'u',t:q,d:Date.now()},x?{hq:1}:{}));if(x){O.h.push(hlMsg(x));O.h=O.h.slice(-120);pvSv();return}pvSv()}
-const H=O.h.filter(x=>!x.err&&!x.ask&&x.r!=='s').slice(-24).map(x=>({r:x.r,pv:x.pv,d:x.d,t:x.t+((x.act||[]).some(a=>a.st)?'\n('+x.act.filter(a=>a.st).map(a=>({out:'مصروف',in:'دخل',rem:'تذكير',jr:'Journal',wish:'envie',debt:'دين',goal:'هدف',ok:'سالا',mod:'تبديل',del:'مسح',pay:'خلاص دين',dep:'توفير',mail:'مايل',cand:'طلب خدمة',rel:'relance',cst:'حالة الطلب',itv:'entretien'})[a.t]+(a.st===1?(['mail','cand','rel'].includes(a.t)?' تحل فـ Gmail، ماشي مؤكد واش تصيفط':' تسجل'):a.st===3?' ما بقاش كاين':' تلغى')).join('، ')+')':'')}));
-let a;try{a=(q&&await hdTalk(H))||await agTurn(H,s=>{if(say)say(s)})}catch(e){if(!PV.d)return;if(q)O.h[O.h.length-1].hq=1;const lg=e&&e.oss==='auth',f=q&&!HD_SLM.test(q)&&!HD_VID.test(q)&&hlFind(q);O.h.push(f?Object.assign(hlMsg(Object.assign(f,{t:'⚠️ '+pvoErr(e)+'\n'+f.t})),lg?{lg:1}:{}):{r:'a',t:'⚠️ '+pvoErr(e),d:Date.now(),err:1,...(lg?{lg:1}:{})});pvSv();return}
-if(!PV.d||PV.d.oz!==O)return;/* verrouillé pendant la réponse */
-if(a.ask){O.h.push({r:'a',t:'باش نجاوبك على هادي، خاصني نقرا '+AG_CAT[a.ask][0].replace(/^\S+\s/,'')+'. واش تسمح ليا؟',d:Date.now(),ask:a.ask});pvSv();return}
+/* Une réponse en route (AL_JOB) ne dépend pas de la fenêtre de discussion : on peut la fermer, changer d’application ou laisser Alfred se verrouiller.
+   - fenêtre fermée puis rouverte : elle retrouve « كيفكر » et la réponse ;
+   - verrouillé quand la réponse arrive : elle est chiffrée avec la clé du coffre (clé « rep » d’IndexedDB) et rangée à l’ouverture ;
+   - appel coupé par le téléphone : la question reste en attente et repart au retour, deux fois au plus (quota), ensuite par un bouton. */
+let AL_JOB=null,AL_FEN=null;const AL_RT=3,AL_AGE=12*36e5;
+const alVue=()=>{if(AL_FEN&&PV.d&&AL_FEN.w.isConnected)AL_FEN.f()};
+/* dernier message resté sans réponse (question, ou permission accordée) */
+const alAtt=()=>{const h=pvoOz().h,x=h[h.length-1];return x&&x.d&&(x.r==='u'||x.ask&&x.askd===1)?x:null};
+async function pvoSend(q){if(AL_JOB)return;const O=pvoOz();if(q){const off=!navigator.onLine,x=off?hlOff(q):hlSure(q);O.h.push(Object.assign({r:'u',t:q,d:Date.now()},x?{hq:1}:{}));if(x){O.h.push(hlMsg(x));O.h=O.h.slice(-120);pvSv();return}pvSv()}return alJob()}
+async function alJob(){const O=pvoOz(),A=O.h[O.h.length-1];if(!A||AL_JOB)return;const q=A.r==='u'?A.t:'',j=AL_JOB={d:A.d,k:PV.key,step:'',cut:document.hidden,rt:(A.rt||0)+1};A.rt=j.rt;delete A.hq;pvSv();alVue();
+try{const H=O.h.filter(x=>!x.err&&!x.ask&&x.r!=='s').slice(-24).map(x=>({r:x.r,pv:x.pv,d:x.d,t:x.t+((x.act||[]).some(a=>a.st)?'\n('+x.act.filter(a=>a.st).map(a=>({out:'مصروف',in:'دخل',rem:'تذكير',jr:'Journal',wish:'envie',debt:'دين',goal:'هدف',ok:'سالا',mod:'تبديل',del:'مسح',pay:'خلاص دين',dep:'توفير',mail:'مايل',cand:'طلب خدمة',rel:'relance',cst:'حالة الطلب',itv:'entretien'})[a.t]+(a.st===1?(['mail','cand','rel'].includes(a.t)?' تحل فـ Gmail، ماشي مؤكد واش تصيفط':' تسجل'):a.st===3?' ما بقاش كاين':' تلغى')).join('، ')+')':'')}));
+let a;try{a=(q&&await hdTalk(H))||await agTurn(H,s=>{j.step=s;const w=$('.pvoc .pvow');if(w)w.textContent=s||'Alfred كيفكر…'})}
+catch(e){if(PV.lk)await PV.lk;if(!PV.d||e&&e.lk||j.cut&&j.rt<AL_RT&&alCoupe(e))return;/* la question reste en attente */
+const u=q&&pvoOz().h.find(x=>x.r==='u'&&x.d===j.d);if(u)u.hq=1;const lg=e&&e.oss==='auth',f=q&&!HD_SLM.test(q)&&!HD_VID.test(q)&&hlFind(q);alPose(j.d,f?Object.assign(hlMsg(Object.assign(f,{t:'⚠️ '+pvoErr(e)+'\n'+f.t})),lg?{lg:1}:{}):{r:'a',t:'⚠️ '+pvoErr(e),d:Date.now(),err:1,...(lg?{lg:1}:{})});return}
+if(PV.lk)await PV.lk;const at=Date.now();if(PV.d)alRecoit(a,j.d,at);else if(j.k){const iv=crypto.getRandomValues(new Uint8Array(12));await pvPut({iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},j.k,new TextEncoder().encode(JSON.stringify({a,d:j.d,at})))},'rep');if(PV.d)await alRange()}
+}finally{AL_JOB=null;alVue();alReprend()}}
+/* appel coupé (réseau, délai), et non refusé par le service */
+const alCoupe=e=>!!e&&(e.name==='AbortError'||(e.status==='oss'?['net','fn'].includes(e.oss):!e.status&&!e.msg));
+/* juste après sa question ; rien si elle a été effacée ou a déjà sa réponse */
+function alPose(d,m){const O=pvoOz(),i=O.h.findIndex(x=>x.d===d&&(x.r==='u'||x.ask));if(i<0||(O.h[i+1]||{}).r==='a')return;O.h.splice(i+1,0,m);O.h=O.h.slice(-120);pvSv()}
+function alRecoit(a,d,at){if(a.ask){alPose(d,{r:'a',t:'باش نجاوبك على هادي، خاصني نقرا '+AG_CAT[a.ask][0].replace(/^\S+\s/,'')+'. واش تسمح ليا؟',d:at,ask:a.ask});return}
 const P=alParse(a.t,a.refs);let learned=0;P.mem.forEach(x=>{if(pvoMemAdd(x,a.pv))learned++});
-O.h.push(Object.assign({r:'a',t:P.t||(P.act.length?'أكد ليا هادي:':P.show.length?'ها هي:':'👍'),d:Date.now()},learned?{m:learned}:{},a.pv?{pv:1}:{},a.st.length?{st:a.st}:{},P.act.length?{act:P.act}:{},P.show.length?{show:P.show}:{}));O.h=O.h.slice(-120);pvSv()}
+alPose(d,Object.assign({r:'a',t:P.t||(P.act.length?'أكد ليا هادي:':P.show.length?'ها هي:':'👍'),d:at},learned?{m:learned}:{},a.pv?{pv:1}:{},a.st.length?{st:a.st}:{},P.act.length?{act:P.act}:{},P.show.length?{show:P.show}:{}))}
+/* réponse arrivée pendant le verrouillage */
+async function alRange(){const D=PV.d,k=PV.key,r=await pvGet('rep');if(!r||!k)return;let o=null;try{o=await pvDec(k,r)}catch(_){}if(PV.d!==D||PV.lk)return;if(o){alRecoit(o.a,o.d,o.at);await pvSave();alVue()}await pvDel('rep')}
+function alReprend(f){if(AL_JOB||!PV.d||PV.lk||document.hidden)return;const A=alAtt();if(!A)return;if(!navigator.onLine){if(f)info('ماكاينش الإنترنت دابا.');return}
+if(f)A.rt=0;else if((A.rt||0)>=AL_RT||Date.now()-A.d>AL_AGE)return;alJob()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AL_JOB)AL_JOB.cut=true}else alReprend()});window.addEventListener('online',()=>alReprend());
 const AL_SG=['شنو عندي اليوم؟','صرفت 50 درهم فالقهوة ☕','فكرني غدا فـ 6 ديال العشية…','حلل ليا مصروف هاد الشهر','رتب ليا التذكيرات ديالي','كتب ليا مايل لـ…','بغيت نتقدم لخدمة فـ…','عطيني رأيك بصراحة فـ…'];
-function pvoChat(q0,send0){const o=$('#pv');if(!o||!PV.d||o.querySelector('.pvoc'))return;const O=pvoOz();
+function pvoChat(q0,send0){const o=$('#pv');if(!o||!PV.d||o.querySelector('.pvoc'))return;let O=pvoOz();
 const w=el('div','pvs pvoc'),p=el('div','pvsp');w.appendChild(p);
 const hd=el('div','pvoch'),av=alfFace('calme','pvoav'),tt=el('div'),mb=el('button','pvi','🧠'),cl=el('button','pvi','✕');const su=el('div','pvmeta','فالخدمة ديالك');su.dir='rtl';su.style.textAlign='left';tt.append(el('b',null,'Alfred'),su);mb.setAttribute('aria-label','شنو كيعرف عليك');cl.setAttribute('aria-label','سد');
 const close=()=>{w.remove();if(PV.rr)PV.rr()};w._close=close;cl.onclick=close;hd.append(av,tt,mb,cl);p.appendChild(hd);
 const list=el('div','pvol2'),f=el('div','pvoin'),ta=el('textarea'),go=el('button','pvb','➤');go.setAttribute('aria-label','صيفط');ta.rows=1;ta.dir='auto';ta.placeholder='كتب لـ Alfred…';f.append(ta,go);p.append(list,f);
-const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight+3)+'px'};ta.oninput=grow;let busy=0,step='';const face=m=>{av.innerHTML=alfSvg(m)};
-const draw=()=>{list.innerHTML='';const day=d=>alIso(new Date(d));let ld='';
+const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight+3)+'px'};ta.oninput=grow;const face=m=>{av.innerHTML=alfSvg(m)};
+const draw=()=>{O=pvoOz();/* la synchro a pu remplacer le coffre */list.innerHTML='';const day=d=>alIso(new Date(d));let ld='';
 if(!O.h.length){const g=el('div','pvom a');g.dir='rtl';pvoBidi(g,alHello()+' أنا هنا. قول ليا شنو محتاج: نسجل مصروف، نفكرك بشي حاجة، نخططو للنهار، ولا غير نهضرو شوية.');list.appendChild(g);const sg=el('div','pvch');AL_SG.forEach(x=>{const b=el('button',null,x);b.type='button';b.dir='auto';b.onclick=()=>{ta.value=x.replace(/…$/,' ');if(/…$/.test(x)){ta.focus();grow()}else send()};sg.appendChild(b)});list.appendChild(sg)}
 O.h.forEach(x=>{const dd=x.d?day(x.d):'';if(dd&&dd!==ld){ld=dd;list.appendChild(el('div','aldy',alDm(dd)))}if(x.r==='s'){list.appendChild(el('div','aldy',x.t));return}
 const d=el('div','pvom '+x.r+(x.err?' er':''));x.t.split('\n').forEach((l,k)=>{if(k)d.appendChild(document.createTextNode('\n'));pvoBidi(d,l)});d.dir=PVO_AR.test(x.t)?'rtl':'auto';if(x.m)d.appendChild(el('div','pvmeta','🧠 عقلت عليها'));list.appendChild(d);
-if(x.lg&&x===O.h[O.h.length-1]){const b=el('button','pvb','☁ دخل للحساب');b.onclick=()=>alLogin(()=>{if(busy||!w.isConnected||O.h[O.h.length-1]!==x)return;O.h.pop();const u=O.h[O.h.length-1];if(u&&u.r==='u'){O.h.pop();run(u.t)}else draw()});list.appendChild(b)}
-if(x.st)d.appendChild(el('div','pvmeta',x.st.join(' · ')));if(x.ask)list.appendChild(agAskCard(x,()=>{if(x.askd||busy)return;x.askd=1;PV.d.ag=Object.assign({},PV.d.ag,{[x.ask]:1});pvSv();if(O.h[O.h.length-1]===x)run('');else draw()},()=>{if(x.askd)return;x.askd=2;x.show=[AG_CAT[x.ask][1]];pvSv();draw()}));
+if(x.lg&&x===O.h[O.h.length-1]){const b=el('button','pvb','☁ دخل للحساب');b.onclick=()=>alLogin(()=>{if(AL_JOB||!w.isConnected||O.h[O.h.length-1]!==x)return;O.h.pop();draw();alReprend(1)});list.appendChild(b)}
+if(x.st)d.appendChild(el('div','pvmeta',x.st.join(' · ')));if(x.ask)list.appendChild(agAskCard(x,()=>{if(x.askd||AL_JOB)return;x.askd=1;PV.d.ag=Object.assign({},PV.d.ag,{[x.ask]:1});pvSv();if(O.h[O.h.length-1]===x)run('');else draw()},()=>{if(x.askd)return;x.askd=2;x.show=[AG_CAT[x.ask][1]];pvSv();draw()}));
 (x.act||[]).forEach(a=>list.appendChild(alActCard(a,draw)));const pd=(x.act||[]).filter(a=>!a.st&&a.t!=='del'&&!['mail','cand','rel','itv'].includes(a.t));if(pd.length>1){const b=el('button','pvb g','✅ سجل كلشي ('+pd.length+')');b.onclick=()=>{pd.forEach(a=>{if(!a.st)a.st=alDo(a)?1:3});pvSv();draw()};list.appendChild(b)}(x.show||[]).forEach(k=>list.appendChild(alShow(k,close)))});
-if(busy)list.appendChild(el('div','pvom a pvow',step||'Alfred كيفكر…'));list.scrollTop=list.scrollHeight};
-const send=async()=>{const q=ta.value.trim();if(!q||busy)return;ta.value='';grow();await run(q)};
-const run=async q=>{if(!q&&!navigator.onLine){info('ماكاينش الإنترنت دابا.');return}busy=1;step='';go.disabled=true;face('pense');if(q)O.h.push({r:'u',t:q,d:Date.now()});draw();if(q)O.h.pop();
-try{await pvoSend(q,s=>{step=s;const w1=list.querySelector('.pvow');if(w1)w1.textContent=s||'Alfred كيفكر…'})}finally{busy=0;go.disabled=false;if(w.isConnected&&PV.d){face((O.h[O.h.length-1]||{}).err?'inquiet':'calme');draw()}}};
+if(AL_JOB)list.appendChild(el('div','pvom a pvow',AL_JOB.step||'Alfred كيفكر…'));else if(alAtt()){const b=el('button','pvb g','↻ جاوبني على هادي');b.onclick=()=>alReprend(1);list.appendChild(b)}list.scrollTop=list.scrollHeight};
+const send=async()=>{const q=ta.value.trim();if(!q||AL_JOB)return;ta.value='';grow();await run(q)};
+const run=async q=>{if(!q&&!navigator.onLine){info('ماكاينش الإنترنت دابا.');draw();return}await pvoSend(q);vue()};
+const vue=()=>{if(!w.isConnected||!PV.d)return;go.disabled=!!AL_JOB;draw();face(AL_JOB?'pense':(O.h[O.h.length-1]||{}).err?'inquiet':'calme')};
 go.onclick=send;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};mb.onclick=()=>alMem(draw);
-o.appendChild(w);draw();soRun();if(q0){ta.value=q0;grow()}if(send0)send();else setTimeout(()=>ta.focus(),120)}
+o.appendChild(w);AL_FEN={w,f:vue};go.disabled=!!AL_JOB;if(AL_JOB)face('pense');draw();soRun();if(q0){ta.value=q0;grow()}if(send0)send();else setTimeout(()=>ta.focus(),120)}
 function alMem(draw){pvPanel('🧠 شنو كيعرف عليك Alfred',pp=>{const O=pvoOz(),ls=el('div');pp.appendChild(ls);const dr=()=>{ls.innerHTML='';if(!O.mem.length)ls.appendChild(el('div','pvmeta','والو دابا. هضر معاه وغادي يعقل بوحدو، ولا زيد هنا.'));
 O.mem.forEach(x=>{const r=el('div','pvcard pvtx'),t=el('span',null,x.t);t.dir='auto';const del=el('button','pvi','✕');del.onclick=()=>{O.mem=O.mem.filter(q=>q!==x);pvSv();dr()};r.append(t,del);ls.appendChild(r)})};dr();
 const i=el('input');i.dir='auto';i.placeholder='مثلا: كنبغي الأتاي بلا سكر';const ad=el('button','pvb','＋ عقل على هادي');ad.onclick=()=>{if(pvoMemAdd(i.value)){i.value='';pvSv();dr()}};pp.append(i,ad);

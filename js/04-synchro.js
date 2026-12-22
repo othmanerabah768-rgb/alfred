@@ -66,7 +66,7 @@ PV.d=pvMerge(PV.d,cd,sy.up?0:1);if(cd.dk)PV.d.dk=cd.dk;if(rk)PV.d.rk=rk}
 else PV.d=Object.assign(pvEmpty(),cd);if(k){PV.key=k;PV.salt=rec.salt}
 if(dirty){await pvSySet({up:c.updated_at,err:''});await pvSave()}/* pvSave relance l'envoi */
 else{clearTimeout(PV.t);await pvPut(rec);await pvSySet({up:c.updated_at,pv:sy.lv||0,at:Date.now(),err:''});await pvDocsUp()}
-if(PV.rr)PV.rr()}catch(e){await pvSySet({err:String(e&&(e.txt||e.message||e.code)||'erreur').slice(0,100)}).catch(()=>{})}}
+if(PV.rr)PV.rr();alVue()}catch(e){await pvSySet({err:String(e&&(e.txt||e.message||e.code)||'erreur').slice(0,100)}).catch(()=>{})}}
 /* nouveau téléphone, ou code changé sur un autre téléphone : on ouvre la copie du cloud */
 async function pvFromCloud(code){
 if(!pvCanCloud())return false;
