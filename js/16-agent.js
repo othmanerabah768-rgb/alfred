@@ -58,6 +58,7 @@ if(!o.st){const n=el('button','pvb g','لا');n.onclick=()=>{o.st=2;pvSv();re()}
 const AG_N={rem:['التذكير',x=>x.n],tx:['العملية',x=>x.c+' '+pvMoney(x.a)+(x.n?' · '+x.n:'')],debts:['الدين',x=>x.who+' '+pvMoney(x.a)],goals:['الهدف',x=>x.n],wish:['Envie',x=>x.n]};
 const agFind=(k,id)=>((PV.d&&PV.d[k])||[]).find(x=>String(x.id)===id);
 function agCheck(o,refs){const s=(v,n)=>String(v==null?'':v).trim().slice(0,n||200),num=v=>typeof v==='number'?v:pvNum(s(v)),pos=v=>{const n=num(v);return n>0&&n<1e8?Math.round(n*100)/100:0};
+if(o.t==='cand')return {t:'cand',to:agAddr(o.to),poste:s(o.poste,100).replace(/^candidature spontan.*$/i,''),lang:CD_L[o.lang]?o.lang:'fr'};
 if(o.t==='mail'){if(!s(o.x,3000))return null;return {t:'mail',to:agAddr(o.to),s:s(o.s,150),x:s(o.x,3000)}}
 if(o.t==='debt'){const a=pos(o.a);if(!s(o.who)||!a||!['io','om'].includes(o.dir))return null;return {t:'debt',dir:o.dir,who:s(o.who,80),a,due:alDate(o.due,''),n:s(o.n)}}
 if(o.t==='goal'){const a=pos(o.a);if(!s(o.n)||!a)return null;return {t:'goal',n:s(o.n),a,by:alDate(o.by,'')}}
