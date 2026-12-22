@@ -1,0 +1,16 @@
+/* Ouverture par empreinte (WebAuthn, extension PRF). Le code est chiffré avec une clé que seul le téléphone peut redonner après l’empreinte ;
+   rien n’est enregistré en clair, et sans PRF on n’active pas (pas de version moins sûre). Le code marche toujours. */
+const alBioOk=()=>!!(window.PublicKeyCredential&&navigator.credentials);
+const alRnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const alBioKey=b=>crypto.subtle.importKey('raw',b,'HKDF',false,['deriveKey']).then(k=>crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:new TextEncoder().encode('alfred-code')},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']));
+async function alBioAsk(id,salt){const c=await navigator.credentials.get({publicKey:{challenge:alRnd(32),allowCredentials:[{type:'public-key',id,transports:['internal']}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});return ((c.getClientExtensionResults().prf||{}).results||{}).first||null}
+/* code déjà vérifié par l’appelant */
+async function alBioSet(code){const salt=alRnd(32),c=await navigator.credentials.create({publicKey:{challenge:alRnd(32),rp:{name:'Alfred'},user:{id:alRnd(16),name:'Alfred',displayName:'Alfred'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',userVerification:'required'},timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+const x=c.getClientExtensionResults().prf||{};if(!x.enabled&&!(x.results&&x.results.first))throw {al:'noprf'};const s=(x.results&&x.results.first)||await alBioAsk(c.rawId,salt);if(!s)throw {al:'noprf'};
+const iv=alRnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await alBioKey(s),new TextEncoder().encode(code));await pvPut({id:c.rawId,salt,iv,ct},'bio')}
+async function alBioCode(){const r=await pvGet('bio');if(!r)return null;const s=await alBioAsk(r.id,r.salt);if(!s)throw {al:'noprf'};return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv},await alBioKey(s),r.ct))}
+const alBioErr=e=>e&&e.al==='noprf'?'هاد التيليفون ما كيدعمش البصمة بالطريقة الآمنة اللي محتاجين. الكود باقي خدام.':e&&(e.name==='NotAllowedError'||e.name==='AbortError')?'تلغات البصمة. عاود ولا استعمل الكود.':'البصمة ما خدماتش. استعمل الكود.';
+function alBioCard(card,note,B,re){const c=card('👆 EMPREINTE'),n=note(c,'…');if(!alBioOk()){n.textContent='Ce navigateur ne permet pas l’ouverture par empreinte.';return}
+pvGet('bio').then(r=>{if(!c.isConnected)return;n.textContent=r?'Activée sur ce téléphone. Le code marche toujours.':'Ouvrir Alfred avec l’empreinte (ou le visage) au lieu du code. Le code reste nécessaire sur un autre téléphone : ne l’oubliez pas.';
+if(r)B(c,'Désactiver',()=>pvDel('bio').then(()=>{toast('Empreinte désactivée');re()}));
+else B(c,'👆 Activer l’empreinte',()=>pvSheet('Activer l’empreinte',q=>{const i=pvIn(q,'Votre code, pour confirmer','','','password');return ()=>i.value},v=>{(async()=>{await pvSave();const l=await pvGet();try{await pvDec(await pvKeyOf(v,l.salt),l)}catch(_){info('Code incorrect.');return}pvAway();try{await alBioSet(v);toast('Empreinte activée ✅');re()}catch(e){info(alBioErr(e))}})()}))})}

@@ -55,6 +55,7 @@ if(mi>0||mout>0){const pc=mi>0?Math.min(100,mout/mi*100):100;const bar=el('div',
 else card.appendChild(el('div','pvmeta','Rien ce mois-ci. Ajoutez une entrée ou une dépense.'));bd.appendChild(card);
 const by={};cur.filter(x=>x.t==='out').forEach(x=>by[x.c]=(by[x.c]||0)+x.a);const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
 if(cats.length){bd.appendChild(el('label','pvl','DÉPENSES PAR CATÉGORIE · touchez pour fixer un plafond'));const cc=el('div','pvcard');cats.forEach(([c,v])=>{const r=el('div','pvcr'),lim=D.lim[c]||0,over=lim&&v>lim;const h=el('div','pvcrh');h.append(el('span',null,c),el('b',over?'pvc_out':null,pvMoney(v)+(lim?' / '+pvMoney(lim):'')));const bar=el('div','pvbar'),i=el('i');i.style.width=(lim?Math.min(100,v/lim*100):mout?v/mout*100:0)+'%';if(over)i.style.background='#d6453a';bar.appendChild(i);r.append(h,bar);r.onclick=()=>pvSheet('Plafond : '+c,p=>{const a=pvIn(p,'Plafond mensuel (DH) – 0 pour aucun',lim||'','0','num');return ()=>pvNum(a.value)},x=>{if(isNaN(x)||x<0){info('Montant invalide.');return false}if(x>0)D.lim[c]=x;else delete D.lim[c];pvSv();re()});cc.appendChild(r)});bd.appendChild(cc)}
+if(cur.length){bd.appendChild(el('label','pvl','BILAN DU MOIS'));pvBil(bd,re,1)}
 bd.appendChild(el('label','pvl','6 DERNIERS MOIS'));const ch=el('div','pvcard pvchart'),ms=[];for(let k=5;k>=0;k--){const d=new Date(y,m-1-k,1);ms.push([d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),pvMn[d.getMonth()].slice(0,3)])}
 const vals=ms.map(([k])=>{const a=D.tx.filter(x=>x.d.slice(0,7)===k);return [S(a,'in'),S(a,'out')]}),mx=Math.max(1,...vals.flat());
 ms.forEach(([k,l],i)=>{const col=el('div','pvcol'),bs=el('div','pvbs');const b1=el('i','bi'),b2=el('i','bo');b1.style.height=vals[i][0]/mx*100+'%';b2.style.height=vals[i][1]/mx*100+'%';bs.append(b1,b2);col.append(bs,el('span',k===mo?'on':'',l));ch.appendChild(col)});bd.appendChild(ch);
@@ -129,7 +130,8 @@ const dl=el('button','pvb r','🗑 Supprimer');dl.onclick=()=>pvAsk('Supprimer c
 /* ---- Argent : hub ---- */
 function pvMonthNav(bd,re){const mo=PV.bm||(PV.bm=today().slice(0,7)),[y,m]=mo.split('-').map(Number),nav=el('div','pvmn'),a=el('button','pvi','‹'),b=el('button','pvi','›');const sh=k=>{const d=new Date(y,m-1+k,1);PV.bm=d.getFullYear()+'-'+pvPad(d.getMonth()+1);re()};a.onclick=()=>sh(-1);b.onclick=()=>sh(1);nav.append(a,el('b',null,pvMn[m-1]+' '+y),b);bd.appendChild(nav);return mo}
 function pvMon(bd,re){
-const subs=[['ap','Aperçu',pvBud],['dt','Dettes',pvDet],['ep','Épargne',pvEpa],['en','Envies',pvEnv],['bl','Bilan',pvBil]];if(!subs.some(s=>s[0]===PV.sub))PV.sub='ap';
+/* 3 pages : le bilan est dans « Compte », les envies avec les objectifs */
+const subs=[['ap','Compte',pvBud],['dt','Dettes',pvDet],['ep','Objectifs',(b,r)=>{b.appendChild(el('label','pvl','🎯 ÉPARGNE'));pvEpa(b,r);b.appendChild(el('label','pvl','❤️ ENVIES'));pvEnv(b,r)}]];if(!subs.some(s=>s[0]===PV.sub))PV.sub='ap';
 const sg=el('div','pvseg');subs.forEach(([k,l])=>{const b=el('button',k===PV.sub?'on':'',l);b.onclick=()=>{PV.sub=k;re()};sg.appendChild(b)});bd.appendChild(sg);
 const c=el('div');bd.appendChild(c);subs.find(s=>s[0]===PV.sub)[2](c,re)}
 function pvCanBuy(D){const t=today(),cm=t.slice(0,7),td=+t.slice(8),dim=new Date(+t.slice(0,4),+t.slice(5,7),0).getDate(),left=dim-td+1;
@@ -159,7 +161,7 @@ g.onclick=()=>pvAsk('Transformer « '+w.n+' » en objectif d’épargne ?',()=>{
 bo.onclick=()=>pvAsk('Marquer comme acheté et l’ajouter aux dépenses ('+pvMoney(w.p)+') ?',()=>{D.tx.push({id:pvId(),t:'out',a:w.p,c:'💼 Autre',n:w.n,d:today()});D.wish=D.wish.filter(x=>x!==w);pvSv();toast('Ajouté aux dépenses ✅');re()});
 ed.onclick=()=>pvEnvForm(w,re);f.append(g,bo,ed);c.appendChild(f);bd.appendChild(c)})}
 /* ---- Bilan ---- */
-function pvBil(bd,re){const D=PV.d;D.tx=D.tx||[];pvFxApply();const mo=pvMonthNav(bd,re),[y,m]=mo.split('-').map(Number);
+function pvBil(bd,re,inBud){const D=PV.d;D.tx=D.tx||[];pvFxApply();const mo=inBud?PV.bm:pvMonthNav(bd,re),[y,m]=mo.split('-').map(Number);
 const S=(a,k)=>a.filter(x=>x.t===k).reduce((s,x)=>s+x.a,0),cur=D.tx.filter(x=>x.d.slice(0,7)===mo),pm=new Date(y,m-2,1),pk=pm.getFullYear()+'-'+pvPad(pm.getMonth()+1),prev=D.tx.filter(x=>x.d.slice(0,7)===pk);
 const mi=S(cur,'in'),mout=S(cur,'out'),net=mi-mout,pout=S(prev,'out');
 if(!cur.length){bd.appendChild(el('div','pvmeta','Aucune opération ce mois-ci.'));return}
