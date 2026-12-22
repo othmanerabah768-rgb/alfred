@@ -1,18 +1,37 @@
-// Portraits des champions : une panne de Riot ne les fait plus disparaître, et ils restent sur le téléphone.
-const fs=require('fs'),path=require('path'),{chromium,assert,phone,A,wait,shot}=require('./outils.cjs');
-const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=','base64'),DD='https://ddragon.leagueoflegends.com',L=[['Ahri','Ahri','Mage'],['DrMundo','Dr. Mundo','Fighter'],['Yasuo','Yasuo','Fighter']].map(x=>[...x,DD+'/cdn/16.24.1/img/champion/'+x[0]+'.png']);
-(async()=>{const br=await chromium.launch(),p=await phone(br,{sess:false,ai:()=>'مزيان'});let dd=0,wk=1;const W=[];
-await p.route(DD+'/**',r=>dd?r.fulfill({contentType:'image/png',body:PNG}):r.abort());await p.route('https://wiki.leagueoflegends.com/**',r=>{W.push(decodeURIComponent(r.request().url()));return wk&&/FilePath/.test(r.request().url())?r.fulfill({contentType:'image/png',body:PNG}):r.abort()});
-await p.goto(A);await p.waitForSelector('.algb .pvb.g');await p.evaluate(async L=>{await pvCreate('code-img-1',true);pvgAdd('League of Legends');const G=pvgD();G.lol={v:'16.24.1',d:today(),ch:L};alEnter(document.getElementById('pv'));PV.go('g');PV.gv={k:'league of legends'};PV.rr()},L);
-const n=()=>p.evaluate(()=>[[...document.querySelectorAll('.pvgc img')].filter(i=>i.naturalWidth).length,document.querySelectorAll('.pvgc .pvgph').length]);
-await p.waitForSelector('.pvgc');await p.evaluate(()=>document.querySelector('.pvgch').scrollIntoView());await wait(500);
-assert(String(await n())==='3,0','Riot en panne : portraits du wiki '+await n());assert(W.some(u=>/Dr\._Mundo_OriginalSquare\.png/.test(u)),'nom du fichier du wiki');
-wk=0;/* d’autres noms : le navigateur garde les premières images */await p.evaluate(()=>{pvgD().lol.ch=[['Annie','Annie'],['Ashe','Ashe'],['Garen','Garen']].map(([a,b])=>[a,b,'Mage','https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/'+a+'.png']);PV.rr()});await wait(200);await p.evaluate(()=>document.querySelector('.pvgch').scrollIntoView());await wait(2300);assert(String(await n())==='0,3','tout en panne : initiales '+await n());await shot(p,'50-initiales');
-dd=1;await p.evaluate(()=>dispatchEvent(new Event('online')));await wait(500);assert(String(await n())==='3,0','réseau revenu : portraits '+await n());
-// service worker : le vrai code de sw.js, avec un faux cache
-const M=new Map(),same=(a,b)=>a.split('?')[0]===b.split('?')[0];let net=1,hits=0,on={};
-const c={match:async(k,o)=>{for(const [x,v] of M)if(o?same(x,k):x===k)return v},put:async(k,v)=>void M.set(k,v),delete:async k=>{for(const x of [...M.keys()])if(same(x,k))M.delete(x)}};
-new Function('self','caches','fetch','Response','location',fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8'))({addEventListener:(k,f)=>on[k]=f},{open:async()=>c},async()=>{hits++;if(!net)throw 0;return {ok:true,clone(){return this}}},{error:()=>'erreur'},{origin:'http://localhost'});
-const ask=async u=>{let r;on.fetch({request:{url:u,method:'GET'},respondWith:x=>r=x});return r},I=v=>DD+'/cdn/'+v+'/img/champion/Ahri.png';
-await ask(I('16.24.1'));net=0;assert((await ask(I('16.24.1'))).ok&&hits===1,'deuxième fois : depuis le téléphone, sans réseau');assert((await ask(I('16.25.1'))).ok,'nouveau patch sans réseau : ancienne image');net=1;await ask(I('16.25.1'));assert(M.size===1,'une seule image par champion');
-assert(await ask(DD+'/api/versions.json')===undefined,'le reste passe normalement');assert(!p.errs.length,'aucune erreur');await br.close()})().catch(e=>{console.log('FAIL',e);process.exit(1)});
+// Images de LoL et Wild Rift : elles viennent de l’application, même quand le réseau bloque Riot et le wiki.
+const {chromium,assert,phone,A,wait,shot}=require('./outils.cjs');
+const DD='https://ddragon.leagueoflegends.com',PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=','base64');
+const REP=`Patch و role
+- Patch: آخر تحديث هو Patch 7.3g
+
+Runes
+- Keystone: Conqueror – يمدك ب-heal وdamage في المعارك الطويلة.
+- Primary (Precision):
+- Courage of the Colossus – يعطي درع
+- Second Wind – يعوض الـ poke
+
+Summoner spells
+- Flash – ضروري للهرب، ماشي بحال Flashy
+## Build
+- Black Cleaver ومن بعد Death’s Dance`;
+(async()=>{const br=await chromium.launch(),p=await phone(br,{sess:false,ai:()=>'مزيان'});const EXTN=[];let net=0;
+await p.route(/leagueoflegends\.com/,r=>{EXTN.push(r.request().url());return net?r.fulfill({contentType:'image/png',body:PNG}):r.abort()});
+await p.goto(A);await p.waitForSelector('.algb .pvb.g');
+await p.evaluate(async([DD,REP])=>{await pvCreate('code-img-1',true);pvgAdd('Wild Rift');const G=pvgD(),t=today(),I=x=>DD+'/cdn/16.24.1/img/champion/'+x+'.png';G.lol={v:'16.24.1',d:t,ch:[['Aatrox','Aatrox','Fighter',I('Aatrox')],['MonkeyKing','Wukong','Fighter',I('MonkeyKing')],['Nouveau','Nouveau','Fighter',I('Nouveau')]]};G.wr={d:t,n:['Aatrox','Wukong','Norra','Nouveau',...PVG_WR0.slice(3,64)]};
+alEnter(document.getElementById('pv'));PV.go('g');PV.gv={k:'wild rift'};PV.rr();window.REP=REP},[DD,REP]);
+await p.waitForSelector('.pvgc');await p.evaluate(()=>document.querySelector('.pvgch').scrollIntoView());await p.waitForSelector('.pvgc .pvgph',{timeout:8000});await wait(400);
+const et=n=>p.evaluate(n=>{const c=[...document.querySelectorAll('.pvgc')].find(b=>b.textContent.endsWith(n)),i=c.querySelector('img');return i?(i.naturalWidth>40?'image':'vide'):c.querySelector('.pvgph').textContent},n);
+assert(await et('Aatrox')==='image'&&await et('Wukong')==='image'&&await et('Norra')==='image','réseau bloqué : portraits de l’application');assert(await et('Nouveau')==='N','champion inconnu : son initiale');await shot(p,'50-portraits');
+assert(EXTN.filter(u=>/Nouveau/.test(u)).length>=2&&!EXTN.some(u=>/Aatrox/.test(u)),'réseau demandé seulement pour ce qui manque');
+net=1;await p.evaluate(()=>dispatchEvent(new Event('online')));await wait(500);assert(await p.evaluate(()=>document.querySelectorAll('.pvgc .pvgph').length)===0,'réseau revenu : portrait chargé');net=0;
+// une ancienne réponse, gardée avec des adresses du wiki ou sans aucune image
+// la page d’un champion, avec la réponse déjà gardée sur le téléphone
+await p.evaluate(()=>{pvgD().c['essai|3']={t:REP,d:today(),web:true};const d=document.createElement('div');d.id='bl';document.querySelector('.pvc').append(d);pvgBlock(d,'essai','Build','?',()=>{},{kind:'wr',n:'Wild Rift'})});await p.waitForFunction(()=>document.querySelectorAll('#bl img').length>=6,null,{timeout:5000});assert(true,'réponse déjà gardée : les icônes reviennent sans redemander à l’IA');
+await p.evaluate(()=>pvgPks('wr'));const R=im=>p.evaluate(([im])=>{const c=document.createElement('div');c.append(pvoMd(REP,pvgIm(REP,im,'wr')));document.querySelector('.pvc').prepend(c);document.querySelector('.pvc').scrollTop=0;c.className='pvcard essai';return [...c.querySelectorAll('.pvol,.pvoh')].map(d=>({t:d.textContent,n:d.querySelectorAll('img').length,loc:[...d.querySelectorAll('img')].every(i=>i.src.startsWith('data:')),dir:d.dir,h:d.classList.contains('pvoh')}))},[im]);
+for(const im of [undefined,{Conqueror:'https://wiki.leagueoflegends.com/x.png'}]){const L=await R(im),g=t=>L.find(x=>x.t.includes(t));
+assert(['Conqueror','Precision','Courage of the Colossus','Second Wind','Flash –','Black Cleaver'].every(t=>g(t).n>0&&g(t).loc),(im?'adresses bloquées':'sans images')+' : icônes des runes, sorts et objets');
+assert(g('Conqueror').n===1&&g('Flash –').n===1,'« heal » et « Flashy » ne prennent pas d’icône');assert(g('Death').n===2,'apostrophe typographique reconnue');
+assert(L.every(x=>x.dir==='rtl')&&g('Runes').h&&g('Summoner spells').h&&!g('Primary').h,'titres reconnus, tout de droite à gauche')}
+await wait(200);await shot(p,'51-build');assert(await p.evaluate(()=>[...document.querySelectorAll('.essai img')].every(i=>i.naturalWidth>20)),'images lisibles');
+assert(await p.evaluate(async()=>(await (await caches.open('img-alfred')).keys()).length)===3,'gardées sur le téléphone');
+assert(!p.errs.length,'aucune erreur');await br.close()})().catch(e=>{console.log('FAIL',e);process.exit(1)});
