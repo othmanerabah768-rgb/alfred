@@ -18,6 +18,6 @@ if(w===390){await p.evaluate(()=>PV.go('h'));
  await p.evaluate(()=>PV.go('m'));const o=await p.evaluate(()=>{const t=document.querySelector('.pvc').textContent;return t.indexOf('OPÉRATIONS')<t.indexOf('BILAN')&&t.includes('PUIS-JE')});assert(o,'opérations avant le bilan');
  await p.click('.pvgrp .pvtx:has-text("Loyer")');assert(await p.inputValue('.pvsp input')==='2100','une opération s’ouvre');await p.evaluate(()=>alBack());
  await p.evaluate(()=>PV.go('j'));assert(await p.locator('.jrtx .em').count()===0,'le texte du journal n’est pas touché');
- const F=await p.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].filter(f=>f.status==='loaded').length});assert(F===4,'polices chargées depuis le téléphone ('+F+')')}
+ const F=await p.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].filter(f=>f.status==='loaded').length});assert(F>=5,'polices chargées depuis le téléphone ('+F+')')}
 assert(!p.errs.length,'aucune erreur '+p.errs)}
 await br.close()})().catch(e=>{console.log('FAIL',e);process.exit(1)});

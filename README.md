@@ -2,7 +2,7 @@
 
 Assistant personnel (application web installable). Les données sont chiffrées avec le code de l’utilisateur ; ce dépôt ne contient que le programme.
 
-- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css` et `js/01…27` (`13-demarrage.js` en dernier).
+- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `journal.css` et `js/01…28` (`13-demarrage.js` en dernier).
 - Après toute modification : `node tools/version.mjs` (met à jour la version dans `sw.js`), puis `node tests/run.mjs`.
 - `node tools/icons.cjs` redessine les icônes à partir de `js/09-visage.js`.
 - À servir sur la même adresse qu’OSS (`…github.io/alfred/` à côté de `…github.io/hse/`) : c’est ce qui permet de lire l’ancienne salle privée du téléphone (lecture seule, `js/12-demenagement.js`) et de partager la session cloud et les clés IA.
@@ -16,6 +16,7 @@ Assistant personnel (application web installable). Les données sont chiffrées 
 - Emploi (`js/19-candidature.js`, `js/21-emploi.js`) : mail et CV, suivi des candidatures (`PV.d.cand`, notées seulement après confirmation de l’envoi), deux relances au plus, entretien d’essai corrigé par l’IA (`PV.d.itv`).
 - Professeur d’échecs (`js/20-echecs-prof.js`) : Stockfish calcule sur le téléphone, l’IA explique ; une réponse qui cite un coup absent des lignes calculées est refusée.
 - Apparence (`design.css`, `js/27-apparence.js`, `icones.css`, `polices/`) : une couleur par section (`data-s` → `--g1`, `--g2`), un ciel qui suit l’heure, des icônes Lucide (ISC) posées sur les symboles sans changer le texte, polices El Messiri et Readex Pro (SIL OFL 1.1, `polices/LICENCE.txt`).
+- Journal (`js/28-journal.js`, `journal.css`, `journal/`) : carnet de cuir, une page par jour. Croquis au crayon dessinés en SVG et choisis sur le téléphone d’après les mots de la page (`JR_MOTS`), dessin au doigt gardé en traits dans la page (`jr[].s`). Polices Homemade Apple (Apache 2.0) et Aref Ruqaa (SIL OFL 1.1). Aucune image de jeu.
 - Images de League of Legends et Wild Rift : `lol/*.json`, faites par `python3 tools/images-lol.py` et gardées sur le téléphone (cache `img-alfred`) ; en changer = refaire les fichiers puis `PVG_PK`. Riot, puis le wiki, ne servent que pour ce qui manque. Alfred n’est pas approuvé par Riot Games ; ces images appartiennent à Riot Games.
 - Stockage : IndexedDB `alfred` ; cloud : ligne `ws_state` `__alf`, fichiers `photos/<uid>/alf/`.
 - `chess/` : Stockfish.js 10.0.2 (GPL v3, voir `chess/Copying.txt`) et problèmes Lichess (CC0).
