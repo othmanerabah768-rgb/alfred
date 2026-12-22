@@ -16,7 +16,7 @@ async function pvgFind(kind,n){n=String(n||'').trim();if(!n)return null;const C=
 /* boutons « shof X » pour les champions cités dans une réponse */
 function pvgChips(body,kind,txt,go,skip){pvgChamps(kind).then(C=>{if(!C||!C.ch||!body.isConnected)return;const t=String(txt||'');const seen=new Set(skip||[]);/* skip : l'adversaire lui-même */
  const F=C.ch.filter(x=>{if(seen.has(pvgCk(x[1]))||seen.has(pvgCk(x[0])))return false;const re=new RegExp('(^|[^A-Za-z])'+x[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z])');return re.test(t)}).map(x=>[t.search(x[1]),x]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(a=>a[1]);
- if(!F.length)return;const w=el('div','pvch pvgcc');F.forEach(x=>{const b=el('button',null,'');b.type='button';const im=el('img');im.alt='';im.src=x[3];im.onerror=()=>im.remove();b.append(im,el('span',null,x[1]));b.onclick=()=>go(x);w.appendChild(b)});body.appendChild(w)})}
+ if(!F.length)return;const w=el('div','pvch pvgcc');F.forEach(x=>{const b=el('button',null,'');b.type='button';const im=el('img');im.alt='';b.append(im,el('span',null,x[1]));pvgPic(im,x[3],x[1],'');b.onclick=()=>go(x);w.appendChild(b)});body.appendChild(w)})}
 
 /* ---------- 1. counter : l'adversaire de ma lane -> qui prendre + build ---------- */
 function pvgCounter(bd,g,re){const v=PV.gv||{},cs=v.vs||null,card=el('div','pvcard pvgcnt');card.appendChild(el('div','pvl','⚔️ COUNTER · شكون قدامك فـ lane؟'));

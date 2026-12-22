@@ -61,14 +61,14 @@ function pvgGal(x){const w=el('div','pvggal');(x.gal||[]).forEach(([n,u])=>{cons
 function pvgBlock(bd,key,title,ask,re,ctx,after){key+='|3';/* v247 : réponses avec images ; v250 : noms contrôlés */const G=pvgD(),c=G.c[key],card=el('div','pvcard pvgr');
  const hd=el('div','pvcrh');hd.append(el('b',null,title));const rf=el('button','pvi',c?'🔄':'⏳');rf.title='Mettre à jour';hd.appendChild(rf);card.appendChild(hd);
  const body=el('div');card.appendChild(body);bd.appendChild(card);
- const show=x=>{body.innerHTML='';body.appendChild(pvoMd(x.t,x.im));if(x.bad&&x.bad.length){const w=el('div','pvgbad');w.dir='rtl';w.append('⚠️ هاد الأسماء ماتلقاوش فالمصادر الرسمية ديال '+(ctx&&ctx.kind==='wr'?'Wild Rift':'LoL')+' دابا، ممكن يكونو غالطين: ');x.bad.forEach((n,i)=>{if(i)w.append('، ');const b=document.createElement('bdi');b.dir='ltr';b.textContent=n;w.appendChild(b)});body.appendChild(w)}if(x.gal&&x.gal.length)body.appendChild(pvgGal(x));if(after)try{after(body,x)}catch(_){}body.appendChild(el('div','pvmeta pvgsrc',(x.web?'🌐 من الأنترنت':'🤖 من الذاكرة ديال IA (ممكن تكون قديمة)')+' · '+x.d.split('-').reverse().join('/')+(x.src&&x.src.length?' · '+x.src.join(', '):'')))};
+ const show=x=>{body.innerHTML='';body.appendChild(pvoMd(x.t,pvgIm(x.t,x.im,ctx&&ctx.kind)));if(x.bad&&x.bad.length){const w=el('div','pvgbad');w.dir='rtl';w.append('⚠️ هاد الأسماء ماتلقاوش فالمصادر الرسمية ديال '+(ctx&&ctx.kind==='wr'?'Wild Rift':'LoL')+' دابا، ممكن يكونو غالطين: ');x.bad.forEach((n,i)=>{if(i)w.append('، ');const b=document.createElement('bdi');b.dir='ltr';b.textContent=n;w.appendChild(b)});body.appendChild(w)}if(x.gal&&x.gal.length)body.appendChild(pvgGal(x));if(after)try{after(body,x)}catch(_){}body.appendChild(el('div','pvmeta pvgsrc',(x.web?'🌐 من الأنترنت':'🤖 من الذاكرة ديال IA (ممكن تكون قديمة)')+' · '+x.d.split('-').reverse().join('/')+(x.src&&x.src.length?' · '+x.src.join(', '):'')))};
  const load=async()=>{if(!navigator.onLine){body.innerHTML='';body.appendChild(el('div','pvmeta','ماكاينش الإنترنت دابا.'));return}rf.disabled=true;rf.textContent='⏳';body.innerHTML='';body.appendChild(el('div','pvmeta pvow','Alfred كيقلب ليك…'));
-  try{const W=PV.gl=PV.gl||{};if(!W[key])W[key]=pvoAI(pvgSys(),ask+(ctx?pvgTagAsk(ctx.kind):''),{search:true}).then(x=>pvgPics(x,ctx)).then(x=>{pvgCachePut(key,x);return x}).finally(()=>{delete W[key]});await W[key];if(card.isConnected&&PV.d)show(pvgD().c[key])}catch(e){body.innerHTML='';body.appendChild(el('div','pvmeta pvc_out','⚠️ '+pvoErr(e)))}finally{rf.disabled=false;rf.textContent='🔄'}};
- rf.onclick=load;if(c)show(c);else load();return card}
+  try{const W=PV.gl=PV.gl||{};if(!W[key])W[key]=pvoAI(pvgSys(),ask+(ctx?pvgTagAsk(ctx.kind):''),{search:true}).then(x=>pvgPics(x,ctx)).then(x=>{pvgCachePut(key,x);return x}).finally(()=>{delete W[key]});await W[key];await pvgPks(ctx&&ctx.kind);if(card.isConnected&&PV.d)show(pvgD().c[key])}catch(e){body.innerHTML='';body.appendChild(el('div','pvmeta pvc_out','⚠️ '+pvoErr(e)))}finally{rf.disabled=false;rf.textContent='🔄'}};
+ rf.onclick=load;if(c){show(c);if(ctx&&ctx.kind&&!PVG_PKS['=pc'])pvgPks(ctx.kind).then(()=>{if(body.isConnected&&!rf.disabled&&PV.d&&pvgD().c[key])show(pvgD().c[key])})}else load();return card}
 /* questions libres sur un jeu */
 function pvgAsk(bd,qk,ctx,gx){const G=pvgD(),L=G.qa[qk]=G.qa[qk]||[];const card=el('div','pvcard');card.appendChild(el('div','pvl','💬 سول Alfred على هاد اللعبة'));
  const f=el('div','pvoin'),i=el('textarea'),go=el('button','pvb','➤');i.rows=1;i.dir='auto';i.placeholder='مثلا: كيفاش نغلب هاد boss؟';f.append(i,go);card.appendChild(f);const ls=el('div');card.appendChild(ls);bd.appendChild(card);
- const dr=()=>{ls.innerHTML='';L.slice().reverse().forEach(x=>{const r=el('div','pvgqa');const q=el('div','pvgq',x.q);q.dir='auto';const del=el('button','pvi','✕');del.onclick=()=>{L.splice(L.indexOf(x),1);pvSv();dr()};const h=el('div','pvcrh');h.append(q,del);r.append(h,pvoMd(x.a,x.im));if(x.bad&&x.bad.length){const w=el('div','pvgbad','⚠️ ماتلقاوش فالمصادر الرسمية: '+x.bad.join('، '));w.dir='rtl';r.appendChild(w)}if(x.gal&&x.gal.length)r.appendChild(pvgGal(x));ls.appendChild(r)})};dr();
+ const dr=()=>{ls.innerHTML='';L.slice().reverse().forEach(x=>{const r=el('div','pvgqa');const q=el('div','pvgq',x.q);q.dir='auto';const del=el('button','pvi','✕');del.onclick=()=>{L.splice(L.indexOf(x),1);pvSv();dr()};const h=el('div','pvcrh');h.append(q,del);r.append(h,pvoMd(x.a,pvgIm(x.a,x.im,gx&&gx.kind)));if(x.bad&&x.bad.length){const w=el('div','pvgbad','⚠️ ماتلقاوش فالمصادر الرسمية: '+x.bad.join('، '));w.dir='rtl';r.appendChild(w)}if(x.gal&&x.gal.length)r.appendChild(pvgGal(x));ls.appendChild(r)})};dr();if(gx&&gx.kind&&L.length&&!PVG_PKS['=pc'])pvgPks(gx.kind).then(()=>{if(ls.isConnected&&PV.d)dr()});
  const send=async()=>{const q=i.value.trim();if(!q)return;if(!navigator.onLine){info('ماكاينش الإنترنت دابا.');return}go.disabled=true;go.textContent='⏳';
   try{const x=await pvgPics(await pvoAI(pvgSys(),'اللعبة: '+ctx+'\nالسؤال: '+q+(gx?pvgTagAsk(gx.kind):''),{search:true}),gx);L.push({q,a:x.t,d:today(),web:x.web,im:x.im,gal:x.gal,wk:x.wk,bad:x.bad});if(L.length>30)L.shift();pvSv();i.value='';dr()}catch(e){info(pvoErr(e))}finally{go.disabled=false;go.textContent='➤'}};
  go.onclick=send;i.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}}
@@ -93,6 +93,23 @@ async function pvgChamps(kind){const L=await pvgLol();if(kind!=='wr')return L&&L
  const by={};((L&&L.ch)||[]).forEach(x=>{by[pvgCk(x[1])]=x;by[pvgCk(x[0])]=by[pvgCk(x[0])]||x});
  const ch=(await pvgWrNames()).map(n=>{const x=by[pvgCk(n)];return x?[x[0],n,x[2],x[3]]:[n.replace(/[^A-Za-z0-9]/g,''),n,'',PVG_WIKI+'Special:FilePath/'+encodeURIComponent(n.replace(/ /g,'_')+'_OriginalSquare_WR.png')]}).sort((a,b)=>a[1].localeCompare(b[1]));
  return {ch,isNew:pvgSeen('wr',ch)}}
+/* images gardées dans l’application (lol/*.json, faites par tools/images-lol.py) : elles marchent hors ligne, et sur un réseau qui bloque les sites de Riot et du wiki.
+   Changer PVG_PK après avoir refait les fichiers. */
+const PVG_PK='16.24.1',PVG_PKS={};
+const pvgPack=n=>PVG_PKS[n]=PVG_PKS[n]||(async()=>{const u='lol/'+n+'.json',k=u+'?v='+PVG_PK;let c=null,r=null;try{c=await caches.open('img-alfred');r=await c.match(k)}catch(_){}
+if(!r){r=await fetch(u);if(!r.ok)throw 0;if(c)try{await c.delete(u,{ignoreSearch:true});await c.put(k,r.clone())}catch(_){}}
+const I=(await r.json()).i;return PVG_PKS['='+n]=I})().catch(()=>{delete PVG_PKS[n];return {}});
+const pvgSrc=b=>'data:image/webp;base64,'+b;
+/* icônes d’une réponse : les noms donnés par l’IA, plus ceux reconnus dans le texte (même une ancienne réponse gardée sans images) */
+function pvgIm(t,im,kind){const W=kind==='wr'?PVG_PKS['=wr']:null,P=PVG_PKS['=pc'],o=Object.assign({},im),D=Object.assign({},P,W);if(!kind||!P&&!W)return im;
+Object.keys(o).forEach(n=>{const x=D[pvgCk(n)];if(x)o[n]=pvgSrc(x[1])});const s=String(t||'').replace(/’/g,"'");
+Object.values(D).forEach(([n,b])=>{const q=n.replace(/’/g,"'");if(q.length>3&&!o[n]){const i=s.indexOf(q);if(i>=0&&!/[A-Za-z]/.test((s[i-1]||' ')+(s[i+q.length]||' ')))o[t.substr(i,q.length)]=pvgSrc(b)}});return o}
+const pvgPks=kind=>kind?Promise.all([pvgPack('pc'),kind==='wr'?pvgPack('wr'):0]):Promise.resolve();
+/* portrait d’un champion : l’application, puis Riot, puis le wiki ; sinon son initiale, et un nouvel essai au retour du réseau */
+function pvgPic(im,u,n,kind){const w=PVG_WIKI+'Special:FilePath/'+encodeURIComponent(String(n).replace(/ /g,'_')+'_OriginalSquare'+(kind==='wr'?'_WR':'')+'.png');let i=0,ph=null,T=[];
+const go=()=>{im.src=T[i]},id=(String(u).match(/champion\/(\w+)\.png/)||[])[1]||'';
+im.onload=()=>{if(ph){ph.replaceWith(im);ph=null}};im.onerror=()=>{if(++i<T.length){go();return}if(!ph){ph=el('span','pvgph',String(n).slice(0,1));ph.setAttribute('aria-hidden','true');im.replaceWith(ph);addEventListener('online',()=>{if(ph&&ph.isConnected){im.loading='eager';i=0;go()}},{once:true})}};
+const st=I=>{const x=I[pvgCk(id)]||I[pvgCk(n)];T=[x&&pvgSrc(x[1]),u,w].filter((x,i,a)=>x&&a.indexOf(x)===i);go()},I=PVG_PKS['=champions'];I?st(I):pvgPack('champions').then(st)}
 const PVG_TAG={Fighter:'🗡 Fighter',Tank:'🛡 Tank',Mage:'🔮 Mage',Assassin:'🔪 Assassin',Marksman:'🏹 ADC',Support:'💚 Support'};
 function pvgChampGrid(bd,g,re){const G=pvgD(),fav=G.fav[g.kind]=G.fav[g.kind]||[];const card=el('div','pvcard');card.appendChild(el('div','pvl','🧙 CHAMPIONS · اختار واحد باش تشوف build ديالو'));
  const s=el('input');s.placeholder='🔎 Ahri، Yasuo، Lee Sin…';s.value=PV.gq||'';card.appendChild(s);const tg=el('div','pvch');card.appendChild(tg);const grid=el('div','pvgch');card.appendChild(grid);bd.appendChild(card);
@@ -100,14 +117,14 @@ function pvgChampGrid(bd,g,re){const G=pvgD(),fav=G.fav[g.kind]=G.fav[g.kind]||[
  let C=null;const drG=()=>{grid.innerHTML='';if(!C){grid.appendChild(el('div','pvmeta pvow','كنجيب لائحة champions…'));return}if(!C.ch){grid.appendChild(el('div','pvmeta','ماقدرتش نجيب اللائحة (الإنترنت؟). كتب سمية champion فالبحث وضغط Entrée.'));return}
   const q=nrm(s.value.trim());const L=C.ch.filter(x=>(!q||nrm(x[1]).includes(q)||nrm(x[0]).includes(q))&&(!tag||(tag==='*'?fav.includes(x[0]):tag==='n'?C.isNew(x):x[2].split(',').includes(tag))));
   if(!L.length)grid.appendChild(el('div','pvmeta',tag==='n'?'حتى champion جديد ف 3 سيمانات اللخرين.':tag==='*'?'مازال ماعندك حتى champion ⭐. حل champion وضغط ⭐.':'حتى champion بهاد السمية.'));
-  L.forEach(x=>{const nw=C.isNew(x),b=el('button','pvgc'+(fav.includes(x[0])?' fav':'')+(nw?' nw':''));const im=el('img');im.loading='lazy';im.alt='';im.src=x[3];im.onerror=()=>im.remove();b.append(im,el('span',null,x[1]));if(nw)b.appendChild(el('i','pvgnw','🆕'));b.onclick=()=>{PV.gv={k:g.k,ch:x[0],cn:x[1],img:x[3]};re()};grid.appendChild(b)});
+  L.forEach(x=>{const nw=C.isNew(x),b=el('button','pvgc'+(fav.includes(x[0])?' fav':'')+(nw?' nw':''));const im=el('img');im.loading='lazy';im.alt='';b.append(im,el('span',null,x[1]));pvgPic(im,x[3],x[1],g.kind);if(nw)b.appendChild(el('i','pvgnw','🆕'));b.onclick=()=>{PV.gv={k:g.k,ch:x[0],cn:x[1],img:x[3]};re()};grid.appendChild(b)});
   grid.appendChild(el('div','pvmeta pvgct',L.length+' champions'+(g.kind==='wr'?' فـ Wild Rift':' فـ LoL PC')))};
  s.oninput=()=>{PV.gq=s.value;drG()};s.onkeydown=e=>{if(e.key==='Enter'&&s.value.trim()&&(!C||!C.ch||!grid.querySelector('.pvgc'))){PV.gv={k:g.k,ch:s.value.trim(),cn:s.value.trim()};re()}};
  drT();drG();pvgChamps(g.kind).then(x=>{C=x||{};if(grid.isConnected)drG()})}
 function pvgChampPage(bd,g,re){const v=PV.gv,G=pvgD(),fav=G.fav[g.kind]=G.fav[g.kind]||[],wr=g.kind==='wr';
  const top=el('div','pvgtop'),bk=el('button','pvi','‹ '+g.n);bk.onclick=()=>{PV.gv={k:g.k};re()};const st=el('button','pvi'+(fav.includes(v.ch)?' on':''),fav.includes(v.ch)?'⭐':'☆');st.title='Champion ديالي';
  st.onclick=()=>{const i=fav.indexOf(v.ch);if(i>=0)fav.splice(i,1);else fav.unshift(v.ch);pvSv();re()};top.append(bk,st);bd.appendChild(top);
- const hd=el('div','pvcard pvghero');const C=G.lol,src=v.img||(C&&C.v?PVO_DD+'/cdn/'+C.v+'/img/champion/'+v.ch+'.png':'');if(src){const im=el('img');im.alt='';im.src=src;im.onerror=()=>im.remove();hd.appendChild(im)}
+ const hd=el('div','pvcard pvghero');const C=G.lol,src=v.img||(C&&C.v?PVO_DD+'/cdn/'+C.v+'/img/champion/'+v.ch+'.png':'');if(src){const im=el('img');im.alt='';hd.appendChild(im);pvgPic(im,src,v.cn||v.ch,g.kind)}
  const tx=el('div');tx.append(el('h2',null,v.cn),el('div','pvmeta',wr?'📱 Wild Rift':'🖥 League of Legends PC'));hd.appendChild(tx);bd.appendChild(hd);
  const game=wr?'League of Legends: Wild Rift (la version mobile, items et runes de Wild Rift, PAS ceux du PC)':'League of Legends PC (Summoner\'s Rift)';
  pvgBlock(bd,g.kind+'|'+v.ch+'|build','🛠 Build و runes',
