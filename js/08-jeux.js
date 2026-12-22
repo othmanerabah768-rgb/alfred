@@ -58,10 +58,10 @@ async function pvgDdIcons(){if(PV.ddi)return PV.ddi;const L=await pvgLol();if(!L
 function pvgGal(x){const w=el('div','pvggal');(x.gal||[]).forEach(([n,u])=>{const f=el('figure'),i=el('img');i.loading='lazy';i.alt=n;i.src=u;i.onerror=()=>f.remove();f.append(i,el('figcaption',null,n));w.appendChild(f)});
  if(x.wk){const s=el('div','pvmeta pvgwk','🖼 الصور من '+x.wk);w.appendChild(s)}return w}
 /* bloc réponse (cache + 🔄) */
-function pvgBlock(bd,key,title,ask,re,ctx){key+='|3';/* v247 : réponses avec images ; v250 : noms contrôlés */const G=pvgD(),c=G.c[key],card=el('div','pvcard pvgr');
+function pvgBlock(bd,key,title,ask,re,ctx,after){key+='|3';/* v247 : réponses avec images ; v250 : noms contrôlés */const G=pvgD(),c=G.c[key],card=el('div','pvcard pvgr');
  const hd=el('div','pvcrh');hd.append(el('b',null,title));const rf=el('button','pvi',c?'🔄':'⏳');rf.title='Mettre à jour';hd.appendChild(rf);card.appendChild(hd);
  const body=el('div');card.appendChild(body);bd.appendChild(card);
- const show=x=>{body.innerHTML='';body.appendChild(pvoMd(x.t,x.im));if(x.bad&&x.bad.length){const w=el('div','pvgbad');w.dir='rtl';w.append('⚠️ هاد الأسماء ماتلقاوش فالمصادر الرسمية ديال '+(ctx&&ctx.kind==='wr'?'Wild Rift':'LoL')+' دابا، ممكن يكونو غالطين: ');x.bad.forEach((n,i)=>{if(i)w.append('، ');const b=document.createElement('bdi');b.dir='ltr';b.textContent=n;w.appendChild(b)});body.appendChild(w)}if(x.gal&&x.gal.length)body.appendChild(pvgGal(x));body.appendChild(el('div','pvmeta pvgsrc',(x.web?'🌐 من الأنترنت':'🤖 من الذاكرة ديال IA (ممكن تكون قديمة)')+' · '+x.d.split('-').reverse().join('/')+(x.src&&x.src.length?' · '+x.src.join(', '):'')))};
+ const show=x=>{body.innerHTML='';body.appendChild(pvoMd(x.t,x.im));if(x.bad&&x.bad.length){const w=el('div','pvgbad');w.dir='rtl';w.append('⚠️ هاد الأسماء ماتلقاوش فالمصادر الرسمية ديال '+(ctx&&ctx.kind==='wr'?'Wild Rift':'LoL')+' دابا، ممكن يكونو غالطين: ');x.bad.forEach((n,i)=>{if(i)w.append('، ');const b=document.createElement('bdi');b.dir='ltr';b.textContent=n;w.appendChild(b)});body.appendChild(w)}if(x.gal&&x.gal.length)body.appendChild(pvgGal(x));if(after)try{after(body,x)}catch(_){}body.appendChild(el('div','pvmeta pvgsrc',(x.web?'🌐 من الأنترنت':'🤖 من الذاكرة ديال IA (ممكن تكون قديمة)')+' · '+x.d.split('-').reverse().join('/')+(x.src&&x.src.length?' · '+x.src.join(', '):'')))};
  const load=async()=>{if(!navigator.onLine){body.innerHTML='';body.appendChild(el('div','pvmeta','ماكاينش الإنترنت دابا.'));return}rf.disabled=true;rf.textContent='⏳';body.innerHTML='';body.appendChild(el('div','pvmeta pvow','Alfred كيقلب ليك…'));
   try{const W=PV.gl=PV.gl||{};if(!W[key])W[key]=pvoAI(pvgSys(),ask+(ctx?pvgTagAsk(ctx.kind):''),{search:true}).then(x=>pvgPics(x,ctx)).then(x=>{pvgCachePut(key,x);return x}).finally(()=>{delete W[key]});await W[key];if(card.isConnected&&PV.d)show(pvgD().c[key])}catch(e){body.innerHTML='';body.appendChild(el('div','pvmeta pvc_out','⚠️ '+pvoErr(e)))}finally{rf.disabled=false;rf.textContent='🔄'}};
  rf.onclick=load;if(c)show(c);else load();return card}
@@ -113,12 +113,14 @@ function pvgChampPage(bd,g,re){const v=PV.gv,G=pvgD(),fav=G.fav[g.kind]=G.fav[g.
  pvgBlock(bd,g.kind+'|'+v.ch+'|build','🛠 Build و runes',
   'قلب على آخر المعلومات ('+(wr?'patch الحالي ديال Wild Rift':'patch الحالي ديال LoL')+') وعطيني guide كامل ديال '+v.cn+' فـ '+game+'. بهاد الترتيب:\n'+
   '## Patch و role: شمن patch والـ role(s) اللي كيتلعب فيهم بزاف.\n## Runes: '+(wr?'keystone + 3 runes الآخرين':'keystone + primary + secondary + shards')+'.\n## Summoner spells.\n## Build: '+(wr?'starting item، 3 core items بالترتيب، boots + enchantment، situational':'starting items، 3 core items بالترتيب، boots، situational (ضد AD/AP/tanks/heal)')+'.\n## Skill order: شنو كتماكسي أول وعلاش.\n## Combos الأساسية.\n## Power spikes.\n## Counters: 3 كيغلبوه و 3 كيغلبهم، بجملة على كل واحد.\n## 5 tips باش تربح بيه.\nإلا كان '+v.cn+' ماكاينش فـ '+(wr?'Wild Rift':'LoL PC')+' قولها من اللول.',re,{kind:g.kind,n:g.n});
+ if(typeof pvgVs==='function')pvgVs(bd,g,v,re);
  pvgAsk(bd,g.kind+'|'+v.ch,v.cn+' — '+game,{kind:g.kind,n:g.n})}
 function pvgPage(bd,g,re){const top=el('div','pvgtop'),bk=el('button','pvi','‹ الألعاب');bk.onclick=()=>{PV.gv=null;re()};
  const del=el('button','pvi','🗑');del.title='Supprimer';del.onclick=()=>pvAsk('نحيدو '+g.n+' من اللائحة ديالك ؟',()=>{const G=pvgD();G.L=G.L.filter(x=>x!==g);Object.keys(G.c).forEach(k=>{if(k.startsWith(g.k+'|'))delete G.c[k]});delete G.qa[g.k];pvSv();PV.gv=null;re()});top.append(bk,del);bd.appendChild(top);
  bd.appendChild(el('h2','pvgh',(g.kind?'🏆 ':'🎮 ')+g.n));
  {const st=pvgSt(g),sc=el('div','pvch pvgst');PVG_ST.forEach(([k,l])=>{const b=el('button',k===st?'on':'',l);b.type='button';b.onclick=()=>{if(k==='done')pvgFinish(g,re);else{g.st=k;delete g.fin;pvSv();re()}};sc.appendChild(b)});bd.appendChild(sc);
   if(st==='done'){const c=el('div','pvcard pvgdone');c.append(el('b',null,'🏆 ختمتيها نهار '+String(g.fin||'').split('-').reverse().join('/')+(g.rate?' · '+pvgStars(g.rate):'')));if(g.note){const q=el('div','pvmeta',g.note);q.dir='auto';c.appendChild(q)}c.style.cursor='pointer';c.onclick=()=>pvgFinish(g,re);bd.appendChild(c)}}
+ if(typeof pvgPlus==='function')pvgPlus(bd,g,re);
  if(g.kind){pvgChampGrid(bd,g,re)}
  const T=PVG_T[g.kind||'gen'],cur=PV.gv.t||T[0][2],tb=el('div','pvch pvgtb');bd.appendChild(el('label','pvl',g.kind?'💡 نصائح عامة':'💡 اختار شنو بغيتي'));
  T.forEach(([ic,l,ask])=>{const b=el('button',ask===cur&&!g.kind||PV.gv.t===ask?'on':'',ic+' '+l);b.type='button';b.onclick=()=>{PV.gv.t=PV.gv.t===ask&&g.kind?null:ask;re()};tb.appendChild(b)});bd.appendChild(tb);
@@ -128,11 +130,11 @@ function pvGames(bd,re){const G=pvgD(),v=PV.gv;
  if(v&&v.k){const g=pvgGame(v.k);if(g){if(v.ch&&g.kind)pvgChampPage(bd,g,re);else pvgPage(bd,g,re);return}PV.gv=null}
  const card=el('div','pvcard');card.appendChild(el('div','pvl','🎮 شنو كتلعب دابا؟'));const f=el('div','pvoin'),i=el('input'),ad=el('button','pvb','＋');i.dir='auto';i.placeholder='كتب سمية اللعبة… (ex. Elden Ring)';f.append(i,ad);card.appendChild(f);
  const go=n=>{const g=pvgAdd(n);if(g){PV.gv={k:g.k};PV.gq='';re()}};ad.onclick=()=>go(i.value);i.onkeydown=e=>{if(e.key==='Enter')go(i.value)};
- const sug=PVG_SUG.filter(n=>!G.L.some(x=>x.k===pvgKey(n)));if(sug.length){const sg=el('div','pvch');sug.forEach(n=>{const b=el('button',null,'＋ '+n);b.type='button';b.onclick=()=>go(n);sg.appendChild(b)});card.appendChild(sg)}bd.appendChild(card);
+ const sug=PVG_SUG.filter(n=>!G.L.some(x=>x.k===pvgKey(n)));if(sug.length){const sg=el('div','pvch');sug.forEach(n=>{const b=el('button',null,'＋ '+n);b.type='button';b.onclick=()=>go(n);sg.appendChild(b)});card.appendChild(sg)}bd.appendChild(card);if(typeof pvgNextAdd==='function')pvgNextAdd(f,i,re);
  if(!G.L.length){bd.appendChild(el('div','pvmeta','زيد اللعبة اللي كتلعب و Alfred يعطيك tips، أسرار، وأجوبة بالدارجة. لـ League of Legends و Wild Rift: كل champion مع build ديالو.'));return}
- const grp=[['cur','🎮 كنلعب دابا'],['inf','♾ ألعاب ديما (ماكتختمش)'],['done','✅ الألعاب اللي ختمت']];
- grp.forEach(([sk,lb])=>{let L=G.L.filter(g=>pvgSt(g)===sk);if(!L.length)return;if(sk==='done')L=L.slice().sort((a,b)=>(b.fin||'')<(a.fin||'')?-1:1);
- bd.appendChild(el('label','pvl',lb+' · '+L.length));const gr=el('div','pvgl');
+ const grp=[['cur','🎮 كنلعب دابا'],['next','⏭ الألعاب الجاية'],['inf','♾ ألعاب ديما (ماكتختمش)'],['done','✅ الألعاب اللي ختمت']];
+ grp.forEach(([sk,lb])=>{let L=G.L.filter(g=>pvgSt(g)===sk);if(!L.length)return;if(sk==='done')L=L.slice().sort((a,b)=>(b.fin||'')<(a.fin||'')?-1:1);if(sk==='next'&&typeof pvgHlSort==='function')L=pvgHlSort(L);
+ bd.appendChild(el('label','pvl',lb+' · '+L.length+(sk==='next'&&typeof pvgHlSum==='function'?pvgHlSum(L):'')));const gr=el('div','pvgl');
  L.forEach(g=>{const b=el('button','pvcard pvgi');const n=Object.keys(G.c).filter(k=>k.startsWith(g.k+'|')||(g.kind&&k.startsWith(g.kind+'|'))).length+((G.qa[g.k]||[]).length);
   const dn=sk==='done';if(dn)b.classList.add('dn');
-  b.append(el('span','pvgie',dn?'🏆':g.kind==='lol'?'🖥':g.kind==='wr'?'📱':sk==='inf'?'♾':'🎮'),el('b',null,g.n),el('span','pvmeta',dn?String(g.fin||'').split('-').reverse().join('/')+(g.rate?' · '+pvgStars(g.rate):''):g.kind?'champions · builds · tips':(n?n+' جواب محفوظ':'tips · أسرار · مساعدة')));b.onclick=()=>{PV.gv={k:g.k};PV.gq='';re()};gr.appendChild(b)});bd.appendChild(gr)})}
+  b.append(el('span','pvgie',dn?'🏆':g.kind==='lol'?'🖥':g.kind==='wr'?'📱':sk==='inf'?'♾':'🎮'),el('b',null,g.n),el('span','pvmeta',dn?String(g.fin||'').split('-').reverse().join('/')+(g.rate?' · '+pvgStars(g.rate):''):g.kind?'champions · builds · tips':(n?n+' جواب محفوظ':'tips · أسرار · مساعدة')));if(typeof pvgListX==='function')pvgListX(b,g,sk);b.onclick=()=>{PV.gv={k:g.k};PV.gq='';re()};gr.appendChild(b)});bd.appendChild(gr)})}
