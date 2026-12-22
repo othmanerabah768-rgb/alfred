@@ -1,5 +1,5 @@
 /* Petits outils communs, fenêtres, session cloud (Supabase). */
-const BUILD='2.3';
+const BUILD='2.4';
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const alIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -21,9 +21,11 @@ const alSessSet=(j,em)=>localStorage.setItem('oss-sess',JSON.stringify({at:j.acc
 let _tokP=null;
 /* on ne déconnecte que si le serveur refuse vraiment la session, et que personne d’autre (OSS ouvert à côté) ne l’a renouvelée entre-temps */
 async function sbTok(){const s=sess();if(!s)throw {code:'auth'};if(Date.now()<s.exp-60000)return s.at;if(_tokP)return _tokP;
-_tokP=(async()=>{const r=await fetch(SB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})});
+/* verrou : une seule fenêtre d’Alfred à la fois renouvelle la session */
+const seul=f=>navigator.locks?navigator.locks.request('oss-tok',f):f();
+_tokP=seul(async()=>{const n=sess();if(!n)throw {code:'auth'};if(n.rt!==s.rt&&Date.now()<n.exp-60000)return n.at;const r=await fetch(SB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})});
 if(!r.ok){const c=sess();if(c&&c.rt!==s.rt&&Date.now()<c.exp-60000)return c.at;if([400,401,403].includes(r.status)){if(c&&c.rt===s.rt)localStorage.removeItem('oss-sess');throw {code:'auth'}}throw {code:'net',txt:'Serveur indisponible ('+r.status+')'}}
-const j=await r.json();alSessSet(j,s.em);return j.access_token})();try{return await _tokP}finally{_tokP=null}}
+const j=await r.json();alSessSet(j,s.em);return j.access_token});try{return await _tokP}finally{_tokP=null}}
 async function sbUid(){const t=await sbTok();return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}
 async function sbFetch(path,opt){const tk=await sbTok(),r=await fetch(SB.url+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign({apikey:SB.key,Authorization:'Bearer '+tk,'Content-Type':'application/json'},(opt&&opt.headers)||{})}));
 if(!r.ok){const t=await r.text().catch(()=>'');throw {code:r.status,txt:t}}return r.json()}
