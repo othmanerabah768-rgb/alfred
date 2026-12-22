@@ -1,5 +1,5 @@
 /* Hors ligne + notification du matin. V est calculé par « node tools/version.mjs » : ne pas le changer à la main. */
-const V='alfred-51f5ff4e13';
+const V='alfred-c68321740e';
 /* lecteur PDF (pdf.js) : gros et rarement changé, donc dans son propre cache ; le renommer quand on change les fichiers de pdf/ */
 const VP='alfred-pdfjs-6.5.438',P=['pdf/pdf.min.mjs','pdf/pdf.worker.min.mjs','pdf/wasm/openjpeg.wasm','pdf/wasm/jbig2.wasm','pdf/wasm/qcms_bg.wasm'];
 const F=['./','index.html','app.css','base.css','icones.css','design.css','polices/texte-la.woff2','polices/texte-ar.woff2','polices/titre-la.woff2','polices/titre-ar.woff2','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','js/01-base.js','js/02-ia.js','js/03-coffre-argent-journal.js','js/04-synchro.js','js/05-echecs.js','js/06-echecs-entrainement.js','js/07-discussion.js','js/08-jeux.js','js/09-visage.js','js/10-alfred.js','js/11-accueil.js','js/12-demenagement.js','js/14-soir-semaine.js','js/17-jeux-plus.js','js/15-empreinte.js','js/16-agent.js','js/18-echecs-ouvertures.js','js/19-candidature.js','js/20-echecs-prof.js','js/21-emploi.js','js/22-hedra.js','js/23-resumes.js','js/24-hors-ligne.js','js/25-comptes.js','js/26-chesscom.js','js/27-apparence.js','js/28-bibliotheque.js','js/13-demarrage.js'];
