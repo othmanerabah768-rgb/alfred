@@ -11,7 +11,7 @@ HD_TON+'إلا طلب التفاصيل طول شوية. ماتقدمش راسك 
 'كتعاونو يخطط لنهارو، يكتب رسائل، يفهم شي حاجة، يقرر، وكتعرف الألعاب والشطرنج'+(gm.length?' (كيلعب دابا: '+gm.join('، ')+')':'')+(gd.length?' (ختم: '+gd.join('، ')+')':'')+'. ماتخترعش معلومات: إلا ماكنتيش متأكد قولها. '+
 'دابا: '+AL_JOUR[n.getDay()]+' '+today()+' الساعة '+pvPad(n.getHours())+':'+pvPad(n.getMinutes())+'.'+(jr?' المزاج ديالو اليوم: '+jr.m+'.':'')+
 (MEM.length?'\nشنو كتعرف عليه (استعملها بلا ما تعاودها كلها):\n'+MEM.slice(0,30).map(x=>'- '+x.t).join('\n'):'')+
-'\nإلا عرفتي شي حاجة جديدة ومهمة عليه (ذوق، حدث، هدف، شخص مهم) زيد فآخر الجواب سطر بوحدو: [[عقل: الحاجة]]. غير إلا كانت جديدة.'+
+soMem(5)+'\nإلا عرفتي شي حاجة جديدة ومهمة عليه (ذوق، حدث، هدف، شخص مهم) زيد فآخر الجواب سطر بوحدو: [[عقل: الحاجة]]. غير إلا كانت جديدة.'+
 '\n\nالأفعال: إلا طلب تسجل شي حاجة ولا قال بلي صرف/دخل ليه شي مبلغ، زيد فآخر الجواب سطر لكل فعل، JSON صحيح، بلا ``` :\n'+
 '[[do:{"t":"out","a":50,"c":"🛒 Alimentation","n":"courses","d":"'+today()+'"}]] مصروف (c وحدة من: '+pvCats.join(' ، ')+')\n'+
 '[[do:{"t":"in","a":5000,"c":"💼 Salaire","n":"","d":"'+today()+'"}]] دخل (c وحدة من: '+pvCatsIn.join(' ، ')+')\n'+
@@ -59,7 +59,7 @@ if(k==='games'){l.appendChild(el('small',null,'🎮 الألعاب'));const L=((
 c.append(l,el('span','alst','حل ›'));c.onclick=()=>{close();PV.go(go)};return c}
 /* ---- discussion ---- */
 async function pvoSend(q,say){const O=pvoOz();if(q){O.h.push({r:'u',t:q,d:Date.now()});pvSv()}
-const H=O.h.filter(x=>!x.err&&!x.ask&&x.r!=='s').slice(-16).map(x=>({r:x.r,pv:x.pv,t:x.t+((x.act||[]).some(a=>a.st)?'\n('+x.act.filter(a=>a.st).map(a=>({out:'مصروف',in:'دخل',rem:'تذكير',jr:'Journal',wish:'envie',debt:'دين',goal:'هدف',ok:'سالا',mod:'تبديل',del:'مسح',pay:'خلاص دين',dep:'توفير',mail:'مايل',cand:'طلب خدمة',rel:'relance',cst:'حالة الطلب',itv:'entretien'})[a.t]+(a.st===1?(['mail','cand','rel'].includes(a.t)?' تحل فـ Gmail، ماشي مؤكد واش تصيفط':' تسجل'):a.st===3?' ما بقاش كاين':' تلغى')).join('، ')+')':'')}));
+const H=O.h.filter(x=>!x.err&&!x.ask&&x.r!=='s').slice(-24).map(x=>({r:x.r,pv:x.pv,t:x.t+((x.act||[]).some(a=>a.st)?'\n('+x.act.filter(a=>a.st).map(a=>({out:'مصروف',in:'دخل',rem:'تذكير',jr:'Journal',wish:'envie',debt:'دين',goal:'هدف',ok:'سالا',mod:'تبديل',del:'مسح',pay:'خلاص دين',dep:'توفير',mail:'مايل',cand:'طلب خدمة',rel:'relance',cst:'حالة الطلب',itv:'entretien'})[a.t]+(a.st===1?(['mail','cand','rel'].includes(a.t)?' تحل فـ Gmail، ماشي مؤكد واش تصيفط':' تسجل'):a.st===3?' ما بقاش كاين':' تلغى')).join('، ')+')':'')}));
 let a;try{a=(q&&await hdTalk(H))||await agTurn(H,s=>{if(say)say(s)})}catch(e){if(!PV.d)return;O.h.push({r:'a',t:'⚠️ '+pvoErr(e),d:Date.now(),err:1});pvSv();return}
 if(!PV.d||PV.d.oz!==O)return;/* verrouillé pendant la réponse */
 if(a.ask){O.h.push({r:'a',t:'باش نجاوبك على هادي، خاصني نقرا '+AG_CAT[a.ask][0].replace(/^\S+\s/,'')+'. واش تسمح ليا؟',d:Date.now(),ask:a.ask});pvSv();return}
@@ -83,8 +83,8 @@ const send=async()=>{const q=ta.value.trim();if(!q||busy)return;if(!navigator.on
 const run=async q=>{if(!navigator.onLine){info('ماكاينش الإنترنت دابا.');return}busy=1;step='';go.disabled=true;face('pense');if(q)O.h.push({r:'u',t:q,d:Date.now()});draw();if(q)O.h.pop();
 try{await pvoSend(q,s=>{step=s;const w1=list.querySelector('.pvow');if(w1)w1.textContent=s||'Alfred كيفكر…'})}finally{busy=0;go.disabled=false;if(w.isConnected&&PV.d){face((O.h[O.h.length-1]||{}).err?'inquiet':'calme');draw()}}};
 go.onclick=send;ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};mb.onclick=()=>alMem(draw);
-o.appendChild(w);draw();if(q0){ta.value=q0;grow()}if(send0)send();else setTimeout(()=>ta.focus(),120)}
+o.appendChild(w);draw();soRun();if(q0){ta.value=q0;grow()}if(send0)send();else setTimeout(()=>ta.focus(),120)}
 function alMem(draw){pvPanel('🧠 شنو كيعرف عليك Alfred',pp=>{const O=pvoOz(),ls=el('div');pp.appendChild(ls);const dr=()=>{ls.innerHTML='';if(!O.mem.length)ls.appendChild(el('div','pvmeta','والو دابا. هضر معاه وغادي يعقل بوحدو، ولا زيد هنا.'));
 O.mem.forEach(x=>{const r=el('div','pvcard pvtx'),t=el('span',null,x.t);t.dir='auto';const del=el('button','pvi','✕');del.onclick=()=>{O.mem=O.mem.filter(q=>q!==x);pvSv();dr()};r.append(t,del);ls.appendChild(r)})};dr();
 const i=el('input');i.dir='auto';i.placeholder='مثلا: كنبغي الأتاي بلا سكر';const ad=el('button','pvb','＋ عقل على هادي');ad.onclick=()=>{if(pvoMemAdd(i.value)){i.value='';pvSv();dr()}};pp.append(i,ad);
-const c=el('button','pvb r','🗑 مسح الهضرة كاملة');c.onclick=()=>pvAsk('نمسحو الهضرة كاملة مع Alfred ؟ (اللي عقل عليه كيبقى)',()=>{O.h=[];pvSv();if(draw)draw()});pp.appendChild(c)})}
+soList(pp);const c=el('button','pvb r','🗑 مسح الهضرة كاملة');c.onclick=()=>pvAsk('نمسحو الهضرة كاملة مع Alfred ؟ (حتى الملخصات ديال الأيام كيتمسحو، واللي فـ 🧠 كيبقى)',()=>{O.h=[];O.res=[];delete O.fu;pvSv();if(draw)draw()});pp.appendChild(c)})}
