@@ -15,7 +15,7 @@ if(pvCanCloud()){const c=await pvCloudRow();if(c)return await pvFromCloud(code)?
 const m=await alMove(code);return m?{ok:1,moved:m}:null}
 async function alState(){if(await pvGet())return 'code';if(await oldGet('r'))return 'old';if(pvCanCloud()){try{if(await pvCloudRow())return 'code';if(await oldRow())return 'old'}catch(_){return 'net'}}return sess()?(navigator.onLine?'new':'net'):'new'}
 const alInp=(ph,ac)=>{const i=el('input');i.type='password';i.placeholder=ph;i.setAttribute('aria-label',ph);i.autocomplete=ac;return i};
-async function alGate(o){const my=PV.gate=(PV.gate||0)+1;o.innerHTML='';o.className='lk';const w=el('div','pvw'),h=new Date().getHours();w.append(alfFace(h<6||h>22?'dodo':'calme','gate'),el('h1',null,'Alfred'));const b=el('div','algb');b.dir='rtl';w.appendChild(b);o.appendChild(w);
+async function alGate(o){const my=PV.gate=(PV.gate||0)+1;o.innerHTML='';o.className='lk';o.dataset.s='lk';const w=el('div','pvw'),h=new Date().getHours();w.append(alfFace(h<6||h>22?'dodo':'calme','gate'),el('h1',null,'Alfred'));const b=el('div','algb');b.dir='rtl';w.appendChild(b);o.append(alSky(),w);
 const st=await alState().catch(()=>'code');if(PV.gate!==my)return;const say=t=>{const p=el('p','pvp alc',t);b.appendChild(p);return p};
 const ff=el('form'),c=alInp('الكود ديالك','current-password'),msg=el('div','pvm2'),go=el('button','pvb','دخل');msg.setAttribute('role','alert');
 if(st==='net'){say('خاصني الإنترنت باش نلقى حوايجك.');const r=el('button','pvb','عاود');r.onclick=()=>alGate(o);b.appendChild(r);return}
