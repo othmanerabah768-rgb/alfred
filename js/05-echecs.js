@@ -68,7 +68,7 @@ if(r.bs>80000&&!(r.ps>80000))out.push('كان عندك مات إجباري وم�
 let w=null;cxLegal(n).forEach(c=>{const v=CXV[Math.abs(n.b[c.t])];if(!v)return;const a=CXV[Math.abs(n.b[c.f])]||0,prot=cxAtt(cxMake(n,c),c.t,us),g=v-(prot?a:0);if(g>=90&&(!w||g>w.g))w={g,c}});
 if(w)out.push('بعد حركتك الخصم يقدر ياخد '+CXP[Math.abs(n.b[w.c.t])]+' ديالك فـ '+cxSq(w.c.t)+(w.g>=300?' (خسارة كبيرة)':'')+'.');
 if(cap)out.push('كان تقدر تاخد '+CXP[cap]+' فـ '+cxSq(b.t)+'.');else if(cxIn(nb))out.push('كان كاين شاه قوي.');else if(bp===6&&Math.abs(b.t-b.f)===2)out.push('التبييت كيحمي الملك وكيخرج الطور.');
-else if(ply<20&&(bp===2||bp===3))out.push('الأحسن هو تطوير قطعة وتقوية المركز.');else out.push('هاد الحركة كتعطيك موقع أحسن.');
+else if(ply<20&&(bp===2||bp===3))out.push('الأحسن هو تطوير قطعة وتقوية المركز.');else out.push('الحركة الصحيحة كتعطيك موقع أحسن.');
 out.push('الأحسن: '+cxSan(s,b));return out.join('\n')}
 const CXCL={best:['★ ممتاز','#2fbf8f'],good:['✓ مزيان','#8fd18f'],inac:['?! عدم دقة','#f0cf85'],err:['? غلطة','#f0a050'],blu:['?? غلطة كبيرة','#ff6b5a']};
 function cxLessons(){return [

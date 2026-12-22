@@ -96,7 +96,7 @@ let told0=true;
 const good=(m,u)=>{if(u===z.sol[i])return 1;if(z.ok&&i===0&&z.ok.includes(u))return 2;const n=cxMake(top(),m);return !cxLegal(n).length&&cxIn(n)?2:0};
 const mv=async m=>{const u=cxU(m),g=good(m,u);sel=-1;hint=-1;promo=null;
 if(g){push(u);sub.textContent='';if(i===0||told0)turn();if(g===2)i=z.sol.length;else i++;if(i>=z.sol.length)tell(told0);step();return}
-told0=false;tell(false);const s=top(),n=cxMake(s,m),sn=cxSan(s,m);wait=true;H.push(n);L.push(m);k=H.length-1;say('❌ '+cxI(sn)+' ماشي هي','al');draw();
+told0=false;tell(false);const s=top(),n=cxMake(s,m),sn=cxSan(s,m);if(!z.err||!z.err.pm)z.err={s,pm:u,bm:z.sol[i]};/* pour « علاش؟ » */wait=true;H.push(n);L.push(m);k=H.length-1;say('❌ '+cxI(sn)+' ماشي هي','al');draw();
 let why='';if(z.book)why='هاد الحركة ماشي ديال هاد الخط.';else try{const r=await Promise.race([cxGo(cxToFen(n),{d:11,mt:400}),new Promise(o=>setTimeout(()=>o(null),2500))]);const b=r&&r[0]&&r[0].pv[0]&&cxParse(n,r[0].pv[0]);if(b)why='الخصم كيرد بـ '+cxI(cxSan(n,b))+(r[0].mate>0?' وغادي يدير ليك مات.':r[0].cp>150?' وكيولي هو لي رابح.':r[0].cp>-80?' والتفوق مشى.':'. كاينة حركة أحسن.')}catch(_){}
 setTimeout(()=>{if(!host.isConnected||over)return;H.pop();L.pop();k=H.length-1;wait=false;sub.textContent=why?why+' عاود جرب.':'عاود جرب.';draw()},900)};
 const tap=q=>{if(over||wait||k!==H.length-1||promo)return;const s=top(),lg=cxLegal(s);if(sel>=0){const c=lg.filter(m=>m.f===sel&&m.t===q);if(c.length>1){promo=c;draw();return}if(c.length){mv(c[0]);return}}sel=s.b[q]*s.t>0&&q!==sel?q:-1;draw()};
@@ -104,8 +104,9 @@ function draw(){const s=H[k],tg={};if(sel>=0)cxLegal(s).forEach(m=>{if(m.f===sel
 const B=(l,f,c)=>{const b=el('button',c||'pvb g',l);b.type='button';b.onclick=f;ctl.appendChild(b)};
 if(promo){[5,4,3,2].forEach(x=>B(CXG[x]+'︎',()=>mv(promo.find(m=>m.p===x)),'chc big'));return}
 if(over){B('◀',()=>{k=Math.max(0,k-1);draw()},'chc big');B('▶',()=>{k=Math.min(H.length-1,k+1);draw()},'chc big');return}
-B('💡 تلميح',()=>{if(wait||over)return;told0=false;tell(false);const m=cxParse(top(),z.sol[i]);hint=m?m.f:-1;sel=-1;sub.textContent='حرك القطعة لي مضوية.';draw()});
-B('👁 الحل',()=>{if(wait||over)return;told0=false;tell(false);sel=-1;const go=()=>{if(!host.isConnected)return;if(i<z.sol.length&&push(z.sol[i++])){wait=true;draw();setTimeout(go,800)}else fin('هادي هي الحركة: '+cxI(cxSan(H[z.pre?1:0],L[z.pre?2:1])))};go()})}
+const aid=()=>{told0=false;tell(false);if(!z.err)z.err={s:top(),pm:'',bm:z.sol[i]}};
+B('💡 تلميح',()=>{if(wait||over)return;aid();const m=cxParse(top(),z.sol[i]);hint=m?m.f:-1;sel=-1;sub.textContent='حرك القطعة لي مضوية.';draw()});
+B('👁 الحل',()=>{if(wait||over)return;aid();sel=-1;const go=()=>{if(!host.isConnected)return;if(i<z.sol.length&&push(z.sol[i++])){wait=true;draw();setTimeout(go,800)}else fin('هادي هي الحركة: '+cxI(cxSan(H[z.pre?1:0],L[z.pre?2:1])))};go()})}
 if(z.pre){say('الخصم كيلعب…');draw();setTimeout(()=>{if(!host.isConnected)return;push(z.pre);wait=false;turn();draw()},600)}else{wait=false;turn();if(z.pm){const m=cxParse(z.s,z.pm);sub.textContent='من اللعبة ديالك: هنا لعبتي '+(m?cxI(cxSan(z.s,m)):z.pm)+' وكانت غلطة'+(z.k>1?' (درتيها '+z.k+' مرات)':'')+'.'}draw()}}
 /* ---- séance : exercices l'un après l'autre ---- */
 function cxRun(box,re,o){const X=cxTr(),w=el('div','pvch cxt th-'+((PV.d.chess||{}).th||'vert')),hd=el('div','cxhd'),bk=el('button','pvb g','→ الرجوع'),inf=el('b'),host=el('div'),ft=el('div');w.dir='rtl';bk.onclick=()=>{PV.cxm=o.op?{m:'op'}:null;re()};hd.append(bk,inf);w.append(hd,host,ft);box.appendChild(w);const got=[];
@@ -117,10 +118,12 @@ else if(o.m==='my'){m=cxDue(o.op)[0];if(!m){PV.cxm=o.op?{m:'op'}:null;re();retur
 if(!m){let B;try{B=await cxBank()}catch(_){host.innerHTML='';host.appendChild(el('div','chp','خاصك الإنترنت أول مرة باش يتحملو التمارين. من بعد كيخدمو بلا إنترنت.'));return}
 if(!w.isConnected)return;const id=day?day.q[day.i].slice(2):null;p=(id&&B.find(x=>x.id===id))||cxPick(B,X,o.th||(day&&day.i%2?cxWeak(X):null),got);if(day){day.q[day.i]='p:'+p.id;pvSv()}got.push(p.id)}
 let res=null;const note=el('div');ft.appendChild(note);
-cxSolve(host,m?{s:cxFen(m.f),sol:[m.ok[0]],ok:m.ok,pm:m.pm,k:m.k}:{s:cxFen(p.f),pre:p.m[0],sol:p.m.slice(1)},ok=>{if(m){cxMyDone(m,ok);res=ok?(m.iv>=4?'🎉 هاد الغلطة صافي حفظتيها.':'📅 مزيان. غادي ترجع ليك من بعد '+CXIV[m.iv]+' أيام باش ما تنساهاش.'):'📅 غادي ترجع ليك غدا.'}else{const d=cxPzDone(p,ok);res='Elo '+cxI(X.pr+' ('+(d>=0?'+':'')+d+')')}
+const z=m?{s:cxFen(m.f),sol:[m.ok[0]],ok:m.ok,pm:m.pm,k:m.k}:{s:cxFen(p.f),pre:p.m[0],sol:p.m.slice(1)};
+cxSolve(host,z,ok=>{if(m){cxMyDone(m,ok);res=ok?(m.iv>=4?'🎉 هاد الغلطة صافي حفظتيها.':'📅 مزيان. غادي ترجع ليك من بعد '+CXIV[m.iv]+' أيام باش ما تنساهاش.'):'📅 غادي ترجع ليك غدا.'}else{const d=cxPzDone(p,ok);res='Elo '+cxI(X.pr+' ('+(d>=0?'+':'')+d+')')}
 if(day){day.i++;if(ok)day.ok++;pvSv()}},
 ()=>{const c=el('div','pvcard');c.appendChild(el('div','chp',res||''));if(p){const t=[...p.th].filter(x=>CXTH[x]);c.appendChild(el('div','chp','🏷 '+t.map(x=>CXTH[x][0]).join(' · ')));c.appendChild(el('div','chp','💡 '+CXTH[t[0]||'m'][1]))}
-const nx=el('button','pvb cxgo',day&&day.i>=day.q.length?'🏁 النتيجة':'الموالي ◀');nx.onclick=next;ft.innerHTML='';ft.append(nx,c)})};next()}
+const nx=el('button','pvb cxgo',day&&day.i>=day.q.length?'🏁 النتيجة':'الموالي ◀');nx.onclick=next;ft.innerHTML='';ft.append(nx,c);
+const e=z.err||{s:z.pre?cxMake(z.s,cxParse(z.s,z.pre)):z.s,pm:'',bm:z.sol[0]};cxProf(ft,m&&!e.pm?Object.assign({},e,{pm:m.pm}):e)})};next()}
 /* ---- séance du jour ---- */
 function cxDayMake(X){const my=cxDue().slice(0,3).map(m=>'m:'+m.f),q=my.slice();while(q.length<8)q.push('p:');X.day={d:cxDay(),q,i:0,ok:0,r0:X.pr}}
 function cxDayEnd(w,re){const X=cxTr(),D=X.day,t=cxDay();if(!D.end){D.end=1;X.st={d:t,n:X.st.d===t?X.st.n:X.st.d===cxDay(-1)?X.st.n+1:1};pvSv();try{confetti()}catch(_){}}
@@ -184,7 +187,7 @@ let k=g.mv.length;const flip=g.mode==='ai'&&g.me===-1,bh=el('div','chbw'),tx=el(
 const ev=g.an.ev;if(ev&&ev.length>1){const n=ev.length-1;gr.innerHTML='<svg viewBox="0 0 100 40" preserveAspectRatio="none"><rect width="100" height="40" fill="#273631"/><polygon fill="#e9edf0" points="0,40 '+ev.map((v,i)=>(i/n*100).toFixed(2)+','+(40-v*.4).toFixed(1)).join(' ')+' 100,40"/><line x1="0" x2="100" y1="20" y2="20" stroke="#c9a24d" stroke-width=".5"/><line class="cxcu" y1="0" y2="40" stroke="#ff6b5a" stroke-width="1"/></svg>';gr.onclick=e=>{const b=gr.getBoundingClientRect();k=Math.max(0,Math.min(n,Math.round((e.clientX-b.left)/b.width*n)));dr()}}
 const dr=()=>{const r=k?R[k-1]:null,cu=gr.querySelector('.cxcu');if(cu){const x=k/(ev.length-1)*100;cu.setAttribute('x1',x);cu.setAttribute('x2',x)}
 bh.innerHTML='';bh.appendChild(cxBoard(hist[k],{flip,lm:k?g.mv[k-1]:null,bm:r&&['inac','err','blu'].includes(r.cls)?r.bm:null,ck:cxIn(hist[k])?hist[k].b.indexOf(6*hist[k].t):-1}));
-tx.innerHTML='';if(k){tx.appendChild(el('div','chst',((k-1)%2?'… ':'')+((k+1)/2|0)+'. '+cxSan(hist[k-1],g.mv[k-1])));if(r){const l=el('div','chtag',CXCL[r.cls][0]);l.style.borderColor=CXCL[r.cls][1];tx.append(l,el('div','chp',r.txt))}}else tx.appendChild(el('div','chml','بداية اللعبة'))};
+tx.innerHTML='';if(k){tx.appendChild(el('div','chst',((k-1)%2?'… ':'')+((k+1)/2|0)+'. '+cxSan(hist[k-1],g.mv[k-1])));if(r){const l=el('div','chtag',CXCL[r.cls][0]);l.style.borderColor=CXCL[r.cls][1];tx.append(l,el('div','chp',r.txt));if(['inac','err','blu'].includes(r.cls))cxProf(tx,{s:hist[k-1],pm:cxU(g.mv[k-1]),bm:cxU(r.bm)})}}else tx.appendChild(el('div','chml','بداية اللعبة'))};
 [['⏮',()=>k=0],['◀',()=>k=Math.max(0,k-1)],['▶',()=>k=Math.min(g.mv.length,k+1)],['⏭',()=>k=g.mv.length]].forEach(([l,f])=>{const b=el('button','chc big',l);b.onclick=()=>{f();dr()};ctl.appendChild(b)});
 w.append(bh);if(ev)w.appendChild(gr);w.append(ctl,tx);const bad=ids.filter(i=>['err','blu'].includes(R[i].cls)).sort((a,b)=>R[b].dw-R[a].dw).slice(0,5);
 if(bad.length){w.appendChild(el('label','pvl','اللحظات الحاسمة'));bad.forEach(i=>{const b=el('button','pvcard chlr');b.type='button';b.append(el('span',null,'الحركة '+((i/2|0)+1)+' · '+CXCL[R[i].cls][0]),el('em',null,'›'));b.onclick=()=>{k=i+1;dr();bh.scrollIntoView({block:'center'})};w.appendChild(b)})}
