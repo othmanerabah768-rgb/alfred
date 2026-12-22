@@ -43,3 +43,9 @@ button{font-family:inherit;cursor:pointer}[hidden]{display:none!important}
 #pv .alst2 .pvp{font-size:15px;color:#d5dfd9;margin:12px 0 4px}.almood span{font-size:26px;width:40px;text-align:center}.almood span.no{opacity:.4}
 /* agent */
 #pv .agask{flex-wrap:wrap;border-color:#c9a24d}#pv .agask>div:first-child{flex:1 1 100%}.agask .pvmeta{line-height:1.6;margin-top:4px}
+/* jeux : counters, patch, progression, à venir */
+#pv .pvgcnt .pvch,#pv .pvgpr .pvch{margin-top:8px}#pv .pvgx{margin-top:6px;font-size:12px}
+#pv .pvgcc{margin:10px 0 2px}#pv .pvgcc button{display:inline-flex;align-items:center;gap:6px}#pv .pvgcc img{width:24px;height:24px;border-radius:6px}
+#pv .pvgpt .pvcrh{flex-wrap:wrap}#pv .pvgpt .pvb{margin-top:10px}
+#pv .pvghl{padding:10px 14px}#pv .pvghl>div:first-child{font-weight:700}
+#pv .pvgpb{font-size:11px;color:#1a1205;background:#f0cf85;border-radius:8px;padding:2px 8px;font-weight:700}
