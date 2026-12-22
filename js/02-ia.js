@@ -10,7 +10,7 @@ const r=await iaFetch(SB.url+'/functions/v1/ia',{method:'POST',headers:{'Content
 if(!r.ok){let j=null;try{j=await r.clone().json()}catch(_){}if(j&&j.oss)throw {status:'oss',oss:j.oss};if(r.status===401)throw {status:'oss',oss:'auth'};if(r.status===404&&!(j&&j.error))throw {status:'oss',oss:'nofn'}}return r}
 async function iaFetch(u,init){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),(typeof IA_TO!=='undefined'&&IA_TO)||45000);try{return await fetch(u,Object.assign({signal:ac.signal},init))}finally{clearTimeout(t)}}
 async function iaCall(p,key,model,sys,user,img,json){
-if(p==='groq'){const b={model,temperature:.3,max_tokens:1800,messages:[{role:'system',content:sys},{role:'user',content:user}]};if(json)b.response_format={type:'json_object'};
+if(p==='groq'){const b={model,temperature:.3,max_tokens:3000,messages:[{role:'system',content:sys},{role:'user',content:user}]};if(json)b.response_format={type:'json_object'};
 const r=await iaUp('groq','/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(b)},key);if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch(_){}throw {status:r.status,msg:m.slice(0,120)}}
 const j=await r.json();return ((j.choices||[])[0]||{}).message?.content||''}
 const parts=[{text:user}];if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}});
@@ -27,7 +27,7 @@ const iaBody=(b,m)=>Object.assign({},b,{model:m},/^qwen/.test(m)?{reasoning_effo
 /* modèle retiré par le service : on passe au suivant au lieu d’une erreur */
 async function iaGone(r){if(r.status===404)return true;if(r.status!==400)return false;try{return /decommission|no longer (supported|available)|model_not_found|does not exist/i.test(await r.clone().text())}catch(_){return false}}
 const iaLive=(p,m)=>IA_ALT[p].includes(m)?m:IA_ALT[p][0];
-function iaAlts(p,path,init){let b;try{b=JSON.parse(init.body)}catch(_){return []}
+function iaAlts(p,path,init){if(init._seul)return [];/* conversation légère : ne prend pas le quota des autres modèles */let b;try{b=JSON.parse(init.body)}catch(_){return []}
 if(p==='gem'){const m=(path.match(/^\/models\/([^:]+):generateContent$/)||[])[1];if(!m)return [];return IA_ALT.gem.filter(x=>x!==m).map(x=>['/models/'+x+':generateContent',init,x])}
 if(p==='groq'&&b&&b.model&&!/image_url/.test(init.body))return IA_ALT.groq.filter(x=>x!==b.model).map(x=>[path,Object.assign({},init,{body:JSON.stringify(iaBody(b,x))}),x]);return []}
 /* v241 : un modèle Groq qui a épuisé son quota du JOUR est mémorisé (oss-ia-ex) et sauté directement ;
@@ -41,7 +41,8 @@ const iaMdl=init=>{try{return JSON.parse(init.body).model}catch(_){return null}}
 const iaSwap=(init,m)=>{return Object.assign({},init,{body:JSON.stringify(iaBody(JSON.parse(init.body),m))})};
 iaUp=(function(old0){const old=async(...a)=>{try{return await old0(...a)}catch(e){if(e&&e.name==='AbortError')return {ok:false,status:504,_ab:e};throw e}};return async function(p,path,init,key){
  const EX=iaEx(),hasB=init&&init.body;
- if(p==='groq'&&hasB){const m0=iaMdl(init);if(m0&&EX[m0]){const f=IA_ALT.groq.find(x=>x!==m0&&!EX[x]);if(f)init=iaSwap(init,f)}}
+ if(p==='groq'&&hasB&&!init._seul){const m0=iaMdl(init);if(m0&&EX[m0]){const f=IA_ALT.groq.find(x=>x!==m0&&!EX[x]);if(f)init=iaSwap(init,f)}}
+ if(p==='gem'&&hasB){const m0=(path.match(/^\/models\/([^:]+):/)||[])[1];if(m0&&EX[m0]&&!init._seul){const f=IA_ALT.gem.find(x=>x!==m0&&!EX[x]);if(f)path=path.replace(m0,f)}}
  let r=await old(p,path,init,key);if(r._ab&&!hasB)throw r._ab;if(r.ok||!hasB)return r;const gone=await iaGone(r);if(!gone&&!(IA_BUSY.includes(r.status)||r.status===429||r.status===413))return r;
  if(r.status===429||r.status===413){const L=await iaRL(r),m=p==='groq'?iaMdl(init):((path.match(/^\/models\/([^:]+):/)||[])[1]);
   if(!L.day&&L.w!=null&&L.w<=20&&r.status===429){await new Promise(z=>setTimeout(z,Math.ceil(L.w*1000)+300));const r1=await old(p,path,init,key);if(r1.ok)return r1;if(r1.status===429)r=r1}
