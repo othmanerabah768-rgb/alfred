@@ -1,5 +1,16 @@
 /* Petits outils communs, fenêtres, session cloud (Supabase). */
-const BUILD='2.5';
+/* Heure juste même si l’horloge du téléphone est mauvaise (Maroc revenu à GMT le 20/09/2026 : horloge changée à la main, ou ancien fuseau +1 du navigateur).
+   L’heure vient de l’en-tête Date de notre propre site ; l’écart est gardé pour les ouvertures sans connexion. Tout Alfred passe par new Date() et Date.now(), corrigés ici.
+   Date.brut : horloge du téléphone, pour la session partagée avec OSS (qui, lui, n’est pas corrigé). */
+const alHeure={dt:0,
+fuseau(D,t){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(_){}return /Casablanca|El_Aaiun/.test(z)&&t>=Date.UTC(2026,8,21)?new D(t).getTimezoneOffset()*6e4:0},
+async lire(){const a=Date.brut();let r;try{r=await fetch('manifest.webmanifest?h='+a,{method:'HEAD',cache:'no-store'})}catch(_){return}const b=Date.brut(),s=Date.parse(r.headers.get('date')||'');if(!r.ok||!s||b-a>8000)return;
+let d=s+500-(a+b)/2;if(Math.abs(d)<12e4)d=0;d+=alHeure.fuseau(alHeure.D,s);d=Math.round(d/1000)*1000;if(Math.abs(d-alHeure.dt)<6e4)return;alHeure.dt=d;try{localStorage.setItem('alf-dt',String(d))}catch(_){}
+if(typeof PV!=='undefined'&&PV.d&&!$('.pvs')&&PV.rr){PV.rr();pvSv()}}};
+(()=>{const D=alHeure.D=Date;try{alHeure.dt=+localStorage.getItem('alf-dt')||0}catch(_){}
+class Heure extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+alHeure.dt)}static now(){return D.now()+alHeure.dt}static [Symbol.hasInstance](x){return x instanceof D}}Heure.brut=()=>D.now();globalThis.Date=Heure;
+alHeure.lire();document.addEventListener('visibilitychange',()=>{if(!document.hidden)alHeure.lire()})})();
+const BUILD='2.6';
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const alIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -17,14 +28,14 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 /* ---- compte cloud : même projet et même session qu’OSS (même adresse web, donc même stockage du téléphone) ---- */
 const SB={url:'https://gxemyngyizlpebfhfeil.supabase.co',key:'sb_publishable_Ht5r0tItJ92Y5fYVxDYJ9A_mob66cDr'};
 const sess=()=>{try{return JSON.parse(localStorage.getItem('oss-sess')||'null')}catch(_){return null}};
-const alSessSet=(j,em)=>localStorage.setItem('oss-sess',JSON.stringify({at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,em}));
+const alSessSet=(j,em)=>localStorage.setItem('oss-sess',JSON.stringify({at:j.access_token,rt:j.refresh_token,exp:Date.brut()+j.expires_in*1000,em}));
 let _tokP=null;
 /* on ne déconnecte que si le serveur refuse vraiment la session, et que personne d’autre (OSS ouvert à côté) ne l’a renouvelée entre-temps */
-async function sbTok(){const s=sess();if(!s)throw {code:'auth'};if(Date.now()<s.exp-60000)return s.at;if(_tokP)return _tokP;
+async function sbTok(){const s=sess();if(!s)throw {code:'auth'};if(Date.brut()<s.exp-60000)return s.at;if(_tokP)return _tokP;
 /* verrou : une seule fenêtre d’Alfred à la fois renouvelle la session */
 const seul=f=>navigator.locks?navigator.locks.request('oss-tok',f):f();
-_tokP=seul(async()=>{const n=sess();if(!n)throw {code:'auth'};if(n.rt!==s.rt&&Date.now()<n.exp-60000)return n.at;const r=await fetch(SB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})});
-if(!r.ok){const c=sess();if(c&&c.rt!==s.rt&&Date.now()<c.exp-60000)return c.at;if([400,401,403].includes(r.status)){if(c&&c.rt===s.rt)localStorage.removeItem('oss-sess');throw {code:'auth'}}throw {code:'net',txt:'Serveur indisponible ('+r.status+')'}}
+_tokP=seul(async()=>{const n=sess();if(!n)throw {code:'auth'};if(n.rt!==s.rt&&Date.brut()<n.exp-60000)return n.at;const r=await fetch(SB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})});
+if(!r.ok){const c=sess();if(c&&c.rt!==s.rt&&Date.brut()<c.exp-60000)return c.at;if([400,401,403].includes(r.status)){if(c&&c.rt===s.rt)localStorage.removeItem('oss-sess');throw {code:'auth'}}throw {code:'net',txt:'Serveur indisponible ('+r.status+')'}}
 const j=await r.json();alSessSet(j,s.em);return j.access_token});try{return await _tokP}finally{_tokP=null}}
 async function sbUid(){const t=await sbTok();return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}
 async function sbFetch(path,opt){const tk=await sbTok(),r=await fetch(SB.url+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign({apikey:SB.key,Authorization:'Bearer '+tk,'Content-Type':'application/json'},(opt&&opt.headers)||{})}));

@@ -1,0 +1,20 @@
+// Horloge du téléphone fausse, ancien fuseau +1 du Maroc : Alfred affiche et enregistre l’heure juste.
+const {chromium,assert,A,TOK,wait,shot}=require('./outils.cjs');
+(async()=>{const br=await chromium.launch();
+const ouvre=async(ecart,tz,vieux,net)=>{const c=await br.newContext({serviceWorkers:'block',viewport:{width:390,height:844},timezoneId:tz,deviceScaleFactor:process.env.SHOT?2:1});await c.route(/^https?:\/\/(?!localhost)/,r=>r.fulfill({status:404,body:'{}'}));
+if(net===false)await c.route(/manifest\.webmanifest\?h=/,r=>r.abort());
+await c.addInitScript(([e,v,t])=>{const D=Date;class F extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+e)}static now(){return D.now()+e}}window.VRAI=()=>D.now();globalThis.Date=F;
+D.prototype.getTimezoneOffset=(o=>function(){return v?-60:o.call(this)})(D.prototype.getTimezoneOffset);
+localStorage.setItem('oss-sess',localStorage.getItem('oss-sess')||JSON.stringify({at:t,rt:'r',exp:D.now()+e+18e5,em:'t@t'}))},[ecart,vieux,TOK]);
+const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(A);await p.waitForSelector('.algb');await wait(500);return p};
+const ec=p=>p.evaluate(()=>Math.round((Date.now()-VRAI())/6e4));
+let p=await ouvre(-36e5,'UTC',0);assert(await ec(p)===0&&await p.evaluate(()=>Math.abs(new Date()-VRAI())<5000),'horloge en retard d’une heure : corrigée');
+assert(await p.evaluate(()=>{const d=new Date(2026,0,5);return d instanceof Date&&alIso(d)==='2026-01-05'&&new Date('2026-01-05T10:00:00Z').getTime()===Date.UTC(2026,0,5,10)}),'dates précises inchangées');
+assert(await p.evaluate(async t=>{let n=0;const f=window.fetch;window.fetch=(...a)=>{if(/token/.test(a[0]))n++;return f(...a)};const x=await sbTok();window.fetch=f;return x===t&&!n},TOK),'session partagée avec OSS : jugée avec l’horloge du téléphone');
+await p.evaluate(async()=>{await pvCreate('code-heure-1',true);alEnter(document.getElementById('pv'));PV.go('s')});const hm=await p.evaluate(()=>{const d=new Date(VRAI());return pvPad(d.getHours())+':'+pvPad(d.getMinutes())});await wait(300);assert((await p.textContent('#pv')).includes(hm),'heure juste affichée dans les réglages');await shot(p,'95-heure');
+assert(await p.evaluate(async()=>{PV.d.nt=1;await alPlan();return (await pvGet('plan')).dt===alHeure.dt}),'notification du matin : même correction');
+await p.context().route(/manifest\.webmanifest\?h=/,r=>r.abort());await p.reload();await p.waitForSelector('.algb');assert(await ec(p)===0,'sans connexion : dernière correction gardée');assert(!p.errs.length,'aucune erreur de page');
+p=await ouvre(0,'UTC',0);assert(await p.evaluate(()=>alHeure.dt===0&&!localStorage.getItem('alf-dt')),'horloge juste : rien ne change');
+p=await ouvre(0,'Africa/Casablanca',1);assert(await ec(p)===-60,'ancien fuseau du navigateur (+1) : une heure retirée');
+p=await ouvre(-36e5,'UTC',0,false);assert(await ec(p)===-60,'site injoignable : pas de correction inventée');
+await br.close()})().catch(e=>{console.log('ERR',e);process.exit(1)});

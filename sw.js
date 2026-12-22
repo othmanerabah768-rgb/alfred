@@ -1,5 +1,5 @@
 /* Hors ligne + notification du matin. V est calculé par « node tools/version.mjs » : ne pas le changer à la main. */
-const V='alfred-ad2f07e8f5';
+const V='alfred-d1792d41b7';
 const F=['./','index.html','app.css','base.css','icones.css','design.css','polices/texte-la.woff2','polices/texte-ar.woff2','polices/titre-la.woff2','polices/titre-ar.woff2','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','js/01-base.js','js/02-ia.js','js/03-coffre-argent-journal.js','js/04-synchro.js','js/05-echecs.js','js/06-echecs-entrainement.js','js/07-discussion.js','js/08-jeux.js','js/09-visage.js','js/10-alfred.js','js/11-accueil.js','js/12-demenagement.js','js/14-soir-semaine.js','js/17-jeux-plus.js','js/15-empreinte.js','js/16-agent.js','js/18-echecs-ouvertures.js','js/19-candidature.js','js/20-echecs-prof.js','js/21-emploi.js','js/22-hedra.js','js/23-resumes.js','js/24-hors-ligne.js','js/25-comptes.js','js/26-chesscom.js','js/27-apparence.js','js/13-demarrage.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 /* OSS partage le même stockage : on n’efface que les anciennes versions d’Alfred */
@@ -9,7 +9,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.me
 e.respondWith(caches.open(V).then(c=>c.match(e.request.mode==='navigate'?'index.html':e.request)).then(h=>h||fetch(e.request)))});
 const db=()=>new Promise((ok,ko)=>{const q=indexedDB.open('alfred',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
 const op=(d,m,f)=>new Promise((ok,ko)=>{const t=d.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>ok(q.result);t.onerror=()=>ko(t.error)});
-async function jour(){const d=await db();try{const p=await op(d,'readonly',s=>s.get('plan')),n=new Date(),z=v=>String(v).padStart(2,'0'),t=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate());if(!p||!p.on||n.getHours()<9||!p.days[t]||await op(d,'readonly',s=>s.get('vu'))===t)return;
+async function jour(){const d=await db();try{const p=await op(d,'readonly',s=>s.get('plan')),n=new Date(Date.now()+(p&&p.dt||0)),z=v=>String(v).padStart(2,'0'),t=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate());if(!p||!p.on||n.getHours()<9||!p.days[t]||await op(d,'readonly',s=>s.get('vu'))===t)return;
 await op(d,'readwrite',s=>s.put(t,'vu'));await self.registration.showNotification('Alfred',{body:p.days[t]===1?'عندك تذكير واحد كيتسناك اليوم.':'عندك '+p.days[t]+' تذكيرات كيتسناوك اليوم.',tag:'alfred-jour',icon:'icon-192.png',lang:'ar',dir:'rtl'})}finally{d.close()}}
 self.addEventListener('periodicsync',e=>{if(e.tag==='alfred-jour')e.waitUntil(jour().catch(()=>{}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window'}).then(L=>L.length?L[0].focus():self.clients.openWindow('./')))});
