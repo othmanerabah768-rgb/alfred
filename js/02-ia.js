@@ -10,7 +10,7 @@ const r=await iaFetch(SB.url+'/functions/v1/ia',{method:'POST',headers:{'Content
 if(!r.ok){let j=null;try{j=await r.clone().json()}catch(_){}if(j&&j.oss)throw {status:'oss',oss:j.oss};if(r.status===401)throw {status:'oss',oss:'auth'};if(r.status===404&&!(j&&j.error))throw {status:'oss',oss:'nofn'}}return r}
 async function iaFetch(u,init){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),(typeof IA_TO!=='undefined'&&IA_TO)||45000);try{return await fetch(u,Object.assign({signal:ac.signal},init))}finally{clearTimeout(t)}}
 async function iaCall(p,key,model,sys,user,img,json){
-if(p==='groq'){const b={model,temperature:.3,max_tokens:1800,messages:[{role:'system',content:sys},{role:'user',content:user}]};if(json)b.response_format={type:'json_object'};
+if(p==='groq'){const b={model,temperature:.3,max_tokens:3000,messages:[{role:'system',content:sys},{role:'user',content:user}]};if(json)b.response_format={type:'json_object'};
 const r=await iaUp('groq','/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(b)},key);if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch(_){}throw {status:r.status,msg:m.slice(0,120)}}
 const j=await r.json();return ((j.choices||[])[0]||{}).message?.content||''}
 const parts=[{text:user}];if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}});

@@ -56,3 +56,6 @@ button{font-family:inherit;cursor:pointer}[hidden]{display:none!important}
 /* professeur d’échecs */
 #pv .cxpf{white-space:normal}#pv .cxpfh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#pv .cxpfh b{color:var(--g1);font-size:16px}#pv .cxpfl{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}#pv .cxpfa{font-size:16px;line-height:1.7}
 #pv .cxpf .pvoin{margin-top:10px}#pv .cxpf .pvoin .pvb{width:56px;margin:0}#pv .cxpf .chc:disabled{opacity:.35}#pv .cxwh{width:100%;margin-top:10px}
+/* emploi */
+.cdst{font-size:13px;white-space:nowrap;color:#a3b5ac}.cdst.int{color:#f0cf85}.cdst.ok{color:#6fd6a5}#pv .cdit .cded{flex:0 0 52px;min-width:0}#pv .cdit .pvb{margin-top:10px;padding:11px 12px}#pv a.cdgo{display:block;text-decoration:none;text-align:center}
+.itfb>div{margin-top:10px;font-size:15px;line-height:1.6}.itfb small{color:#f0cf85;font-size:13px}.itn{display:block;margin-top:12px;font-size:22px;color:#f0cf85}

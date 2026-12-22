@@ -4,10 +4,10 @@
    - les données lues ne vont qu’à Groq (ne garde pas les requêtes par défaut). Jamais à Gemini : son offre gratuite peut les réutiliser ;
    - une réponse ou un souvenir tirés de ces données sont marqués « pv » et restent cachés à Gemini ensuite ;
    - aucune écriture sans « سجل ». */
-const AG_CAT={argent:['💰 الفلوس','money'],rappels:['🔔 التذكيرات','rem'],journal:['📓 Journal','jr']};
-const AG_Q={solde:'argent',operations:'argent',dettes:'argent',objectifs:'argent',envies:'argent',rappels:'rappels',journal:'journal'};
+const AG_CAT={argent:['💰 الفلوس','money'],rappels:['🔔 التذكيرات','rem'],journal:['📓 Journal','jr'],emploi:['💼 طلبات الخدمة','cand']};
+const AG_Q={solde:'argent',operations:'argent',dettes:'argent',objectifs:'argent',envies:'argent',rappels:'rappels',journal:'journal',candidatures:'emploi'};
 const agOk=c=>!!((PV.d&&PV.d.ag)||{})[c],agGroq=()=>!!iaKey(iaCfg(),'groq');
-const AG_TOOLS=[{name:'lire',description:'Lire les données personnelles de l’utilisateur sur son téléphone. Chaque ligne a une ref (R1, R2…) à utiliser dans les actions de ce tour.',parameters:{type:'object',properties:{quoi:{type:'string',enum:Object.keys(AG_Q),description:'solde = solde, totaux et catégories du mois ; operations = dépenses et entrées ; dettes ; objectifs = épargne ; envies ; rappels ; journal'},du:{type:'string',description:'date de début YYYY-MM-DD (facultatif)'},au:{type:'string',description:'date de fin YYYY-MM-DD (facultatif)'},cherche:{type:'string',description:'mot à trouver (facultatif)'}},required:['quoi']}},
+const AG_TOOLS=[{name:'lire',description:'Lire les données personnelles de l’utilisateur sur son téléphone. Chaque ligne a une ref (R1, R2…) à utiliser dans les actions de ce tour.',parameters:{type:'object',properties:{quoi:{type:'string',enum:Object.keys(AG_Q),description:'solde = solde, totaux et catégories du mois ; operations = dépenses et entrées ; dettes ; objectifs = épargne ; envies ; rappels ; journal ; candidatures = suivi des demandes d’emploi'},du:{type:'string',description:'date de début YYYY-MM-DD (facultatif)'},au:{type:'string',description:'date de fin YYYY-MM-DD (facultatif)'},cherche:{type:'string',description:'mot à trouver (facultatif)'}},required:['quoi']}},
 {name:'chercher_web',description:'Chercher une information récente sur Internet (actualité, prix, horaires, sport, définitions…). Ne jamais mettre de donnée personnelle dans la question.',parameters:{type:'object',properties:{question:{type:'string'}},required:['question']}}];
 /* ---- outil lire : renvoie des lignes courtes, refs valables pour ce tour seulement ---- */
 function agLire(a,ctx){const D=PV.d,q=a.quoi,S=L=>Math.round(L.reduce((s,x)=>s+x.a,0)*100)/100,f=a.cherche?nrm(a.cherche):'',du=alDate(a.du,''),au=alDate(a.au,''),I=d=>(!du||d>=du)&&(!au||d<=au),F=(...t)=>!f||t.some(x=>nrm(x||'').includes(f));
@@ -21,6 +21,7 @@ if(q==='objectifs')return cut((D.goals||[]).filter(x=>F(x.n)),30,x=>({ref:ref('g
 if(q==='envies')return cut((D.wish||[]).filter(x=>F(x.n)),30,x=>({ref:ref('wish',x),nom:x.n,prix:x.p,priorite:x.pri}));
 if(q==='rappels')return cut((D.rem||[]).filter(x=>I(x.d)&&F(x.n,x.no)&&(!x.done||du||f)).sort((x,y)=>x.d+(x.h||'')<y.d+(y.h||'')?-1:1),40,x=>({ref:ref('rem',x),texte:x.n,date:x.d,heure:x.h||'',note:x.no||'',fait:!!x.done,en_retard:!x.done&&x.d<today()}));
 if(q==='journal')return cut((D.jr||[]).filter(x=>I(x.d)&&F(x.t)).sort((x,y)=>x.d<y.d?1:-1),14,x=>({date:x.d,humeur:x.m,texte:String(x.t||'').slice(0,700)}));
+if(q==='candidatures')return cut((D.cand||[]).filter(x=>I(x.d)&&F(x.ent,x.poste,x.to)).sort((x,y)=>x.d<y.d?1:-1),30,x=>({ref:ref('cand',x),entreprise:cdNm(x),poste:x.poste||'spontanée',envoyee:x.d,etat:{att:'en attente',int:'entretien',ok:'acceptée',no:'refusée'}[x.st],entretien:x.di||'',relances:x.rl||[],relance_prevue:cdNext(x)}));
 return {erreur:'inconnu'}}
 /* exécute un appel ; peut interrompre le tour : {ask} (permission) ou {groq:1} (à refaire chez Groq) */
 async function agTool(n,a,ctx){a=a&&typeof a==='object'?a:{};
@@ -55,15 +56,16 @@ function agMailCard(o,re){const c=el('div','alact agask agmail'),l=el('div'),T=(
 const f=el('div','alab'),a=el('a','pvb',o.st===1?'حل مرة أخرى':'✉️ Gmail'),k=el('button','pvb g','📋 نسخ');a.href=agMailUrl(o);a.onclick=()=>{pvAway();if(o.st!==1){o.st=1;pvSv();setTimeout(re,400)}};k.onclick=()=>{navigator.clipboard.writeText(o.x).then(()=>toast('تنسخ ✅'),()=>info('ما قدرتش ننسخ.'))};f.append(a,k);
 if(!o.st){const n=el('button','pvb g','لا');n.onclick=()=>{o.st=2;pvSv();re()};f.appendChild(n)}c.appendChild(f);if(o.st)c.appendChild(el('span','alst',o.st===1?'تحل فـ Gmail، الإرسال عندك':'تلغى'));return c}
 /* ---- actions sur une ligne existante ---- */
-const AG_N={rem:['التذكير',x=>x.n],tx:['العملية',x=>x.c+' '+pvMoney(x.a)+(x.n?' · '+x.n:'')],debts:['الدين',x=>x.who+' '+pvMoney(x.a)],goals:['الهدف',x=>x.n],wish:['Envie',x=>x.n]};
+const AG_N={rem:['التذكير',x=>x.n],tx:['العملية',x=>x.c+' '+pvMoney(x.a)+(x.n?' · '+x.n:'')],debts:['الدين',x=>x.who+' '+pvMoney(x.a)],goals:['الهدف',x=>x.n],wish:['Envie',x=>x.n],cand:['طلب الخدمة',x=>cdNm(x)+(x.poste?' · '+x.poste:'')]};
 const agFind=(k,id)=>((PV.d&&PV.d[k])||[]).find(x=>String(x.id)===id);
 function agCheck(o,refs){const s=(v,n)=>String(v==null?'':v).trim().slice(0,n||200),num=v=>typeof v==='number'?v:pvNum(s(v)),pos=v=>{const n=num(v);return n>0&&n<1e8?Math.round(n*100)/100:0};
+if(o.t==='itv')return {t:'itv',poste:s(o.poste,100),lang:CD_L[o.lang]?o.lang:'fr'};
 if(o.t==='cand')return {t:'cand',to:agAddr(o.to),poste:s(o.poste,100).replace(/^candidature spontan.*$/i,''),lang:CD_L[o.lang]?o.lang:'fr'};
 if(o.t==='mail'){if(!s(o.x,3000))return null;return {t:'mail',to:agAddr(o.to),s:s(o.s,150),x:s(o.x,3000)}}
 if(o.t==='debt'){const a=pos(o.a);if(!s(o.who)||!a||!['io','om'].includes(o.dir))return null;return {t:'debt',dir:o.dir,who:s(o.who,80),a,due:alDate(o.due,''),n:s(o.n)}}
 if(o.t==='goal'){const a=pos(o.a);if(!s(o.n)||!a)return null;return {t:'goal',n:s(o.n),a,by:alDate(o.by,'')}}
 const R=(refs||{})[s(o.r)],x=R&&agFind(R.k,R.id);if(!x||!AG_N[R.k])return null;const b={t:o.t,k:R.k,id:R.id,l:AG_N[R.k][1](x)};
-if(o.t==='del')return b;if(o.t==='ok')return R.k==='rem'&&!x.done?b:null;
+if(o.t==='del')return b;if(o.t==='rel')return R.k==='cand'?b:null;if(o.t==='cst')return R.k==='cand'&&CD_S[o.s2]?Object.assign(b,{s2:o.s2,d:alDate(o.d,''),h:/^([01]\d|2[0-3]):[0-5]\d$/.test(o.h||'')?o.h:''}):null;if(o.t==='ok')return R.k==='rem'&&!x.done?b:null;
 if(o.t==='pay'){const a=pos(o.a);return R.k==='debts'&&a?Object.assign(b,{a}):null}
 if(o.t==='dep'){const a=Math.round(num(o.a)*100)/100;return R.k==='goals'&&a&&Math.abs(a)<1e8?Object.assign(b,{a}):null}
 if(o.t==='mod'){const V=o.set||{},set={},H=k=>V[k]!==undefined,txt=k=>{if(H(k)&&s(V[k]))set[k]=s(V[k])},dt=k=>{if(H(k)){const d=alDate(V[k],'');if(d)set[k]=d}},am=(k,to)=>{if(H(k)&&pos(V[k]))set[to||k]=pos(V[k])};
@@ -74,10 +76,10 @@ return null}
 /* false = la ligne n’existe plus */
 function agDo(o){const D=PV.d;if(o.t==='debt'){(D.debts=D.debts||[]).push({id:pvId(),paid:[],d:today(),dir:o.dir,who:o.who,a:o.a,due:o.due,n:o.n});return true}
 if(o.t==='goal'){(D.goals=D.goals||[]).push({id:pvId(),n:o.n,target:o.a,by:o.by,dep:[]});return true}
-const x=agFind(o.k,o.id);if(!x)return false;if(o.t==='del')D[o.k]=D[o.k].filter(y=>y!==x);else if(o.t==='ok')x.done=1;else if(o.t==='pay')(x.paid=x.paid||[]).push({d:today(),a:o.a});else if(o.t==='dep')(x.dep=x.dep||[]).push({d:today(),a:o.a});else if(o.t==='mod')Object.assign(x,o.set);return true}
+const x=agFind(o.k,o.id);if(!x)return false;if(o.t==='del')D[o.k]=D[o.k].filter(y=>y!==x);else if(o.t==='cst')cdSet(x,o.s2,o.d,o.h);else if(o.t==='ok')x.done=1;else if(o.t==='pay')(x.paid=x.paid||[]).push({d:today(),a:o.a});else if(o.t==='dep')(x.dep=x.dep||[]).push({d:today(),a:o.a});else if(o.t==='mod')Object.assign(x,o.set);return true}
 const AG_F={n:'الاسم',d:'النهار',h:'الساعة',a:'المبلغ',c:'الفئة',who:'الشخص',due:'الرجوع',target:'المبلغ',by:'آخر أجل',p:'الثمن'};
 function agTx(o){const v=(k,y)=>y===''||y==null?'—':['a','target','p'].includes(k)?pvMoney(y):['d','due','by'].includes(k)?alDm(y):y;
-return o.t==='debt'?['🤝 دين جديد',o.who+' · '+pvMoney(o.a),(o.dir==='io'?'خاصك ترد':'خاصو يرد ليك')+(o.due?' · '+alDm(o.due):'')]:o.t==='goal'?['🎯 هدف جديد',o.n,pvMoney(o.a)+(o.by?' · '+alDm(o.by):'')]:
+return o.t==='cst'?['💼 حالة الطلب',o.l,CD_S[o.s2].join(' ')+(o.d?' · '+alDm(o.d)+(o.h?' '+o.h:''):'')]:o.t==='debt'?['🤝 دين جديد',o.who+' · '+pvMoney(o.a),(o.dir==='io'?'خاصك ترد':'خاصو يرد ليك')+(o.due?' · '+alDm(o.due):'')]:o.t==='goal'?['🎯 هدف جديد',o.n,pvMoney(o.a)+(o.by?' · '+alDm(o.by):'')]:
 o.t==='ok'?['✅ سالا',o.l,'']:o.t==='del'?['🗑 مسح '+AG_N[o.k][0],o.l,'']:o.t==='pay'?['🤝 تخلص من الدين',pvMoney(o.a),o.l]:o.t==='dep'?[o.a>0?'🎯 زيد فالهدف':'🎯 جبد من الهدف',pvMoney(Math.abs(o.a)),o.l]:['✏️ بدل '+AG_N[o.k][0],o.l,Object.keys(o.set).map(k=>AG_F[k]+': \u2068'+v(k,o.b[k])+'\u2069 ← \u2068'+v(k,o.set[k])+'\u2069').join('\n')]}
 /* carte de permission dans la discussion */
 function agAskCard(x,allow,deny){const c=el('div','alact agask'),l=el('div');c.dir='rtl';l.append(el('small',null,'🔐 الإذن ديالك'),el('b',null,'Alfred يقرا: '+AG_CAT[x.ask][0]));const m=el('div','pvmeta','غادي يمشي غير اللي محتاج لـ Groq باش يحسب ويجاوب. Groq كيقول ما كيخليش البيانات، إلا فحالة مشكل تقني ولا abus (حتى 30 يوم). ما كتمشيش لـ Gemini. تقدر تحيد الإذن من Réglages.');l.appendChild(m);c.appendChild(l);

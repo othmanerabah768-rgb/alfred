@@ -25,8 +25,8 @@ function cdProForm(re){const P=cdPro();pvSheet('Mes coordonnées',p=>{const a=pv
 const CD_F={};
 async function cdCv(l){if(CD_F[l])return CD_F[l];const r=await fetch(CD_BASE+CD_CV[l]);if(!r.ok)throw 0;const b=await r.arrayBuffer();if(String.fromCharCode(...new Uint8Array(b,0,4))!=='%PDF')throw 0;return CD_F[l]=new File([b],CD_CV[l].split('/').pop(),{type:'application/pdf'})}
 const cdMail=v=>/^[^\s@,;?&]+@[^\s@,;?&]+\.[a-zA-Z]{2,}$/.test(v);
-function cdForm(o,done){o=Object.assign({to:'',poste:'',lang:'fr'},o);const D=PV.d;
-const close=pvPanel('💼 طلب خدمة',p=>{const to=pvIn(p,'E-mail de l’entreprise',o.to,'rh@entreprise.ma','email'),po=pvIn(p,'Poste (vide = candidature spontanée)',o.poste,'ex. Responsable HSE');po.dir='auto';p.appendChild(el('label','pvl','Langue'));let l=CD_L[o.lang]?o.lang:'fr',my=false;
+function cdForm(o,done){o=Object.assign({to:'',poste:'',ent:'',lang:'fr'},o);const D=PV.d;
+const close=pvPanel('💼 طلب خدمة',p=>{const to=pvIn(p,'E-mail de l’entreprise',o.to,'rh@entreprise.ma','email'),dup=el('div','pvmeta pvc_out');dup.dir='rtl';p.appendChild(dup);const en=pvIn(p,'Entreprise (facultatif)',o.ent);en.dir='auto';const chk=()=>{const v=to.value.trim().toLowerCase(),y=v&&cdL().filter(z=>z.to.toLowerCase()===v).pop();dup.textContent=y?'سبق ليك صيفطتي لهاد العنوان نهار '+cdFr(y.d)+'.':''};to.oninput=chk;chk();const po=pvIn(p,'Poste (vide = candidature spontanée)',o.poste,'ex. Responsable HSE');po.dir='auto';p.appendChild(el('label','pvl','Langue'));let l=CD_L[o.lang]?o.lang:'fr',my=false;
 const inv=Object.fromEntries(Object.entries(CD_L).map(([k,v])=>[v,k]));pvChips(p,Object.values(CD_L),CD_L[l],x=>{l=inv[x];fill(1);cv()});
 const s=pvIn(p,'Objet','');s.dir='auto';const x=pvIn(p,'Message','','','area');x.rows=12;x.dir='auto';x.style.lineHeight='1.55';[s,x].forEach(i=>i.oninput=()=>my=true);
 const fill=force=>{if(my&&!force)return;my=false;const t=cdText(l,po.value.trim());s.value=t.s;x.value=t.x};po.oninput=()=>fill();
@@ -34,7 +34,7 @@ const st=el('div','pvmeta cdcv');st.dir='rtl';p.appendChild(st);let f=null;const
 const go=el('button','pvb','✉️ حل فـ Gmail مع الـ CV');go.dir='rtl';go.onclick=async()=>{const a=to.value.trim();if(!f)return;if(a&&!cdMail(a)){info('العنوان ديال المايل ماشي صحيح.');return}if(!s.value.trim()||!x.value.trim())return;
 pvAway();if(a)try{await navigator.clipboard.writeText(a);toast('📋 العنوان تنسخ: لصقو فـ «À»')}catch(_){info('نقل العنوان بيدك: '+a)}
 const data={files:[f],title:s.value.trim(),text:x.value.trim()};if(!(navigator.canShare&&navigator.canShare(data))){info('هاد المتصفح ما كيقدرش يصيفط الـ CV. جرب من Alfred المركب فالتيليفون.');return}
-try{await navigator.share(data)}catch(e){if(!e||e.name!=='AbortError')info('ما قدرتش نحل المشاركة. عاود ضغط.');return}if(PV.d===D&&done)done()};
+try{await navigator.share(data)}catch(e){if(!e||e.name!=='AbortError')info('ما قدرتش نحل المشاركة. عاود ضغط.');return}if(PV.d!==D)return;if(done)done();if(p.isConnected)cdYes('واش صيفطتي المايل من Gmail؟','آه، صيفطتو',()=>{cdAdd({to:a,ent:en.value.trim(),poste:po.value.trim(),lang:l});const w=p.closest('.pvs');if(w)w.remove();toast('تسجل الطلب ✅ من بعد سيمانة نفكرك');if(done)done()})};
 const n=el('p','pvp','ختار Gmail، ومن بعد لصق العنوان فـ «À» (كيكون منسوخ)، راجع وصيفط.');n.dir='rtl';p.append(go,n);
 const me=el('button','pvb g','👤 Mes coordonnées');me.onclick=()=>cdProForm(()=>fill());p.appendChild(me);
 fill();cv();if(!D.pro)cdLoad().then(()=>{if(p.isConnected)fill()},()=>{}).then(()=>{if(p.isConnected&&PV.d&&!PV.d.pro)cdProForm(()=>fill())})});return close}
