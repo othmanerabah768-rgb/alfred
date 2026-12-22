@@ -2,13 +2,14 @@
 
 Assistant personnel (application web installable). Les données sont chiffrées avec le code de l’utilisateur ; ce dépôt ne contient que le programme.
 
-- Pas de construction : `index.html` charge `base.css`, `app.css` et `js/01…23` (`13-demarrage.js` en dernier).
+- Pas de construction : `index.html` charge `base.css`, `app.css` et `js/01…24` (`13-demarrage.js` en dernier).
 - Après toute modification : `node tools/version.mjs` (met à jour la version dans `sw.js`), puis `node tests/run.mjs`.
 - `node tools/icons.cjs` redessine les icônes à partir de `js/09-visage.js`.
 - À servir sur la même adresse qu’OSS (`…github.io/alfred/` à côté de `…github.io/hse/`) : c’est ce qui permet de lire l’ancienne salle privée du téléphone (lecture seule, `js/12-demenagement.js`) et de partager la session cloud et les clés IA.
 - Agent (`js/16-agent.js`) : l’IA travaille avec deux outils, `lire` et `chercher_web`. `lire` demande une permission par catégorie et n’envoie les données qu’à Groq, jamais à Gemini. Aucune écriture sans « سجل ».
 - Conversation (`js/22-hedra.js`) : le bavardage passe par les modèles légers (quota séparé) ; ils rendent la main à l’agent par `[[طلب]]` pour toute demande.
 - Mémoire des conversations (`js/23-resumes.js`) : un résumé par jour passé (`PV.d.oz.res`, 60 jours), sans les réponses privées, visible et effaçable dans 🧠.
+- Sans connexion (`js/24-hors-ligne.js`) : dépenses, rappels et affichages simples compris sans IA, et recherche dans tout ce que contient le téléphone.
 - Emploi (`js/19-candidature.js`, `js/21-emploi.js`) : mail et CV, suivi des candidatures (`PV.d.cand`, notées seulement après confirmation de l’envoi), deux relances au plus, entretien d’essai corrigé par l’IA (`PV.d.itv`).
 - Professeur d’échecs (`js/20-echecs-prof.js`) : Stockfish calcule sur le téléphone, l’IA explique ; une réponse qui cite un coup absent des lignes calculées est refusée.
 - Stockage : IndexedDB `alfred` ; cloud : ligne `ws_state` `__alf`, fichiers `photos/<uid>/alf/`.
