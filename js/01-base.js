@@ -10,7 +10,7 @@ if(typeof PV!=='undefined'&&PV.d&&!$('.pvs')&&PV.rr){PV.rr();pvSv()}}};
 (()=>{const D=alHeure.D=Date;try{alHeure.dt=+localStorage.getItem('alf-dt')||0}catch(_){}
 class Heure extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+alHeure.dt)}static now(){return D.now()+alHeure.dt}static [Symbol.hasInstance](x){return x instanceof D}}Heure.brut=()=>D.now();globalThis.Date=Heure;
 alHeure.lire();document.addEventListener('visibilitychange',()=>{if(!document.hidden)alHeure.lire()})})();
-const BUILD='2.15';
+const BUILD='2.16';
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const alIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -25,6 +25,11 @@ function alDlg(m,btns){const o=$('#pv')||document.body,w=el('div','pvs ald'),p=e
 const info=m=>alDlg(m,[['OK','']]);
 const ask=(m,ok,lab)=>alDlg(m,[[lab||'Oui','',ok],['Annuler','g']]);
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const w=el('div','alcf');for(let i=0;i<36;i++){const s=el('i');s.style.cssText='left:'+Math.random()*100+'%;background:'+['#d8b25c','#f3e3b8','#6fbf9a','#b4533c'][i%4]+';animation-delay:'+Math.random()*.4+'s;transform:rotate('+Math.random()*360+'deg)';w.appendChild(s)}document.body.appendChild(w);setTimeout(()=>w.remove(),2600)}
+/* fichier de « dir » (coran, academie) : gardé sur le téléphone (cache « <dir>-alfred ») et refusé si son empreinte n’est pas h */
+async function alLire(dir,n,h){const u=dir+'/'+n+'?'+h.slice(0,12),bon=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')===h;
+const c=await caches.open(dir+'-alfred').catch(()=>null),g=c&&await c.match(u);if(g){const b=await g.arrayBuffer();if(await bon(b))return b;await c.delete(u)}
+for(const m of ['default','reload']){const r=await fetch(u,{cache:m});if(!r.ok)throw new Error('réseau');const b=await r.arrayBuffer();if(!await bon(b))continue;
+if(c){for(const k of await c.keys())if(new URL(k.url).pathname.endsWith('/'+dir+'/'+n))await c.delete(k);await c.put(u,new Response(b)).catch(()=>{})}return b}throw new Error('empreinte')}
 /* ---- compte cloud : même projet et même session qu’OSS (même adresse web, donc même stockage du téléphone) ---- */
 const SB={url:'https://gxemyngyizlpebfhfeil.supabase.co',key:'sb_publishable_Ht5r0tItJ92Y5fYVxDYJ9A_mob66cDr'};
 const sess=()=>{try{return JSON.parse(localStorage.getItem('oss-sess')||'null')}catch(_){return null}};
