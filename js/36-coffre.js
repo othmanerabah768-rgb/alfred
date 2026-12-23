@@ -41,7 +41,7 @@ const CF_NOMS=['Facebook','Gmail','Riot'],cfCpt=id=>((PV.d&&PV.d.mdp)||[]).find(
 const cfOeil=(b,on)=>{b.textContent=on?'🙈':'👁';b.setAttribute('aria-label',on?'خبي كلمة السر':'بين كلمة السر');b.setAttribute('aria-pressed',String(on))};
 const cfCopie=(v,t)=>navigator.clipboard.writeText(v).then(()=>toast(t),()=>info('ما قدرتش ننسخ.'));
 function cfComptes(bd,re){cfB(bd,'➕ زيد حساب',()=>cfForme(null,re));const L=(PV.d.mdp||[]).slice().sort((a,b)=>a.n.localeCompare(b.n));if(!L.length)bd.appendChild(alVide('🔑','مازال ما كاين حتى حساب.'));
-L.forEach(x=>{const r=el('button','pvcard pvtx cfl'),l=el('div'),n=el('div','cfu',x.n),u=el('div','pvmeta cfu',x.u||'—');n.dir=u.dir='auto';r.dir='rtl';l.append(n,u);r.append(el('span','almd cfu',([...x.n][0]||'?').toUpperCase()),l);r.onclick=()=>cfVoir(x.id,re);bd.appendChild(r)});
+L.forEach(x=>{const r=el('button','pvcard pvtx cfl'),l=el('div'),n=el('div','cfu',x.n),u=el('div','pvmeta cfu',x.u||'—');n.dir=u.dir='auto';r.dir='rtl';l.append(n,u);const ic=el('span','almd cfu',([...x.n][0]||'?').toUpperCase());r.append(ic,l);r.onclick=()=>cfVoir(x.id,re);bd.appendChild(r);imLogo(ic,x.n)/* js/37 */});
 cfP(bd,'كلمات السر ما كيمشيو لحتى IA. زيدهم غير من هنا، وما تكتبهمش فالدردشة مع Alfred.')}
 function cfVoir(id,re){const x=cfCpt(id);if(!x)return;pvPanel('🔑 الحساب',(p,close)=>{const t=el('p','cfu cft',x.n);t.dir='auto';p.appendChild(t);
 const row=(l,v,cl)=>{p.appendChild(el('label','pvl',l)).dir='rtl';const r=el('div','cfr'),s=el('span','cfu '+(cl||''),v);s.dir='ltr';r.appendChild(s);p.appendChild(r);return [r,s]},cp=(r,l,f)=>{const b=el('button','pvi','📋');b.setAttribute('aria-label',l);b.onclick=f;r.appendChild(b)};

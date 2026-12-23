@@ -1,0 +1,27 @@
+// Jaquettes des jeux et logos des comptes : bonnes images, rien au hasard, rien de révélé sur les comptes, hors ligne ensuite. Images inventées.
+const {chromium,assert,phone,A,wait,shot}=require('./outils.cjs');
+(async()=>{const br=await chromium.launch(),p=await phone(br,{sess:false}),W=[],SI=[];
+await p.goto(A);await p.waitForSelector('.algb .pvb.g');
+const pic=async(w,h,c)=>Buffer.from(await p.evaluate(([w,h,c])=>{const v=document.createElement('canvas');v.width=w;v.height=h;const x=v.getContext('2d');x.fillStyle=c;x.fillRect(0,0,w,h);x.fillStyle='#fff8';x.beginPath();x.arc(w/2,h/3,w/5,0,7);x.fill();return v.toDataURL('image/png').split(',')[1]},[w,h,c]),'base64');
+const cov=await pic(300,400,'#a33'),log=await pic(500,190,'#c93'),cors={'access-control-allow-origin':'*'},pg=(title,d,f,index)=>({title,description:d,pageimage:f,index,thumbnail:{source:'https://upload.wikimedia.org/'+f}});
+await p.route('https://upload.wikimedia.org/**',r=>r.fulfill({contentType:'image/png',headers:cors,body:/logo/.test(r.request().url())?log:cov}));
+await p.route('https://en.wikipedia.org/**',r=>{const u=new URL(r.request().url()),t=u.searchParams.get('titles'),s=u.searchParams.get('gsrsearch');W.push(t||s);let q={pages:[]};
+if(t){if(/Gta 5/.test(t))q={redirects:[{from:'Gta 5',to:'Grand Theft Auto V'}],pages:[pg('Grand Theft Auto V','2013 video game','gta.png')]};if(/Red Dead Redemption 2/.test(t))q.pages=[pg('Red Dead Redemption 2','2018 video game','rdr.png')];if(/Wild Rift/.test(t))q.pages=[pg('League of Legends: Wild Rift','Multiplayer video game','wr_logo.svg')];if(/Hades/.test(t))q.pages=[pg('Hades','Greek god of the underworld','dieu.png')]}
+else if(/Jeu Inconnu/.test(s))q.pages=[pg('Autre Chose','2010 video game','autre.png',1)];else if(/Hades/.test(s))q.pages=[pg('Hades II','2025 video game','h2.png',1),pg('Hades (video game)','2020 video game','h1.png',2)];
+return r.fulfill({headers:cors,json:{batchcomplete:true,query:q}})});
+await p.route('https://cdn.jsdelivr.net/**',r=>{SI.push(r.request().url());return r.fulfill({contentType:'image/svg+xml',headers:cors,body:'<svg viewBox="0 0 24 24"><title>x</title><path d="M2 2h20v20H2z"/></svg>'})});
+await p.evaluate(async()=>{await pvCreate('code-images-1',true);const d=today(),G=(n,st,x)=>Object.assign({k:pvgKey(n),n,kind:pvgKind(n),d,st},x);PV.d.gm={L:[G('Wild Rift','inf'),G('Red dead redemption 2','done',{fin:d,rate:5}),G('Gta 5','done',{fin:d,rate:4}),G('Hades','cur'),G('Jeu Inconnu','cur')]};PV.d.mdp=[{id:'1',n:'Facebook',u:'a@b.test',p:'SECRET1',m:1},{id:'2',n:'Site du quartier',u:'moi',p:'SECRET2',m:1}];alEnter(document.getElementById('pv'));PV.go('g')});
+await p.waitForFunction(()=>document.querySelectorAll('.pvgi.cv').length===4&&pvgGame('jeu inconnu').ia,null,{timeout:10000});
+const g=await p.evaluate(()=>Object.fromEntries(pvgD().L.map(x=>[x.k,[String(x.im||'').slice(0,16),!!x.il]])));
+assert(g['gta 5'][0]==='data:image/webp;'&&g['red dead redemption 2'][0]==='data:image/webp;','jaquettes trouvées, même mal écrites, et gardées dans le coffre');assert(g['wild rift'][1]&&!g['gta 5'][1],'logo montré entier');assert(g['hades'][0]&&W.some(x=>/^Hades video game/.test(x)),'Hades : le jeu, pas le dieu');assert(!g['jeu inconnu'][0],'jeu inconnu : aucune image au hasard');await wait(300);await shot(p,'60-jeux');
+const n=W.length;await p.evaluate(()=>PV.rr());await wait(300);assert(W.length===n,'aucune nouvelle demande ensuite');
+/* photo choisie, puis retour à l’originale */
+await p.click('.pvgi:has-text("Gta 5")');await p.waitForSelector('.pvgjv.cv img');await shot(p,'61-jeu');const av=await p.evaluate(()=>pvgGame('gta 5').im);const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('.pvgjq button:has-text("بدل التصويرة")')]);await fc.setFiles({name:'x.png',mimeType:'image/png',buffer:await pic(800,600,'#228')});
+await p.waitForFunction(()=>pvgGame('gta 5').iu===1);assert(await p.evaluate(a=>pvgGame('gta 5').im!==a,av),'photo du téléphone');await p.click('.pvgjq button:has-text("رجع الأصلية")');await p.waitForFunction(()=>{const g=pvgGame('gta 5');return g.im&&!g.iu});assert(true,'jaquette d’origine de retour');
+/* comptes */
+assert(!SI.length,'logos demandés seulement dans la خزنة');await p.evaluate(()=>{PV.go('c');PV.cv='cpt';PV.rr()});await p.waitForSelector('.cfl .immq svg');await wait(200);await shot(p,'62-comptes');
+assert((await p.$$('.immq')).length===1&&/S/.test(await p.textContent('.cfl:has-text("Site du quartier") .almd')),'compte sans logo : son initiale');assert(SI.length===await p.evaluate(()=>IM_L.length)&&!SI.some(u=>/SECRET|a@b|quartier/.test(u)),'toute la liste est demandée : rien de révélé');
+const k=SI.length;await p.evaluate(()=>{IM_P=null;PV.rr()});await p.waitForSelector('.cfl .immq svg');assert(SI.length===k,'logos gardés sur le téléphone');
+assert(await p.evaluate(()=>['Facebook','facebook perso','فايسبوك','Gmail travail','Riot','Chess.com'].map(n=>(imMarque(n)||[])[0]).join()==='facebook,facebook,facebook,gmail,riotgames,chessdotcom'),'noms reconnus');
+await p.setViewportSize({width:320,height:640});for(const v of ['c','g']){await p.evaluate(v=>{PV.go(v);PV.gv=null;if(v==='c')PV.cv='cpt';PV.rr()},v);assert(await p.evaluate(()=>{const b=document.querySelector('.pvc');return b.scrollWidth<=b.clientWidth}),'320 px : rien ne dépasse '+v)}
+assert(!p.errs.length,'aucune erreur de page');await br.close()})().catch(e=>{console.log('ERR',e);process.exit(1)});
