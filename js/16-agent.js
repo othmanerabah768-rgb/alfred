@@ -4,10 +4,10 @@
    - les données lues ne vont qu’à Groq (ne garde pas les requêtes par défaut). Jamais à Gemini : son offre gratuite peut les réutiliser ;
    - une réponse ou un souvenir tirés de ces données sont marqués « pv » et restent cachés à Gemini ensuite ;
    - aucune écriture sans « سجل ». */
-const AG_CAT={argent:['💰 الفلوس','money'],rappels:['🔔 التذكيرات','rem'],journal:['📓 Journal','jr'],emploi:['💼 طلبات الخدمة','cand']};
-const AG_Q={solde:'argent',operations:'argent',dettes:'argent',objectifs:'argent',envies:'argent',rappels:'rappels',journal:'journal',candidatures:'emploi'};
+const AG_CAT={argent:['💰 الفلوس','money'],rappels:['🔔 التذكيرات','rem'],journal:['📓 Journal','jr'],emploi:['💼 طلبات الخدمة','cand'],progres:['📈 التقدم','prog']};
+const AG_Q={solde:'argent',operations:'argent',dettes:'argent',objectifs:'argent',envies:'argent',rappels:'rappels',journal:'journal',candidatures:'emploi',progres:'progres'};
 const agOk=c=>!!((PV.d&&PV.d.ag)||{})[c],agGroq=()=>!!iaKey(iaCfg(),'groq');
-const AG_TOOLS=[{name:'lire',description:'Lire les données personnelles de l’utilisateur sur son téléphone. Chaque ligne a une ref (R1, R2…) à utiliser dans les actions de ce tour.',parameters:{type:'object',properties:{quoi:{type:'string',enum:Object.keys(AG_Q),description:'solde = solde, totaux et catégories du mois ; operations = dépenses et entrées ; dettes ; objectifs = épargne ; envies ; rappels ; journal ; candidatures = suivi des demandes d’emploi'},du:{type:'string',description:'date de début YYYY-MM-DD (facultatif)'},au:{type:'string',description:'date de fin YYYY-MM-DD (facultatif)'},cherche:{type:'string',description:'mot à trouver (facultatif)'}},required:['quoi']}},
+const AG_TOOLS=[{name:'lire',description:'Lire les données personnelles de l’utilisateur sur son téléphone. Chaque ligne a une ref (R1, R2…) à utiliser dans les actions de ce tour.',parameters:{type:'object',properties:{quoi:{type:'string',enum:Object.keys(AG_Q),description:'solde = solde, totaux et catégories du mois ; operations = dépenses et entrées ; dettes ; objectifs = épargne ; envies ; rappels ; journal ; candidatures = suivi des demandes d’emploi ; progres = où il en est : leçons de l’Académie lues, khatma et mémorisation du Coran, Elo et leçons d’échecs, jeux'},du:{type:'string',description:'date de début YYYY-MM-DD (facultatif)'},au:{type:'string',description:'date de fin YYYY-MM-DD (facultatif)'},cherche:{type:'string',description:'mot à trouver (facultatif)'}},required:['quoi']}},
 {name:'chercher_web',description:'Chercher une information récente sur Internet (actualité, prix, horaires, sport, définitions…). Ne jamais mettre de donnée personnelle dans la question.',parameters:{type:'object',properties:{question:{type:'string'}},required:['question']}}];
 /* ---- outil lire : renvoie des lignes courtes, refs valables pour ce tour seulement ---- */
 function agLire(a,ctx){const D=PV.d,q=a.quoi,S=L=>Math.round(L.reduce((s,x)=>s+x.a,0)*100)/100,f=a.cherche?nrm(a.cherche):'',du=alDate(a.du,''),au=alDate(a.au,''),I=d=>(!du||d>=du)&&(!au||d<=au),F=(...t)=>!f||t.some(x=>nrm(x||'').includes(f));
@@ -22,12 +22,14 @@ if(q==='envies')return cut((D.wish||[]).filter(x=>F(x.n)),30,x=>({ref:ref('wish'
 if(q==='rappels')return cut((D.rem||[]).filter(x=>I(x.d)&&F(x.n,x.no)&&(!x.done||du||f)).sort((x,y)=>x.d+(x.h||'')<y.d+(y.h||'')?-1:1),40,x=>({ref:ref('rem',x),texte:x.n,date:x.d,heure:x.h||'',note:x.no||'',fait:!!x.done,en_retard:!x.done&&x.d<today()}));
 if(q==='journal')return cut((D.jr||[]).filter(x=>I(x.d)&&F(x.t)).sort((x,y)=>x.d<y.d?1:-1),14,x=>({date:x.d,humeur:x.m,texte:String(x.t||'').slice(0,700)}));
 if(q==='candidatures')return cut((D.cand||[]).filter(x=>I(x.d)&&F(x.ent,x.poste,x.to)).sort((x,y)=>x.d<y.d?1:-1),30,x=>({ref:ref('cand',x),entreprise:cdNm(x),poste:x.poste||'spontanée',envoyee:x.d,etat:{att:'en attente',int:'entretien',ok:'acceptée',no:'refusée'}[x.st],entretien:x.di||'',relances:x.rl||[],relance_prevue:cdNext(x)}));
+if(q==='progres')return knProgres();
 return {erreur:'inconnu'}}
 /* exécute un appel ; peut interrompre le tour : {ask} (permission) ou {groq:1} (à refaire chez Groq) */
 async function agTool(n,a,ctx){a=a&&typeof a==='object'?a:{};
 if(n==='lire'){if(!PV.d)throw {lk:1};/* verrouillé : la question reprendra à l’ouverture */const c=AG_Q[a.quoi];if(!c)return {erreur:'quoi invalide'};if(!agGroq())return {erreur:'lecture impossible : pas de clé Groq. Utilise [[show: '+AG_CAT[c][1]+']].'};
 if(!agOk(c))throw {ask:c};if(ctx.p!=='groq')throw {groq:1};ctx.say(AG_CAT[c][0]+' · كيقرا…');ctx.pv=1;ctx.st.add('📖 '+AG_CAT[c][0].replace(/^\S+\s/,''));return agLire(a,ctx)}
 if(n==='chercher_web'){const q=String(a.question||'').trim().slice(0,300);if(!q)return {erreur:'question vide'};ctx.say('🌐 كيقلب فالويب…');try{const x=await pvoAI('Réponds en français, court et factuel, seulement avec ce que la recherche web donne. Date du jour : '+today()+'. Donne les chiffres et les dates exacts. Si tu ne trouves pas, dis-le.',q,{search:true,only:ctx.pv?'groq':''});if(x.web)ctx.st.add('🌐 الويب');return {reponse:x.t.slice(0,3500),source:x.web?'web':'mémoire du modèle, peut être dépassée',sites:x.src||[]}}catch(e){return {erreur:'recherche impossible : '+pvoErr(e)}}}
+if(n==='chercher_contenu')return knOutil(a,ctx);
 return {erreur:'outil inconnu'}}
 const AG_MAX=6;
 async function agErr(r){let m='';try{m=((await r.json()).error||{}).message||''}catch(_){}return {status:r.status,msg:m.slice(0,120)}}
@@ -46,9 +48,9 @@ return ''}
 /* un tour complet. msgs : historique brut ; renvoie {t,refs,pv,st} ou {ask} */
 const AG_HID='(جواب فيه معلومات خاصة، ماكيبانش ليك. إلا محتاجها عيط لـ lire.)';
 async function agTurn(msgs,say){const c=iaCfg(),G=iaKey(c,'gem'),Q=agGroq(),mk=p=>({p,say,refs:{},pv:0,st:new Set()});if(!G&&!Q)throw {status:0,msg:'زيد مفتاح IA فـ Réglages باش Alfred يقدر يجاوب.'};
-const out=(t,x)=>{if(!t)throw {status:0,msg:'ما جاوبش هاد المرة. عاود جرب.'};return {t,refs:x.refs,pv:x.pv,st:[...x.st]}};let err=null;/* préparé avant : Alfred peut se verrouiller pendant l’attente */const S1=Q?pvoSys(1)+PVO_LANG:'';
-if(G){const x=mk('gem');try{return out(await agGem(pvoSys(0)+PVO_LANG,msgs.slice(-16).map(m=>({r:m.r,t:m.pv?AG_HID:m.t})),x),x)}catch(e){if(e&&e.ask)return e;if(!Q||e&&e.lk)throw e;if(!(e&&e.groq))err=e}say('')}
-const x=mk('groq');try{x.pv=msgs.some(m=>m.pv)?1:0;return out(await agGrq(S1,msgs.slice(-10),x),x)}catch(e){if(e&&e.ask)return e;throw err&&!(e&&(e.status||e.lk))?err:e}}
+const out=async(t,x)=>{t=await knPropre(t,x.refs);if(!t)throw {status:0,msg:'ما جاوبش هاد المرة. عاود جرب.'};return {t,refs:x.refs,pv:x.pv,st:[...x.st]}};let err=null;/* préparé avant : Alfred peut se verrouiller pendant l’attente */const S1=Q?pvoSys(1)+PVO_LANG:'';
+if(G){const x=mk('gem');try{return await out(await agGem(pvoSys(0)+PVO_LANG,msgs.slice(-16).map(m=>({r:m.r,t:m.pv?AG_HID:m.t})),x),x)}catch(e){if(e&&e.ask)return e;if(!Q||e&&e.lk)throw e;if(!(e&&e.groq))err=e}say('')}
+const x=mk('groq');try{x.pv=msgs.some(m=>m.pv)?1:0;return await out(await agGrq(S1,msgs.slice(-10),x),x)}catch(e){if(e&&e.ask)return e;throw err&&!(e&&(e.status||e.lk))?err:e}}
 /* ---- mail : Alfred écrit, Gmail s’ouvre déjà rempli, Othman envoie lui-même. Une adresse n’est gardée que s’il l’a écrite (discussion ou mémoire) ---- */
 function agAddr(v){v=String(v||'').trim().toLowerCase();if(!/^[^\s@,;?&]+@[^\s@,;?&]+\.[a-z]{2,}$/.test(v))return '';const O=pvoOz(),has=t=>(String(t).toLowerCase().match(/[^\s@,;:<>()«»"'،؛]+@[^\s@,;:<>()«»"'،؛]+/g)||[]).some(x=>x.replace(/[.!?؟]+$/,'')===v);return O.h.some(x=>x.r==='u'&&has(x.t))||O.mem.some(x=>has(x.t))?v:''}
 const agMailUrl=o=>'mailto:'+encodeURIComponent(o.to).replace('%40','@')+'?subject='+encodeURIComponent(o.s)+'&body='+encodeURIComponent(o.x.replace(/\r?\n/g,'\r\n'));

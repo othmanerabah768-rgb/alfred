@@ -47,5 +47,5 @@ function hlSure(q){const x=hlTx(q);if(x)return {t:'أكد ليا هادي:',act:
 function hlOff(q){const s=hlSure(q);if(s)return s;const r=hlRem(q);if(r&&r.o)return {t:'شوف واش النهار والساعة صحاح، ومن بعد أكد:',act:[r.o]};if(r)return {t:r.no===1?'نهاش؟ كتبها كاملة، بحال: « فكرني نعيط لخويا غدا مع 18:00 ».':'بشنو نفكرك؟ كتبها كاملة، بحال: « فكرني نعيط لخويا غدا مع 18:00 ».'};
 if(HL_OUT.test(hlN(q))||HL_IN.test(hlN(q)))return {t:'ما فهمتش المبلغ. كتبها بحال: « صرفت 50 درهم فالقهوة ».'};
 const f=hlFind(q);if(f)return f;if(hlW(q).length<4&&/^(سلام|السلام|slm|salam|صباح|مساء|cv|cava|لاباس|كيداير|bjr|bonjour)/.test(hlN(q)))return {t:'السلام سي '+pvoMe()+'. ماكاينش الإنترنت دابا، ولكن أنا هنا: نقدر نسجل ليك مصروف، نفكرك بشي حاجة، ولا نقلب فالذاكرة.'};
-return {t:'ما لقيت والو على هادي فالذاكرة، وبلا إنترنت ما نقدرش نفكر فيها مزيان. عاودها ليا ملي ترجع الكونيكسيون.'}}
-const hlMsg=x=>Object.assign({r:'a',t:x.t,d:Date.now(),hl:1},x.pv?{pv:1}:{},x.act?{act:x.act}:{},x.show?{show:x.show}:{});
+return {no:1,t:'ما لقيت والو على هادي فالذاكرة، وبلا إنترنت ما نقدرش نفكر فيها مزيان. عاودها ليا ملي ترجع الكونيكسيون.'}}
+const hlMsg=x=>Object.assign({r:'a',t:x.t,d:Date.now(),hl:1},x.pv?{pv:1}:{},x.act?{act:x.act}:{},x.show?{show:x.show}:{},x.src?{src:x.src}:{});

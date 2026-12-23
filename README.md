@@ -2,7 +2,7 @@
 
 Assistant personnel (application web installable). Les données sont chiffrées avec le code de l’utilisateur ; ce dépôt ne contient que le programme.
 
-- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `journal.css`, `coran.css`, `academie.css` et `js/01…34` (`13-demarrage.js` en dernier).
+- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `journal.css`, `coran.css`, `academie.css` et `js/01…35` (`13-demarrage.js` en dernier).
 - Après toute modification : `node tools/version.mjs` (met à jour la version dans `sw.js`), puis `node tests/run.mjs`.
 - `node tools/icons.cjs` redessine les icônes à partir de `js/09-visage.js`.
 - Alfred (`js/09-visage.js`, `visage/`, `.an*` dans `design.css`) : image d’Othman découpée en pièces et articulée, 15 expressions. Réactions (`js/31-reactions.js`) : toucher, regard, actions, et discussion : mots reconnus sur le téléphone (`alTon`), puis visage choisi par le modèle (`h` dans le JSON de `js/22-hedra.js`, liste `HD_VIS`).
@@ -26,5 +26,6 @@ Assistant personnel (application web installable). Les données sont chiffrées 
 - « زيد الشرح » : `coran/saadi.json` (as-Saadi, base du Tafsir Center, CC BY 4.0) est fait par `python3 tools/saadi.py <clone de omarhfs34-ops/mushaf-siraj>`, après `tools/coran.py`. Khatma et mémorisation : `js/32-coran-wird.js`, sans aucune notification.
 - أذكار, سبحة, سنة (`js/33-adhkar-sunna.js`) : `coran/adhkar.json` (حصن المسلم) est fait par `tools/adhkar.py`, qui compare quatre copies du livre lettre pour lettre ; `coran/sunna.json` et `coran/charh.json` par `tools/sunna.py`, depuis le fichier officiel de HadeethEnc.com. Conditions de HadeethEnc : textes inchangés, site et version nommés, nouvelles versions suivies (à vérifier : https://hadeethenc.com/ar/check/ar/v1.8.0). La version est aussi écrite dans `DI_SRC`.
 - الأكاديمية (`js/34-academie.js`, `academie.css`, `academie/`) : l’Académie QHSE venue d’OSS (v256) : 14 livres et 341 leçons en arabe et en français, séance du jour, jeu, six calculateurs. Les quatre fichiers de `academie/` sont lus à la première ouverture, vérifiés par empreinte (écrite par `tools/version.mjs`) et gardés dans le cache `academie-alfred`. Les progrès (`PV.d.ac`) sont repris de la base d’OSS, seulement lue, et réunis par `acUnir`. Une leçon corrigée ici est à corriger aussi dans OSS (`src/js/29` à `33`), où Ossy répond avec le même contenu.
+- Alfred connaît le contenu (`js/35-contenu.js`) : son outil `chercher_contenu` cherche sur le téléphone dans les leçons, le Coran et son tafsir, les adhkar, les hadiths, les échecs et le mode d’emploi (`KN_APP`, à tenir à jour quand une section change). L’IA donne une référence, la carte montre le texte du fichier vérifié ; un verset ou un hadith écrit par l’IA est retiré (`knPropre`).
 - `chess/` : Stockfish.js 10.0.2 (GPL v3, voir `chess/Copying.txt`) et problèmes Lichess (CC0).
 - Les tests de déménagement utilisent la dernière version d’OSS qui contenait la salle (v252, commit fixé dans le workflow). En local : `HSE_DIR` = une copie de ce commit.
