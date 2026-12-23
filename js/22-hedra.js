@@ -49,7 +49,7 @@ soMem(5)+(e?soFu():'')+(tp?'\nالهضرة بردات: من بعد ما تجاو
 '\n\nأمثلة ديال الفهم والأسلوب (ماتنقلهمش حرفيا):\n'+HD_EX.map(x=>'« '+x[0]+' » → '+JSON.stringify({m:x[1],k:'hdra',h:x[3],r:x[2]})).join('\n')+
 '\n« fkrni ghda nmchi l tbib » → {"m":"بغا تذكير","k":"talab","h":"calme","r":""}'+
 '\n\nجاوب غير بـ JSON بهاد الترتيب: {"m":"","k":"","h":"","r":"","mem":""}\nm: شنو بغا يقول فالرسالة الأخيرة، على حساب الهضرة اللي قبل منها (جملة قصيرة، ما كتبانش ليه).\n'+
-'k: "talab" إلا الرسالة الأخيرة طلب ولا كتكمل طلب قبل منها (يسجل، يفكرو، يكتب مايل ولا نص، يحسب، يقرا الفلوس ولا التذكيرات ولا Journal ولا طلبات الخدمة، خطة، شرح مفصل، ولا معلومة خاصها البحث بحال نتيجة ماتش ولا خبر)، وخلي r خاوية. وإلا "hdra".\n'+
+'k: "talab" إلا الرسالة الأخيرة طلب ولا كتكمل طلب قبل منها (يسجل، يفكرو، يكتب مايل ولا نص، يحسب، يقرا الفلوس ولا التذكيرات ولا Journal ولا طلبات الخدمة، خطة، شرح مفصل، سؤال على شي حاجة كاينة فالتطبيق (دروس QHSE والسلامة، الدين: قرآن، تفسير، دعاء، حديث؛ الشطرنج؛ كيفاش كيخدم Alfred)، ولا معلومة خاصها البحث بحال نتيجة ماتش ولا خبر)، وخلي r خاوية. وإلا "hdra".\n'+
 'h: الوجه ديالك وانت كتجاوبو، على حساب الإحساس ديال الكلام ديالو: '+Object.entries(HD_VIS).map(([k,v])=>'"'+k+'" '+v).join('، ')+'. إلا كان حزين ولا وقعات ليه مصيبة عمرك ما تضحك.\n'+
 'r: الجواب، مبني على m. قراه قبل ما تصيفطو: واش كيجاوب على m؟ واش كل كلمة مفهومة عند أي مغربي؟ إلا لا، عاود كتبو بسيط.\nmem: حاجة جديدة ومهمة قالها هو على راسو، ولا خاوية.'}
 /* un appel aux modèles légers, l’un après l’autre ; texte, ou null si aucun n’a répondu.
@@ -76,7 +76,7 @@ return F}
 /* messages transmis : seulement ceux écrits depuis la nouvelle version (les anciennes réponses ratées serviraient de mauvais exemple), avec les longues pauses signalées */
 function hdH(msgs,O){const u=msgs[msgs.length-1];if(!O.nc)O.nc=u.d||Date.now();const L=msgs.filter(m=>!m.d||m.d>=O.nc).slice(-16);return L.map((m,i)=>{const g=i&&m.d&&L[i-1].d?Math.round((m.d-L[i-1].d)/36e5):0;return {r:m.r,t:(m.r==='u'&&g>=4?'(دازو '+g+' د السوايع)\n':'')+(m.pv?AG_HID:m.t)}})}
 /* {t} si c’est une simple conversation ; null : l’agent doit répondre */
-async function hdTalk(msgs){const u=msgs[msgs.length-1],b4=msgs[msgs.length-2],O=pvoOz();if(!u||u.r!=='u'||HD_REQ.test(u.t)||u.t.length>400||(b4&&b4.pv&&!HD_SLM.test(u.t)))return null;
-const H=hdH(msgs,O),S=hdSys(H),raw=await hdAsk(S,H,true);if(!raw)return null;let x=hdRead(raw);if(x.req)return null;if(!PV.d){/* verrouillé pendant l’attente : pas de relecture possible */if(x.t)return {t:x.t,hm:x.hm,refs:{},pv:0,st:[]};throw {lk:1}}
+async function hdTalk(msgs){const u=msgs[msgs.length-1],b4=msgs[msgs.length-2],O=pvoOz();if(!u||u.r!=='u'||HD_REQ.test(u.t)||KN_REQ.test(u.t)||u.t.length>400||(b4&&(b4.pv||b4.src)&&!HD_SLM.test(u.t)&&!HD_VID.test(u.t)))return null;
+const H=hdH(msgs,O),S=hdSys(H),raw=await hdAsk(S,H,true);if(!raw)return null;let x=hdRead(raw);if(x.req)return null;if(!PV.d){/* verrouillé pendant l’attente : pas de relecture possible */if(x.t)return {t:await knPropre(x.t,{}),hm:x.hm,refs:{},pv:0,st:[]};throw {lk:1}}
 const f=x.t?hdFaute(x.t,H):['الجواب خاوي'];if(f.length){/* une seule reprise, avec la raison */const y=hdRead(await hdAsk(S+'\n\nتنبيه: جربتي هاد الجواب وما صالحش: « '+x.t.replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,300)+' ». السبب: '+f.join('، ')+'. كتب جواب آخر كيصلح هادشي.',H,true));if(y.req&&PV.d)return null;if(y.t&&PV.d&&hdFaute(y.t,H).length<=f.length)x=y}
-if(!x.t)return null;if(PV.d&&O.fu&&hdEtat(H))O.fu.n=(O.fu.n||0)+1;if(PV.d)hdNews();return {t:x.t,hm:x.hm,refs:{},pv:0,st:[]}}
+if(!x.t||KN_AYA_T.test(x.t)||x.t.search(KN_HAD)>=0)return null;if(PV.d&&O.fu&&hdEtat(H))O.fu.n=(O.fu.n||0)+1;if(PV.d)hdNews();return {t:x.t,hm:x.hm,refs:{},pv:0,st:[]}}

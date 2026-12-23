@@ -26,7 +26,7 @@ soMem(5)+'\nإلا عرفتي شي حاجة جديدة ومهمة عليه (ذو
 'على شي حاجة كاينة ديجا (خاصك ref من lire فهاد الدور، ماتخترعش ref): [[do:{"t":"ok","r":"R1"}]] تذكير سالا · [[do:{"t":"mod","r":"R1","set":{"d":"'+addD(today(),1)+'"}}]] بدل (تذكير: n,d,h · عملية: a,c,n,d · دين: a,who,due,n · هدف: n,a,by · envie: n,a) · [[do:{"t":"del","r":"R1"}]] مسح · [[do:{"t":"pay","r":"R1","a":100}]] خلص من دين · [[do:{"t":"dep","r":"R1","a":100}]] زاد فهدف\n'+
 'نتا agent: إلا الطلب محتاج معلومات، استعمل الأدوات خطوة بخطوة حتى تكمل، ومن بعد جاوب جواب واحد واضح. جمع كاع الأفعال اللازمة فجواب واحد. chercher_web لأي حاجة كتتبدل (أخبار، أثمنة، ماتشات، طقس) وماتحطش فيها معلومات خاصة. إلا طلب خطة ولا حصيلة، قرا اللي محتاج ومن بعد اقترح.\n'+
 'قبل ما يتسجل خاصو يضغط «سجل»، إذن ماتقولش «سجلت»، قول «وجدت ليك» ولا «أكد ليا». إلا ناقص المبلغ ولا النهار سول، ماتخمنش. حسب التواريخ (غدا، الجمعة الجاية) من تاريخ اليوم.\n'+
-'المعلومات الخاصة (الفلوس، الديون، التذكيرات، Journal) ماتخترعش فيها حتى رقم. إلا خاصك تحسب، تقارن، تنصح ولا تبدل شي حاجة: عيط لـ lire (التطبيق كيطلب الإذن بوحدو). إلا بغا غير يشوفها: زيد [[show: money]] (الرصيد وصرف الشهر)، [[show: rem]] (التذكيرات)، [[show: jr]] (Journal)، [[show: cand]] (طلبات الخدمة)، [[show: chess]] ولا [[show: games]]، والتطبيق غادي يوريها ليه.'}
+'المعلومات الخاصة (الفلوس، الديون، التذكيرات، Journal) ماتخترعش فيها حتى رقم. إلا خاصك تحسب، تقارن، تنصح ولا تبدل شي حاجة: عيط لـ lire (التطبيق كيطلب الإذن بوحدو). إلا بغا غير يشوفها: زيد [[show: money]] (الرصيد وصرف الشهر)، [[show: rem]] (التذكيرات)، [[show: jr]] (Journal)، [[show: cand]] (طلبات الخدمة)، [[show: chess]] ولا [[show: games]]، [[show: prog]] (شحال قرا فالأكاديمية، الختمة، الشطرنج)، والتطبيق غادي يوريها ليه.'+KN_SYS}
 function pvoMemAdd(t,pv){t=String(t||'').trim().slice(0,200);if(!t)return false;const O=pvoOz();if(O.mem.some(x=>nrm(x.t)===nrm(t)))return false;O.mem.unshift(Object.assign({t,d:today()},pv?{pv:1}:{}));O.mem=O.mem.slice(0,60);return true}
 /* ---- lecture des actions : tout est vérifié, rien n’est écrit avant « سجل » ---- */
 const alDate=(s,def)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return def;const [y,m,d]=s.split('-').map(Number);return alIso(new Date(y,m-1,d))===s?s:def};
@@ -38,7 +38,7 @@ if(o.t==='jr'){if(!s(o.x,4000))return null;return {t:'jr',m:pvMoods.includes(o.m
 if(o.t==='wish'){if(!s(o.n)||!(a>0&&a<1e8))return null;return {t:'wish',n:s(o.n),a}}
 return agCheck(o,refs)}
 function alParse(t,refs){const act=[],show=[],mem=[];t=String(t||'').replace(/\[\[\s*do\s*:\s*(\{[\s\S]*?\}+)\s*\]\]/g,(_,j)=>{let o=null;try{let v;try{v=JSON.parse(j)}catch(_){v=JSON.parse(j.replace(/\r?\n/g,'\\n'))/* retours à la ligne bruts dans un texte */}o=alCheck(v,refs)}catch(_){}if(o)act.push(o);return ''})
-.replace(/\[\[\s*show\s*:\s*(\w+)\s*\]\]/g,(_,k)=>{if(['money','rem','jr','cand','chess','games'].includes(k)&&!show.includes(k))show.push(k);return ''})
+.replace(/\[\[\s*show\s*:\s*(\w+)\s*\]\]/g,(_,k)=>{if(['money','rem','jr','cand','chess','games','prog'].includes(k)&&!show.includes(k))show.push(k);return ''})
 .replace(/\[\[\s*عقل\s*:\s*([^\]]+)\]\]/g,(_,x)=>{mem.push(x);return ''}).replace(/\[\[\s*(do|show)\b[^\n]*/g,'').replace(/\n{3,}/g,'\n\n').trim();return {t,act:act.slice(0,15),show,mem}}
 function alDo(o){const D=PV.d;if(o.t==='out'||o.t==='in'){D.tx=D.tx||[];D.tx.push({id:pvId(),t:o.t,a:o.a,c:o.c,n:o.n,d:o.d})}
 else if(o.t==='rem'){D.rem=D.rem||[];D.rem.push({id:pvId(),done:0,n:o.n,d:o.d,h:o.h||'',no:''})}
@@ -55,6 +55,7 @@ if(k==='rem'){l.appendChild(el('small',null,'🔔 التذكيرات'));const L=
 if(k==='jr'){l.appendChild(el('small',null,'📓 Journal'));const L=(D.jr||[]).slice().sort((a,b)=>a.d<b.d?1:-1).slice(0,4);if(!L.length)l.appendChild(el('div','pvmeta','مازال ماكتبتي والو.'));L.forEach(e=>row(e.m+' '+e.t.slice(0,40),alDm(e.d)));go='j'}
 if(k==='cand'){l.appendChild(el('small',null,'💼 طلبات الخدمة'));const L=cdL().slice().reverse();if(!L.length)l.appendChild(el('div','pvmeta','مازال ما مسجل حتى طلب.'));L.slice(0,6).forEach(x=>row(cdNm(x),CD_S[x.st][0]+' '+cdFr(x.d)));go='cd'}
 if(k==='chess'){l.appendChild(el('small',null,'♟ الشطرنج'));const X=D.cxt||{};row('Elo problèmes',X.pr?String(Math.round(X.pr)):'-');row('Elo parties',X.gr?String(Math.round(X.gr)):'-');go='x'}
+if(k==='prog'){l.appendChild(el('small',null,'📈 التقدم'));knLignes().forEach(([a,b])=>row(a,b));go='p'}
 if(k==='games'){l.appendChild(el('small',null,'🎮 الألعاب'));const L=((D.gm||{}).L||[]).filter(g=>pvgSt(g)!=='done');if(!L.length)l.appendChild(el('div','pvmeta','مازال مازدتي حتى لعبة.'));L.slice(0,6).forEach(g=>row(g.n,g.kind?'♾':'🎮'));go='g'}
 c.append(l,el('span','alst','حل ›'));c.onclick=()=>{close();PV.go(go)};return c}
 /* ---- discussion ---- */
@@ -66,12 +67,14 @@ let AL_JOB=null,AL_FEN=null;const AL_RT=3,AL_AGE=12*36e5;
 const alVue=()=>{if(AL_FEN&&PV.d&&AL_FEN.w.isConnected)AL_FEN.f()};
 /* dernier message resté sans réponse (question, ou permission accordée) */
 const alAtt=()=>{const h=pvoOz().h,x=h[h.length-1];return x&&x.d&&(x.r==='u'||x.ask&&x.askd===1)?x:null};
-async function pvoSend(q){if(AL_JOB)return;const O=pvoOz();if(q){const off=!navigator.onLine,x=off?hlOff(q):hlSure(q);O.h.push(Object.assign({r:'u',t:q,d:Date.now()},x?{hq:1}:{}));if(x){O.h.push(hlMsg(x));O.h=O.h.slice(-120);pvSv();return}pvSv()}return alJob()}
+async function pvoSend(q){if(AL_JOB)return;const O=pvoOz();if(q){const off=!navigator.onLine,d=Date.now();let x=off?hlOff(q):hlSure(q);
+if(off&&!hlSure(q)&&(x.no||KN_REQ.test(q))){/* hors ligne : le contenu gardé sur le téléphone */O.h.push({r:'u',t:q,d,hq:1});pvSv();AL_JOB={q,d,step:'المحتوى · كيقلب…'};alVue();try{const k=await knSeul(q);if(PV.d)alMets(d,hlMsg(k||x))}finally{AL_JOB=null;alVue()}return}
+O.h.push(Object.assign({r:'u',t:q,d},x?{hq:1}:{}));if(x){O.h.push(hlMsg(x));O.h=O.h.slice(-120);pvSv();return}pvSv()}return alJob()}
 async function alJob(){const O=pvoOz(),A=O.h[O.h.length-1];if(!A||AL_JOB)return;const q=A.r==='u'?A.t:'',j=AL_JOB={q,d:A.d,k:PV.key,step:'',cut:document.hidden,rt:(A.rt||0)+1};A.rt=j.rt;delete A.hq;pvSv();alVue();
-try{const H=O.h.filter(x=>!x.err&&!x.ask&&x.r!=='s').slice(-24).map(x=>({r:x.r,pv:x.pv,d:x.d,t:x.t+((x.act||[]).some(a=>a.st)?'\n('+x.act.filter(a=>a.st).map(a=>({out:'مصروف',in:'دخل',rem:'تذكير',jr:'Journal',wish:'envie',debt:'دين',goal:'هدف',ok:'سالا',mod:'تبديل',del:'مسح',pay:'خلاص دين',dep:'توفير',mail:'مايل',cand:'طلب خدمة',rel:'relance',cst:'حالة الطلب',itv:'entretien'})[a.t]+(a.st===1?(['mail','cand','rel'].includes(a.t)?' تحل فـ Gmail، ماشي مؤكد واش تصيفط':' تسجل'):a.st===3?' ما بقاش كاين':' تلغى')).join('، ')+')':'')}));
+try{const H=O.h.filter(x=>!x.err&&!x.ask&&x.r!=='s').slice(-24).map(x=>({r:x.r,pv:x.pv,d:x.d,src:x.src?1:0,t:x.t+(x.src?'\n(وراه التطبيق: '+x.src.map(s=>s.n).join('، ')+')':'')+((x.act||[]).some(a=>a.st)?'\n('+x.act.filter(a=>a.st).map(a=>({out:'مصروف',in:'دخل',rem:'تذكير',jr:'Journal',wish:'envie',debt:'دين',goal:'هدف',ok:'سالا',mod:'تبديل',del:'مسح',pay:'خلاص دين',dep:'توفير',mail:'مايل',cand:'طلب خدمة',rel:'relance',cst:'حالة الطلب',itv:'entretien'})[a.t]+(a.st===1?(['mail','cand','rel'].includes(a.t)?' تحل فـ Gmail، ماشي مؤكد واش تصيفط':' تسجل'):a.st===3?' ما بقاش كاين':' تلغى')).join('، ')+')':'')}));
 let a;try{a=(q&&await hdTalk(H))||await agTurn(H,s=>{j.step=s;const w=$('.pvoc .pvow');if(w)w.textContent=s||'Alfred كيفكر…'})}
 catch(e){if(PV.lk)await PV.lk;if(!PV.d||e&&e.lk||j.cut&&j.rt<AL_RT&&alCoupe(e))return;/* la question reste en attente */
-const u=q&&pvoOz().h.find(x=>x.r==='u'&&x.d===j.d);if(u)u.hq=1;const lg=e&&e.oss==='auth',f=q&&!HD_SLM.test(q)&&!HD_VID.test(q)&&hlFind(q);alMets(j.d,f?Object.assign(hlMsg(Object.assign(f,{t:'⚠️ '+pvoErr(e)+'\n'+f.t})),lg?{lg:1}:{}):{r:'a',t:'⚠️ '+pvoErr(e),d:Date.now(),err:1,...(lg?{lg:1}:{})});return}
+const u=q&&pvoOz().h.find(x=>x.r==='u'&&x.d===j.d);if(u)u.hq=1;const lg=e&&e.oss==='auth',c=q&&!HD_SLM.test(q)&&!HD_VID.test(q),f=c&&(KN_REQ.test(q)&&await knSeul(q)||hlFind(q)||await knSeul(q));if(!PV.d)return;alMets(j.d,f?Object.assign(hlMsg(Object.assign(f,{t:'⚠️ '+pvoErr(e)+'\n'+f.t})),lg?{lg:1}:{}):{r:'a',t:'⚠️ '+pvoErr(e),d:Date.now(),err:1,...(lg?{lg:1}:{})});return}
 if(PV.lk)await PV.lk;const at=Date.now();if(PV.d)alRecoit(a,j.d,at);else if(j.k){const iv=crypto.getRandomValues(new Uint8Array(12));await pvPut({iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},j.k,new TextEncoder().encode(JSON.stringify({a,d:j.d,at})))},'rep');if(PV.d)await alRange()}
 }finally{AL_JOB=null;alVue();alReprend()}}
 /* appel coupé (réseau, délai), et non refusé par le service */
@@ -79,8 +82,8 @@ const alCoupe=e=>!!e&&(e.name==='AbortError'||(e.status==='oss'?['net','fn'].inc
 /* juste après sa question ; rien si elle a été effacée ou a déjà sa réponse */
 function alMets(d,m){const O=pvoOz(),i=O.h.findIndex(x=>x.d===d&&(x.r==='u'||x.ask));if(i<0||(O.h[i+1]||{}).r==='a')return;O.h.splice(i+1,0,m);O.h=O.h.slice(-120);pvSv()}
 function alRecoit(a,d,at){if(a.ask){alMets(d,{r:'a',t:'باش نجاوبك على هادي، خاصني نقرا '+AG_CAT[a.ask][0].replace(/^\S+\s/,'')+'. واش تسمح ليا؟',d:at,ask:a.ask});return}
-const P=alParse(a.t,a.refs);let learned=0;P.mem.forEach(x=>{if(pvoMemAdd(x,a.pv))learned++});
-alMets(d,Object.assign({r:'a',t:P.t||(P.act.length?'أكد ليا هادي:':P.show.length?'ها هي:':'👍'),d:at},a.hm?{hm:a.hm}:{},learned?{m:learned}:{},a.pv?{pv:1}:{},a.st.length?{st:a.st}:{},P.act.length?{act:P.act}:{},P.show.length?{show:P.show}:{}))}
+const P=alParse(a.t,a.refs),K=knRefs(P.t,a.refs);P.t=K.t;let learned=0;P.mem.forEach(x=>{if(pvoMemAdd(x,a.pv))learned++});
+alMets(d,Object.assign({r:'a',t:P.t||(P.act.length?'أكد ليا هادي:':P.show.length||K.src.length?'ها هي:':'👍'),d:at},a.hm?{hm:a.hm}:{},learned?{m:learned}:{},a.pv?{pv:1}:{},a.st.length?{st:a.st}:{},P.act.length?{act:P.act}:{},P.show.length?{show:P.show}:{},K.src.length?{src:K.src}:{}))}
 /* réponse arrivée pendant le verrouillage */
 async function alRange(){const D=PV.d,k=PV.key,r=await pvGet('rep');if(!r||!k)return;let o=null;try{o=await pvDec(k,r)}catch(_){}if(PV.d!==D||PV.lk)return;if(o){alRecoit(o.a,o.d,o.at);await pvSave();alVue()}await pvDel('rep')}
 function alReprend(f){if(AL_JOB||!PV.d||PV.lk||document.hidden)return;const A=alAtt();if(!A)return;if(!navigator.onLine){if(f)info('ماكاينش الإنترنت دابا.');return}
@@ -95,11 +98,12 @@ const list=el('div','pvol2'),f=el('div','pvoin'),ta=el('textarea'),go=el('button
 const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight+3)+'px'};let lit=0,vu=null,nb=0;const face=(m,dit)=>{av._m=m;av.innerHTML=alfSvg(m,{corps:1,pres:1,dit});av.classList.remove('pop');void av.offsetWidth;av.classList.add('pop')};ta.oninput=()=>{grow();if(AL_JOB)return;if(av._m!=='lit')face('lit');clearTimeout(lit);lit=setTimeout(()=>{if(!AL_JOB&&av._m==='lit')face('calme')},1600)};
 const draw=()=>{O=pvoOz();/* la synchro a pu remplacer le coffre */list.innerHTML='';const day=d=>alIso(new Date(d));let ld='';
 if(!O.h.length){const g=el('div','pvom a');g.dir='rtl';pvoBidi(g,alHello()+' أنا هنا. قول ليا شنو محتاج: نسجل مصروف، نفكرك بشي حاجة، نخططو للنهار، ولا غير نهضرو شوية.');list.appendChild(g);const sg=el('div','pvch');AL_SG.forEach(x=>{const b=el('button',null,x);b.type='button';b.dir='auto';b.onclick=()=>{ta.value=x.replace(/…$/,' ');if(/…$/.test(x)){ta.focus();grow()}else send()};sg.appendChild(b)});list.appendChild(sg)}
-O.h.forEach(x=>{const dd=x.d?day(x.d):'';if(dd&&dd!==ld){ld=dd;list.appendChild(el('div','aldy',alDm(dd)))}if(x.r==='s'){list.appendChild(el('div','aldy',x.t));return}
+O.h.forEach((x,ix)=>{const dd=x.d?day(x.d):'';if(dd&&dd!==ld){ld=dd;list.appendChild(el('div','aldy',alDm(dd)))}if(x.r==='s'){list.appendChild(el('div','aldy',x.t));return}
 const d=el('div','pvom '+x.r+(x.err?' er':''));x.t.split('\n').forEach((l,k)=>{if(k)d.appendChild(document.createTextNode('\n'));pvoBidi(d,l)});d.dir=PVO_AR.test(x.t)?'rtl':'auto';if(x.m)d.appendChild(el('div','pvmeta','🧠 عقلت عليها'));list.appendChild(d);
 if(x.lg&&x===O.h[O.h.length-1]){const b=el('button','pvb','☁ دخل للحساب');b.onclick=()=>alLogin(()=>{if(AL_JOB||!w.isConnected||O.h[O.h.length-1]!==x)return;O.h.pop();draw();alReprend(1)});list.appendChild(b)}
 if(x.st)d.appendChild(el('div','pvmeta',x.st.join(' · ')));if(x.ask)list.appendChild(agAskCard(x,()=>{if(x.askd||AL_JOB)return;x.askd=1;PV.d.ag=Object.assign({},PV.d.ag,{[x.ask]:1});pvSv();if(O.h[O.h.length-1]===x)run('');else draw()},()=>{if(x.askd)return;x.askd=2;x.show=[AG_CAT[x.ask][1]];pvSv();draw()}));
-(x.act||[]).forEach(a=>list.appendChild(alActCard(a,draw)));const pd=(x.act||[]).filter(a=>!a.st&&a.t!=='del'&&!['mail','cand','rel','itv'].includes(a.t));if(pd.length>1){const b=el('button','pvb g','✅ سجل كلشي ('+pd.length+')');b.onclick=()=>{pd.forEach(a=>{if(!a.st)a.st=alDo(a)?1:3});pvSv();draw();alVisage('fier')};list.appendChild(b)}(x.show||[]).forEach(k=>list.appendChild(alShow(k,close)))});
+(x.act||[]).forEach(a=>list.appendChild(alActCard(a,draw)));const pd=(x.act||[]).filter(a=>!a.st&&a.t!=='del'&&!['mail','cand','rel','itv'].includes(a.t));if(pd.length>1){const b=el('button','pvb g','✅ سجل كلشي ('+pd.length+')');b.onclick=()=>{pd.forEach(a=>{if(!a.st)a.st=alDo(a)?1:3});pvSv();draw();alVisage('fier')};list.appendChild(b)}(x.show||[]).forEach(k=>list.appendChild(alShow(k,close)));
+(x.src||[]).forEach(s=>list.appendChild(knCarte(s,close,ix<O.h.length-4,()=>{if(ix===O.h.length-1)list.scrollTop=list.scrollHeight})))});
 if(AL_JOB)list.appendChild(el('div','pvom a pvow',AL_JOB.step||'Alfred كيفكر…'));else if(alAtt()){const b=el('button','pvb g','↻ جاوبني على هادي');b.onclick=()=>alReprend(1);list.appendChild(b)}list.scrollTop=list.scrollHeight};
 const send=async()=>{const q=ta.value.trim();if(!q||AL_JOB)return;ta.value='';grow();await run(q)};
 const run=async q=>{if(!q&&!navigator.onLine){info('ماكاينش الإنترنت دابا.');draw();return}const n=nb;await pvoSend(q);if(n===nb&&w.isConnected&&PV.d&&!AL_JOB){/* réponse directe, sans IA */draw();dire(alTon(q))}};
