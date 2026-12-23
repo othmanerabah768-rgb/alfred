@@ -4,10 +4,7 @@ const QR_SHA={'texte.json':'f68ebff23190dffdb96b9530b554a0f7e40a157f82d16b65d4bc
 const QR={},qn=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const qrD=()=>{const D=PV.d;D.qr=D.qr||{};D.qr.bm=D.qr.bm||[];return D.qr};
 /* ---- fichiers : gardés sur le téléphone après la première ouverture, et refusés si une seule lettre a changé (empreinte SHA-256) ---- */
-async function qrLire(n){const h=QR_SHA[n],u='coran/'+n+'?'+h.slice(0,12),bon=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')===h;
-const c=await caches.open('coran-alfred').catch(()=>null),g=c&&await c.match(u);if(g){const b=await g.arrayBuffer();if(await bon(b))return b;await c.delete(u)}
-for(const m of ['default','reload']){const r=await fetch(u,{cache:m});if(!r.ok)throw new Error('réseau');const b=await r.arrayBuffer();if(!await bon(b))continue;
-if(c){for(const k of await c.keys())if(new URL(k.url).pathname.endsWith('/coran/'+n))await c.delete(k);await c.put(u,new Response(b)).catch(()=>{})}return b}throw new Error('empreinte')}
+const qrLire=n=>alLire('coran',n,QR_SHA[n]);
 const qrJson=async n=>JSON.parse(new TextDecoder().decode(await qrLire(n)));
 const qrPolice=async(nom,f)=>{const p=new FontFace(nom,await qrLire(f));await p.load();document.fonts.add(p)};
 const qrUne=(k,f)=>QR['_'+k]||(QR['_'+k]=f().catch(e=>{QR['_'+k]=null;throw e}));

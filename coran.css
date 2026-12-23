@@ -40,7 +40,7 @@
 #pv[data-s=q]:has(.qrf) .pvc{padding-bottom:62vh}
 .qrfi{white-space:nowrap}
 #pv[data-s=q]:has(.qrw) .pvt b{font:400 26px/1.35 Naskh,serif}
-.altile.w[data-s=q] small{grid-column:2}
+.altile.w[data-s=q] small,.altile.w[data-s=ac] small{grid-column:2}
 /* « زيد الشرح » */
 .qrpl{margin-bottom:6px}.qrci{color:var(--g1)}.qrnb{min-width:26px;height:24px;margin:0 2px;padding:0 5px;border:0;border-radius:8px;background:#ffffff17;color:var(--g1);font:600 13px var(--tx);vertical-align:super}.qrnt{margin:0;padding:8px 10px;border-radius:10px;font:400 17px/1.7 Naskh,serif;color:#cfdad4;transition:background-color .3s}.qrnt.vu{background:color-mix(in srgb,var(--g2) 45%,transparent)}
 .qrav{margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#5a43181f;border:1px solid #ffd28a55;color:#ffd28a;font-size:14.5px;line-height:1.7}

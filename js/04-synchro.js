@@ -38,6 +38,7 @@ function pvListKey(k,L){if(!L.every(pvObj))return null;if(k==='jr')return v=>v.d
 function pvPage(x,y,md){const o=Object.assign({},y,x),t=x.t||'',u=y.t||'';o.m=x.m||y.m;o.t=!t?u:md===2||!u||t.includes(u)?t:u.includes(t)?u:u+'\n'+t;
 if((y.s||[]).length)o.s=!(x.s||[]).length?y.s:md===2?x.s:y.s.concat(x.s.filter(a=>!y.s.some(b=>JSON.stringify(a)===JSON.stringify(b))));return o}
 function pvMerge(a,b,md){const o=Object.assign({},b,a);for(const k of Object.keys(b)){const x=a[k],y=b[k];if(x==null){o[k]=y;continue}if(y==null)continue;
+if(k==='ac'&&pvObj(x)&&pvObj(y)&&[x,y].some(v=>v.isor||v.gm||v.acs)){o[k]=acUnir(JSON.parse(JSON.stringify(x)),y);continue}/* الأكاديمية : les progrès s’additionnent */
 if(Array.isArray(x)&&Array.isArray(y)){const f=pvListKey(k,x.concat(y));if(!f){if(!x.length||md===1&&y.length)o[k]=y;continue}
 const m=new Map();y.forEach(v=>m.set(f(v),v));x.forEach(v=>{const q=f(v);m.set(q,k==='jr'&&m.has(q)?pvPage(v,m.get(q),md):v)});o[k]=[...m.values()];if(k==='h'&&o[k].every(v=>typeof v.d==='number'))o[k].sort((p,q)=>p.d-q.d);continue}
 if(pvObj(x)&&pvObj(y))o[k]=pvMerge(x,y,md);else if(md===1)o[k]=y}return o}
