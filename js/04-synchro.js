@@ -40,7 +40,7 @@ if((y.s||[]).length)o.s=!(x.s||[]).length?y.s:md===2?x.s:y.s.concat(x.s.filter(a
 function pvMerge(a,b,md){const o=Object.assign({},b,a);for(const k of Object.keys(b)){const x=a[k],y=b[k];if(x==null){o[k]=y;continue}if(y==null)continue;
 if(k==='ac'&&pvObj(x)&&pvObj(y)&&[x,y].some(v=>v.isor||v.gm||v.acs)){o[k]=acUnir(JSON.parse(JSON.stringify(x)),y);continue}/* الأكاديمية : les progrès s’additionnent */
 if(Array.isArray(x)&&Array.isArray(y)){const f=pvListKey(k,x.concat(y));if(!f){if(!x.length||md===1&&y.length)o[k]=y;continue}
-const m=new Map();y.forEach(v=>m.set(f(v),v));x.forEach(v=>{const q=f(v);m.set(q,k==='jr'&&m.has(q)?pvPage(v,m.get(q),md):v)});o[k]=[...m.values()];if(k==='h'&&o[k].every(v=>typeof v.d==='number'))o[k].sort((p,q)=>p.d-q.d);continue}
+const m=new Map();y.forEach(v=>m.set(f(v),v));x.forEach(v=>{const q=f(v);m.set(q,k==='jr'&&m.has(q)?pvPage(v,m.get(q),md):k==='mdp'&&md!==2&&m.has(q)&&(m.get(q).m||0)>(v.m||0)?m.get(q)/* comptes : le mot de passe changé en dernier gagne */:v)});o[k]=[...m.values()];if(k==='h'&&o[k].every(v=>typeof v.d==='number'))o[k].sort((p,q)=>p.d-q.d);continue}
 if(pvObj(x)&&pvObj(y))o[k]=pvMerge(x,y,md);else if(md===1)o[k]=y}return o}
 /* deux coffres réunis : les documents de l’un sont rechiffrés avec la clé de l’autre (sinon ils deviennent illisibles). Un document déjà converti est laissé tel quel. */
 async function pvReDk(docs,de,vers){if(!de||!vers||de===vers)return;const K=k=>crypto.subtle.importKey('raw',pvUnB(k),'AES-GCM',false,['encrypt','decrypt']),a=await K(de),b=await K(vers);
