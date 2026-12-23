@@ -21,7 +21,7 @@ d.innerHTML='<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice"><de
 +'<g fill="'+lit+'" opacity="'+(L?.85:.35)+'">'+w(172,236)+w(188,252)+w(212,222)+w(242,232)+w(334,250)+w(352,234)+w(303,126)+'</g></svg>';
 return d}
 /* ---- icônes : les symboles des boutons et des titres deviennent des dessins au trait (icones.css). Le texte ne change pas, donc la recherche, les lecteurs d’écran et les tests lisent la même chose ---- */
-const AL_EM=[...'✅➕➖🎯🧠⏳⚠💼♟🎮▶🔔📅🗑🔁🏆🎤✏🔄📓💡⏱📨✉❤⏭🤝📦📖💬➤❌🩹🤖🔎🔍💰🎓⭕♾🧩🔥🔐🔒📸📚📈📉💸👆👁🙈🏅🌐⚔☁🛡🛒🗄🖼🖥🔑📱📤📎📍📋💾👥🏁⚙🧾🧙🚌🗡🔮🔪🏹💚💊👕🏠🎁🔗📊📄📂⚡🎉🗺👤🔼🔽⬅➡📌🌙🔧🛠'];
+const AL_EM=[...'✅➕➖🎯🧠⏳⚠💼♟🎮▶🔔📅🗑🔁🏆🎤✏🔄📓💡⏱📨✉❤⏭🤝📦📖💬➤❌🩹🤖🔎🔍💰🎓⭕♾🧩🔥🔐🔒📸📚📈📉💸👆👁🙈🏅🌐⚔☁🛡🛒🗄🖼🖥🔑📱📞📤📎📍📋💾👥🏁⚙🧾🧙🚌🗡🔮🔪🏹💚💊👕🏠🎁🔗📊📄📂⚡🎉🗺👤🔼🔽⬅➡📌🌙🔧🛠'];
 const AL_EMX=new RegExp('('+AL_EM.join('|')+')\\uFE0F?','gu');
 /* ce que l’utilisateur ou l’IA écrit reste tel quel */
 const AL_EMNO='.em,.pvom,.pvomd,.pvol,.chb,.alsay,.almood,.agmx,.jrtx,.qrm,.qrtx,.qrx,.ac,.cfu,.acpb,textarea,input,select,svg,style,script';

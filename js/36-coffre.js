@@ -1,15 +1,15 @@
-/* Coffre : trois خزنات. PDF et photos (PV.d.docs, fichiers chiffrés « doc:<id> ») et comptes avec mot de passe (PV.d.mdp).
+/* Coffre : quatre خزنات (numéros de téléphone : js/38). PDF et photos (PV.d.docs, fichiers chiffrés « doc:<id> ») et comptes avec mot de passe (PV.d.mdp).
    Vie privée : les comptes ne sont lus que par cet écran. Rien ici ne part vers l’IA (ni pvoSys, ni l’outil « lire »).
    Une synchro peut remplacer PV.d pendant qu’une fenêtre est ouverte : on retrouve toujours la ligne par son id au moment d’écrire. */
-const CF_T='application/pdf',CF_V={pdf:['📄','خزنة PDF','عقود، شواهد، فواتير…'],img:['🖼','خزنة التصاور','la carte، الباسبور، تصاور خاصة…'],cpt:['🔑','خزنة الحسابات','Facebook، Riot، Gmail… مع كلمة السر']};
-const cfDocs=k=>((PV.d&&PV.d.docs)||[]).filter(m=>(m.type===CF_T)===(k==='pdf')),cfN=k=>k==='cpt'?(PV.d.mdp||[]).length:cfDocs(k).length;
+const CF_T='application/pdf',CF_V={pdf:['📄','خزنة PDF','عقود، شواهد، فواتير…'],img:['🖼','خزنة التصاور','la carte، الباسبور، تصاور خاصة…'],cpt:['🔑','خزنة الحسابات','Facebook، Riot، Gmail… مع كلمة السر'],tel:['📞','خزنة الأرقام','نمرات الناس اللي تقدر تحتاجهم']};
+const cfDocs=k=>((PV.d&&PV.d.docs)||[]).filter(m=>(m.type===CF_T)===(k==='pdf')),cfN=k=>k==='cpt'?(PV.d.mdp||[]).length:k==='tel'?(PV.d.tel||[]).length:cfDocs(k).length;
 const cfP=(p,t,c)=>{const e=el('p','pvp '+(c||''),t);e.dir='rtl';p.appendChild(e);return e};
 const cfB=(p,l,f,c)=>{const b=el('button','pvb '+(c||''),l);b.dir='rtl';b.onclick=f;p.appendChild(b);return b};
 function cfPage(bd,re){const k=CF_V[PV.cv]?PV.cv:null,go=v=>{PV.cv=v;re();bd.scrollTop=0};
 if(!k){Object.entries(CF_V).forEach(([v,[ic,t,s]])=>{const b=el('button','pvcard cfv'),x=el('div');b.dir='rtl';b.dataset.v=v;x.append(el('b',null,t),el('small',null,s));b.append(el('span','almd',ic),x,el('em',null,String(cfN(v))));b.onclick=()=>go(v);bd.appendChild(b)});
 cfP(bd,'كلشي هنا مشفر بالكود ديالك. إلا كنتي داخل للحساب، كتبقى نسخة مشفرة فالـ cloud، وما كتقراش بلا الكود.');return}
 const h=el('div','cfh',CF_V[k][1]);h.dir='rtl';bd.appendChild(h);/* retour : la flèche du haut (alBack) */
-(k==='cpt'?cfComptes:cfFichiers)(bd,re,k)}
+(k==='cpt'?cfComptes:k==='tel'?tlPage/* js/38 */:cfFichiers)(bd,re,k)}
 /* ---- PDF et photos ---- */
 async function cfAjoute(f,pr,n){const key=await pvDocKey(),id=pvId(),iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,pr.buf);await pvPut({iv,ct,type:pr.type},'doc:'+id);
 if(!PV.d){await pvDel('doc:'+id);throw new Error('Alfred تسد. حلو وعاود.')}(PV.d.docs=PV.d.docs||[]).push({id,n,type:pr.type,size:pr.buf.byteLength,d:today()});await pvSave()}
