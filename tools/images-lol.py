@@ -41,11 +41,11 @@ for t in js(B + '/data/en_US/runesReforged.json'):
     for r in [t] + [r for s in t['slots'] for r in s['runes']]: pc[key(r['name'])] = (r['name'], f"{DD}/cdn/img/{r['icon']}")
 for x in js(B + '/data/en_US/summoner.json')['data'].values():
     if 'CLASSIC' in x['modes']: pc[key(x['name'])] = (x['name'], f"{B}/img/spell/{x['id']}.png")
-pack('pc', pc, 48, {'v': v})
+pack('pc', pc, 64, {'v': v})
 wr = {}
 for c in ('WR item icons', 'WR rune icons', 'WR summoner spell icons'):
     L = category(c); print(c, len(L))
     for f, u in L:
         m = re.fullmatch(r'(.+?)[ _]WR(?:[ _](?:item|rune))?\.(?:png|jpg|webp)', f)
         if m: wr[key(m[1])] = (m[1], u)
-pack('wr', wr, 48, {})
+pack('wr', wr, 64, {})

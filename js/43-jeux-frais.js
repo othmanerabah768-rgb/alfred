@@ -10,10 +10,16 @@ const gwCap=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>null),new Promise
 /* Data Dragon dit 16.24 ; depuis 2025 le vrai nom du patch porte l’année : 26.24 */
 const gwNom=v=>{const [a,b]=String(v||'').split('.');return b?(+a>=15?+a+10:a)+'.'+b:''};
 const gwVer=()=>pvgPatchV((pvgD().lol||{}).v);
-function gwVieux(c,kind){return !c.web&&(c.d<today()||!!iaKey(iaCfg(),'groq'))||c.d<addD(today(),-(GW_J[kind]||14))||kind==='lol'&&!!gwVer()&&c.pv!==gwVer()}
+/* le modèle peut tourner en rond (« Q > E > W > R > Q > E… » jusqu’à la limite) et perdre la suite de sa réponse */
+const GW_SEP=/\s*(?:→|➜|->|>)\s*/;
+function gwTour(l){const S=l.split(GW_SEP);if(S.length<8)return null;const T=S.map(x=>x.replace(/\*/g,'').trim().split(/[\s:]+/).pop());for(let p=1;p<7;p++){let n=0;for(let i=p;i<=T.length;i++){if(i<T.length&&T[i]===T[i-p]&&T[i]){n++;continue}if(n>=p*3&&n+p>=8)return {S,a:i-n,b:i};n=0}}return null}
+const gwBoucle=t=>String(t||'').split('\n').some(gwTour);
+/* une seule fois la suite, le reste de la ligne gardé */
+const gwDroit=l=>{for(let i=0;i<5;i++){const x=gwTour(l);if(!x)break;l=x.S.slice(0,x.a).concat(x.S.slice(x.b)).filter(Boolean).join(' > ')}return l};
+function gwVieux(c,kind){return gwBoucle(c.t||c.a)||!c.web&&(c.d<today()||!!iaKey(iaCfg(),'groq'))||c.d<addD(today(),-(GW_J[kind]||14))||kind==='lol'&&!!gwVer()&&c.pv!==gwVer()}
 /* range une réponse mal mise en page : « Skill order: … » devient un titre, et « a؛ b؛ c » des lignes séparées */
 const GW_T=/^(?:[-*•]\s*)?\**(patch(?: و ?role)?|runes?|summoner spells?|build|skill order|combos?(?: الأساسية)?|power spikes?|counters?|(?:\d )?tips?|نصائح)\**\s*:\s*\**\s*(.*)$/i,GW_S=/^(?:[-*•]\s*)?\**(roles?|keystone|primary|secondary|shards|start(?:ing items?)?|core(?: items?| build)?|boots(?: \+ enchant\w*)?|situational)\**\s*:\s*\**\s*(.*)$/i;
-const gwRange=t=>pvoEsp(t).split('\n').flatMap(l=>{l=l.trim();if(!l||/^#/.test(l))return [l];const li=x=>x.split(/\s*[؛;]\s*/).map(y=>y.replace(/^[-*•]\s+/,'').trim()).filter(y=>/[^\s.،,]/.test(y)).map(y=>'- '+y);let m=l.match(GW_T);if(m)return ['## '+m[1],...li(m[2])];m=l.match(GW_S);if(m)return m[2]?li('**'+m[1]+'**: '+m[2]):['**'+m[1]+'**'];return /[؛;]/.test(l)?li(l):[l]}).join('\n');
+const gwRange=t=>pvoEsp(t).split('\n').flatMap(l=>{l=gwDroit(l.trim());if(!l||/^#/.test(l))return [l];const li=x=>x.split(/\s*[؛;]\s*/).map(y=>y.replace(/^[-*•]\s+/,'').trim()).filter(y=>/[^\s.،,]/.test(y)).map(y=>'- '+y);let m=l.match(GW_T);if(m)return ['## '+m[1],...li(m[2])];m=l.match(GW_S);if(m)return m[2]?li('**'+m[1]+'**: '+m[2]):['**'+m[1]+'**'];return /[؛;]/.test(l)?li(l):[l]}).join('\n');
 const gwSans=t=>String(t||'').replace(/\[\[\s*(icons?|wiki)\s*:[^\]]*(\]\]|$)/gi,'').trim();
 /* patch notes du wiki officiel (LoL PC) : ce qui a vraiment changé, par champion */
 function gwNet(s){s=s.replace(/<ref[\s\S]*?<\/ref>|<[^>]+>/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1');for(let i=0;i<8&&/\{\{[^{}]*\}\}/.test(s);i++)s=s.replace(/\{\{([^{}]*)\}\}/g,(_,x)=>{const a=x.split('|'),f=a.find(y=>/^\s*formula\s*=/.test(y)),v=a[1]||'';return /;/.test(v)&&f?f.split('=').slice(1).join('=').trim():a[0].trim()==='ap'?v.replace(/( to [\d.]+) \d+$/,'$1'):v});return s.replace(/'''?/g,'').replace(/[ \t]+/g,' ')}
@@ -35,7 +41,7 @@ async function gwTete(kind,ch){let s='اليوم: '+today()+'. بغيت المع
  else s+='إلا كانت اللعبة كتبدل بالتحديثات (updates، seasons، DLC)، لقا آخر version والتاريخ ديالها، واعتمد عليها، وكتبها فأول سطر. ';
  return s+'جاوب مختصر: كل نقطة جملة وحدة.\n'}
 async function gwAppel(m,sys,u,k,ms,mx){const r=await iaUp('groq','/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},_seul:1,_to:ms,body:JSON.stringify({model:m,temperature:.2,max_tokens:mx,reasoning_effort:'low',tool_choice:'required',tools:[{type:'browser_search'}],messages:[{role:'system',content:sys},{role:'user',content:u}]})},k);
- if(!r.ok)throw {status:r.status};const x=((await r.json()).choices||[{}])[0].message||{},b=String(x.content||''),t=pvoClean(b.replace(/【[^】]*】/g,''));if(!t)throw {status:0};const v={t,web:/【\d/.test(b)||!!(x.executed_tools||[]).length,src:[]};if(!v.web)throw {status:0,v:mx<2000?v:null};/* sans source : gardé seulement pour les durées */return v}
+ if(!r.ok)throw {status:r.status};const x=((await r.json()).choices||[{}])[0].message||{},b=String(x.content||''),t=pvoClean(b.replace(/【[^】]*】/g,''));if(!t)throw {status:0};const v={t,web:/【\d/.test(b)||!!(x.executed_tools||[]).length,src:[]};if(!v.web)throw {status:0,v:mx<2000?v:null};/* sans source : gardé seulement pour les durées */if(gwBoucle(t))throw {status:0,v:{...v,t:t.split('\n').map(gwDroit).join('\n')}};/* il tourne en rond : l’autre modèle d’abord */return v}
 /* recherche d’un jeu ; court : petite question de fond (durée), le petit modèle d’abord */
 async function gwCherche(sys,u,o){o=o||{};const k=iaKey(iaCfg(),'groq');if(!k)return pvoAI(sys,u,{search:true});
  const ex=iaEx();let M=['openai/gpt-oss-120b','openai/gpt-oss-20b'];if(o.court)M.reverse();M=M.filter(m=>!ex[m]);const x=await vtCourse(M,m=>gwAppel(m,sys,u,k,GW_MAX,o.court?1500:4000),GW_RELAIS,GW_MAX,o.say);

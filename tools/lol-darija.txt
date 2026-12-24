@@ -1,0 +1,199 @@
+# Wild Rift : l’effet de chaque objet et rune en une phrase, en darija, SANS chiffres (ils changent à chaque patch et restent dans le texte de la source).
+# Nom | empreinte du texte source sans ses chiffres (écrite par « boutique-lol.py --empreintes » après relecture) | phrase
+Abyssal Mask|3bee7254|الأعداء اللي قراب ليك كياكلو magic damage كتر.
+Amaranth's Twinguard|add99d6e|كل ما طول القتال كتقوى الـ armor و magic resist و tenacity ديالك.
+Archangel's Staff|ce015565|كيعطيك AP على حساب الـ mana ديالك، ومن بعد كيولي Seraph's Embrace.
+Ardent Censer|3da9e166|ملي تدير heal ولا shield لصاحبك، كتزادو بجوج فـ attack speed وضربات magic.
+Armorcrusher Boots|f73b0fd9|كتجري كتر برا القتال، وكيخرق الـ armor.
+Armored Advance|d5a1878b|كينقص ضربات champions العاديين، وكيعطيك shield ضد physical damage.
+Bami's Cinder|9bee0843|وسط القتال كيحرق الأعداء اللي قراب ليك.
+Banshee's Veil|6f694f0b|shield كيوقف سكيل وحدة ديال العدو، ومن بعد كيرجع.
+Berserker's Greaves|068950f9|كل ضربة عادية كترجع ليك شوية ديال الـ health.
+Black Cleaver|81fa29f5|ضربات physical كينقصو armor ديال العدو شوية بشوية، وكيزيدو فالسرعة ديالك.
+Black Mist Scythe|5d1a4161|item ديال support: كيعطيك AD ولا AP، gold مع الوقت، وكيقوى مع الشريك ديالك فـ lane.
+Black Spear|bffa7295|ديال Kalista: كيربطها مع واحد من صحابها باش تخدم الـ ultimate.
+Blackfire Torch|7ac35acb|السكيلات كيحرقو العدو، وكل champion كيتحرق كيزيدك AP.
+Blade of the Ruined King|8d18a194|كل ضربة كتاكل نسبة من health ديال العدو، و3 ضربات كيثقلوه. مزيان ضد tanks.
+Bloodletter's Curse|4010b065|كل سكيل magic كتنقص magic resist ديال العدو شوية بشوية.
+Bloodthirster|7f6a60c0|الـ heal الزايد من الضربات كيولي shield.
+Boots of Mana|93ab686f|ضرر زايد على minions، وكيخرق magic resist.
+Bramble Vest|e166d5b9|اللي ضربك كيتأذى، وكينقص الـ heal ديالو.
+Bulwark of the Mountain|b3855356|item ديال support tank: health و gold مع الوقت، وكيقوى مع الشريك ديالك فـ lane.
+Catalyst of Aeons|355d186d|الضرر اللي كتاكل كيرجع mana، والـ mana اللي كتصرف كترجع health.
+Chainlaced Crushers|a0113559|tenacity، و shield ضد magic damage.
+Chempunk Chainsword|03c333be|physical damage ديالك كينقص الـ heal ديال العدو.
+Control Ward|93692e88|كيوري البلاصة، وكيكشف wards والأعداء المخبيين.
+Cosmic Drive|88a6fcc9|ملي تضرب champion بالسكيلات كتولي أسرع.
+Crimson Lucidity|e6ef1bfb|summoner spells كيرجعو بالزربة، وكتسرع ملي تعاون ولا تضرب.
+Cryptbloom|413bcfd8|ملي يموت champion ضربتيه، كيخرج heal لصحابك اللي قراب.
+Dawnshroud|d362687e|ملي تحبس العدو ولا يحبسك، كيضرب اللي قراب وكيكشفهم وكيقوي الدفاع ديالك.
+Dead Man's Plate|eaeb19b4|كتجمع السرعة وانت كتمشى، والضربة الأولى كتخرج بيها قوية وكتثقل العدو.
+Death's Dance|c04ae9c9|جزء من الضرر كتاكلو بشوية بشوية بلاصة دقة وحدة، وإلا طاح العدو كتمسح الباقي وكترجع health.
+Diadem of Songs|56e5b0cb|وسط القتال كيدير heal وحدو لصاحبك المجروح كتر، على حساب الـ mana ديالك.
+Divine Sunderer|92c8f5e1|مور كل سكيل، الضربة الجاية كتاكل نسبة من max health ديال العدو.
+Dusk and Dawn|7cc03163|مور كل سكيل، الضربة الجاية كتزيد magic damage، كترجع health، وكتطبق on-hit جوج مرات.
+Duskblade of Draktharr|ff228ab6|الضربة الأولى على champion كتزيد الضرر وكتثقلو بزاف واحد اللحظة.
+Echoes of Helia|b5d0b984|الضرر اللي كتدير كيتجمع، وملي تعاون صاحبك كيولي heal ليه.
+Eclipse|cfbe54b7|جوج ضربات متابعين على champion: ضرر على حساب max health ديالو و shield ليك.
+Edge of Night|75aee02b|shield كيوقف سكيل وحدة ديال العدو.
+Essence Reaver|10bae38e|مور كل سكيل، الضربة الجاية كتزيد الضرر وكترجع mana.
+Executioner's Calling|e35fad32|physical damage ديالك كينقص الـ heal ديال العدو.
+Experimental Hexplate|3f351bcb|ملي تخدم الـ ultimate كتزاد attack speed والسرعة، والـ ultimate كترجع بالزربة.
+Fated Ashes|a2b4af33|السكيلات كيحرقو العدو.
+Fiendhunter Bolts|5a048a74|مور الـ ultimate، الضربات الأولى كيخرجو سراع و crit.
+Fimbulwinter|84a6d1ba|health على حساب الـ mana، و shield ملي تثقل ولا تحبس العدو.
+Force of Nature|b58ece4b|كل ما ضربوك بالسكيلات كتجمع stacks ديال الدفاع ضد magic.
+Frozen Heart|5f91712c|كينقص attack speed ديال الأعداء اللي قراب ليك.
+Galeforce|2f0f5cea|كتضغط عليه: dash وصواريخ على العدو المجروح كتر.
+Gargoyle Stoneplate|cc7fbf15|كتضغط عليه: shield كبير واحد المدة قصيرة.
+Gluttonous Greaves|61274e21|AD ولا AP، و omnivamp.
+Goredrinker|a215fe36|كتضغط عليه: كتضرب كلشي اللي دايرين بيك وكترجع health على كل champion.
+Guardian Angel|65a6a0f5|ملي تموت كتعاود تحيا مرة وحدة، ومن بعد خاصو وقت باش يرجع.
+Guinsoo's Rageblade|4c7d3191|الضربات كيزيدو magic damage و attack speed، وملي يتعمر كيتعاود الـ on-hit.
+Gunmetal Greaves|6eddaaa5|ملي تضرب champion كتسرع، وكل ضربة كترجع health.
+Harmonic Echo|2ab884eb|الـ heal ولا shield اللي عطيتي كيدوز حتى لصاحب آخر قريب.
+Haunting Guise|57ca52a8|كل ما طول القتال كيزيد الضرر ديالك.
+Heartsteel|739e5b29|ملي تبقى قريب من champion كيتعمر، ومن بعد كتضربو ضربة قوية. ديال tanks.
+Hexoptics C44|08390e03|كل ما كان العدو بعيد كيزيد الضرر، و takedown كيزيد range ديالك.
+Hextech Alternator|74af0b1b|ضربة على champion كتزيد magic damage، ومن بعد خاصها وقت باش ترجع.
+Hextech Rocketbelt|8ffacbf1|كتضغط عليه: dash لقدام مع صواريخ magic.
+Hollow Radiance|24730d45|كيحرق اللي دايرين بيك، واللي مات كيتفركع على اللي حداه.
+Horizon Focus|ebffed0c|ملي تضرب من بعيد كيبان العدو وكياكل ضرر كتر منك.
+Hullbreaker|d7f4af8a|كل شوية ديال الضربات كتخرج وحدة قوية، و minions الكبار اللي حداك كيتقواو. ديال split push.
+Iceborn Gauntlet|e86f41dd|مور كل سكيل، الضربة الجاية كتخلي الأرض مثلجة كتثقل الأعداء.
+Immortal Shieldbow|90f3e470|ملي تقرب تموت كيعطيك shield كبير.
+Immortal Treads|a49a1200|health عالية: ضرر كتر. health ناقصة: heal و shield كتر.
+Imperial Mandate|ea377296|ملي تحبس champion، كياكل ضرر كتر من الفريق كامل.
+Infinity Edge|e6dff51a|الـ crit كيولي قاصح بزاف.
+Infinity Orb|c9c81a3d|السكيلات كيديرو crit على العدو اللي health ديالو ناقصة.
+Ionian Boots of Lucidity|f4804009|summoner spells كيرجعو بالزربة.
+Kaenic Rookern|9d3e86ac|إلا ماكليتيش magic damage واحد المدة، كيعطيك shield كبير ضد magic.
+Kircheis Shard|1c5dfbdb|كل شوية كتخرج ضربة فيها magic damage زايد.
+Knight's Vow|1a49dc3b|كتربط راسك بصاحبك: كتاكل عليه شوية ديال الضرر، وكترجع health من الضرر ديالو.
+Kraken Slayer|e29b12a1|كل تالت ضربة كتزيد physical damage، وكتقوى إلا كان العدو مجروح.
+Liandry's Torment|10e56fab|السكيلات كيحرقو العدو على حساب max health ديالو. مزيان ضد tanks.
+Lich Bane|9d9b9ac0|مور كل سكيل، الضربة الجاية كتزيد magic damage على حساب AP.
+Locket of the Iron Solari|0547ed42|كتضغط عليه: shield ليك ولصحابك اللي قراب.
+Lord Dominik's Regards|4a63262e|كيخرق الـ armor، وكيضرب كتر اللي عندو health بزاف.
+Lost Chapter|daee9504|ملي تطلع level كترجع ليك mana.
+Luden's Echo|5b8cc3b6|سكيل كتزيد magic damage على العدو وعلى اللي حداه.
+Malignance|15d0b735|الـ ultimate كتحرق الأرض تحت العدو، وكترجع بالزربة.
+Manamune|b6d957cc|AD على حساب الـ mana، ومن بعد كيولي Muramana.
+Mantle of the Twelfth Hour|8eb37141|ملي تقرب تموت كيزيدك health وسرعة و tenacity.
+Maw of Malmortius|2077b7c1|ملي تقرب تموت من magic كيعطيك shield و omnivamp.
+Mejai's Soulstealer|3363dd8d|كل kill ولا assist كيزيد AP، وإلا متي كتخسر منو.
+Mercurial Scimitar|f2312b85|كتضغط عليه: كتحيد أي CC (من غير airborne).
+Mikael's Blessing|96898ae2|كتضغط عليه: كتحيد الـ CC على صاحبك وكتعطيه heal.
+Morellonomicon|2cc14f4f|magic damage ديالك كينقص الـ heal ديال العدو.
+Mortal Reminder|dc568d29|physical damage ديالك كينقص الـ heal ديال العدو.
+Muramana|b39a670a|الضربات والسكيلات كيزيدو physical damage على حساب الـ mana.
+Nashor's Tooth|ef2d684a|كل ضربة على champion كتزيد magic damage على حساب AP.
+Navori Quickblades|db37c992|كل ضربة كتنقص cooldown ديال السكيلات العاديين.
+Oblivion Orb|915d5f0e|magic damage ديالك كينقص الـ heal ديال العدو.
+Oceanid's Trident|ccaa279b|السكيلات كينقصو الـ shield ديال العدو.
+Overlord's Bloodmail|101a7804|AD على حساب الـ health ديالك، وكيزيد ملي تكون مجروح.
+Phage|6c00fe5c|ملي تضرب ولا تقتل كتسرع شوية.
+Phantom Dancer|deedc99c|كل ضربة على champion كتزيدك attack speed وسرعة.
+Plated Steelcaps|1aec8a1e|كينقص ضربات champions العاديين.
+Quicksilver Sash|f2312b85|كتضغط عليه: كتحيد أي CC (من غير airborne).
+Rabadon's Deathcap|50354e90|كيزيد نسبة كبيرة على الـ AP كاملة ديالك.
+Radiant Virtue|8eb73acb|مور الـ ultimate كتزاد max health، وكدير heal لصحابك اللي قراب.
+Randuin's Omen|cf525f60|كينقص الضرر ديال الـ crit. مزيان ضد ADC.
+Rapid Firecannon|11cb70e7|ملي يتعمر، الضربة الجاية كتزيد magic damage.
+Recurve Bow|f982e391|كل ضربة كتزيد شوية ديال physical damage.
+Redemption|589a24b5|كتضغط عليه من بعيد: heal لصحابك فواحد البلاصة، وضرر للأعداء اللي فيها.
+Relic Shield|f5abaaa2|item ديال البداية لـ support tank: gold و heal ملي تلعب مع الشريك ديالك.
+Riftmaker|febe6cc8|كل ما طول القتال كيزيد الضرر، ومن بعد omnivamp.
+Rod of Ages|831c0570|كيكبر مع الوقت: health و mana و AP. شريه بكري.
+Runaan's Hurricane|b4cb9c86|كل ضربة كتخرج معاها سهام على جوج أعداء آخرين.
+Rylai's Crystal Scepter|a4486bb9|السكيلات كيثقلو العدو.
+Seeker's Armguard|e55c2191|كتضغط عليه: كتولي ماكتقاسش واحد اللحظة، وماتقدرش تتحرك.
+Seraph's Embrace|03d8794f|AP على حساب الـ mana، و shield ملي تقرب تموت.
+Serpent's Fang|fb66f0c9|الضرر ديالك كينقص الـ shield ديال العدو.
+Serylda's Grudge|8d768935|السكيلات كيثقلو العدو المجروح.
+Sheen|04ac4c15|مور كل سكيل، الضربة الجاية كتزيد الضرر.
+Shurelya's Battlesong|7707bab4|كتضغط عليه: كتسرع نتا وصحابك اللي قراب.
+Spear of Shojin|58cef52e|السكيلات كيرجعو بالزربة، وكل ما ضربتي كيزيد الضرر ديالهم.
+Spectral Sickle|b5a80d11|item ديال البداية لـ support: gold ملي تلعب مع الشريك ديالك.
+Spectre's Cowl|7408e7a9|ملي يضربك champion كترجع health بالزربة.
+Spellslinger's Shoes|93ab686f|ضرر زايد على minions، وكيخرق magic resist.
+Staff of Flowing Waters|7b4ef71b|ملي تدير heal ولا shield لصاحبك، كتزادو بجوج AP و ability haste.
+Statikk Shiv|4a1e6c09|ملي يتعمر، الضربة الجاية كتخرج برق على بزاف ديال الأعداء.
+Sterak's Gage|4af39408|AD زايد، و shield كبير ملي تقرب تموت.
+Stormrazor|6e818e89|كيتعمر بالمشي والضرب، ومن بعد كتخرج ضربة ديال البرق.
+Stormsurge|4182e7c4|إلا هبطتي للعدو جزء كبير من health دقة وحدة، كيضربو البرق ونتا كتسرع.
+Stridebreaker|5759caf3|كتضغط عليه: dash صغير كيضرب ويثقل اللي دايرين بيك.
+Sundered Sky|cd892ef2|الضربة الأولى على champion كتخرج crit وكترجع ليك health.
+Sunfire Aegis|b64b2d8d|كيحرق الأعداء اللي قراب ليك طول القتال.
+Sweeping Lens|c4b0019d|كيكشف wards والأعداء المخبيين اللي دايرين بيك.
+Tear of the Goddess|51804820|الـ mana ديالك كتزاد كل ما خدمتي السكيلات.
+Terminus|5af82634|كل ضربة كتزيد magic damage، وكتبدل مابين دفاع ليك وخرق دفاع العدو.
+The Collector|4382632c|العدو اللي بقات ليه شوية ديال health كيموت ديريكت، وكتربح gold زايد.
+Thornmail|1693b073|اللي ضربك كيتأذى، وكينقص الـ heal ديالو.
+Titanic Hydra|ffc75441|الضربة الجاية كتزيد الضرر على حساب health ديالك، وكتقيس اللي مور العدو.
+Trinity Force|42d17a96|مور كل سكيل، الضربة الجاية قوية بزاف، وكتسرع ملي تضرب.
+Unending Despair|7eb60b3b|وسط القتال كل شوية كياكل health من الأعداء اللي قراب ويرجعها ليك.
+Verdant Barrier|6f694f0b|shield كيوقف سكيل وحدة ديال العدو.
+Warden's Mail|89d4987b|اللي ضربك كينقص attack speed ديالو.
+Warding Totem|da751e1f|كتحط ward مخبي كيوريك البلاصة.
+Warmog's Armor|9a6871df|مع health بزاف: برا القتال كترجع health بالزربة.
+Whispering Circlet|334097d8|heal و shield أقوى على حساب الـ mana، ومن بعد كيولي Diadem of Songs.
+Winter's Approach|c2e69b12|health على حساب الـ mana، ومن بعد كيولي Fimbulwinter.
+Wit's End|fcf339d9|كل ضربة كتزيد magic damage.
+Yordle Trap|822e517a|ملي تثقل ولا تحبس العدو، كتسرع نتا وصحابك فالضرب.
+Youmuu's Ghostblade|a58f04ab|كتجري كتر برا القتال.
+Yun Tal Wildarrows|7452e983|كل ضربة كتزيد crit للديما، و attack speed ملي تضرب champion.
+Zeke's Convergence|f2f2ab41|مور الـ ultimate كتولي عاصفة دايرة بيك كتضرب وتثقل الأعداء.
+Zhonya's Hourglass|e55c2191|كتضغط عليه: كتولي ماكتقاسش واحد اللحظة، وماتقدرش تتحرك.
+Electrocute|e00d0184|3 ضربات ولا سكيلات متابعين على champion كيخرجو برق.
+Dark Harvest|9e1453a4|كيضرب كتر العدو المجروح، وكل مرة كيكبر الضرر.
+Empowerment|b3756ec6|3 ضربات عاديين على نفس champion كيخرجو ضرر زايد.
+Lethal Tempo|d48f2d41|كل ضربة على champion كتزيدك attack speed.
+Fleet Footwork|23167b8d|كيتعمر بالمشي والضرب، ومن بعد ضربة فيها heal وسرعة.
+Conqueror|2b1248dd|كل ما ضربتي كتجمع قوة. ديال القتال الطويل.
+Grasp of the Undying|467148fb|كل شوية فالقتال، ضربة كتزيد magic damage وترجع ليك health. ديال tanks.
+Guardian|95e319d1|ملي ياكل صاحبك القريب ضرر كبير، كتاخدو بجوج shield.
+Aery|b6af22d7|كتضرب العدو ملي تقيسو، وكتعاون صاحبك ملي تعطيه heal ولا shield.
+Arcane Comet|c470f4b2|السكيل اللي قاست كتطيح comet على العدو.
+Phase Rush|09b6a1df|3 ضربات ولا سكيلات متابعين كيعطيوك سرعة كبيرة.
+First Strike|9befd08a|إلا بديتي نتا القتال، كيزيد الضرر ديالك وكتربح gold.
+Ice Overlord|8679c139|ملي تحبس champion، كيخرج ثلج كيثقل الأعداء.
+Brutal|154638ff|الضربات العاديين على champions كيزيدو شوية ديال الضرر.
+Triumph|f4895252|takedown كيرجع ليك health و mana وكيسرعك.
+Battle Zeal|9c5b2126|كل ما طول القتال، السكيلات العاديين كيضربو كتر.
+Last Stand|dda90680|ملي تكون مجروح كتضرب كتر.
+Cut Down|ecb36e2a|ضرر كتر على champion اللي health ديالو باقا عالية.
+Coup de Grace|081eb3c0|ضرر كتر على champion اللي قرب يموت.
+Legend: Alacrity|c5886b83|attack speed كتزاد مع كل takedown.
+Legend: Haste|f759c6b2|ability haste كتزاد مع كل takedown.
+Legend: Bloodline|32145875|omnivamp كيتزاد مع كل takedown.
+Cheap Shot|02bc8ab1|true damage زايد على العدو اللي محبوس ولا مثقل.
+Sudden Impact|39b2e5d1|مور dash ولا blink ولا stealth، كتضرب true damage زايد.
+Empowered Attack|7dda7a27|الضربة الجاية على champion كتزيد الضرر، ومن بعد خاصها وقت باش ترجع.
+Chain Assault|de784907|سكيل على champion كتعلمو، والجوج ضربات الجايين كيزيدو الضرر.
+Tyrant|67687da8|ضرر زايد على العدو المجروح.
+Hubris|2abb38ad|takedown كيعطيك AD ولا AP زايد واحد المدة، وكيكبر كل مرة.
+Eyeball Collection|2adf7857|كل takedown كيزيدك AD ولا AP للديما، حتى يتعمر.
+Relentless Hunter|65eb69cd|كتجري كتر برا القتال، وكيزيد مع كل takedown.
+Zombie Ward|09e10669|ملي تهرس ward ديال العدو كتولي ward ديالك.
+Axiom Arcanist|403ed565|الـ ultimate أقوى، و takedown كينقص cooldown ديالها.
+Manaflow Band|1c137e58|كل ما قستي champion بسكيل كتزاد max mana ديالك.
+Botanist|ba122799|كتربح gold من النباتات، والمفعول ديالهم كيولي أقوى.
+Hexflash|e513ee26|ملي Flash ما كاينش، عندك flash صغير كتشحنو برا القتال.
+Transcendence|88835a32|ability haste كتزاد مع level.
+Celerity|cf74781e|أي سرعة زايدة كتولي أقوى.
+Absolute Focus|fad87ab6|ملي health ديالك عالية، كتزاد AD ولا AP.
+Scorch|1d8fe452|سكيل على champion كتحرقو شوية زايدة.
+Nimbus Cloak|f0e8daa6|ملي تخدم summoner spell كتسرع.
+Gathering Storm|cc9ea9b3|AD ولا AP كيتزادو مع الوقت. ديال اللعب الطويل.
+Ixtali Seedjar|36356167|كتجمع زريعة النباتات وتزرعها فين بغيتي.
+Demolish|90c1c224|ضربات متابعين على turret كيخرجو ضرر كبير.
+Font of Life|d9ddca70|ضربة ولا سكيل على champion كترجع health ليك ولصاحبك المجروح.
+Courage of the Colossus|585a4f1e|ملي تحبس champion كتاخد shield.
+Unshakeable|a8446b16|كل ما كانو الأعداء بزاف حداك، كيزيد armor و magic resist.
+Second Wind|a266d6e7|مور ما يضربك champion، كترجع health شوية بشوية.
+Nullifying Orb|7c282422|ملي تقرب تموت كتاخد shield.
+Bone Plating|a6e8aba2|الضربات الأولى ديال champion كيوصلوك ناقصين.
+Overgrowth|edbc3f51|health كتزاد كل ما ماتو minions ولا monsters حداك.
+Revitalize|70b1714d|الـ heal و shield اللي كتعطي أقوى، وكتر على المجروحين.
+Perseverance|8087f557|tenacity، ودفاع زايد ملي يحبسوك.
