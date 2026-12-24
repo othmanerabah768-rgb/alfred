@@ -2,7 +2,7 @@
    academie/ : outils.js (langue, calculateurs), cours.js (leçons), jeu.js (Aventure QHSE), ecrans.js (pages). Lus à la première ouverture de la section, puis gardés sur le téléphone.
    PV.d.ac = {isor:{leçon:1}, acs:{lg:{jour:séance}, rv:{leçon:révision}, md}, gm:{monde:{s:[étoiles], f:[ratés]}, _…}, ui:{réglages, meilleurs scores}, imp}. PV.ac = ce qui est affiché. */
 /* empreintes écrites par tools/version.mjs */
-const AC_SHA={'outils.js':'9811ecb7640dd6095e20db5ce91cc9cf4076b37bca8bb550d4e87de47aca2a73','cours.js':'51decd4f25d40747a54b1dff742e7757714f3ed94ae86325d2848983f5e307da','jeu.js':'c984a7e84ae7dd7ff697f2685e8a8852cd239d8f20b38994182631ab0cc69547','ecrans.js':'89ae15ed9e89bcc856794023b514514475344ff13cac0f052c577df4c3118d8b'};
+const AC_SHA={'outils.js':'9811ecb7640dd6095e20db5ce91cc9cf4076b37bca8bb550d4e87de47aca2a73','cours.js':'51decd4f25d40747a54b1dff742e7757714f3ed94ae86325d2848983f5e307da','jeu.js':'c984a7e84ae7dd7ff697f2685e8a8852cd239d8f20b38994182631ab0cc69547','ecrans.js':'53fbbb4180fccf745e01c4462353bb425012b51171a38e05ba5078c4dcdea152'};
 const AC={};
 const acEt=()=>PV.ac||(PV.ac={t:'j'});
 /* une seule copie vivante (PV.ach) : une synchronisation peut remplacer PV.d pendant une partie, on réunit alors les deux au lieu de perdre la partie */
