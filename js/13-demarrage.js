@@ -4,7 +4,7 @@ const pvIdleReset=()=>{clearTimeout(PV.idle);if(PV.d)PV.idle=setTimeout(()=>alLo
 /* sélecteur de fichier, partage, PDF : on laisse 3 minutes */
 function pvAway(){PV.grace=Date.now()+180000;pvIdleReset()}
 function alLock(anim){if(PV.lk)return PV.lk;const o=$('#pv');clearTimeout(PV.t);clearTimeout(PV.idle);clearTimeout(PV.hidT);cxEngineStop();if(PV.url){URL.revokeObjectURL(PV.url);PV.url=null}['place','focus','gv','cxv','cxl','cxm','rr','qp','qs','qh','ac','ach','aci','cv','th'].forEach(k=>PV[k]=null);PV.tab='h';
-PV.lk=(PV.d?pvSave().catch(()=>{}):Promise.resolve()).then(()=>{PV.d=null;PV.key=null;PV.hash=null;PV.lk=null});
+PV.lk=(PV.d?pvSave().catch(()=>{}):Promise.resolve()).then(()=>{PV.d=null;PV.key=null;PV.hash=null;PV.lk=null;pqFerme()});
 const f=()=>{o.classList.remove('cov');alGate(o)};if(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pvDoor(o,'cl',f);else f();return PV.lk}
 document.addEventListener('visibilitychange',()=>{const o=$('#pv');if(!PV.d){return}if(document.hidden){pvSave().catch(()=>{});const g=Date.now()<(PV.grace||0),s=g?180:alLockS();PV.hidAt=Date.now();PV.hidS=s;o.classList.add('cov');clearTimeout(PV.hidT);if(!s)alLock();else PV.hidT=setTimeout(()=>{if(document.hidden)alLock()},s*1000)}
 else{clearTimeout(PV.hidT);PV.grace=0;o.classList.remove('cov');if(PV.hidAt&&Date.now()-PV.hidAt>=PV.hidS*1000)alLock();else pvIdleReset();PV.hidAt=0}});
