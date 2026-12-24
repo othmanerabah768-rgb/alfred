@@ -31,7 +31,7 @@ function pvgCounter(bd,g,re){const v=PV.gv||{},cs=v.vs||null,card=el('div','pvca
   '## أحسن 4 counters: مرتبين من الأقوى، لكل واحد علاش كيغلب '+cs.e+' فجملة ولا جوج (win rate تقريبي إلا كان معروف، مع (؟) إلا ماشي مؤكد). غير champions اللي كاينين فـ '+(wr?'Wild Rift':'LoL PC')+(cs.r?' وكيتلعبو فـ '+cs.r:'')+'.\n'+
   (fav.length?'## الـ champions ⭐ ديالي ('+fav.join(', ')+'): شكون فيهم مزيان ضد '+cs.e+' وشكون لا، بجملة على كل واحد.\n':'')+
   '## Build ضد '+cs.e+' للـ counter الأول: '+(wr?'runes (keystone + 3)، summoner spells، items بالترتيب، boots + enchantment':'runes (keystone + primary + secondary + shards)، summoner spells، starting items، items بالترتيب، boots')+'، وشنو كتبدل على build العادي باش تواجه '+cs.e+'.\n'+
-  '## كيفاش تلعب ضد '+cs.e+': levels 1-3، power spikes ديالو، الـ skills اللي خاصك تتفادى، ومتى تـ trade.',re,{kind:g.kind,n:g.n},
+  '## كيفاش تلعب ضد '+cs.e+': levels 1-3، power spikes ديالو، الـ skills اللي خاصك تتفادى، ومتى تـ trade.',re,{kind:g.kind,n:g.n,ch:[cs.e]},
   (body,x)=>pvgChips(body,g.kind,x.t,c=>{PV.gv={k:g.k,ch:c[0],cn:c[1],img:c[3],vs:cs.e};PV.gq='';re()},[pvgCk(cs.e)]))}
 
 /* matchup depuis la page d'un champion : mon champion contre X -> build adapté */
@@ -44,7 +44,7 @@ function pvgVs(bd,g,v,re){const card=el('div','pvcard pvgcnt');card.appendChild(
   'قلب على آخر المعلومات (patch الحالي، مواقع matchups). اللعبة: '+pvgGameTxt(g.kind)+'.\nأنا كنلعب '+v.cn+' والعدو فـ lane هو '+v.vs+'.\n'+
   '## شكون عندو الأفضلية فهاد matchup وعلاش (win rate تقريبي إلا كان معروف، (؟) إلا ماشي مؤكد).\n## Runes و summoner spells ضد '+v.vs+'.\n'+
   '## Build مبدل ضد '+v.vs+': '+(wr?'items بالترتيب، boots + enchantment':'starting items، items بالترتيب، boots')+'، وقول شنو تبدل على build العادي ديال '+v.cn+' وعلاش.\n'+
-  '## Levels 1-6: كيفاش تبدا، متى تـ trade ومتى تبعد.\n## Power spikes ديال '+v.vs+' والـ skills اللي خاصك تتفادى.\n## 3 نصائح باش تربح هاد lane.\nإلا كان شي واحد فيهم ماكاينش فـ '+(wr?'Wild Rift':'LoL PC')+' قولها من اللول.',re,{kind:g.kind,n:g.n})}
+  '## Levels 1-6: كيفاش تبدا، متى تـ trade ومتى تبعد.\n## Power spikes ديال '+v.vs+' والـ skills اللي خاصك تتفادى.\n## 3 نصائح باش تربح هاد lane.\nإلا كان شي واحد فيهم ماكاينش فـ '+(wr?'Wild Rift':'LoL PC')+' قولها من اللول.',re,{kind:g.kind,n:g.n,ch:[v.cn,v.vs]})}
 
 /* ---------- 3. patch : mes champions ⭐ buff / nerf ---------- */
 const pvgPatchV=v=>String(v||'').split('.').slice(0,2).join('.');
@@ -55,17 +55,17 @@ function pvgPatch(bd,g,re){const G=pvgD(),P=G.pt=G.pt||{},fav=pvgFavN(g.kind),wr
  const card=el('div','pvcard pvgpt');bd.appendChild(card);
  if(!fav.length){card.append(el('div','pvl','🩹 PATCH'),el('div','pvmeta','حط ⭐ على الـ champions ديالك (حل champion وضغط ☆) و Alfred يقولك فكل patch واش تزادو (buff) ولا تنقصو (nerf).'));return}
  const cur=wr?'':pvgPatchV(G.lol&&G.lol.v),isNew=!wr&&cur&&P.lol&&P.lol!==cur,open=PV.gv.pt||isNew;
- const hd=el('div','pvcrh');hd.append(el('b',null,isNew?'🆕 Patch '+cur+' خرج!':'🩹 Patch'+(cur?' '+cur:' جديد')),el('span','pvmeta','⭐ '+fav.slice(0,6).join('، ')+(fav.length>6?'…':'')));card.appendChild(hd);
+ const hd=el('div','pvcrh');hd.append(el('b',null,isNew?'🆕 Patch '+gwNom(cur)+' خرج!':'🩹 Patch'+(cur?' '+gwNom(cur):' جديد')),el('span','pvmeta','⭐ '+fav.slice(0,6).join('، ')+(fav.length>6?'…':'')));card.appendChild(hd);
  if(!wr&&cur&&!P.lol){P.lol=cur;pvSv()}
  if(!wr&&!cur)pvgLol().then(L=>{if(L&&L.v&&card.isConnected&&PV.gv&&PV.gv.k===g.k&&!PV.gv.ch)re()});
  if(!open){const b=el('button','pvb g','🔎 واش ⭐ ديالي تزادو ولا تنقصو؟');b.onclick=()=>{PV.gv.pt=1;re()};card.appendChild(b);return}
  if(!wr&&cur){P.lol=cur;pvSv()}
  const key=g.kind+'|patch|'+(cur||pvgWeek())+'|'+fav.map(pvgCk).sort().join(',');
- pvgBlock(bd,key,'🩹 '+(cur?'Patch '+cur:'آخر patch ديال Wild Rift')+' · الـ champions ⭐ ديالك',
-  'قلب على patch notes الرسمية ديال '+(cur?'patch '+cur+' ديال League of Legends PC':'آخر patch ديال League of Legends: Wild Rift (قول الرقم ديالو والتاريخ)')+'.\nالـ champions ديالي: '+fav.join(', ')+'.\n'+
+ pvgBlock(bd,key,'🩹 '+(cur?'Patch '+gwNom(cur):'آخر patch ديال Wild Rift')+' · الـ champions ⭐ ديالك',
+  'قلب على patch notes الرسمية ديال '+(cur?'patch '+gwNom(cur)+' ديال League of Legends PC':'آخر patch ديال League of Legends: Wild Rift (قول الرقم ديالو والتاريخ)')+'.\nالـ champions ديالي: '+fav.join(', ')+'.\n'+
   '## الملخص: سطر لكل champion ديالي بهاد الشكل: 🟢 buff / 🔴 nerf / 🟡 تعديل / ⚪ ماتبدل والو — وكلمة على الأثر (واش مزال قوي).\n'+
   '## التفاصيل: غير للـ champions اللي تبدلو، شنو تبدل بالضبط (الأرقام قبل ← بعد بحال فـ patch notes).\n'+
-  '## Items و runes اللي تبدلو وكيأثرو على هاد champions (إلا كاينين).\nإلا شي champion ماتذكرش فـ patch notes، قول ⚪ ماتبدل والو. ماتخترعش تغييرات.',re,{kind:g.kind,n:g.n})}
+  '## Items و runes اللي تبدلو وكيأثرو على هاد champions (إلا كاينين).\nإلا شي champion ماتذكرش فـ patch notes، قول ⚪ ماتبدل والو. ماتخترعش تغييرات.',re,{kind:g.kind,n:g.n,ch:fav})}
 
 /* ---------- 2. où j'en suis : conseils pour la partie actuelle, sans spoilers ---------- */
 function pvgProg(bd,g,re){const card=el('div','pvcard pvgpr');card.appendChild(el('div','pvl','📍 فين وصلتي فاللعبة؟'));
@@ -86,8 +86,8 @@ const pvgHlSum=L=>{const s=L.reduce((t,g)=>t+((g.hl&&g.hl.main)||0),0);return s?
 /* durée : l'IA cherche sur HowLongToBeat et répond en JSON ; gardée 60 jours */
 async function pvgHl(g){if(g.kind)return null;if(g.hl&&g.hl.d>=addD(today(),-60))return g.hl;if(!navigator.onLine)return g.hl||null;
  const W=PV.ghl=PV.ghl||{};if(W[g.k])return W[g.k];
- W[g.k]=(async()=>{try{const x=await pvoAI('Tu cherches la durée d’un jeu vidéo sur HowLongToBeat (howlongtobeat.com). Réponds UNIQUEMENT par une ligne JSON, sans texte autour.',
-   'Jeu : «'+g.n+'». Donne les heures HowLongToBeat : {"n":"nom exact du jeu","main":heures Main Story,"extra":heures Main + Extras,"all":heures Completionist}. Nombres seulement (ex. 24.5). Si tu ne trouves pas le jeu : {"main":0}.',{search:true,long:1});
+ W[g.k]=(async()=>{try{const x=await gwCherche('Tu cherches la durée d’un jeu vidéo sur HowLongToBeat (howlongtobeat.com). Réponds UNIQUEMENT par une ligne JSON, sans texte autour.',
+   'Jeu : «'+g.n+'». Donne les heures HowLongToBeat : {"n":"nom exact du jeu","main":heures Main Story,"extra":heures Main + Extras,"all":heures Completionist}. Nombres seulement (ex. 24.5). Si tu ne trouves pas le jeu : {"main":0}.',{court:1});
    const m=String(x.t||'').match(/\{[\s\S]*\}/);let j={};try{j=JSON.parse(m?m[0]:'{}')}catch(_){}const n=v=>{v=parseFloat(v);return v>0&&v<2000?v:0};
    const g2=pvgGame(g.k)||g;g2.hl={main:n(j.main),extra:n(j.extra),all:n(j.all),n:typeof j.n==='string'?j.n.slice(0,80):'',d:today(),web:!!x.web};pvSv();return g2.hl}catch(e){return null}finally{delete W[g.k]}})();
  return W[g.k]}
@@ -96,7 +96,7 @@ function pvgHlCard(bd,g){if(g.kind)return;const st=pvgSt(g);if(st!=='next'&&st!=
  if(!g.hl||g.hl.d<addD(today(),-60))pvgHl(g).then(h=>{if(!c.isConnected)return;t.textContent=h?pvgHlTxt(g)||'⏱ ماعرفتش شحال':'⏱ ماقدرتش نعرف دابا';if(h&&h.main)note.textContent='HowLongToBeat'+(h.extra?' · القصة + extras: '+pvgH(h.extra):'')})}
 /* liste : durée sous chaque jeu à venir / en cours ; recherche des durées manquantes (3 à la fois) */
 function pvgListX(b,g,sk){if(g.kind||(sk!=='next'&&sk!=='cur'))return;const t=g.hl&&g.hl.main?pvgHlTxt(g):'',m=b.querySelector('.pvmeta');if(t&&m)m.textContent=t+(sk==='next'?'':' · '+m.textContent);
- if(!g.hl&&navigator.onLine){const Q=PV.ghq=PV.ghq||new Set();if(Q.size<3&&!Q.has(g.k)){Q.add(g.k);pvgHl(g).then(h=>{if(h&&h.main&&PV.tab==='g'&&!PV.gv&&document.querySelector('#pv .pvgl'))PV.rr()})}}}
+ if(!g.hl&&navigator.onLine){const Q=PV.ghq=PV.ghq||new Set();if(Q.size<3&&!Q.has(g.k)){Q.add(g.k);/* une à la fois : ne pas prendre le quota de la page ouverte */(PV.ghf=(PV.ghf||Promise.resolve()).then(()=>PV.d&&pvgHl(g))).then(h=>{if(h&&h.main&&PV.tab==='g'&&!PV.gv&&document.querySelector('#pv .pvgl'))PV.rr()})}}}
 /* bouton « plus tard » à côté de ＋ dans la carte d'ajout */
 function pvgNextAdd(f,i,re){const b=el('button','pvb g','⏭');b.title='نلعبها من بعد';b.setAttribute('aria-label','Ajouter aux jeux à venir');
  b.onclick=()=>{const g=pvgAdd(i.value);if(!g)return;if(!g.kind){g.st='next';pvSv()}toast('⏭ '+g.n+' تزادت للألعاب الجاية');i.value='';re()};f.appendChild(b)}

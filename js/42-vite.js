@@ -14,10 +14,12 @@ const vtSys=()=>'نتا Alfred، majordome مغربي: مؤدب، هادي، و�
 async function vtAppel(m,u,k,ms){const r=await iaUp('groq','/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},_seul:1,_to:ms,body:JSON.stringify({model:m,temperature:.2,max_tokens:3000,reasoning_effort:'low',tool_choice:'required',tools:[{type:'browser_search'}],messages:[{role:'system',content:vtSys()},{role:'user',content:u}]})},k);
 if(!r.ok)throw {status:r.status};const x=((await r.json()).choices||[{}])[0].message||{},b=String(x.content||''),t=pvoClean(b.replace(/【[^】]*】/g,'')).replace(/\[\[|\]\]/g,'').replace(/https?:\/\/\S+/g,'').trim();
 if(!t||!(/【\d/.test(b)||(x.executed_tools||[]).length))throw {status:0};return t}
+/* course : le premier modèle part, le suivant après rel ms ou dès un échec ; le premier bon résultat gagne. Sinon la réponse sans source mise de côté (e.v), {e} si la session est fermée, ou null */
+const vtCourse=(M,appel,rel,max,say)=>new Promise(ok=>{let n=0,fini=0,en=0,v0=null;const T=[],end=v=>{if(fini)return;fini=1;T.forEach(clearTimeout);ok(v||v0)},go=()=>{if(fini||n>=M.length)return;const m=M[n++];en++;appel(m).then(end,e=>{en--;if(e&&e.v)v0=v0||e.v;if(e&&e.status==='oss')end({e});else if(n<M.length)go();else if(!en)end(null)})};
+if(!M.length)return end(null);go();T.push(setTimeout(()=>{if(!fini&&say)say('🌐 مازال كيقلب…');go()},rel),setTimeout(()=>end(null),max))});
 /* null : pas une question d’actualité, ou pas de clé Groq */
 async function vtRep(msgs,say){const u=msgs[msgs.length-1],k=iaKey(iaCfg(),'groq');if(!u||u.r!=='u'||!vtDit(u.t)||!k)return null;
 /* « w lmatch jay? » : sa question d’avant dit de quelle équipe il parle */const av=VT_EQ.test(u.t)?null:msgs.slice(-5,-1).filter(x=>x.r==='u'&&VT_EQ.test(x.t)).pop(),/* sinon l’équipe qu’il aime, seulement son nom ; sinon le chemin normal */eq=av||!VT_MA.test(u.t)||VT_EQ.test(u.t)?'':((pvoOz().mem.filter(x=>!x.pv).map(x=>x.t.match(VT_EQ)).find(Boolean)||[])[0]||'').trim();if(!av&&!eq&&VT_MA.test(u.t)&&!VT_EQ.test(u.t))return null;say('🌐 كيقلب فالويب…');const q=(av?'(قبل سول: '+av.t.slice(0,120)+')\n':eq?'(الفريق ديالو: '+eq+')\n':'')+u.t,ex=iaEx(),M=['openai/gpt-oss-120b','openai/gpt-oss-20b'].filter(m=>!ex[m]);
-const t=await new Promise(ok=>{let n=0,fini=0,en=0;const T=[],end=v=>{if(fini)return;fini=1;T.forEach(clearTimeout);ok(v)},go=()=>{if(fini||n>=M.length)return;const m=M[n++];en++;vtAppel(m,q,k,VT_MAX).then(end,e=>{en--;if(e&&e.status==='oss')end({e});else if(n<M.length)go();else if(!en)end(null)})};
-if(!M.length)return end(null);go();T.push(setTimeout(()=>{if(!fini)say('🌐 مازال كيقلب…');go()},VT_RELAIS),setTimeout(()=>end(null),VT_MAX))});
+const t=await vtCourse(M,m=>vtAppel(m,q,k,VT_MAX),VT_RELAIS,VT_MAX,say);
 if(t&&t.e)throw t.e;if(!t)throw {vt:1,msg:'الويب ما جاوبنيش فالوقت، وما بغيتش نعطيك شي حاجة ماشي مؤكدة. عاود سولني من هنا دقيقة.'};
 return {t,hm:'calme',refs:{},pv:0,st:['🌐 الويب']}}
