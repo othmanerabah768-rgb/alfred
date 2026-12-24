@@ -66,11 +66,13 @@ function pvgBlock(bd,key,title,ask,re,ctx,after){key+='|4';/* 4 : textes rangés
  /* W : une seule recherche par réponse, même si la page est redessinée ; .t = texte prêt, .p = images prêtes */
  const lance=()=>{const w={say:null};w.t=(async()=>{const x=await gwCherche(pvgSys()+avSys(0,title,4,{s:1}),await gwTete(kind,ctx&&ctx.ch)+ask+(ctx?pvgTagAsk(kind):''),{say:t=>w.say&&w.say(t)});const pv=kind==='lol'?gwVer():'';w.x=Object.assign({},x,pv&&{pv});if(!PV.d)throw {msg:'تسد'};pvgCachePut(key,Object.assign({},w.x,{t:gwSans(x.t)}));delete F[key]})();
   w.p=w.t.then(()=>pvgPics(w.x,ctx)).then(y=>{if(PV.d&&(y.im||y.gal||y.bad))pvgCachePut(key,Object.assign({},y,{t:gwSans(y.t)}))});w.p.catch(()=>{}).finally(()=>{if(W[key]===w)delete W[key]});return w};
+ let nb=0;
  const load=async()=>{if(!navigator.onLine){const x=bon();if(x)show(x);else dit('خاص الأنترنت باش نجيب ليك الجديد.');return}rf.disabled=true;rf.textContent='⏳';dit('Alfred كيقلب ليك على الجديد…','pvow');const at=body.firstChild,w=W[key]=W[key]||lance();w.say=t=>{at.textContent=t};
   try{await w.t;if(ici())show(pvgD().c[key]);rf.disabled=false;rf.textContent='🔄';await gwCap(w.p,20000);await gwCap(pvgPks(kind),8000);if(ici()&&!rf.disabled)show(pvgD().c[key])}
-  catch(e){F[key]={t:Date.now(),m:pvoErr(e)};if(ici()){const x=bon();if(x)show(x);else dit('⚠️ '+F[key].m,'pvc_out')}}
+  catch(e){const m=pvoErr(e);/* coupure : ce n’est pas un vrai échec, on réessaie tout seul (2 fois, ou dès le retour du réseau) */if(alCoupe(e)&&e.status==='oss'){if(ici()){const x=bon();if(x)show(x);else{dit('⚠️ '+m,'pvc_out');if(nb++<2){body.appendChild(el('div','pvmeta','كنعاود بوحدي من هنا شوية…'));let fait=0;const re=()=>{if(fait)return;fait=1;removeEventListener('online',re);if(ici()&&!rf.disabled&&!bon())load()};setTimeout(re,GW_ENCORE*nb);addEventListener('online',re)}}}}
+  else{F[key]={t:Date.now(),m};if(ici()){const x=bon();if(x)show(x);else dit('⚠️ '+m,'pvc_out')}}}
   finally{rf.disabled=false;rf.textContent='🔄'}};
- rf.onclick=load;
+ rf.onclick=()=>{nb=0;load()};
  /* réponse encore bonne : montrée ; périmée : jamais montrée, on cherche la nouvelle (après un échec, pas de nouvel essai tout seul pendant 10 min) */
  const va=()=>{if(!card.isConnected||!PV.d)return;const x=bon();if(x&&!W[key]){show(x);if(kind&&!PVG_PKS['=pc'])pvgPks(kind).then(()=>{if(body.isConnected&&!rf.disabled&&bon())show(bon())})}else if(F[key]&&!W[key]&&Date.now()-F[key].t<GW_REPOS)dit('⚠️ '+F[key].m,'pvc_out');else load()};
  if(c&&kind==='lol'&&navigator.onLine){/* d’abord le vrai patch du jour, sinon on montrerait celui d’avant */const L=pvgD().lol;if(L&&L.d>=today())va();else{dit('كنشوف واش كاين patch جديد…','pvow');gwCap(pvgLol(),4000).then(va)}}else va();return card}

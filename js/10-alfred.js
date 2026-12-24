@@ -80,7 +80,7 @@ const u=q&&pvoOz().h.find(x=>x.r==='u'&&x.d===j.d);if(u)u.hq=1;const lg=e&&e.oss
 if(PV.lk)await PV.lk;const at=Date.now();if(PV.d)alRecoit(a,j.d,at);else if(j.k){const iv=crypto.getRandomValues(new Uint8Array(12));await pvPut({iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},j.k,new TextEncoder().encode(JSON.stringify({a,d:j.d,at})))},'rep');if(PV.d)await alRange()}
 }finally{AL_JOB=null;alVue();alReprend()}}
 /* appel coupé (réseau, délai), et non refusé par le service */
-const alCoupe=e=>!!e&&(e.name==='AbortError'||(e.status==='oss'?['net','fn'].includes(e.oss):!e.status&&!e.msg));
+const alCoupe=e=>!!e&&(e.name==='AbortError'||(e.status==='oss'?['net','fn','off','sess'].includes(e.oss):!e.status&&!e.msg));
 /* juste après sa question ; rien si elle a été effacée ou a déjà sa réponse */
 function alMets(d,m){const O=pvoOz(),i=O.h.findIndex(x=>x.d===d&&(x.r==='u'||x.ask));if(i<0||(O.h[i+1]||{}).r==='a')return;O.h.splice(i+1,0,m);O.h=O.h.slice(-120);pvSv()}
 function alRecoit(a,d,at){if(a.ask){alMets(d,{r:'a',t:'باش نجاوبك على هادي، خاصني نقرا '+AG_CAT[a.ask][0].replace(/^\S+\s/,'')+'. واش تسمح ليا؟',d:at,ask:a.ask});return}

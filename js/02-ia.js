@@ -5,11 +5,18 @@ const iaCfg=()=>{let c={};try{c=JSON.parse(localStorage.getItem('oss-ia')||'{}')
 const iaSv=c=>{try{localStorage.setItem('oss-ia',JSON.stringify(c))}catch(_){}};
 /* v205 : clés sur le serveur (fonction Supabase « ia ») : rien de secret sur le téléphone */
 const iaKey=(c,p)=>c.srv&&c[p+'s']?'@srv':(c[p+'k']||'');
-/* serveur « ia » injoignable : deux autres essais, puis on distingue « pas de réseau » (net) de « le serveur répond, mais pas sa partie IA » (fn) */
-async function iaSrv(init){const go=()=>iaFetch(SB.url+'/functions/v1/ia',init);try{return await go()}catch(e){if(e&&e.name==='AbortError')throw e;const t=Date.brut();if(t-(iaSrv.ko||0)>2e4)for(const ms of [1200,3000]){/* petite coupure 4G */await new Promise(z=>setTimeout(z,ms));try{return await go()}catch(e2){if(e2&&e2.name==='AbortError')throw e2}}iaSrv.ko=Date.brut();/* les appels suivants du même message n’attendent plus */
-
-let ok=false;try{ok=(await fetch(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key},cache:'no-store'})).ok}catch(_){}throw {status:'oss',oss:ok?'fn':'net'}}}
-async function iaUp(p,path,init,key){if(key!=='@srv')return iaFetch(IA_P[p].e+path,init);let tk;try{tk=await sbTok().catch(async e=>{if(e&&e.code==='auth')throw e;await new Promise(z=>setTimeout(z,1500));return sbTok()})}catch(e){const a=e&&e.code==='auth';if(a)alPerdu();throw {status:'oss',oss:a?'auth':'net'}}/* une panne de réseau n’est pas une déconnexion */
+/* serveur « ia » injoignable : on réessaie, puis on cherche où ça coupe vraiment, au lieu d’accuser la connexion :
+   off = même le site d’Alfred ne répond pas ; net = Internet marche, pas supabase.co ; fn = supabase.co répond, pas sa partie IA ; sess = il répond, mais la session n’a pas pu être renouvelée.
+   d : trace courte montrée sous le message (g site, s serveur, a session, w wiki ; 1 = répond), sans rien de personnel */
+async function iaOu(e,t0,ou){const T=(u,o)=>iaFetch(u,Object.assign({cache:'no-store',_to:6000},o)).then(()=>1,()=>0),n={mode:'no-cors'};
+const [g,s,a,w]=await Promise.all([T('manifest.webmanifest?h='+Date.brut(),{method:'HEAD'}),T(SB.url+'/auth/v1/health',n),T(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key}}),T('https://wiki.leagueoflegends.com/favicon.ico',n)]);
+return {status:'oss',oss:s?ou==='tok'?'sess':'fn':g?'net':'off',d:[ou,'g'+g+' s'+s+' a'+a+' w'+w,((e&&(e.txt||e.name))||'?').slice(0,40),((Date.brut()-t0)/1000).toFixed(1)+'s'].join(' · ')}}
+async function iaSrv(init){const go=()=>iaFetch(SB.url+'/functions/v1/ia',init),t0=Date.brut();let e1;try{return await go()}catch(e){if(e&&e.name==='AbortError')throw e;e1=e}
+/* l’appel suivant du même message (autre IA, même serveur) n’attend pas une deuxième fois */if(iaSrv.er&&Date.brut()-(iaSrv.ko||0)<3000)throw iaSrv.er;
+/* petite coupure 4G : un seul autre essai si on vient d’échouer */
+for(const ms of Date.brut()-(iaSrv.ko||0)>2e4?[800,1800,3000]:[800]){await new Promise(z=>setTimeout(z,ms));try{return await go()}catch(e){if(e&&e.name==='AbortError')throw e;e1=e}}
+const er=iaSrv.er=await iaOu(e1,t0,'ia');iaSrv.ko=Date.brut();throw er}
+async function iaUp(p,path,init,key){if(key!=='@srv')return iaFetch(IA_P[p].e+path,init);let tk;const t0=Date.brut();try{tk=await sbTok().catch(async e=>{if(e&&e.code==='auth')throw e;await new Promise(z=>setTimeout(z,1500));return sbTok()})}catch(e){if(e&&e.code==='auth'){alPerdu();throw {status:'oss',oss:'auth'}}throw await iaOu(e,t0,'tok')}/* une panne de réseau n’est pas une déconnexion */
 const r=await iaSrv({method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+tk},body:JSON.stringify({p,path,body:init&&init.body?JSON.parse(init.body):null}),_to:init&&init._to});
 if(!r.ok){let j=null;try{j=await r.clone().json()}catch(_){}if(j&&j.oss)throw {status:'oss',oss:j.oss};if(r.status===401)throw {status:'oss',oss:'auth'};if(r.status===404&&!(j&&j.error))throw {status:'oss',oss:'nofn'}}return r}
 async function iaFetch(u,init){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),init&&init._to||(typeof IA_TO!=='undefined'&&IA_TO)||45000);try{return await fetch(u,Object.assign({signal:ac.signal},init))}finally{clearTimeout(t)}}
@@ -59,6 +66,6 @@ iaUp=(function(old0){const old=async(...a)=>{try{return await old0(...a)}catch(e
   if(!(IA_BUSY.includes(r2.status)||r2.status===429||r2.status===413||r2.status===404||r2.status===400))return r2}
  if(r._ab)throw r._ab;return r}})(iaUp);
 function iaErr(e){const s=e&&e.status;
-if(s==='oss')return ({auth:'خاصك تعاود تدخل للحساب ديال cloud (Plus › Réglages) باش نقدر نجاوبك.',fn:'السيرفر ديالنا كيجاوب، ولكن خدمة IA اللي فيه ما بغاتش تجاوب (fn). عاود من هنا شوية.',net:'ماوصلتش للسيرفر من هاد الكونيكسيون. جرب 4G ولا Wi-Fi آخر.',forbidden:'هاد الحساب ماعندوش الحق فـ IA ديال السيرفر.',nokey:'المفتاح ناقص فالسيرفر.',nofn:'الخدمة ديال IA ماراكباش فالسيرفر.'})[e.oss]||'مشكل فالسيرفر.';
+if(s==='oss')return (({auth:'خاصك تعاود تدخل للحساب ديال cloud (Plus › Réglages) باش نقدر نجاوبك.',fn:'السيرفر ديالنا كيجاوب، ولكن خدمة IA اللي فيه ما بغاتش تجاوب (fn). عاود من هنا شوية.',net:'الأنترنت خدامة، ولكن السيرفر ديالي (supabase.co) ما بغاش يتحل من هاد الشبكة.',sess:'ما قدرتش نجدد الدخول للحساب دابا. عاود من هنا شوية.',off:'الأنترنت ما كتوصلش للتطبيق دابا.',forbidden:'هاد الحساب ماعندوش الحق فـ IA ديال السيرفر.',nokey:'المفتاح ناقص فالسيرفر.',nofn:'الخدمة ديال IA ماراكباش فالسيرفر.'})[e.oss]||'مشكل فالسيرفر.')+(e.d?' ['+e.d+']':'');
 if(e&&e.name==='AbortError')return 'طول بزاف. عاود جرب.';if(s===401||s===403)return 'المفتاح ديال IA ما تقبلش. شوفو فـ Réglages.';if(s===429)return 'سالا الكوطا المجانية دابا. عاود من بعد شوية.';
 if(IA_BUSY.includes(s))return 'خدمة IA عامرة دابا ('+s+'). عاود من هنا دقيقة.';if(s)return 'مشكل فـ IA ('+s+')'+(e.msg?' : '+String(e.msg).slice(0,90):'')+'.';return 'ماوصلتش لـ IA. شوف الإنترنت.'}

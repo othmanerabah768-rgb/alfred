@@ -2,7 +2,7 @@
    Avant : deux modèles à la suite (45 s chacun), puis Gemini, puis la mémoire du modèle, et rien à l’écran avant la fin des images ; une réponse gardée ne vieillissait jamais.
    Maintenant : recherche avec relais (vtCourse), texte affiché tout de suite, images ensuite ; date du jour et patch exact dans la demande ;
    une réponse périmée ne se montre plus (choix d’Othman) : on attend la nouvelle, ou on dit qu’elle manque ; jamais la mémoire du modèle. */
-let GW_RELAIS=10000,GW_MAX=40000;
+let GW_RELAIS=10000,GW_MAX=40000,GW_ENCORE=8000;
 /* jours avant de refaire une réponse ; LoL PC : aussi dès que le patch change */
 const GW_J={lol:3,wr:3,'':7},GW_REPOS=6e5;
 const gwJ=(u,ms)=>iaFetch(u,{_to:ms||5000}).then(r=>r.ok?r.json():Promise.reject(r.status));
