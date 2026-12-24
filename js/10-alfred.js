@@ -65,6 +65,8 @@ c.append(l,el('span','alst','حل ›'));c.onclick=()=>{close();PV.go(go)};retur
    - fenêtre fermée puis rouverte : elle retrouve « كيفكر » et la réponse ;
    - verrouillé quand la réponse arrive : elle est chiffrée avec la clé du coffre (clé « rep » d’IndexedDB) et rangée à l’ouverture ;
    - appel coupé par le téléphone : la question reste en attente et repart au retour, deux fois au plus (quota), ensuite par un bouton. */
+/* passé ce délai, la question finit par un message et un bouton, quoi qu’il arrive */
+let AL_LIM=75000;
 let AL_JOB=null,AL_FEN=null;const AL_RT=3,AL_AGE=12*36e5;
 const alVue=()=>{if(AL_FEN&&PV.d&&AL_FEN.w.isConnected)AL_FEN.f()};
 /* dernier message resté sans réponse (question, ou permission accordée) */
@@ -72,13 +74,13 @@ const alAtt=()=>{const h=pvoOz().h,x=h[h.length-1];return x&&x.d&&(x.r==='u'||x.
 async function pvoSend(q){if(AL_JOB)return;const O=pvoOz();if(q){const off=!navigator.onLine,d=Date.now();let x=off?hlOff(q):hlSure(q);
 if(off&&!hlSure(q)&&(x.no||KN_REQ.test(q))){/* hors ligne : le contenu gardé sur le téléphone */O.h.push({r:'u',t:q,d,hq:1});pvSv();AL_JOB={q,d,step:'المحتوى · كيقلب…'};alVue();try{const k=await knSeul(q);if(PV.d)alMets(d,hlMsg(k||x))}finally{AL_JOB=null;alVue()}return}
 O.h.push(Object.assign({r:'u',t:q,d},x?{hq:1}:{}));if(x){O.h.push(hlMsg(x));O.h=O.h.slice(-120);pvSv();return}pvSv()}return alJob()}
-async function alJob(){const O=pvoOz(),A=O.h[O.h.length-1];if(!A||AL_JOB)return;const q=A.r==='u'?A.t:'',j=AL_JOB={q,d:A.d,k:PV.key,step:'',cut:document.hidden,rt:(A.rt||0)+1};A.rt=j.rt;delete A.hq;pvSv();alVue();
+async function alJob(){const O=pvoOz(),A=O.h[O.h.length-1];if(!A||AL_JOB)return;const q=A.r==='u'?A.t:'',j=AL_JOB={q,d:A.d,k:PV.key,step:'',cut:document.hidden,rt:(A.rt||0)+1};A.rt=j.rt;delete A.hq;pvSv();alVue();let tf=0;
 try{const H=O.h.filter(x=>!x.err&&!x.ask&&x.r!=='s').slice(-24).map(x=>({r:x.r,pv:x.pv,d:x.d,src:x.src&&!x.hm?1:0,lk:x.lk?1:0,t:x.t+(x.src?'\n(وراه التطبيق: '+x.src.map(s=>s.n).join('، ')+')':'')+(x.lk?'\n(المقال: '+x.lk.u+')':'')+((x.act||[]).some(a=>a.st)?'\n('+x.act.filter(a=>a.st).map(a=>({out:'مصروف',in:'دخل',rem:'تذكير',jr:'Journal',wish:'envie',debt:'دين',goal:'هدف',ok:'سالا',mod:'تبديل',del:'مسح',pay:'خلاص دين',dep:'توفير',mail:'مايل',cand:'طلب خدمة',rel:'relance',cst:'حالة الطلب',itv:'entretien',learn:'خطة تعلم'})[a.t]+(a.st===1?(['mail','cand','rel'].includes(a.t)?' تحل فـ Gmail، ماشي مؤكد واش تصيفط':' تسجل'):a.st===3?' ما بقاش كاين':' تلغى')).join('، ')+')':'')+(x.r==='a'&&avDe(x.d)?'\n'+AV_NOTE:'')}));
-let a;const dis=s=>{j.step=s;const w=$('.pvoc .pvow');if(w)w.textContent=s||'Alfred كيفكر…'};try{a=(q&&(await lkRep(H,dis)||await vtRep(H,dis)||await hdTalk(H)))||await agTurn(H,dis)}
+let a;const dis=s=>{if(AL_JOB!==j)throw {name:'AbortError'};/* abandonnée : elle ne continue pas en cachette */j.step=s;const w=$('.pvoc .pvow');if(w)w.textContent=s||'Alfred كيفكر…'};try{a=await Promise.race([(async()=>(q&&(await lkRep(H,dis)||await vtRep(H,dis)||await hdTalk(H)))||(dis(''),await agTurn(H,dis)))(),new Promise((_,ko)=>{tf=setTimeout(()=>ko({name:'AbortError'}),AL_LIM)})])}
 catch(e){if(PV.lk)await PV.lk;if(!PV.d||e&&e.lk||j.cut&&j.rt<AL_RT&&alCoupe(e))return;/* la question reste en attente */
 const u=q&&pvoOz().h.find(x=>x.r==='u'&&x.d===j.d);if(u)u.hq=1;const lg=e&&e.oss==='auth',c=q&&!(e&&e.vt)/* pas de vieux score repris de la discussion */&&!HD_SLM.test(q)&&!HD_VID.test(q),f=c&&(KN_REQ.test(q)&&await knSeul(q)||hlCherche(q)&&(hlFind(q)||await knSeul(q))),cp=alCoupe(e)?{cp:1}:{};if(!PV.d)return;alMets(j.d,f?Object.assign(hlMsg(Object.assign(f,{t:'⚠️ '+pvoErr(e)+'\n'+f.t})),lg?{lg:1}:{},cp):{r:'a',t:'⚠️ '+pvoErr(e),...cp,d:Date.now(),err:1,...(lg?{lg:1}:{})});return}
 if(PV.lk)await PV.lk;const at=Date.now();if(PV.d)alRecoit(a,j.d,at);else if(j.k){const iv=crypto.getRandomValues(new Uint8Array(12));await pvPut({iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},j.k,new TextEncoder().encode(JSON.stringify({a,d:j.d,at})))},'rep');if(PV.d)await alRange()}
-}finally{AL_JOB=null;alVue();alReprend()}}
+}finally{clearTimeout(tf);AL_JOB=null;alVue();alReprend()}}
 /* appel coupé (réseau, délai), et non refusé par le service */
 const alCoupe=e=>!!e&&(e.name==='AbortError'||(e.status==='oss'?['net','fn','off','sess'].includes(e.oss):!e.status&&!e.msg));
 /* juste après sa question ; rien si elle a été effacée ou a déjà sa réponse */

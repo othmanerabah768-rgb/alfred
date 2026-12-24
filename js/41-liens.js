@@ -16,18 +16,25 @@ function lnTri(L,u){const W=knMots(u).map(knRe),T=lnTh(u).map(k=>EX_TH[k][0]),n=
 const lnVu=id=>pvoOz().h.slice(-60).some(x=>(x.src||[]).some(s=>s.i===id)),lnPlein=()=>{const l=pvoOz().ln;return !!l&&l.d===today()&&l.n>=LN_MAX};
 const lnTexte=(id,n)=>{const o=knExtrait(id,n);return id[0]==='H'?'حديث، والمعنى ديالو: '+knCoupe(o.explication,n):id[0]==='D'?'باب من حصن المسلم: '+knLit(id).t:id[0]==='J'?'لعبة '+knLit(id).n+': '+knCoupe(JSON.stringify(o),n):knNom(id)+': '+knCoupe(String(o.texte||'').replace(/\n/g,' '),n)};
 const lnTemps=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
-/* {t: lignes pour la consigne, refs, sj: sujet à ouvrir} ; jamais bloquant : au bout de 1,5 s la réponse part sans */
-async function lnCherche(H){const u=hdNu(H[H.length-1]),e=hdEtat(H),X={t:'',refs:{},sj:''},R=async id=>{await KN_S[KN_OU[id[0]]].f();if(!PV.d)throw 0;const c='C'+(Object.keys(X.refs).length+1),t=lnTexte(id,320);X.refs[c]={k:'kn',id,n:knNom(id)};return c+': '+t};
+/* Pendant qu’il attend sa réponse, aucun gros fichier n’est ouvert (leçons 1,8 Mo, hadiths 10 Mo : jusqu’à 1,5 s de perdue par message) :
+   LN_IX (js/44, écrit par tools/liens.cjs) garde le titre et le début de ce qui peut être cité ; la carte, elle, lit le vrai fichier. */
+const lnIndexFait=async()=>{await Promise.all(['cours','hadith','adhkar'].map(k=>KN_S[k].f()));const r={};[...new Set(Object.values(LN_TH).flat().concat('D:59','D:56'))].forEach(i=>r[i]=[knNom(i),lnTexte(i,320)]);
+return {l:acTout.map(e=>{const f=FR[e.id]||{t:''};return [e.id,e.t,f.t,knMinus((e.k||[]).concat(e.c||[]).join(' ')),knCoupe(e.s.join(' '),320)]}),r}};
+const knMinus=t=>knN(t.replace(/#/g,' ')).trim();
+let LN_B=null;const lnLecons=u=>{LN_B=LN_B||LN_IX.l.map(x=>[knN(x[1]+' '+x[2]),' '+x[3]+' ',knN(x[4])]);const x=knRang(LN_B,knMots(u),null,u)[0];return x&&x[1]>=LN_SEUIL?'L:'+LN_IX.l[x[0]][0]:''};
+const LN_SEUIL=24;
+/* {t: lignes pour la consigne, refs, sj: sujet à ouvrir} ; au bout de 0,4 s la réponse part sans */
+async function lnCherche(H){const u=hdNu(H[H.length-1]),e=hdEtat(H),X={t:'',refs:{},sj:''},R=async id=>{let n,t;const l=id[0]==='L'&&LN_IX.l.find(x=>'L:'+x[0]===id);if(l){n=l[1];t=l[1]+': '+l[4]}else if(LN_IX.r[id])[n,t]=LN_IX.r[id];else{await KN_S[KN_OU[id[0]]].f();n=knNom(id);t=lnTexte(id,320)}if(!PV.d)throw 0;const c='C'+(Object.keys(X.refs).length+1);X.refs[c]={k:'kn',id,n};return c+': '+t};
 const r=await lnTemps((async()=>{if(e==='vide'){const s=await lnSujet(R);return s?{sj:s}:null}if(e||knMots(u).length<1)return null;const L=[];
 for(const g of lnJeux(u).slice(0,1))L.push(await R('J:'+g.k));
-if(!L.length&&u.trim().split(/\s+/).length>2)for(const k of ['cours','echecs']){const x=(await knCherche(u,k,24))[0];if(x){L.push(await R(x));break}}
+if(!L.length&&u.trim().split(/\s+/).length>2){const x=lnLecons(u)||(await knCherche(u,'echecs',24))[0];if(x)L.push(await R(x))}
 if(!lnPlein()){const T=LN_MORT.test(u)?['D:59','D:56']:lnTh(u).flatMap(k=>LN_TH[k]||[]),id=T.find(x=>!lnVu(x));if(id)L.push(await R(id))}
-return L.length?{t:L.join('\n')}:null})().catch(()=>null),1500);return r?Object.assign(X,r):{t:'',refs:{},sj:''}}
+return L.length?{t:L.join('\n')}:null})().catch(()=>null),400);return r?Object.assign(X,r):{t:'',refs:{},sj:''}}
 /* sujet quand la conversation retombe */
 async function lnSujet(R){const O=pvoOz(),D=PV.d,j=alDayN(today()),n=O.sj||0,ordre=['gout','lecon','gout','echecs','gout','hadith'];
 for(let i=0;i<ordre.length;i++){const k=ordre[(n+i)%ordre.length];let s='';
 if(k==='gout')s=hdTopic();
-if(k==='lecon'){await KN_S.cours.f();const lu=(D.ac||{}).isor||{},L=acTout.filter(e=>!lu[e.id]);if(L.length)s='درس من الأكاديمية ديالو، '+await R('L:'+L[(j*37+n)%L.length].id)}
+if(k==='lecon'){const lu=(D.ac||{}).isor||{},L=LN_IX.l.filter(e=>!lu[e[0]]);if(L.length)s='درس من الأكاديمية ديالو، '+await R('L:'+L[(j*37+n)%L.length][0])}
 if(k==='echecs'&&(D.cxt||hdLike().some(x=>/شطرنج|chess/i.test(x)))){await KN_S.echecs.f();s='الشطرنج، '+await R('E:'+KN.ech[(j*7+n)%KN.ech.length].id)}
 if(k==='hadith'&&!lnPlein()){const L=[...new Set(Object.values(LN_TH).flat())].filter(x=>x[0]==='H'&&!lnVu(x));if(L.length)s=await R(L[(j+n)%L.length])}
 if(s){O.sj=(n+i+1)%ordre.length;return s}}return ''}
