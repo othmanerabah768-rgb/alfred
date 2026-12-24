@@ -35,7 +35,7 @@ return lkRend(((c.content||{}).parts||[]).filter(x=>!x.thought).map(x=>x.text||'
 async function lkGrq(sys,m){const k=iaKey(iaCfg(),'groq'),r=await iaUp('groq','/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},_to:45e3,body:JSON.stringify({model:IA_ALT.groq[0],temperature:.2,max_tokens:2500,reasoning_effort:'low',messages:[{role:'system',content:sys},{role:'user',content:m}]})},k);if(!r.ok)throw await agErr(r);return lkRend((((await r.json()).choices||[])[0]||{}).message?.content)}
 /* null : pas de lien à lire dans ce message */
 async function lkRep(msgs,say){const A=msgs[msgs.length-1];if(!A||A.r!=='u'||!lkDit(A.t))return null;const c=iaCfg(),G=iaKey(c,'gem'),Q=iaKey(c,'groq');if(!G&&!Q)return null;/* le chemin normal dit qu’il manque une clé */
-const L=lkTous(A.t),u=L[0],q=A.t.replace(LK_RE,' ').replace(/\s+/g,' ').trim(),dem='الطلب ديالو: '+(q||'لخص ليا هاد المقال'),sys=lkSys(),non={vt:1,msg:LK_NON};
+const L=lkTous(A.t),u=L[0],q=A.t.replace(LK_RE,' ').replace(/\s+/g,' ').trim(),dem='الطلب ديالو: '+(q||'لخص ليا هاد المقال'),sys=lkSys()+avSys(0,A.t,3,{sujet:1}),non={vt:1,msg:LK_NON};
 if(LK_VID.test(new URL(u).hostname))throw {vt:1,msg:'هادا فيديو، وأنا كنقرا غير المقالات المكتوبة. إلا كان عندك مقال على نفس الموضوع، صيفطو ليا.'};
 say('🔗 كيقرا '+lkHote(u)+'…');let x=null,t='',err=null;try{x=await lkLire(u)}catch(e){err=e}
 if(x){say('🔗 كيلخص…');const m=n=>dem+'\n\nالعنوان: '+x.ti+(x.t.length>n?'\n(المقال طويل، هادو غير أجزاء منو: قولها ليه)':'')+'\n<المقال>\n'+lkCoupe(x.t,n,q)+'\n</المقال>';let e1=null;
