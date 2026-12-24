@@ -176,3 +176,5 @@ html,body{background:var(--fond);font-family:var(--tx);color:var(--clair)}
 /* ---- خزنة الأرقام (js/38) ---- */
 .tll>button{display:flex;align-items:center;gap:14px;flex:1;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start}.tll>button>div{flex:1;min-width:0}.tll .cfu:not(.almd){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tll .pvmeta{text-align:right}
 #pv .tll[hidden]{display:none}#pv .tll .pvi{flex:none;width:48px;height:48px;text-decoration:none}#pv .tla{display:block;margin-top:12px;text-align:center;text-decoration:none}#pv .tlq{width:100%;margin-top:12px}
+/* jeux : patch notes sans IA, réponse en cours de mise à jour */
+.pvgnt .gwt{font-weight:700;margin-top:6px}.gwn{margin-bottom:8px}

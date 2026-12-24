@@ -24,9 +24,9 @@ const nx=await p.evaluate(()=>[...document.querySelectorAll('.pvgi b')].map(b=>b
 await p.fill('.pvc .pvoin input','Hollow Knight');await p.click('.pvc .pvoin .pvb.g');assert(await p.evaluate(()=>pvgGame('hollow knight').st==='next'),'⏭ ajoute aux jeux à venir');
 await p.evaluate(()=>{const G=pvgD();G.L.find(g=>g.k==='hollow knight').hl={main:27,extra:42,all:63,d:today(),web:true};G.lol=null;pvSv();PV.rr()});await wait(300);
 // LoL : patch détecté au chargement des champions
-await p.click('.pvgi:has-text("League of Legends")');await p.waitForSelector('.pvgpt:has-text("16.24")',{timeout:8000});
-assert(/Patch 16\.24 خرج/.test(await p.textContent('.pvgpt')),'nouveau patch annoncé');await p.waitForFunction(()=>/الملخص/.test(document.querySelector('.pvc').textContent),null,{timeout:8000});
-assert(EXT.some(x=>/patch 16\.24/.test(x)&&/Ahri, Yasuo/.test(x)),'patch : l’IA reçoit le patch et les ⭐');assert(await p.evaluate(()=>pvgD().pt.lol==='16.24'),'patch marqué comme vu');await shot(p,'30-patch');
+await p.click('.pvgi:has-text("League of Legends")');await p.waitForSelector('.pvgpt:has-text("26.24")',{timeout:8000});
+assert(/Patch 26\.24 خرج/.test(await p.textContent('.pvgpt')),'nouveau patch annoncé');await p.waitForFunction(()=>/الملخص/.test(document.querySelector('.pvc').textContent),null,{timeout:8000});
+assert(EXT.some(x=>/patch 26\.24/.test(x)&&/Ahri, Yasuo/.test(x)),'patch : l’IA reçoit le patch et les ⭐');assert(await p.evaluate(()=>pvgD().pt.lol==='16.24'),'patch marqué comme vu');await shot(p,'30-patch');
 // counter
 await p.fill('.pvgcnt input','yasuo');await p.click('.pvgcnt .pvch button:has-text("Mid")');await p.press('.pvgcnt input','Enter');await p.waitForSelector('.pvgcc button',{timeout:8000});
 assert(EXT.some(x=>/العدو اللي قدامي فـ lane فـ Mid: Yasuo/.test(x)&&/Ahri, Yasuo/.test(x)),'counter : adversaire, role et ⭐ envoyés');

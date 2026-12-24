@@ -1,0 +1,36 @@
+/* Jeux : réponses rapides et à jour, pour tous les jeux (js/08 et js/17).
+   Avant : deux modèles à la suite (45 s chacun), puis Gemini, puis la mémoire du modèle, et rien à l’écran avant la fin des images ; une réponse gardée ne vieillissait jamais.
+   Maintenant : recherche avec relais (vtCourse), texte affiché tout de suite, images ensuite ; date du jour et patch exact dans la demande ;
+   une vieille réponse est montrée avec sa date pendant que la nouvelle se prépare ; jamais la mémoire du modèle sans le demander. */
+let GW_RELAIS=10000,GW_MAX=40000;
+/* jours avant de refaire une réponse ; LoL PC : aussi dès que le patch change */
+const GW_J={lol:14,wr:7,'':14},GW_REPOS=6e5;
+const gwJ=(u,ms)=>iaFetch(u,{_to:ms||5000}).then(r=>r.ok?r.json():Promise.reject(r.status));
+const gwCap=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),ms))]);
+/* Data Dragon dit 16.24 ; depuis 2025 le vrai nom du patch porte l’année : 26.24 */
+const gwNom=v=>{const [a,b]=String(v||'').split('.');return b?(+a>=15?+a+10:a)+'.'+b:''};
+const gwVer=()=>pvgPatchV((pvgD().lol||{}).v);
+function gwVieux(c,kind){return !c.web&&c.d<today()||c.d<addD(today(),-(GW_J[kind]||14))||kind==='lol'&&!!gwVer()&&c.pv!==gwVer()}
+const gwSans=t=>String(t||'').replace(/\[\[\s*(icons?|wiki)\s*:[^\]]*(\]\]|$)/gi,'').trim();
+/* patch notes du wiki officiel (LoL PC) : ce qui a vraiment changé, par champion */
+function gwNet(s){s=s.replace(/<ref[\s\S]*?<\/ref>|<[^>]+>/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1');for(let i=0;i<8&&/\{\{[^{}]*\}\}/.test(s);i++)s=s.replace(/\{\{([^{}]*)\}\}/g,(_,x)=>{const a=x.split('|'),f=a.find(y=>/^\s*formula\s*=/.test(y)),v=a[1]||'';return /;/.test(v)&&f?f.split('=').slice(1).join('=').trim():a[0].trim()==='ap'?v.replace(/( to [\d.]+) \d+$/,'$1'):v});return s.replace(/'''?/g,'').replace(/[ \t]+/g,' ')}
+function gwLit(t){const o={d:'',ch:{},L:[]},r=(t.match(/\|\s*Release\s*=\s*([^\n]*)/)||[])[1];if(r)o.d=gwNet(r).trim();const s=(t.split(/\n===\s*Champions\s*===\s*\n/)[1]||'').split(/\n==/)[0];
+ s.split(/(?:^|\n);/).slice(1).forEach(b=>{const [h,...l]=gwNet(b).split('\n'),n=h.split(' - ')[0].trim(),x=l.map(y=>y.trim()).filter(y=>y&&!/bug fix|undocumented/i.test(y));/* un titre sans rien dessous ne dit rien */const g=x.filter((y,i)=>/^\*\*/.test(y)||!/^\*[^*]/.test(y)||/\d/.test(y)||/^\*\*/.test(x[i+1]||''));if(n&&g.some(y=>/\d/.test(y))){o.ch[pvgCk(n)]=g;o.L.push(n)}});return o.L.length?o:null}
+async function gwNotes(){const v=gwVer();if(!v)return null;const W=PV.gwn=PV.gwn||{};if(W[v])return W[v];const [a,b]=gwNom(v).split('.');
+ try{const p=((await gwJ(PVG_WIKI+'api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2&origin=*&titles=V'+a+'.'+b.padStart(2,'0'))).query||{}).pages||[],t=p[0]&&p[0].revisions&&p[0].revisions[0].slots.main.content,o=t&&gwLit(t);if(o)W[v]=o;return o||null}catch(_){return null}}
+/* début de la demande : quel jour on est, quel patch, et ce que les patch notes disent des champions demandés (ch : noms ; '*' : tous, en court) */
+async function gwTete(kind,ch){let s='اليوم: '+today()+'. بغيت المعلومات ديال دابا، ماشي القديمة: قلب بالإنجليزية وزيد '+today().slice(0,4)+' فالبحث، وخود أجدد مصدر، وماتعتمدش على اللي حافظ. ';
+ if(kind==='wr')s+='اللعبة Wild Rift (ماشي PC): لقا هو الأول رقم آخر patch والتاريخ ديالو (دابا 7.2 ولا كبر منو)، وكتبهم فأول سطر. ';
+ else if(kind==='lol'){await gwCap(pvgLol(),4000);const v=gwNom(gwVer());if(v){const N=await gwCap(gwNotes(),4000);s+='آخر patch ديال LoL PC دابا هو '+v+(N&&N.d?' ('+N.d+')':'')+': قلب على هاد patch بالضبط وكتب الرقم ديالو فأول سطر. ';
+  if(N&&ch){const L=ch==='*'?N.L:ch.filter(Boolean);let f='';L.forEach(n=>{const x=N.ch[pvgCk(n)];const l=n+': '+(x?x.join(' ').replace(/\*+ ?/g,'· '):'no change');if((f+l).length<(ch==='*'?2500:1800))f+='\n'+l.slice(0,500)});if(f)s+='\nمن patch notes ديال '+v+' (مؤكدة):'+f+'\n'}}}
+ else s+='إلا كانت اللعبة كتبدل بالتحديثات (updates، seasons، DLC)، لقا آخر version والتاريخ ديالها، واعتمد عليها، وكتبها فأول سطر. ';
+ return s+'جاوب مختصر: كل نقطة جملة وحدة.\n'}
+async function gwAppel(m,sys,u,k,ms,mx){const r=await iaUp('groq','/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},_seul:1,_to:ms,body:JSON.stringify({model:m,temperature:.2,max_tokens:mx,reasoning_effort:'low',tool_choice:'required',tools:[{type:'browser_search'}],messages:[{role:'system',content:sys},{role:'user',content:u}]})},k);
+ if(!r.ok)throw {status:r.status};const x=((await r.json()).choices||[{}])[0].message||{},b=String(x.content||''),t=pvoClean(b.replace(/【[^】]*】/g,''));if(!t)throw {status:0};const v={t,web:/【\d/.test(b)||!!(x.executed_tools||[]).length,src:[]};if(!v.web)throw {status:0,v};return v}
+/* recherche d’un jeu ; court : petite question de fond (durée), le petit modèle d’abord */
+async function gwCherche(sys,u,o){o=o||{};const k=iaKey(iaCfg(),'groq');if(!k)return pvoAI(sys,u,{search:true});
+ const ex=iaEx();let M=['openai/gpt-oss-120b','openai/gpt-oss-20b'];if(o.court)M.reverse();M=M.filter(m=>!ex[m]);const x=await vtCourse(M,m=>gwAppel(m,sys,u,k,GW_MAX,o.court?1500:4000),GW_RELAIS,GW_MAX,o.say);
+ if(x&&x.e)throw x.e;if(!x)throw {gw:1,msg:'ماقدرتش نوصل لمعلومات جديدة من الأنترنت دابا. عاود من هنا دقيقة.'};return x}
+/* carte « ce qui a changé » : patch notes du wiki, sans IA, donc tout de suite */
+function gwCarte(bd,n){const c=el('div','pvcard pvgnt');c.hidden=true;bd.appendChild(c);(async()=>{await gwCap(pvgLol(),6000);const N=await gwNotes();if(!N||!c.isConnected)return;const x=N.ch[pvgCk(n)],h=el('div','pvcrh');h.append(el('b',null,'🩹 Patch '+gwNom(gwVer())),el('span','pvmeta',N.d));c.appendChild(h);
+ if(!x)c.appendChild(el('div','pvmeta',n+' ماتبدل فيه والو فهاد patch.'));else x.slice(0,14).forEach(l=>{const d=el('div','pvol'+(/^\*\*/.test(l)?' pvob':' gwt'),l.replace(/^\*+ ?/,''));d.dir='ltr';c.appendChild(d)});c.appendChild(el('div','pvmeta pvgsrc','🌐 LoL Wiki'));c.hidden=false})().catch(()=>{})}
