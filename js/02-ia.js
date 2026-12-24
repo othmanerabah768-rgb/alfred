@@ -7,9 +7,9 @@ const iaSv=c=>{try{localStorage.setItem('oss-ia',JSON.stringify(c))}catch(_){}};
 const iaKey=(c,p)=>c.srv&&c[p+'s']?'@srv':(c[p+'k']||'');
 /* serveur « ia » injoignable : on réessaie, puis on cherche où ça coupe vraiment, au lieu d’accuser la connexion :
    off = même le site d’Alfred ne répond pas ; net = Internet marche, pas supabase.co ; fn = supabase.co répond, pas sa partie IA ; sess = il répond, mais la session n’a pas pu être renouvelée.
-   d : trace courte montrée sous le message (g site, s serveur, a session, w wiki ; 1 = répond), sans rien de personnel */
+   d : trace courte montrée sous le message (g site, s serveur, a session, w un autre site ; 1 = répond), sans rien de personnel */
 async function iaOu(e,t0,ou){const T=(u,o)=>iaFetch(u,Object.assign({cache:'no-store',_to:6000},o)).then(()=>1,()=>0),n={mode:'no-cors'};
-const [g,s,a,w]=await Promise.all([T('manifest.webmanifest?h='+Date.brut(),{method:'HEAD'}),T(SB.url+'/auth/v1/health',n),T(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key}}),T('https://wiki.leagueoflegends.com/favicon.ico',n)]);
+const [g,s,a,w]=await Promise.all([T('manifest.webmanifest?h='+Date.brut(),{method:'HEAD'}),T(SB.url+'/auth/v1/health',n),T(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key}}),T('https://ddragon.leagueoflegends.com/api/versions.json')]);
 return {status:'oss',oss:s?ou==='tok'?'sess':'fn':g?'net':'off',d:[ou,'g'+g+' s'+s+' a'+a+' w'+w,((e&&(e.txt||e.name))||'?').slice(0,40),((Date.brut()-t0)/1000).toFixed(1)+'s'].join(' · ')}}
 async function iaSrv(init){const go=()=>iaFetch(SB.url+'/functions/v1/ia',init),t0=Date.brut();let e1;try{return await go()}catch(e){if(e&&e.name==='AbortError')throw e;e1=e}
 /* l’appel suivant du même message (autre IA, même serveur) n’attend pas une deuxième fois */if(iaSrv.er&&Date.brut()-(iaSrv.ko||0)<3000)throw iaSrv.er;
@@ -19,7 +19,8 @@ const er=iaSrv.er=await iaOu(e1,t0,'ia');iaSrv.ko=Date.brut();throw er}
 async function iaUp(p,path,init,key){if(key!=='@srv')return iaFetch(IA_P[p].e+path,init);let tk;const t0=Date.brut();try{tk=await sbTok().catch(async e=>{if(e&&e.code==='auth')throw e;await new Promise(z=>setTimeout(z,1500));return sbTok()})}catch(e){if(e&&e.code==='auth'){alPerdu();throw {status:'oss',oss:'auth'}}throw await iaOu(e,t0,'tok')}/* une panne de réseau n’est pas une déconnexion */
 const r=await iaSrv({method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+tk},body:JSON.stringify({p,path,body:init&&init.body?JSON.parse(init.body):null}),_to:init&&init._to});
 if(!r.ok){let j=null;try{j=await r.clone().json()}catch(_){}if(j&&j.oss)throw {status:'oss',oss:j.oss};if(r.status===401)throw {status:'oss',oss:'auth'};if(r.status===404&&!(j&&j.error))throw {status:'oss',oss:'nofn'}}return r}
-async function iaFetch(u,init){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),init&&init._to||(typeof IA_TO!=='undefined'&&IA_TO)||45000);try{return await fetch(u,Object.assign({signal:ac.signal},init))}finally{clearTimeout(t)}}
+/* le délai couvre aussi le corps : une réponse commencée puis coupée laissait « كيفكر » sans fin */
+async function iaFetch(u,init){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),init&&init._to||(typeof IA_TO!=='undefined'&&IA_TO)||45000);try{const r=await fetch(u,Object.assign({signal:ac.signal},init));if(r.type==='opaque'||!r.body)return r;const b=await r.arrayBuffer();return new Response([204,205,304].includes(r.status)?null:b,{status:r.status,statusText:r.statusText,headers:r.headers})}finally{clearTimeout(t)}}
 async function iaCall(p,key,model,sys,user,img,json){
 if(p==='groq'){const b={model,temperature:.3,max_tokens:3000,messages:[{role:'system',content:sys},{role:'user',content:user}]};if(json)b.response_format={type:'json_object'};
 const r=await iaUp('groq','/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(b)},key);if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch(_){}throw {status:r.status,msg:m.slice(0,120)}}

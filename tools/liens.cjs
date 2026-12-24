@@ -1,0 +1,6 @@
+// Écrit js/44-liens-index.js (titres et débuts des textes que la conversation peut citer) à partir des vrais fichiers : node tools/liens.cjs. À relancer si une leçon, un hadith choisi ou LN_TH change (tests/liens.test.cjs vérifie).
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http'),R=path.resolve(__dirname,'..');
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
+const s=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'));if(!f.startsWith(R)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))}).listen(0,async()=>{
+const b=await chromium.launch(),c=await b.newContext({serviceWorkers:'block'}),p=await c.newPage();await p.goto('http://localhost:'+s.address().port+'/');
+const o=await p.evaluate(()=>lnIndexFait());fs.writeFileSync(path.join(R,'js/44-liens-index.js'),'/* écrit par tools/liens.cjs : ne pas modifier à la main */\nconst LN_IX='+JSON.stringify(o)+';\n');console.log(o.l.length+' leçons, '+Object.keys(o.r).length+' textes');await b.close();s.close()});
