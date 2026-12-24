@@ -81,3 +81,15 @@
 @keyframes gmpulse{from{box-shadow:0 5px 0 #0006,0 0 0 0 #ffe27aaa}to{box-shadow:0 5px 0 #0006,0 0 0 18px #ffe27a00}}@keyframes gmwk{to{left:88%}}@keyframes gmal{from{transform:scale(.9) rotate(-8deg)}to{transform:scale(1.15) rotate(8deg)}}@keyframes gmtb{to{transform:rotate(360deg)}}@keyframes gmhop{to{transform:translateY(-8px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.gmspk,.gmcmb,.gmsr .on,.gmhr .lose{animation:none}.gmos,.gmme{transition:none}}
 @media(max-width:350px){.gmact{grid-template-columns:1fr 1fr}.acsh{gap:11px 8px;grid-template-columns:repeat(3,1fr)}.aclv{padding:11px 6px 10px 12px}.gmbd,.gmnp{max-width:94px;width:94px}.gmart svg{width:94px;height:auto}}
+/* ---- تعلم أي موضوع (js/47) ---- */
+.aph{font:600 20px/1.4 var(--ti);color:#fff}#pv .apc>.pvb{margin-top:10px}
+#pv .apt{display:flex;align-items:center;gap:13px;width:100%;min-height:68px;margin-top:10px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--g2) 38%,transparent);border-radius:18px;background:color-mix(in srgb,var(--g2) 13%,transparent);color:var(--clair);text-align:start}.apt>i{flex:none;font-style:normal;font-size:28px}.apt>span{flex:1;min-width:0}.apt b,.apt small{display:block;overflow-wrap:anywhere}.apt b{font-weight:600;color:#fff}.apt small{margin:1px 0 7px;font-size:13.5px;color:#e9d9a0}.apt em{flex:none;font-style:normal;font-size:14px;color:var(--g1)}
+.apl{display:block;margin:20px 2px 8px;font:600 16px/1.5 var(--ti);color:#fff}#pv .acpb input,#pv .acpb>textarea{width:100%;margin:0 0 4px}#pv .apb>.pvb,#pv .aperr .pvb{margin-top:10px}#pv .acpb>div>.pvb.g{margin-top:0}
+.apnote{margin:12px 0;padding:11px 14px;border-radius:16px;background:#ffffff0d;font-size:14.5px;line-height:1.65;color:#dccf9f}.apnote b{display:block}.apnote.ok{background:#6fdca61f;color:#c9f3dd}.apnote.w{background:#ffb35c1c;border:1px solid #ffb35c4d;color:#ffe3bf}
+.aperr{margin-top:14px;padding:12px 15px;border-radius:18px;background:#ff8f801c;border:1px solid #ff8f8045}
+.lex.pi{background:#ffb35c17;border-color:#ffb35c40;color:#ffeeda}.lex.pi b{color:#ffc988}.lex.es{background:color-mix(in srgb,var(--g2) 16%,transparent);border-color:color-mix(in srgb,var(--g2) 42%,transparent);color:#fff6d6}.lex.es b{color:var(--g1)}
+.apf{unicode-bidi:isolate;padding:1px 7px;border-radius:8px;background:#0000002e;font-family:ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}.lkey .apf{background:#00000014}
+.apst{display:block}.lstep>div>div{white-space:pre-line}
+#pv .apedl .pvi{flex:none;min-width:44px;min-height:44px;padding:0;justify-content:center}#pv .apedl .pvi:disabled{opacity:.25}
+/* un titre latin dans une page arabe reste du côté de la page */
+[dir=rtl] :is(.apt b,.apt small,.lstep div,.lex div,.lkey div,.gmqt,.gmv,.acli b,.acli small,.aclh b){text-align:right}
