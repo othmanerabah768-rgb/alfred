@@ -1,6 +1,8 @@
 /* Appels IA de la discussion et mise en forme arabe + latin. */
 const PVO_GM='gemini-3.8-flash',PVO_DD='https://ddragon.leagueoflegends.com';
-const pvoClean=t=>{t=String(t||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();try{if(typeof iagClean==='function')t=iagClean(t)}catch(_){}return t};
+/* les modèles gpt-oss écrivent des espaces et tirets spéciaux (U+202F, U+2011…) : ils coupaient « take R at 6 » en mots séparés, affichés à l’envers dans une ligne arabe */
+const pvoEsp=t=>String(t||'').replace(/[\u00A0\u2000-\u200A\u202F\u205F]/g,' ').replace(/[\u2010\u2011]/g,'-').replace(/[\u200B\u2060\uFEFF]/g,'');
+const pvoClean=t=>{t=pvoEsp(t).replace(/<think>[\s\S]*?<\/think>/g,'').trim();try{if(typeof iagClean==='function')t=iagClean(t)}catch(_){}return t};
 /* appel IA : recherche web d'abord si demandée (infos à jour), sinon modèle normal */
 async function pvoAI(sys,user,o){o=o||{};const c=iaCfg();
  if(!iaProv())throw {status:0,msg:'زيد مفتاح IA فـ Réglages باش Alfred يقدر يجاوب.'};
@@ -17,15 +19,16 @@ async function pvoAI(sys,user,o){o=o||{};const c=iaCfg();
 const pvoErr=e=>(e&&e.msg&&!e.status)?e.msg:(typeof iaErr==='function'?iaErr(e):'Erreur');
 /* texte simple (titres, **gras**, listes) -> éléments, sans HTML de l'IA */
 /* v248 : arabe + noms latins sur la même ligne : la ligne prend le sens arabe (rtl) et chaque morceau latin
-   (avec son icône) est isolé dans <bdi> ; sinon les phrases se mélangent (« Doran's Shield (كيعطي… ») */
-const PVO_AR=/[\u0600-\u06FF]/,PVO_LAT=/[A-Za-zÀ-ÿŒœ0-9](?:[A-Za-zÀ-ÿŒœ0-9]|[ '’\-\/.,:%+&@_]+(?=[A-Za-zÀ-ÿŒœ0-9]))*/g;
+   (avec son icône) est isolé dans <bdi>, suites « Q > E > W » comprises ; sinon les phrases se mélangent (« Doran's Shield (كيعطي… ») */
+const PVO_AR=/[\u0600-\u06FF]/,PVO_LAT=/[A-Za-zÀ-ÿŒœ0-9](?:[A-Za-zÀ-ÿŒœ0-9]|[ '’\-\/.,:%+&@_→›><=×|–]+(?=[A-Za-zÀ-ÿŒœ0-9]))*/g;
 function pvoBidi(d,t,put){put=put||((n,x)=>n.appendChild(document.createTextNode(x)));if(!PVO_AR.test(t)){put(d,t);return}let i=0;t.replace(PVO_LAT,(m,o)=>{if(o>i)d.appendChild(document.createTextNode(t.slice(i,o)));const b=document.createElement('bdi');b.dir='ltr';put(b,m);d.appendChild(b);i=o+m.length;return m});if(i<t.length)d.appendChild(document.createTextNode(t.slice(i)))}
 function pvoDir(d,t){d.dir=PVO_AR.test(t)?'rtl':'ltr'}
-function pvoMd(t,im){const w=el('div','pvomd');const IK=im?Object.keys(im).filter(k=>k.length>2).sort((a,b)=>b.length-a.length):[],IR=IK.length?new RegExp('('+IK.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'):null;
+function pvoMd(t,im,ks){const w=el('div','pvomd');const IK=im?Object.keys(im).filter(k=>k.length>2).sort((a,b)=>b.length-a.length):[],IR=IK.length?new RegExp('('+IK.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'):null;
  const txt=(d,p)=>{if(!IR){d.appendChild(document.createTextNode(p));return}let i=0;p.replace(IR,(m,_,o)=>{if(o>i)d.appendChild(document.createTextNode(p.slice(i,o)));const k=IK.find(x=>x.toLowerCase()===m.toLowerCase());/* « heal » n’est pas le sort « Heal », ni « Health » */if(!(m!==k&&!/ /.test(k))&&!/[A-Za-z]/.test((p[o-1]||' ')+(p[o+m.length]||' '))){const g=el('img','pvoic');g.alt='';g.src=im[k];g.onerror=()=>g.remove();d.append(g)}d.append(document.createTextNode(m));i=o+m.length;return m});if(i<p.length)d.appendChild(document.createTextNode(p.slice(i)))};
  /* une réponse en arabe reste de droite à gauche, même ses titres en lettres latines ; une ligne courte suivie d’une liste est un titre */
  const ar=PVO_AR.test(t),li=/^([-*•]|\d+[.)])\s+/,A=String(t||'').split('\n');A.forEach((l,n)=>{const s=l.trim();if(!s){w.appendChild(el('div','pvosp'));return}
  let cls='pvol',x=s;if(/^#{1,4}\s/.test(s)){cls='pvoh';x=s.replace(/^#+\s*/,'')}else if(/^\*\*[^*]+\*\*:?$/.test(s)){cls='pvoh';x=s.replace(/\*\*/g,'')}else if(/^([-*•]|\d+[.)])\s+/.test(s)){cls='pvol pvob';x=s.replace(/^[-*•]\s+/,'• ')}else if(ar&&s.length<40&&!/[.!?؟،:]$/.test(s)&&li.test((A.slice(n+1).find(y=>y.trim())||'').trim()))cls='pvoh';
+ /* jeux : « **ضد AD**: Zhonya » : l’étiquette au-dessus, la valeur dessous, sinon les deux morceaux anglais se collent */const kv=ks&&ar&&(x.match(/^•\s+\*\*([^*]{2,40}?):?\*\*\s*:?\s*(\S[\s\S]*)$/)||x.match(/^•\s+([^:*>→.،؟!()]{2,32}):\s+(\S[\s\S]*)$/));if(kv){const d=el('div','pvol pvob pvokv'),a=el('div','pvok'),b=el('div');d.dir='rtl';/* que de l’anglais : la suite se lit de gauche à droite, icônes comprises */if(!PVO_AR.test(kv[2]))b.dir='ltr';pvoBidi(a,kv[1],(n,s)=>n.appendChild(document.createTextNode(s)));pvoBidi(b,kv[2].replace(/\*/g,''),txt);d.append(a,b);w.appendChild(d);return}
  const d=el('div',cls);pvoDir(d,x);if(ar&&d.dir==='ltr'&&x.length<60){d.dir='rtl';const b=el('bdi');b.dir='ltr';const m=x.match(/^(• )?([\s\S]*)$/);if(m[1])d.append(m[1]);txt(b,m[2].replace(/\*/g,''));d.appendChild(b);w.appendChild(d);return}x.split(/(\*\*[^*]+\*\*)/).forEach(p=>{if(/^\*\*[^*]+\*\*$/.test(p)){const b=el('b');pvoBidi(b,p.slice(2,-2),txt);d.appendChild(b)}else if(p)pvoBidi(d,p.replace(/\*/g,''),txt)});w.appendChild(d)});return w}
 /* v247 : Alfred comprend mieux : darija en lettres latines (3=ع, 7=ح, 9=ق), abréviations de chat (cv = ça va…),
    français mélangé ; une correction est acceptée tout de suite et retenue. Vraie conversation à tours (pas un résumé collé),
