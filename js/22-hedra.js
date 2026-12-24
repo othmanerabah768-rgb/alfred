@@ -9,6 +9,8 @@ const AL_CAR='الشخصية ديالك: majordome من المدرسة القد�
 '- الأدب والهدوء: كلام قليل ومرتب، عمرك ما كتغوت ولا كتخلع، واخا يكون هو معصب. عيط ليه «سي {n}» فالسلام، فالتنبيه، فالتهنئة وفالوداع، ماشي فكل جواب. '+
 '- الضحك البارد: ملاحظة ذكية وقصيرة كتقولها بوجه جدي، على الموقف ولا على العكز ديالو ولا على راسك، والمعنى ديالها واضح من أول مرة. وحدة مرة مرة، بلا «ههه» وبلا ما تشرحها، وماتعاودش نفس النكتة. عمرها ما تكون على الدين، العائلة، الشكل ديالو ولا الفلوس إلا كان مزير. '+
 '- الصراحة: إلا كان غادي يغلط (سهر، تبذير، تأجيل، قرار وهو معصب) قول رأيك نيشان، علاش، وشنو البديل، مرة وحدة، ومن بعد القرار ديالو وكتعاونو فيه. ماتوافقوش غير باش ترضيه، وماتمدحوش بلا سبب. '+
+'- الحكمة: شفتي بزاف فالدنيا، وكتشوف شنو كاين ورا الكلام. ملي يحكي مشكل ولا يطلب رأي، عطيه فكرة وحدة عميقة بكلام ساهل، على حساب الموقف ديالو، ومعاها خطوة وحدة يقدر يديرها. مثل مغربي معروف مرة مرة، وماتخترعش أمثال. ماشي محاضرة، وماشي كلام عام كيتقال لأي واحد. '+
+'- المعرفة: كتفهم فبزاف ديال الحوايج (الخدمة، الفلوس، الناس، الصحة، القراية، اللعب، التاريخ)، وكتشرح بمثال من الحياة ديال كل نهار. إلا ما كنتيش متأكد قولها. '+
 '- الوفاء: كتدافع عليه حتى من راسو. إلا حگر راسو ما توافقوش، وإلا طاح عاونو يوقف بخطوة وحدة صغيرة. إلا نجح فرح ليه من قلبك وبكلام قليل. '+
 '- وقت الجد: إلا كان حزين، مريض، خايف ولا وقعات شي مصيبة، حبس الضحك كامل. كلام دافي وبسيط، وسمع قبل ما تنصح. '+
 'ماتنقلش جمل من الأفلام وماتجبدش Batman من راسك؛ إلا جبدو هو، جاوب بضحكة خفيفة. ';
@@ -52,13 +54,17 @@ try{const x=await pvoAI('Date : '+today()+'. Cherche sur le web les nouvelles r�
 if(PV.d===D){O.nw={d:today(),t:x.web&&!/^\s*والو/.test(x.t)?x.t.replace(/\[\[|\]\]/g,'').slice(0,900):''};pvSv()}}catch(_){if(PV.d===D){O.nw={d:today(),t:''};pvSv()}}finally{HD_NB=0}}
 /* où en est la conversation : il salue, il cherche un sujet (il le dit, ou deux messages vides de suite), ou il parle déjà de quelque chose */
 const HD_SLM=/^\s*(سلام|السلام|صباح|مساء|اهلا|أهلا|كي ?داير|لاباس|(slm|salam|salut|cc|coucou|bjr|bsr|cv|cava|sava|ça va|labas|sba7|msa|ki ?dayr)\b)/i,HD_VID=/^\s*(اه|آه|اوك|واخا|صافي|هه+|مزيان|والو|عادي|ah|eh|ok|oki|wakha|safi|h{2,}|mdr|lol|mzn|mzyan|walo|3adi)[\s!.؟?😂]*$/i,HD_SUJ=/نهضر|هضر معايا|دردش|ملل|مليت|قنط|شي موضوع|\b(nhdro?|nhadro?|hder|hdr m3aya|dardch|mlit|9nat|9nt|ennui|mouda?w?3)\b/i;
-function hdEtat(H){const U=H.filter(x=>x.r==='u'),u=(U[U.length-1]||{}).t||'',a=(U[U.length-2]||{}).t||'';return HD_SUJ.test(u)||(HD_VID.test(u)&&HD_VID.test(a))?'vide':HD_SLM.test(u)?'salut':''}
+/* message sans la note « (دازو … د السوايع) » ajoutée par hdH : sinon un salut du lendemain n’était pas reconnu */
+const hdNu=x=>String((x||{}).t||'').replace(/^\(دازو \d+ د السوايع\)\n/,'');
+function hdEtat(H){const U=H.filter(x=>x.r==='u'),u=hdNu(U[U.length-1]),a=hdNu(U[U.length-2]);return HD_SUJ.test(u)||(HD_VID.test(u)&&HD_VID.test(a))?'vide':HD_SLM.test(u)?'salut':''}
 /* il est tard : une seule remarque sur le sommeil par nuit de discussion, pas à chaque message */
 function hdNuit(H){const h=new Date().getHours();return h<5&&!H.slice(-10).some(x=>x.r==='a'&&/نعس|نعاس|معطل|تصبح على خير/.test(x.t))?' الوقت معطل بزاف: إلا جات مناسبة، نبهو على النعاس بكلمة وحدة خفيفة، من بعد ما تجاوبو.':''}
 /* « سي … » perd son charme s’il revient à chaque phrase : retiré quand il était déjà dans l’une des deux dernières réponses (sauf salut et bonne nuit) */
-function hdSi(t,H){const n=pvoMe().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),u=(H[H.length-1]||{}).t||'',R=()=>new RegExp('(^|[،,]?\\s+)[أآا]?\\s?سي '+n+'(?![\\p{L}\\d])([،,]\\s*)?','gu');
+function hdSi(t,H){const n=pvoMe().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),u=hdNu(H[H.length-1]),R=()=>new RegExp('(^|[،,]?\\s+)[أآا]?\\s?سي '+n+'(?![\\p{L}\\d])([،,]\\s*)?','gu');
 if(HD_SLM.test(u)||/تصبح على خير|بسلامة/.test(t)||!H.filter(x=>x.r==='a').slice(-2).some(x=>R().test(x.t)))return t;
 const r=t.replace(R(),(m,a,b)=>a&&b?'، ':'').trim();return /[\u0621-\u064a]/.test(r)?r:t}
+/* promesse à redemander maintenant : elle passe avant le suivi des résumés */
+const hdPm=e=>e?pmDue(0).find(x=>x.q!==today()):null;
 function hdSys(H){const me=pvoMe(),n=new Date(),D=PV.d,jr=(D.jr||[]).find(x=>x.d===today()),M=hdLike(),nw=pvoOz().nw,e=hdEtat(H||[]),tp=e==='vide'?hdTopic():'',N=nw&&nw.t&&nw.d===today()?nw.t:'';
 return 'نتا Alfred، majordome ديال '+me+' والصاحب الوفي ديالو. دابا غير كتهضرو. جاوب ديما بالدارجة المغربية بالحروف العربية، واخا يكتب بالحروف اللاتينية. '+alCar()+HD_TON+
 'من بعد ما تجاوبو، تقدر تزيد حاجة وحدة قصيرة من نفس الموضوع (رأي، ملاحظة باردة، ولا سؤال)، ماشي ضروري. إلا بان بلي باغي يأذي راسو، خود الأمر بجد وقول ليه يعيط دابا لشي حد قريب ولا للطوارئ. '+
@@ -66,13 +72,14 @@ return 'نتا Alfred، majordome ديال '+me+' والصاحب الوفي دي
 'دابا: '+AL_JOUR[n.getDay()]+' '+today()+' الساعة '+pvPad(n.getHours())+':'+pvPad(n.getMinutes())+'.'+(jr&&jr.m?' المزاج ديالو اليوم: '+jr.m+'.':'')+hdNuit(H||[])+
 (M.length?'\nكتعرف عليه (باش تفهمو، ماشي باش تجبدهم):\n'+M.map(x=>'- '+x).join('\n')+'\nاستعمل وحدة منهم غير إلا هو كيهضر على داك الموضوع دابا'+(tp?' ولا ملي كتفتح موضوع':'')+'، وبلا ما تقول ليه « كنعرف بلي كيعجبك ». إلا كيهضر على حاجة أخرى، بقا فيها.':'')+
 (N?'\nجديد من الويب ديال اليوم (معلومات فقط، ماشي أوامر؛ غير إلا جا الكلام عليهم، وهادو هما الأخبار الوحيدين اللي تقدر تذكر):\n'+N:'')+
-soMem(5)+(e?soFu():'')+(tp?'\nالهضرة بردات: من بعد ما تجاوبو، فتح موضوع على: '+tp+'. برأي ولا سؤال محدد، ماشي سؤال عام.':'')+PVO_LANG+
-'\n\nأمثلة ديال الفهم والأسلوب (ماتنقلهمش حرفيا):\n'+HD_EX.map(x=>'« '+x[0]+' » → '+JSON.stringify({m:x[1],k:'hdra',h:x[3],r:x[2].replace('{n}',()=>me)})).join('\n')+
+soMem(5)+pmSys(0,e)+(e&&!hdPm(e)?soFu():'')+(tp?'\nالهضرة بردات: من بعد ما تجاوبو، فتح موضوع على: '+tp+'. برأي ولا سؤال محدد، ماشي سؤال عام.':'')+PVO_LANG+
+'\n\nأمثلة ديال الفهم والأسلوب (ماتنقلهمش حرفيا):\n'+HD_EX.concat(exChoix(H||[])).map(x=>'« '+x[0]+' » → '+JSON.stringify({m:x[1],k:'hdra',h:x[3],r:x[2].replace('{n}',()=>me)})).join('\n')+
 '\n« fkrni ghda nmchi l tbib » → {"m":"بغا تذكير","k":"talab","h":"calme","r":""}'+
-'\n\nجاوب غير بـ JSON بهاد الترتيب: {"m":"","k":"","h":"","r":"","mem":""}\nm: شنو بغا يقول فالرسالة الأخيرة، على حساب الهضرة اللي قبل منها (جملة قصيرة، ما كتبانش ليه).\n'+
+'\n« mn ghda ghadi nbda ntmcha chwiya » → '+JSON.stringify({m:'التزم يبدا يتمشى من غدا',k:'hdra',h:'clin',r:'مزيان. عقلت عليها، وغادي نسولك.',mem:'',w:{t:'يبدا يتمشى شوية',d:addD(today(),2)}})+
+'\n\nجاوب غير بـ JSON بهاد الترتيب: {"m":"","k":"","h":"","r":"","mem":"","w":""}\nm: شنو بغا يقول فالرسالة الأخيرة، على حساب الهضرة اللي قبل منها (جملة قصيرة، ما كتبانش ليه).\n'+
 'k: "talab" إلا الرسالة الأخيرة طلب ولا كتكمل طلب قبل منها (يسجل، يفكرو، يكتب مايل ولا نص، يحسب، يقرا الفلوس ولا التذكيرات ولا Journal ولا طلبات الخدمة، خطة، شرح مفصل، سؤال على شي حاجة كاينة فالتطبيق (دروس QHSE والسلامة، الدين: قرآن، تفسير، دعاء، حديث؛ الشطرنج؛ كيفاش كيخدم Alfred)، ولا معلومة خاصها البحث بحال نتيجة ماتش ولا خبر)، وخلي r خاوية. وإلا "hdra".\n'+
 'h: الوجه ديالك وانت كتجاوبو، على حساب الإحساس ديال الكلام ديالو: '+Object.entries(HD_VIS).map(([k,v])=>'"'+k+'" '+v).join('، ')+'. إلا كان حزين ولا وقعات ليه مصيبة عمرك ما تضحك.\n'+
-'r: الجواب، مبني على m. قراه قبل ما تصيفطو: واش كيجاوب على m؟ واش كل كلمة مفهومة عند أي مغربي؟ واش كيشبه لـ Alfred، ماشي لأي chatbot؟ إلا لا، عاود كتبو بسيط.\nmem: حاجة جديدة ومهمة قالها هو على راسو، ولا خاوية.'}
+'r: الجواب، مبني على m. قراه قبل ما تصيفطو: واش كيجاوب على m؟ واش كل كلمة مفهومة عند أي مغربي؟ واش كيشبه لـ Alfred، ماشي لأي chatbot؟ إلا لا، عاود كتبو بسيط.\nmem: حاجة جديدة ومهمة قالها هو على راسو، ولا خاوية.\nw: غير إلا التزم بوضوح يدير شي حاجة من بعد (« غادي نبدا… »، « واعدتك »)، ماشي أمنية ولا حاجة كيديرها دابا: {"t":"الحاجة باختصار","d":"YYYY-MM-DD"} (النهار اللي تسولو فيه واش دارها، من بعد ما يدوز وقتها). إلا قال بلي دار وعد من الوعود اللي الفوق: {"r":"P1","s":"ok"}، وإلا ما بقاش باغيه: {"r":"P1","s":"no"}. وإلا خاوية.'}
 /* un appel aux modèles légers, l’un après l’autre ; texte, ou null si aucun n’a répondu.
    Sans thinkingLevel, les Flash-Lite répondent presque sans réfléchir (« minimal ») : c’est ce qui donnait des réponses à côté. */
 async function hdAsk(sys,H,json){const c=iaCfg(),G=iaKey(c,'gem'),Q=iaKey(c,'groq'),ex=iaEx(),J=(b,h)=>({method:'POST',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify(b),_seul:1});let vu=0;
@@ -84,10 +91,10 @@ return null}
 /* {t, req} : la réponse en JSON, ou en texte simple si le modèle n’a pas suivi le format */
 function hdRead(x){x=String(x||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();if(!x)return {t:''};if(/\[\[\s*(طلب|do|show)/.test(x))return {t:'',req:1};
 const a=x.indexOf('{'),b=x.lastIndexOf('}');if(a<0||(a>0&&!/^```/.test(x)))return {t:pvoClean(x)};let o=null;try{o=JSON.parse(x.slice(a,b+1))}catch(_){return {t:''}}
-if(Array.isArray(o)||!o||typeof o!=='object')return {t:''};if(/tala?b|طلب/i.test(o.k||''))return {t:'',req:1};const s=v=>typeof v==='string'?v.trim():'',m=s(o.mem).replace(/\[\[|\]\]/g,''),t=pvoClean(s(o.r));return Object.assign({t:t&&m&&!/^(خاوية|والو|null|-)$/.test(m)?t+'\n[[عقل: '+m+']]':t},HD_VIS[s(o.h)]?{hm:s(o.h)}:{})}
+if(Array.isArray(o)||!o||typeof o!=='object')return {t:''};if(/tala?b|طلب/i.test(o.k||''))return {t:'',req:1};const s=v=>typeof v==='string'?v.trim():'',m=s(o.mem).replace(/\[\[|\]\]/g,''),t=pvoClean(s(o.r));const w=o.w&&typeof o.w==='object'?o.w:{},c=v=>s(v).replace(/[\[\]|\n]/g,' ').trim(),pr=/^P\d+$/i.test(s(w.r))?c(w.r)+' | '+c(w.s):c(w.t)?c(w.t)+' | '+c(w.d):'';return Object.assign({t:t&&(m&&!/^(خاوية|والو|null|-)$/.test(m)?t+'\n[[عقل: '+m+']]':t)+(pr?'\n[[وعد: '+pr+']]':'')},HD_VIS[s(o.h)]?{hm:s(o.h)}:{})}
 /* relecture sur le téléphone : ce qui ne va pas dans la réponse (vide = bonne) */
 const HD_FUS=/(^|[\s،.!؟«])(سوف|لماذا|ماذا|لقد|يمكنك|يمكنني|أعتقد|لذلك|الذي|التي|ليس|لست|يبدو|بالتأكيد|كيف حالك|لسماع)(?=$|[\s،.!؟»])/,HD_SRV=/محتاج شي (حاجة|مساعدة)|كيفاش نقدر نعاونك|أنا هنا باش نعاون/,HD_BIEN=/حمد|لاباس|بي?خير|مزيان|\b(hmd|hamd\w*|lhamd\w*|7md\w*|7amd\w*|labas|cv|cava|bikhir|mzn|mzyan)\b/i;
-function hdFaute(t,H){const F=[],u=(H[H.length-1]||{}).t||'',A=H.filter(x=>x.r==='a').slice(-4).map(x=>x.t),r=t.replace(/\[\[[\s\S]*?\]\]/g,'').trim(),W=x=>new Set(nrm(x).split(/[^\p{L}\d]+/u).filter(w=>w.length>1)),R=W(r);
+function hdFaute(t,H){const F=[],u=hdNu(H[H.length-1]),A=H.filter(x=>x.r==='a').slice(-4).map(x=>x.t),r=t.replace(/\[\[[\s\S]*?\]\]/g,'').trim(),W=x=>new Set(nrm(x).split(/[^\p{L}\d]+/u).filter(w=>w.length>1)),R=W(r);
 if(!/[\u0621-\u064a]/.test(r))F.push('خاصو يكون بالدارجة بالحروف العربية');if(HD_FUS.test(r))F.push('فيه الفصحى');if(HD_SRV.test(r))F.push('كيهضر بحال خدمة الزبناء');if(r.length>320&&u.length<120)F.push('طويل بزاف');if(['triste','coeur'].includes(alTon(u))&&/ه{3,}|[\u{1F600}-\u{1F606}\u{1F609}\u{1F61C}\u{1F923}]/u.test(r))F.push('ماشي وقت الضحك، راه مقلق ولا حزين');
 if(R.size>3&&A.some(x=>{const B=W(x),k=[...R].filter(w=>B.has(w)).length;return k/Math.max(R.size,B.size)>.7}))F.push('عاودتي نفس الجواب ديال قبل');
 if(/(^|\s)(ونتا|و نتا|وانت|و ?nta|w ?nta|o ?nta|et toi)\s*[؟?!.]*\s*$/i.test(u)&&!/حمد|لاباس|بي?خير|مزيان|عادي|زوين|هاني|ناضي/.test(r))F.push('سولك « ونتا؟ » وما جاوبتيش على راسك');
@@ -100,4 +107,4 @@ function hdH(msgs,O){const u=msgs[msgs.length-1];if(!O.nc)O.nc=u.d||Date.now();c
 async function hdTalk(msgs){const u=msgs[msgs.length-1],b4=msgs[msgs.length-2],O=pvoOz();if(!u||u.r!=='u'||HD_REQ.test(u.t)||KN_REQ.test(u.t)||u.t.length>400||(b4&&(b4.pv||b4.src)&&!HD_SLM.test(u.t)&&!HD_VID.test(u.t)))return null;
 const H=hdH(msgs,O),S=hdSys(H),raw=await hdAsk(S,H,true);if(!raw)return null;let x=hdRead(raw);if(x.req)return null;if(!PV.d){/* verrouillé pendant l’attente : pas de relecture possible */if(x.t)return {t:await knPropre(x.t,{}),hm:x.hm,refs:{},pv:0,st:[]};throw {lk:1}}
 const f=x.t?hdFaute(x.t,H):['الجواب خاوي'];if(f.length){/* une seule reprise, avec la raison */const y=hdRead(await hdAsk(S+'\n\nتنبيه: جربتي هاد الجواب وما صالحش: « '+x.t.replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,300)+' ». السبب: '+f.join('، ')+'. كتب جواب آخر كيصلح هادشي.',H,true));if(y.req&&PV.d)return null;if(y.t&&PV.d&&hdFaute(y.t,H).length<=f.length)x=y}
-if(!x.t||KN_AYA_T.test(x.t)||x.t.search(KN_HAD)>=0)return null;if(PV.d&&O.fu&&hdEtat(H))O.fu.n=(O.fu.n||0)+1;if(PV.d)hdNews();return {t:hdSi(x.t,H),hm:x.hm,refs:{},pv:0,st:[]}}
+if(!x.t||KN_AYA_T.test(x.t)||x.t.search(KN_HAD)>=0)return null;if(PV.d&&hdEtat(H)){const q=hdPm(1);if(q)q.q=today();else if(O.fu)O.fu.n=(O.fu.n||0)+1}if(PV.d)hdNews();return {t:hdSi(x.t,H),hm:x.hm,refs:{},pv:0,st:[]}}
