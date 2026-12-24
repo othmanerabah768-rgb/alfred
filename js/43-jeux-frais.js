@@ -11,6 +11,9 @@ const gwCap=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>null),new Promise
 const gwNom=v=>{const [a,b]=String(v||'').split('.');return b?(+a>=15?+a+10:a)+'.'+b:''};
 const gwVer=()=>pvgPatchV((pvgD().lol||{}).v);
 function gwVieux(c,kind){return !c.web&&(c.d<today()||!!iaKey(iaCfg(),'groq'))||c.d<addD(today(),-(GW_J[kind]||14))||kind==='lol'&&!!gwVer()&&c.pv!==gwVer()}
+/* range une réponse mal mise en page : « Skill order: … » devient un titre, et « a؛ b؛ c » des lignes séparées */
+const GW_T=/^(?:[-*•]\s*)?\**(patch(?: و ?role)?|runes?|summoner spells?|build|skill order|combos?(?: الأساسية)?|power spikes?|counters?|(?:\d )?tips?|نصائح)\**\s*:\s*\**\s*(.*)$/i,GW_S=/^(?:[-*•]\s*)?\**(roles?|keystone|primary|secondary|shards|start(?:ing items?)?|core(?: items?| build)?|boots(?: \+ enchant\w*)?|situational)\**\s*:\s*\**\s*(.*)$/i;
+const gwRange=t=>pvoEsp(t).split('\n').flatMap(l=>{l=l.trim();if(!l||/^#/.test(l))return [l];const li=x=>x.split(/\s*[؛;]\s*/).map(y=>y.replace(/^[-*•]\s+/,'').trim()).filter(y=>/[^\s.،,]/.test(y)).map(y=>'- '+y);let m=l.match(GW_T);if(m)return ['## '+m[1],...li(m[2])];m=l.match(GW_S);if(m)return m[2]?li('**'+m[1]+'**: '+m[2]):['**'+m[1]+'**'];return /[؛;]/.test(l)?li(l):[l]}).join('\n');
 const gwSans=t=>String(t||'').replace(/\[\[\s*(icons?|wiki)\s*:[^\]]*(\]\]|$)/gi,'').trim();
 /* patch notes du wiki officiel (LoL PC) : ce qui a vraiment changé, par champion */
 function gwNet(s){s=s.replace(/<ref[\s\S]*?<\/ref>|<[^>]+>/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1');for(let i=0;i<8&&/\{\{[^{}]*\}\}/.test(s);i++)s=s.replace(/\{\{([^{}]*)\}\}/g,(_,x)=>{const a=x.split('|'),f=a.find(y=>/^\s*formula\s*=/.test(y)),v=a[1]||'';return /;/.test(v)&&f?f.split('=').slice(1).join('=').trim():a[0].trim()==='ap'?v.replace(/( to [\d.]+) \d+$/,'$1'):v});return s.replace(/'''?/g,'').replace(/[ \t]+/g,' ')}
