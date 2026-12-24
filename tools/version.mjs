@@ -4,9 +4,11 @@ const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),sw=pa
 const F=JSON.parse(s.match(/const F=(\[[^\]]*\])/)[1].replace(/'/g,'"')).filter(f=>f!=='./');
 const page=fs.readFileSync(path.join(R,'index.html'),'utf8');
 for(const m of page.matchAll(/(?:src|href)="([^"]+)"/g))if(!F.includes(m[1])){console.error('absent de sw.js : '+m[1]);process.exit(1)}
-/* fichiers lus à la demande : leur empreinte est écrite dans js/34 */
+/* fichiers lus à la demande : leur empreinte est écrite dans js/34 et js/46 */
 const A=path.join(R,'js/34-academie.js'),a=fs.readFileSync(A,'utf8'),b=a.replace(/const AC_SHA=\{[^}]*\}/,()=>'const AC_SHA={'+['outils.js','cours.js','jeu.js','ecrans.js'].map(f=>"'"+f+"':'"+crypto.createHash('sha256').update(fs.readFileSync(path.join(R,'academie',f))).digest('hex')+"'").join(',')+'}');
 if(a!==b){if(process.argv[2]==='--check'){console.error('empreintes de academie/ pas à jour : lancer « node tools/version.mjs »');process.exit(1)}fs.writeFileSync(A,b)}
+const D=path.join(R,'js/46-pdf.js'),d=fs.readFileSync(D,'utf8'),e=d.replace(/const PQ_SHA=\{[^}]*\}/,()=>'const PQ_SHA={'+['pdf.min.mjs','pdf.worker.min.mjs'].map(f=>"'"+f+"':'"+crypto.createHash('sha256').update(fs.readFileSync(path.join(R,'pdf',f))).digest('hex')+"'").join(',')+'}');
+if(d!==e){if(process.argv[2]==='--check'){console.error('empreintes de pdf/ pas à jour : lancer « node tools/version.mjs »');process.exit(1)}fs.writeFileSync(D,e)}
 const h=crypto.createHash('sha256');h.update(s.replace(/const V='[^']*'/,''));for(const f of F)h.update(f).update(fs.readFileSync(path.join(R,f)));
 const v="const V='alfred-"+h.digest('hex').slice(0,10)+"'",t=s.replace(/const V='[^']*'/,()=>v);
 if(process.argv[2]==='--check'){if(t!==s){console.error('sw.js pas à jour : lancer « node tools/version.mjs »');process.exit(1)}console.log('version OK')}
