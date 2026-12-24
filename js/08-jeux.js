@@ -45,7 +45,7 @@ async function pvgPics(x,ctx){if(!ctx)return x;const t=String(x.t||'');let icons
      ou sur le wiki ; Wild Rift : doit avoir sa page « WR: » (sinon c'est souvent un objet du PC). Seulement si la source a répondu. */
   const hasD=Object.keys(D).length>50;const bad=icons.filter(n=>!/adaptive|attack speed|ability haste|scaling|health|armor|magic res|tenacity|move(ment)? speed|shard/i.test(n)).filter(n=>pre?(wok&&!seen.has(n)):(hasD&&!D[pvgCk(n)]&&!(wok&&seen.has(n))));if(bad.length)y.bad=bad;
   if(Object.keys(im).length)y.im=im;return y}
- const doms=[];const d0=(wk.match(/[a-z0-9-]+\.fandom\.com/i)||[])[0];if(d0)doms.push(d0.toLowerCase());const sl=nrm(ctx.n).replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');if(sl)doms.push(sl+'.fandom.com');
+ const doms=[];const d0=(wk.match(/[a-z0-9-]+\.fandom\.com/i)||[])[0];{const w0=(pvgD().L.find(x=>x.n===ctx.n)||{}).wk;if(w0)doms.push(w0)}if(d0)doms.push(d0.toLowerCase());const sl=nrm(ctx.n).replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');if(sl)doms.push(sl+'.fandom.com');
  for(const d of [...new Set(doms)]){const m=await pvgWikiImg('https://'+d+'/',icons.slice(0,8),320);const gal=icons.filter(n=>m[n]).map(n=>[n,m[n]]);if(gal.length){y.gal=gal;y.wk=d;break}}
  return y}
 /* secours sans wiki : icônes officielles Riot (Data Dragon) des objets, runes et sorts, par nom */
@@ -55,7 +55,7 @@ async function pvgDdIcons(){if(PV.ddi)return PV.ddi;const L=await pvgLol();if(!L
  (ru||[]).forEach(t=>{M[pvgCk(t.name)]=PVO_DD+'/cdn/img/'+t.icon;(t.slots||[]).forEach(sl=>(sl.runes||[]).forEach(r=>{M[pvgCk(r.name)]=PVO_DD+'/cdn/img/'+r.icon}))});
  if(sp&&sp.data)Object.values(sp.data).forEach(x=>{M[pvgCk(x.name)]=B+'/img/spell/'+x.id+'.png'});
  if(Object.keys(M).length)PV.ddi=M;return M}
-function pvgGal(x){const w=el('div','pvggal');(x.gal||[]).forEach(([n,u])=>{const f=el('figure'),i=el('img');i.loading='lazy';i.alt=n;i.src=u;i.onerror=()=>f.remove();f.append(i,el('figcaption',null,n));w.appendChild(f)});
+function pvgGal(x){const w=el('div','pvggal');(x.gal||[]).forEach(([n,u])=>{const f=el('figure'),i=el('img');i.loading='lazy';i.alt=n;i.src=u;i.onerror=()=>f.remove();/* image grise de Fandom (300 × 171) : il refuse les autres sites */i.onload=()=>{if(i.naturalWidth===300&&i.naturalHeight===171&&/nocookie/.test(u))f.remove()};f.append(i,el('figcaption',null,n));w.appendChild(f)});
  if(x.wk){const s=el('div','pvmeta pvgwk','🖼 الصور من '+x.wk);w.appendChild(s)}return w}
 /* bloc réponse (cache + 🔄) */
 function pvgBlock(bd,key,title,ask,re,ctx,after){key+='|4';/* 4 : textes rangés */const G=pvgD(),c=G.c[key],card=el('div','pvcard pvgr');
@@ -153,10 +153,11 @@ function pvgPage(bd,g,re){const top=el('div','pvgtop'),bk=el('button','pvi','‹
   if(st==='done'){const c=el('div','pvcard pvgdone');c.append(el('b',null,'🏆 ختمتيها نهار '+String(g.fin||'').split('-').reverse().join('/')+(g.rate?' · '+pvgStars(g.rate):'')));if(g.note){const q=el('div','pvmeta',g.note);q.dir='auto';c.appendChild(q)}c.style.cursor='pointer';c.onclick=()=>pvgFinish(g,re);bd.appendChild(c)}}
  if(typeof pvgPlus==='function')pvgPlus(bd,g,re);
  if(g.kind){bqBoutons(bd,g,re);pvgChampGrid(bd,g,re)}
+ else jlBloc(bd,g,re);
  pvgConseils(bd,g,re);
  pvgAsk(bd,g.k,pvgLbl(g),{kind:g.kind,n:g.n,q:g.kind?'':PVG_TY[pvgTy(g)||'autre'].q})}
 function pvGames(bd,re){const G=pvgD(),v=PV.gv;
- if(v&&v.k){const g=pvgGame(v.k);if(g){if(v.ch&&g.kind)pvgChampPage(bd,g,re);else if(v.bq&&g.kind)bqPage(bd,g,re);else pvgPage(bd,g,re);return}PV.gv=null}
+ if(v&&v.k){const g=pvgGame(v.k);if(g){if(v.ch&&g.kind)pvgChampPage(bd,g,re);else if(v.bq&&g.kind)bqPage(bd,g,re);else if(v.bq)jlPage(bd,g,re);else pvgPage(bd,g,re);return}PV.gv=null}
  const card=el('div','pvcard');card.appendChild(el('div','pvl','🎮 شنو كتلعب دابا؟'));const f=el('div','pvoin'),i=el('input'),ad=el('button','pvb','＋');i.dir='auto';i.placeholder='كتب سمية اللعبة… (ex. Elden Ring)';f.append(i,ad);card.appendChild(f);
  const go=n=>{const g=pvgAdd(n);if(g){PV.gv={k:g.k};PV.gq='';re()}};ad.onclick=()=>go(i.value);i.onkeydown=e=>{if(e.key==='Enter')go(i.value)};
  const sug=PVG_SUG.filter(n=>!G.L.some(x=>x.k===pvgKey(n)));if(sug.length){const sg=el('div','pvch');sug.forEach(n=>{const b=el('button',null,'＋ '+n);b.type='button';b.onclick=()=>go(n);sg.appendChild(b)});card.appendChild(sg)}bd.appendChild(card);if(typeof pvgNextAdd==='function')pvgNextAdd(f,i,re);
