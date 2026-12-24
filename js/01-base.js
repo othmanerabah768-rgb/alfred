@@ -10,7 +10,7 @@ if(typeof PV!=='undefined'&&PV.d&&!$('.pvs')&&PV.rr){PV.rr();pvSv()}}};
 (()=>{const D=alHeure.D=Date;try{alHeure.dt=+localStorage.getItem('alf-dt')||0}catch(_){}
 class Heure extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+alHeure.dt)}static now(){return D.now()+alHeure.dt}static [Symbol.hasInstance](x){return x instanceof D}}Heure.brut=()=>D.now();globalThis.Date=Heure;
 alHeure.lire();document.addEventListener('visibilitychange',()=>{if(!document.hidden)alHeure.lire()})})();
-const BUILD='2.29';
+const BUILD='2.30';
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const alIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
