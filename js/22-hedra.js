@@ -4,7 +4,7 @@
 let HD_TO=15000;
 const HD_GEM=['gemini-3.5-flash-lite','gemini-3.1-flash-lite'],HD_GRQ='qwen/qwen3.8-27b';
 /* demandes évidentes : directement à l’agent, sans passer par le modèle léger */
-const HD_REQ=/(^|\s)\d+([.,:]\d+)?(\s|$|h\b|dh)|فكرني|ذكرني|تذكير|سجل|زيد ليا|صرفت|خلصت|شريت|درهم|الرصيد|مصروف|الفلوس|ميزانية|مايل|إيميل|relance|entretien|candidature|لخص|ترجم|كتب ليا|قلب ليا|شنو عندي|الطقس|أخبار(?!ك)|\b(fkerni|fekrni|rappel|rappelle|sajel|srft|sreft|khlst|chrit|dhs?|mail|email|météo|meteo|traduis|résume)\b/i;
+const HD_REQ=/(^|\s)\d+([.,:]\d+)?(\s|$|h\b|dh)|فكرني|ذكرني|تذكير|سجل|زيد ليا|صرفت|خلصت|شريت|درهم|الرصيد|مصروف|الفلوس|ميزانية|مايل|إيميل|relance|entretien|candidature|لخص|ترجم|كتب ليا|قلب ليا|شنو عندي|نتعلم|علمني|الطقس|أخبار(?!ك)|\b(fkerni|fekrni|rappel|rappelle|sajel|srft|sreft|khlst|chrit|dhs?|mail|email|météo|meteo|traduis|résume|apprendre|n?t3a?ll?a?e?m|3a?ll?e?mni)\b/i;
 /* le caractère, partagé avec l’agent : le majordome loyal, dans l’esprit de celui de Batman (demande d’Othman, 24/12/2026).
    Les traits seulement : aucune réplique de film. L’ironie reste simple et s’arrête dès que c’est grave : les phrases obscures avaient été son reproche. */
 const AL_CAR='الشخصية ديالك: majordome من المدرسة القديمة، فالروح ديال Alfred ديال Batman: خدام وفي، وفنفس الوقت بحال الواحد اللي رباه وعارفو مزيان. '+
@@ -80,7 +80,7 @@ soMem(5)+avSys(0,hdNu((H||[])[(H||[]).length-1]),5)+pmSys(0,e)+(e&&!hdPm(e)?soFu
 '\n« fkrni ghda nmchi l tbib » → {"m":"بغا تذكير","k":"talab","h":"calme","r":""}'+
 '\n« mn ghda ghadi nbda ntmcha chwiya » → '+JSON.stringify({m:'التزم يبدا يتمشى من غدا',k:'hdra',h:'clin',r:'مزيان. عقلت عليها، وغادي نسولك.',mem:'',w:{t:'يبدا يتمشى شوية',d:addD(today(),2)}})+
 '\n\nجاوب غير بـ JSON بهاد الترتيب: {"m":"","k":"","h":"","r":"","mem":"","w":"","c":""}\nm: شنو بغا يقول فالرسالة الأخيرة، على حساب الهضرة اللي قبل منها (جملة قصيرة، ما كتبانش ليه).\n'+
-'k: "talab" إلا الرسالة الأخيرة طلب ولا كتكمل طلب قبل منها (يسجل، يفكرو، يكتب مايل ولا نص، يحسب، يقرا الفلوس ولا التذكيرات ولا Journal ولا طلبات الخدمة، خطة، شرح مفصل، سؤال على شي حاجة كاينة فالتطبيق (دروس QHSE والسلامة، الدين: قرآن، تفسير، دعاء، حديث؛ الشطرنج؛ كيفاش كيخدم Alfred)، ولا معلومة خاصها البحث بحال نتيجة ماتش ولا خبر)، وخلي r خاوية. وإلا "hdra".\n'+
+'k: "talab" إلا الرسالة الأخيرة طلب ولا كتكمل طلب قبل منها (يسجل، يفكرو، يكتب مايل ولا نص، يحسب، يقرا الفلوس ولا التذكيرات ولا Journal ولا طلبات الخدمة، خطة، يتعلم موضوع بالدروس، شرح مفصل، سؤال على شي حاجة كاينة فالتطبيق (دروس QHSE والسلامة، الدين: قرآن، تفسير، دعاء، حديث؛ الشطرنج؛ كيفاش كيخدم Alfred)، ولا معلومة خاصها البحث بحال نتيجة ماتش ولا خبر)، وخلي r خاوية. وإلا "hdra".\n'+
 'h: الوجه ديالك وانت كتجاوبو، على حساب الإحساس ديال الكلام ديالو: '+Object.entries(HD_VIS).map(([k,v])=>'"'+k+'" '+v).join('، ')+'. إلا كان حزين ولا وقعات ليه مصيبة عمرك ما تضحك.\n'+
 'r: الجواب، مبني على m. قراه قبل ما تصيفطو: واش كيجاوب على m؟ واش كل كلمة مفهومة عند أي مغربي؟ واش كيشبه لـ Alfred، ماشي لأي chatbot؟ إلا لا، عاود كتبو بسيط.\nmem: حاجة جديدة ومهمة قالها هو على راسو، ولا خاوية.\nw: غير إلا التزم بوضوح يدير شي حاجة من بعد (« غادي نبدا… »، « واعدتك »)، ماشي أمنية ولا حاجة كيديرها دابا: {"t":"الحاجة باختصار","d":"YYYY-MM-DD"} (النهار اللي تسولو فيه واش دارها، من بعد ما يدوز وقتها). إلا قال بلي دار وعد من الوعود اللي الفوق: {"r":"P1","s":"ok"}، وإلا ما بقاش باغيه: {"r":"P1","s":"no"}. وإلا خاوية.\nc: رمز البطاقة من المحتوى اللي الفوق، ولا خاوية.'}
 /* un appel aux modèles légers, l’un après l’autre ; texte, ou null si aucun n’a répondu.
