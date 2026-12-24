@@ -16,4 +16,11 @@ N=0;M.sup=0;ko=()=>N<=4;await go();e=await err();assert(/خدمة IA/.test(e)&&/
 N=0;M.sup=M.site=1;ko=()=>N<=4;await go();e=await err();assert(/ما كتوصلش للتطبيق/.test(e)&&/g0/.test(e),'rien ne passe : '+e);await ok();
 // après abandon, rouvrir la page réessaie tout de suite
 M.site=M.sup=0;ko=()=>true;await go();await p.waitForFunction(()=>document.querySelector('.pvgr .pvc_out')&&!/بوحدي/.test(document.querySelector('.pvgr').textContent));ko=()=>false;await p.evaluate(()=>PV.rr());await ok();assert(true,'page rouverte : nouvel essai immédiat');
+// discussion : coupure pendant une confidence → pas de vieux messages, et un bouton pour repartir (phrases inventées)
+await p.evaluate(()=>{const D=Date.now();pvoOz().h=[{r:'u',t:'المشكل ديال الدراجة عيا ليا راسي',d:D-9e6,hq:0},{r:'a',t:'نصلحوها.',d:D-8e6}];iaSrv.ko=0;PV.gv=null});await p.click('.alnav');ko=()=>true;M.sup=1;
+const ask=async q=>{await p.evaluate(()=>{iaSrv.ko=0;iaSrv.er=null});await p.fill('.pvoc textarea',q);await p.click('.pvoc .pvoin .pvb');await p.waitForFunction(()=>!AL_JOB);return p.evaluate(()=>PV.d.oz.h[PV.d.oz.h.length-1])};
+let m=await ask('دابا المشكل ديال الدراجة باقي وما عرفتش كيفاش ندير معاه وعييت بزاف');assert(m.cp&&/supabase/.test(m.t)&&!/قلتي ليا/.test(m.t),'confidence : pas de vieux messages');await shot(p,'81-chat');
+M.sup=0;ko=()=>false;await p.click('.pvoc button:has-text("عاود جاوبني")');await p.waitForFunction(()=>!AL_JOB&&/REPONSE/.test(PV.d.oz.h[PV.d.oz.h.length-1].t));assert(await p.evaluate(()=>PV.d.oz.h.filter(x=>x.r==='u').length===2&&!PV.d.oz.h.some(x=>x.cp)),'bouton : la même question repart, une seule fois');
+ko=()=>true;m=await ask('واش عاقل على الدراجة؟');assert(/قلتي ليا/.test(m.t),'vraie recherche : la mémoire du téléphone répond encore');
+const T=await p.evaluate(()=>({oui:['واش عاقل على طنجة','شنو قلت ليك على الدراجة؟','فين حطيت الباسبور؟','شكون سلفني؟','وقتاش الموعد ديال الطبيب'].filter(x=>!hlCherche(x)),non:['كيفاش ندير معا صاحبي حيت تخاصمنا البارح','عييت من الخدمة وما بقيت باغي والو','شنو ندير دابا مع هاد المشكل؟','بغيت نتبدل ولكن ماقديتش نبدا'].filter(hlCherche)}));assert(!T.oui.length&&!T.non.length,'recherche ou confidence '+JSON.stringify(T));
 assert(!p.errs.length,'aucune erreur de page');await br.close()})().catch(e=>{console.log('ERR',e);process.exit(1)});
