@@ -1,0 +1,43 @@
+name: Données LoL et Wild Rift
+# Chaque vendredi : refait lol/ depuis Riot et le wiki LoL, lance tous les tests, puis enregistre sur main. Un test rouge ou des données disparues : rien ne change.
+on:
+  schedule:
+    - cron: '17 5 * * 5'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: lol
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: othmanerabah768-rgb/hse
+          ref: 9001db2af4aba02f9a9237a1629631c24fc27752 # comme tests.yml
+          path: hse
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install --quiet pillow && npm install --no-save --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: python3 tools/boutique-lol.py && python3 tools/images-lol.py
+      - run: node tools/notes.cjs || git checkout -- lol/notes.json # page du patch pas encore écrite
+      - run: node tools/maj-lol.cjs && node tools/version.mjs
+      - run: git diff --quiet || node tests/run.mjs
+        env:
+          HSE_DIR: ${{ github.workspace }}/hse
+      - name: Enregistrer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add lol js sw.js
+          if git diff --cached --quiet; then echo "rien de nouveau"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Données LoL et Wild Rift du $(date +%d/%m/%Y)"
+          git push origin HEAD:main
+          # un push fait par ce jeton ne relance pas GitHub Pages tout seul
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
