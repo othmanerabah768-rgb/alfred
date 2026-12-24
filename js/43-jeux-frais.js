@@ -5,7 +5,7 @@
 let GW_RELAIS=10000,GW_MAX=40000,GW_ENCORE=8000;
 /* jours avant de refaire une réponse ; LoL PC : aussi dès que le patch change */
 const GW_J={lol:3,wr:3,'':7},GW_REPOS=6e5;
-const gwJ=(u,ms)=>iaFetch(u,{_to:ms||5000}).then(r=>r.ok?r.json():Promise.reject(r.status));
+const gwJ=(u,ms,o)=>iaFetch(u,Object.assign({_to:ms||5000},o)).then(r=>r.ok?r.json():Promise.reject(r.status));
 const gwCap=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),ms))]);
 /* Data Dragon dit 16.24 ; depuis 2025 le vrai nom du patch porte l’année : 26.24 */
 const gwNom=v=>{const [a,b]=String(v||'').split('.');return b?(+a>=15?+a+10:a)+'.'+b:''};
@@ -19,8 +19,14 @@ const gwSans=t=>String(t||'').replace(/\[\[\s*(icons?|wiki)\s*:[^\]]*(\]\]|$)/gi
 function gwNet(s){s=s.replace(/<ref[\s\S]*?<\/ref>|<[^>]+>/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1');for(let i=0;i<8&&/\{\{[^{}]*\}\}/.test(s);i++)s=s.replace(/\{\{([^{}]*)\}\}/g,(_,x)=>{const a=x.split('|'),f=a.find(y=>/^\s*formula\s*=/.test(y)),v=a[1]||'';return /;/.test(v)&&f?f.split('=').slice(1).join('=').trim():a[0].trim()==='ap'?v.replace(/( to [\d.]+) \d+$/,'$1'):v});return s.replace(/'''?/g,'').replace(/[ \t]+/g,' ')}
 function gwLit(t){const o={d:'',ch:{},L:[]},r=(t.match(/\|\s*Release\s*=\s*([^\n]*)/)||[])[1];if(r)o.d=gwNet(r).trim();const s=(t.split(/\n===\s*Champions\s*===\s*\n/)[1]||'').split(/\n==/)[0];
  s.split(/(?:^|\n);/).slice(1).forEach(b=>{const [h,...l]=gwNet(b).split('\n'),n=h.split(' - ')[0].trim(),x=l.map(y=>y.trim()).filter(y=>y&&!/bug fix|undocumented/i.test(y));/* un titre sans rien dessous ne dit rien */const g=x.filter((y,i)=>/^\*\*/.test(y)||!/^\*[^*]/.test(y)||/\d/.test(y)||/^\*\*/.test(x[i+1]||''));if(n&&g.some(y=>/\d/.test(y))){o.ch[pvgCk(n)]=g;o.L.push(n)}});return o.L.length?o:null}
-async function gwNotes(){const v=gwVer();if(!v)return null;const W=PV.gwn=PV.gwn||{};if(W[v])return W[v];const [a,b]=gwNom(v).split('.');
- try{const p=((await gwJ(PVG_WIKI+'api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2&origin=*&titles=V'+a+'.'+b.padStart(2,'0'))).query||{}).pages||[],t=p[0]&&p[0].revisions&&p[0].revisions[0].slots.main.content,o=t&&gwLit(t);if(o)W[v]=o;return o||null}catch(_){return null}}
+const gwPage=v=>{const [a,b]=gwNom(v).split('.');return 'V'+a+'.'+b.padStart(2,'0')};
+/* Le wiki refuse les navigateurs (contrôle Cloudflare). Dans l’ordre : déjà gardé sur le téléphone, lol/notes.json (tools/notes.cjs), le lecteur r.jina.ai, puis le wiki au cas où */
+const GW_NK='alfred-notes',gwBon=(o,v)=>o&&o.v===v&&o.ch&&(o.L||[]).length?o:null;
+async function gwNotes(){const v=gwVer();if(!v)return null;const W=PV.gwn=PV.gwn||{};if(W[v])return W[v];
+ return W[v]=(async()=>{let o=null;try{o=gwBon(JSON.parse(localStorage.getItem(GW_NK)||'null'),v)}catch(_){}if(o)return o;
+  const q=PVG_WIKI+'api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2&titles='+gwPage(v),lit=j=>{const p=((j.query||{}).pages||[])[0],t=p&&p.revisions&&p.revisions[0].slots.main.content,x=t&&gwLit(t);return x?gwBon({v,...x},v):null};
+  for(const f of [async()=>gwBon(await gwJ('lol/notes.json?v='+v),v),async()=>lit(JSON.parse((await gwJ('https://r.jina.ai/'+q,9000,{headers:{Accept:'application/json'},credentials:'omit',referrerPolicy:'no-referrer'})).data.content)),async()=>lit(await gwJ(q+'&origin=*'))]){try{o=await f()}catch(_){}if(o)break}
+  if(o)try{localStorage.setItem(GW_NK,JSON.stringify(o))}catch(_){}else delete W[v];return o})()}
 /* début de la demande : quel jour on est, quel patch, et ce que les patch notes disent des champions demandés (ch : noms ; '*' : tous, en court) */
 async function gwTete(kind,ch){let s='اليوم: '+today()+'. بغيت المعلومات ديال دابا، ماشي القديمة: قلب بالإنجليزية وزيد '+today().slice(0,4)+' فالبحث، وخود أجدد مصدر، وماتعتمدش على اللي حافظ. ';
  if(kind==='wr')s+='اللعبة Wild Rift (ماشي PC): لقا هو الأول رقم آخر patch والتاريخ ديالو (دابا 7.2 ولا كبر منو)، وكتبهم فأول سطر. ';

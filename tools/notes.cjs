@@ -1,0 +1,6 @@
+// Écrit lol/notes.json : ce qui a changé par champion dans le dernier patch de LoL (PC), depuis le wiki. node tools/notes.cjs — à relancer à chaque patch ; sinon le téléphone passe par r.jina.ai.
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process'),R=path.resolve(__dirname,'..'),J=u=>JSON.parse(execFileSync('curl',['-sSf',u],{maxBuffer:1e8}));
+(async()=>{const v=J('https://ddragon.leagueoflegends.com/api/versions.json')[0].split('.').slice(0,2).join('.'),b=await chromium.launch(),p=await b.newPage();
+await p.setContent('<p>');const js=f=>fs.readFileSync(R+'/js/'+f,'utf8');const c=(f,n)=>js(f).match(new RegExp('const '+n+'=[^\\n]*'))[0]+'\n';await p.addScriptTag({content:c('01-base.js','nrm')+'const pvgCk=n=>nrm(n).replace(/[^a-z0-9]/g,"");'+js('43-jeux-frais.js')});
+const o=await p.evaluate(v=>gwPage(v),v).then(n=>J('https://wiki.leagueoflegends.com/en-us/api.php?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2&titles='+n)).then(j=>p.evaluate(t=>gwLit(t),j.query.pages[0].revisions[0].slots.main.content));await b.close();
+if(!o||o.L.length<3)throw new Error('notes illisibles');fs.writeFileSync(R+'/lol/notes.json',JSON.stringify({v,...o})+'\n');console.log(v+' : '+o.L.length+' champions')})().catch(e=>{console.error(e.message);process.exit(1)});
