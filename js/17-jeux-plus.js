@@ -87,7 +87,7 @@ const pvgHlSum=L=>{const s=L.reduce((t,g)=>t+((g.hl&&g.hl.main)||0),0);return s?
 async function pvgHl(g){if(g.kind)return null;if(g.hl&&g.hl.d>=addD(today(),-60))return g.hl;if(!navigator.onLine)return g.hl||null;
  const W=PV.ghl=PV.ghl||{};if(W[g.k])return W[g.k];
  W[g.k]=(async()=>{try{const x=await pvoAI('Tu cherches la durée d’un jeu vidéo sur HowLongToBeat (howlongtobeat.com). Réponds UNIQUEMENT par une ligne JSON, sans texte autour.',
-   'Jeu : «'+g.n+'». Donne les heures HowLongToBeat : {"n":"nom exact du jeu","main":heures Main Story,"extra":heures Main + Extras,"all":heures Completionist}. Nombres seulement (ex. 24.5). Si tu ne trouves pas le jeu : {"main":0}.',{search:true});
+   'Jeu : «'+g.n+'». Donne les heures HowLongToBeat : {"n":"nom exact du jeu","main":heures Main Story,"extra":heures Main + Extras,"all":heures Completionist}. Nombres seulement (ex. 24.5). Si tu ne trouves pas le jeu : {"main":0}.',{search:true,long:1});
    const m=String(x.t||'').match(/\{[\s\S]*\}/);let j={};try{j=JSON.parse(m?m[0]:'{}')}catch(_){}const n=v=>{v=parseFloat(v);return v>0&&v<2000?v:0};
    const g2=pvgGame(g.k)||g;g2.hl={main:n(j.main),extra:n(j.extra),all:n(j.all),n:typeof j.n==='string'?j.n.slice(0,80):'',d:today(),web:!!x.web};pvSv();return g2.hl}catch(e){return null}finally{delete W[g.k]}})();
  return W[g.k]}
