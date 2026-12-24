@@ -10,9 +10,9 @@ async function iaSrv(init){const go=()=>iaFetch(SB.url+'/functions/v1/ia',init);
 
 let ok=false;try{ok=(await fetch(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key},cache:'no-store'})).ok}catch(_){}throw {status:'oss',oss:ok?'fn':'net'}}}
 async function iaUp(p,path,init,key){if(key!=='@srv')return iaFetch(IA_P[p].e+path,init);let tk;try{tk=await sbTok()}catch(e){const a=e&&e.code==='auth';if(a)alPerdu();throw {status:'oss',oss:a?'auth':'net'}}/* une panne de réseau n’est pas une déconnexion */
-const r=await iaSrv({method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+tk},body:JSON.stringify({p,path,body:init&&init.body?JSON.parse(init.body):null})});
+const r=await iaSrv({method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+tk},body:JSON.stringify({p,path,body:init&&init.body?JSON.parse(init.body):null}),_to:init&&init._to});
 if(!r.ok){let j=null;try{j=await r.clone().json()}catch(_){}if(j&&j.oss)throw {status:'oss',oss:j.oss};if(r.status===401)throw {status:'oss',oss:'auth'};if(r.status===404&&!(j&&j.error))throw {status:'oss',oss:'nofn'}}return r}
-async function iaFetch(u,init){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),(typeof IA_TO!=='undefined'&&IA_TO)||45000);try{return await fetch(u,Object.assign({signal:ac.signal},init))}finally{clearTimeout(t)}}
+async function iaFetch(u,init){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),init&&init._to||(typeof IA_TO!=='undefined'&&IA_TO)||45000);try{return await fetch(u,Object.assign({signal:ac.signal},init))}finally{clearTimeout(t)}}
 async function iaCall(p,key,model,sys,user,img,json){
 if(p==='groq'){const b={model,temperature:.3,max_tokens:3000,messages:[{role:'system',content:sys},{role:'user',content:user}]};if(json)b.response_format={type:'json_object'};
 const r=await iaUp('groq','/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(b)},key);if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch(_){}throw {status:r.status,msg:m.slice(0,120)}}
@@ -47,9 +47,9 @@ iaUp=(function(old0){const old=async(...a)=>{try{return await old0(...a)}catch(e
  const EX=iaEx(),hasB=init&&init.body;
  if(p==='groq'&&hasB&&!init._seul){const m0=iaMdl(init);if(m0&&EX[m0]){const f=IA_ALT.groq.find(x=>x!==m0&&!EX[x]);if(f)init=iaSwap(init,f)}}
  if(p==='gem'&&hasB){const m0=(path.match(/^\/models\/([^:]+):/)||[])[1];if(m0&&EX[m0]&&!init._seul){const f=IA_ALT.gem.find(x=>x!==m0&&!EX[x]);if(f)path=path.replace(m0,f)}}
- let r=await old(p,path,init,key);if(r._ab&&!hasB)throw r._ab;if(r.ok||!hasB)return r;const gone=await iaGone(r);if(!gone&&!(IA_BUSY.includes(r.status)||r.status===429||r.status===413))return r;
+ let r=await old(p,path,init,key);if(r._ab&&(!hasB||init._to))throw r._ab;/* délai court demandé : pas de deuxième attente */if(r.ok||!hasB)return r;const gone=await iaGone(r);if(!gone&&!(IA_BUSY.includes(r.status)||r.status===429||r.status===413))return r;
  if(r.status===429||r.status===413){const L=await iaRL(r),m=p==='groq'?iaMdl(init):((path.match(/^\/models\/([^:]+):/)||[])[1]);
-  if(!L.day&&L.w!=null&&L.w<=20&&r.status===429){await new Promise(z=>setTimeout(z,Math.ceil(L.w*1000)+300));const r1=await old(p,path,init,key);if(r1.ok)return r1;if(r1.status===429)r=r1}
+  if(!L.day&&L.w!=null&&L.w<=(init._to?4:20)&&r.status===429){await new Promise(z=>setTimeout(z,Math.ceil(L.w*1000)+300));const r1=await old(p,path,init,key);if(r1.ok)return r1;if(r1.status===429)r=r1}
   if(m&&(L.day||r.status===429&&L.w>60))iaExSet(m,Math.min(24*3600,Math.max(600,(L.w||3600)))*1000)}
  else if(!gone){await new Promise(z=>setTimeout(z,1500));const r1=await old(p,path,init,key);if(r1.ok||!(IA_BUSY.includes(r1.status)||r1.status===429))return r1._ab?Promise.reject(r1._ab):r1;r=r1}
  const EX2=iaEx();

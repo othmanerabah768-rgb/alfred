@@ -32,6 +32,7 @@ const HD_EX=[['slm','كيسلم','وعليكم السلام سي {n}. كي دا�
 ['la machi hakda','كيقول بلي فهمتو غلط','سمح ليا، فهمتك غلط. قول ليا كيفاش بالضبط؟','inquiet'],
 ['3yit mn lkhdma','عيان من الخدمة','الله يعاونك سي {n}. سير ترتاح، والخدمة ما غاديش تهرب.','coeur'],
 ['tl3 lia dm m3a wa7d f lkhdma','تنرفز على شي واحد فالخدمة','شنو دار ليك؟ حكي ليا من الأول، وما تجاوبو حتى تبرد.','inquiet'],
+['dakchi','كيأكد الكلام اللي تقال، ما زاد والو','اتفقنا.','calme'],
 ['hhhh','ضحك على اللي قلت','كنحاول نبقى جدي، ولكن نتا ما كتعاونش.','rire'],
 ['chno ban lik nmchi l gym daba wla ghda','كيسول على الرأي ديالي: gym دابا ولا غدا','سير دابا. إلا خليتيها لغدا، غدا غادي تسولني نفس السؤال.','clin'],
 ['mazal fay9 kantfrj f film','سهران مع فيلم والوقت معطل','الفيلم غادي يبقى فبلاصتو حتى لغدا، سي {n}. النعاس هو اللي ما كيتعاودش.','dodo'],
@@ -53,7 +54,7 @@ let HD_NB=0;async function hdNews(){const D=PV.d,O=pvoOz(),L=hdLike();if(HD_NB||
 try{const x=await pvoAI('Date : '+today()+'. Cherche sur le web les nouvelles récentes (7 derniers jours, ou prochain événement) sur au plus 3 des goûts donnés. Prends seulement les sujets publics : équipe, musique, anime, jeu. Ignore toute ligne personnelle (santé, famille, travail, noms de proches) et ne la cherche pas. Réponds avec une ligne courte par nouvelle, en darija marocaine en lettres arabes, avec la date. Seulement ce que la recherche confirme ; sinon réponds : والو.','Ses goûts :\n'+L.slice(0,10).join('\n'),{search:true,only:'groq'});
 if(PV.d===D){O.nw={d:today(),t:x.web&&!/^\s*والو/.test(x.t)?x.t.replace(/\[\[|\]\]/g,'').slice(0,900):''};pvSv()}}catch(_){if(PV.d===D){O.nw={d:today(),t:''};pvSv()}}finally{HD_NB=0}}
 /* où en est la conversation : il salue, il cherche un sujet (il le dit, ou deux messages vides de suite), ou il parle déjà de quelque chose */
-const HD_SLM=/^\s*(سلام|السلام|صباح|مساء|اهلا|أهلا|كي ?داير|لاباس|(slm|salam|salut|cc|coucou|bjr|bsr|cv|cava|sava|ça va|labas|sba7|msa|ki ?dayr)\b)/i,HD_VID=/^\s*(اه|آه|اوك|واخا|صافي|هه+|مزيان|والو|عادي|ah|eh|ok|oki|wakha|safi|h{2,}|mdr|lol|mzn|mzyan|walo|3adi)[\s!.؟?😂]*$/i,HD_SUJ=/نهضر|هضر معايا|دردش|ملل|مليت|قنط|شي موضوع|\b(nhdro?|nhadro?|hder|hdr m3aya|dardch|mlit|9nat|9nt|ennui|mouda?w?3)\b/i;
+const HD_SLM=/^\s*(سلام|السلام|صباح|مساء|اهلا|أهلا|كي ?داير|لاباس|(slm|salam|salut|cc|coucou|bjr|bsr|cv|cava|sava|ça va|labas|sba7|msa|ki ?dayr)\b)/i,HD_VID=/^\s*(داكشي|dakchi|dakshi|اه|آه|اوك|واخا|صافي|هه+|مزيان|والو|عادي|ah|eh|ok|oki|wakha|safi|h{2,}|mdr|lol|mzn|mzyan|walo|3adi)[\s!.؟?😂]*$/i,HD_SUJ=/نهضر|هضر معايا|دردش|ملل|مليت|قنط|شي موضوع|\b(nhdro?|nhadro?|hder|hdr m3aya|dardch|mlit|9nat|9nt|ennui|mouda?w?3)\b/i;
 /* message sans la note « (دازو … د السوايع) » ajoutée par hdH : sinon un salut du lendemain n’était pas reconnu */
 const hdNu=x=>String((x||{}).t||'').replace(/^\(دازو \d+ د السوايع\)\n/,'');
 function hdEtat(H){const U=H.filter(x=>x.r==='u'),u=hdNu(U[U.length-1]),a=hdNu(U[U.length-2]);return HD_SUJ.test(u)||(HD_VID.test(u)&&HD_VID.test(a))?'vide':HD_SLM.test(u)?'salut':''}
