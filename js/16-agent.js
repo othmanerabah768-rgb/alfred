@@ -30,6 +30,7 @@ if(n==='lire'){if(!PV.d)throw {lk:1};/* verrouillé : la question reprendra à l
 if(!agOk(c))throw {ask:c};if(ctx.p!=='groq')throw {groq:1};ctx.say(AG_CAT[c][0]+' · كيقرا…');ctx.pv=1;ctx.st.add('📖 '+AG_CAT[c][0].replace(/^\S+\s/,''));return agLire(a,ctx)}
 if(n==='chercher_web'){const q=String(a.question||'').trim().slice(0,300);if(!q)return {erreur:'question vide'};ctx.say('🌐 كيقلب فالويب…');try{const x=await pvoAI('Réponds en français, court et factuel, seulement avec ce que la recherche web donne. Date du jour : '+today()+'. Donne les chiffres et les dates exacts. Si tu ne trouves pas, dis-le.',q,{search:true,only:ctx.pv?'groq':''});if(x.web)ctx.st.add('🌐 الويب');return {reponse:x.t.slice(0,3500),source:x.web?'web':'mémoire du modèle, peut être dépassée',sites:x.src||[]}}catch(e){return {erreur:'recherche impossible : '+pvoErr(e)}}}
 if(n==='chercher_contenu')return knOutil(a,ctx);
+if(n==='lire_lien')return lkOutil(a,ctx);
 return {erreur:'outil inconnu'}}
 const AG_MAX=6;
 async function agErr(r){let m='';try{m=((await r.json()).error||{}).message||''}catch(_){}return {status:r.status,msg:m.slice(0,120)}}
@@ -48,7 +49,7 @@ return ''}
 /* un tour complet. msgs : historique brut ; renvoie {t,refs,pv,st} ou {ask} */
 const AG_HID='(جواب فيه معلومات خاصة، ماكيبانش ليك. إلا محتاجها عيط لـ lire.)';
 async function agTurn(msgs,say){const c=iaCfg(),G=iaKey(c,'gem'),Q=agGroq(),mk=p=>({p,say,refs:{},pv:0,st:new Set()});if(!G&&!Q)throw {status:0,msg:'زيد مفتاح IA فـ Réglages باش Alfred يقدر يجاوب.'};
-const out=async(t,x)=>{t=await knPropre(t,x.refs);if(!t)throw {status:0,msg:'ما جاوبش هاد المرة. عاود جرب.'};return {t,refs:x.refs,pv:x.pv,st:[...x.st]}};let err=null;/* préparé avant : Alfred peut se verrouiller pendant l’attente */const S1=Q?pvoSys(1)+PVO_LANG:'';
+const out=async(t,x)=>{t=await knPropre(lkSur(t,x),x.refs);if(!t)throw {status:0,msg:'ما جاوبش هاد المرة. عاود جرب.'};return {t,refs:x.refs,pv:x.pv,st:[...x.st]}};let err=null;/* préparé avant : Alfred peut se verrouiller pendant l’attente */const S1=Q?pvoSys(1)+PVO_LANG:'';
 if(G){const x=mk('gem');try{return await out(await agGem(pvoSys(0)+PVO_LANG,msgs.slice(-16).map(m=>({r:m.r,t:m.pv?AG_HID:m.t})),x),x)}catch(e){if(e&&e.ask)return e;if(!Q||e&&e.lk)throw e;if(!(e&&e.groq))err=e}say('')}
 const x=mk('groq');try{x.pv=msgs.some(m=>m.pv)?1:0;return await out(await agGrq(S1,msgs.slice(-10),x),x)}catch(e){if(e&&e.ask)return e;throw err&&!(e&&(e.status||e.lk))?err:e}}
 /* ---- mail : Alfred écrit, Gmail s’ouvre déjà rempli, Othman envoie lui-même. Une adresse n’est gardée que s’il l’a écrite (discussion ou mémoire) ---- */
