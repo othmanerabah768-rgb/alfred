@@ -22,21 +22,22 @@ const box=el('div');b.appendChild(box);const dr=()=>{box.innerHTML='';const L=al
 b.appendChild(el('p','pvp','شنو أهم 3 حوايج ديال غدا؟ غادي نفكرك بيهم.'));const I=S.t.map((v,k)=>{const x=el('input');x.dir='auto';x.value=v;x.placeholder=['الأهم','ومن بعد','وإلا بقا الوقت'][k];x.setAttribute('aria-label',x.placeholder);b.appendChild(x);return x});return ()=>S.t=I.map(x=>x.value.trim())}]
 ],()=>{const tx=[S.a&&'🌙 '+q1+'\n'+S.a,S.b&&'🌙 '+q2+'\n'+S.b].filter(Boolean).join('\n\n');
 if(tx||S.m){D.jr=D.jr||[];let e=D.jr.find(x=>x.d===j);if(!e)D.jr.push(e={d:j,m:S.m||'🙂',t:''});if(S.m)e.m=S.m;if(tx)e.t=(e.t?e.t+'\n\n':'')+tx}
-D.rem=D.rem||[];S.t.filter(Boolean).forEach(x=>D.rem.push({id:pvId(),done:0,n:x,d:dm,h:'',no:''}));D.rt=Object.assign({},D.rt,{soir:j});pvSv();toast('تصبح على خير، سي '+pvoMe()+' 🌙');re();alReagit('coeur','تصبح على خير، سي '+pvoMe()+'. غدا أنا معاك.')})}
+D.rem=D.rem||[];S.t.filter(Boolean).forEach(x=>D.rem.push({id:pvId(),done:0,n:x,d:dm,h:'',no:''}));D.rt=Object.assign({},D.rt,{soir:j});pvSv();toast('تصبح على خير، سي '+pvoMe()+' 🌙');re();alReagit('coeur','تصبح على خير، سي '+pvoMe()+'. اللي بقا، كنعس عليه أنا.')})}
 /* ---- semaine (lundi → dimanche) : proposée le dimanche, et encore le lundi ---- */
 const alLundi=d=>addD(d,-((new Date(d+'T12:00').getDay()+6)%7));
 function alSemK(){const g=new Date().getDay();return g===0?alLundi(today()):g===1?addD(today(),-7):null}
 const alSemOn=()=>{const k=alSemK();return !!k&&(PV.d.rt||{}).sem!==k};
 function alSemData(k){const D=PV.d,e=addD(k,6),I=(d,a,z)=>d>=a&&d<=z,out=(a,z)=>(D.tx||[]).filter(x=>x.t==='out'&&I(x.d,a,z)),cur=out(k,e),by={},R=(D.rem||[]).filter(r=>I(r.d,k,e)),S=L=>L.reduce((s,x)=>s+x.a,0);cur.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
 return {k,e,out:S(cur),prev:S(out(addD(k,-7),addD(k,-1))),top:Object.entries(by).sort((a,b)=>b[1]-a[1])[0],done:R.filter(r=>r.done).length,all:R.length,moods:[0,1,2,3,4,5,6].map(i=>((D.jr||[]).find(x=>x.d===addD(k,i))||{}).m||'')}}
-function alSem(re){const D=PV.d,k=alSemK()||alLundi(today()),W=alSemData(k),old=D.rt&&D.rt.but&&D.rt.but.t;let but='';
+function alSem(re){const D=PV.d,k=alSemK()||alLundi(today()),W=alSemData(k),ob=obSem(k),old=D.rt&&D.rt.but&&D.rt.but.t;let but='';
 const row=(b,a,v,c)=>{const r=el('div','pvrow');r.append(el('span',null,a),el('b',c||null,v));b.appendChild(r)};
 alSteps('حصيلة السيمانة',[
 ['السيمانة ديالك','calme',b=>{const m=el('div','almood');W.moods.forEach((x,i)=>{const s=el('span',x?'':'no',x||'·');s.title=AL_JOUR[(i+1)%7];m.appendChild(s)});b.appendChild(m);const c=el('div','pvcard');row(c,'صرفتي',pvMoney(W.out),'pvc_out');
 if(W.prev){const d=Math.round((W.out-W.prev)/W.prev*100);row(c,'مقارنة بالسيمانة اللي قبل',d===0?'بحال بحال':(d>0?'كثر بـ ':'قل بـ ')+Math.abs(d)+'%',d>0?'pvc_out':'pvc_in')}if(W.top)row(c,'أكبر مصروف',W.top[0]+' '+pvMoney(W.top[1]));if(W.all)row(c,'التذكيرات اللي سالاو',W.done+' من '+W.all);row(c,'أيام كتبتي فيها',W.moods.filter(Boolean).length+' من 7');b.appendChild(c);
 const n=W.moods.filter(x=>x==='😞'||x==='😡').length;b.appendChild(el('p','pvp',n>=3?'كانت سيمانة صعيبة. خفف على راسك شوية فالجاية، وهضر مع شي حد قريب ليك.':W.prev&&W.out>W.prev*1.3?'المصروف طلع هاد السيمانة. نشوفوه بهدوء، بلا لوم.':'سيمانة محترمة. نكملو.'))}],
+['اللي لاحظت، سي '+pvoMe(),ob.m,b=>{const c=el('div','pvcard obc'),t=el('p');pvoBidi(t,ob.t);c.appendChild(t);if(ob.p){const s=el('small','pvmeta');pvoBidi(s,ob.p);c.appendChild(s)}b.appendChild(c)}],
 ['هدف واحد للسيمانة الجاية','pense',b=>{if(old)b.appendChild(el('p','pvp','الهدف اللي فات: «'+old+'»'));b.appendChild(el('p','pvp','حاجة وحدة صغيرة، تقدر تقول عليها «درتها».'));const i=el('input');i.dir='auto';i.value=but;i.placeholder='مثلا: 3 مرات رياضة';i.setAttribute('aria-label','هدف السيمانة');b.appendChild(i);return ()=>but=i.value.trim()}]
-],()=>{D.rt=Object.assign({},D.rt,{sem:k,but:but?{t:but,d:addD(k,7)}:null});pvSv();toast(but?'اتفقنا. غادي نفكرك بيه 🎯':'سيمانة سعيدة 👋');re()})}
+],()=>{D.rt=Object.assign({},D.rt,{sem:k,ob:ob.c,but:but?{t:but,d:addD(k,7)}:null});pvSv();toast(but?'اتفقنا. غادي نفكرك بيه 🎯':'سيمانة سعيدة 👋');re()})}
 /* cartes de l’accueil */
 function alRituels(bd,re){const D=PV.d,C=(ic,t,s,fn)=>{const b=el('button','pvcard alrit'),x=el('div');x.append(el('b',null,t),el('small',null,s));b.dir='rtl';b.append(el('span','alti',ic),x,el('i',null,'‹'));b.onclick=fn;bd.appendChild(b)};
 if(alSemOn())C('📅','حصيلة السيمانة','دقيقة وحدة، وهدف للسيمانة الجاية',()=>alSem(re));
