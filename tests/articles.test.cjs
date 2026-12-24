@@ -24,6 +24,7 @@ lit=()=>art;rep=()=>({t:'LA_MAQAL'});x=await ask('https://b.ma/5');assert(x.err&
 x=await ask('https://youtu.be/abc');assert(x.err&&/فيديو/.test(x.t)&&!L.length&&!J.length,'vidéo : dit tout de suite');
 // Gemini épuisé : Groq, avec un texte raccourci
 lit=()=>({title:'Long',content:txt.repeat(20)});rep=y=>y.g?{t:'ملخص من Groq.'}:{code:429};x=await ask('lkhes liya www.c.ma/long');const g=L.filter(y=>y.g)[0];assert(x.t==='ملخص من Groq.'&&g&&g.s.length<14000&&/أجزاء/.test(g.s),'Gemini fini : Groq prend le relais, texte raccourci');
+x=await ask('lkhes liya had pdf https://c.ma/rapport.pdf');assert(J.length===1&&x.lk,'lien vers un PDF : lu en ligne, pas la liste du coffre');
 x=await ask('https://c.ma/1 https://c.ma/2');assert(J.length===1&&/الرابط الأول/.test(x.t),'plusieurs liens : le premier, et il le dit');
 await p.setViewportSize({width:320,height:640});await wait(200);assert(await p.evaluate(()=>{const b=document.querySelector('.pvol2');return b.scrollWidth<=b.clientWidth}),'320 px : rien ne dépasse');
 assert(!p.errs.length,'aucune erreur de page');await br.close()})().catch(e=>{console.log('ERR',e);process.exit(1)});
