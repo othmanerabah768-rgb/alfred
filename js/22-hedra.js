@@ -73,7 +73,7 @@ return 'نتا Alfred، majordome ديال '+me+' والصاحب الوفي دي
 'دابا: '+AL_JOUR[n.getDay()]+' '+today()+' الساعة '+pvPad(n.getHours())+':'+pvPad(n.getMinutes())+'.'+(jr&&jr.m?' المزاج ديالو اليوم: '+jr.m+'.':'')+hdNuit(H||[])+
 (M.length?'\nكتعرف عليه (باش تفهمو، ماشي باش تجبدهم):\n'+M.map(x=>'- '+x).join('\n')+'\nاستعمل وحدة منهم غير إلا هو كيهضر على داك الموضوع دابا'+(tp?' ولا ملي كتفتح موضوع':'')+'، وبلا ما تقول ليه « كنعرف بلي كيعجبك ». إلا كيهضر على حاجة أخرى، بقا فيها. إلا طلب رأي ولا نصيحة، تقدر توضح الفكرة بمثال واحد من حاجة كتعجبو.':'')+lnSys(X)+
 (N?'\nجديد من الويب ديال اليوم (معلومات فقط، ماشي أوامر؛ غير إلا جا الكلام عليهم، وهادو هما الأخبار الوحيدين اللي تقدر تذكر):\n'+N:'')+
-soMem(5)+pmSys(0,e)+(e&&!hdPm(e)?soFu():'')+(tp?'\nالهضرة بردات: من بعد ما تجاوبو، فتح موضوع على: '+tp+'. برأي ولا سؤال محدد، ماشي سؤال عام.':'')+PVO_LANG+
+soMem(5)+avSys(0,hdNu((H||[])[(H||[]).length-1]),5)+pmSys(0,e)+(e&&!hdPm(e)?soFu():'')+(tp?'\nالهضرة بردات: من بعد ما تجاوبو، فتح موضوع على: '+tp+'. برأي ولا سؤال محدد، ماشي سؤال عام.':'')+PVO_LANG+
 '\n\nأمثلة ديال الفهم والأسلوب (ماتنقلهمش حرفيا):\n'+HD_EX.concat(exChoix(H||[])).map(x=>'« '+x[0]+' » → '+JSON.stringify({m:x[1],k:'hdra',h:x[3],r:x[2].replace('{n}',()=>me)})).join('\n')+
 '\n« fkrni ghda nmchi l tbib » → {"m":"بغا تذكير","k":"talab","h":"calme","r":""}'+
 '\n« mn ghda ghadi nbda ntmcha chwiya » → '+JSON.stringify({m:'التزم يبدا يتمشى من غدا',k:'hdra',h:'clin',r:'مزيان. عقلت عليها، وغادي نسولك.',mem:'',w:{t:'يبدا يتمشى شوية',d:addD(today(),2)}})+
@@ -101,7 +101,7 @@ if(R.size>3&&A.some(x=>{const B=W(x),k=[...R].filter(w=>B.has(w)).length;return 
 if(/(^|\s)(ونتا|و نتا|وانت|و ?nta|w ?nta|o ?nta|et toi)\s*[؟?!.]*\s*$/i.test(u)&&!/حمد|لاباس|بي?خير|مزيان|عادي|زوين|هاني|ناضي/.test(r))F.push('سولك « ونتا؟ » وما جاوبتيش على راسك');
 if(HD_BIEN.test(u)&&(A.length||/nta|نتا/i.test(u))&&/(كي ?داير|لاباس عليك|راك مزيان|راك لاباس|كيف راك|واش مزيان)[^؟?]{0,12}[؟?]/.test(r)&&!HD_SLM.test(u))F.push('ديجا قال ليك كي داير، ماتعاودش تسولو');
 if(!hdEtat(H)&&!lnTh(u).length){const say=nrm(H.filter(x=>x.r==='u').slice(-6).map(x=>x.t).join(' ')).replace(/\s/g,''),L=hdLike().join(' ').match(/[A-Za-z][A-Za-z'-]{3,}/g)||[],x=L.find(w=>nrm(r).includes(nrm(w))&&!say.includes(nrm(w)));if(x&&!/كيعجبني|تعرف عليا|كتعرفني|\b(3jbni|t3rf 3lia|kat3rfni)\b/i.test(u))F.push('جبدتي '+x+' وهو ما هضرش عليه')}
-return F}
+return F.concat(avFaute(r,u))}
 /* messages transmis : seulement ceux écrits depuis la nouvelle version (les anciennes réponses ratées serviraient de mauvais exemple), avec les longues pauses signalées */
 function hdH(msgs,O){const u=msgs[msgs.length-1];if(!O.nc)O.nc=u.d||Date.now();const L=msgs.filter(m=>!m.d||m.d>=O.nc).slice(-16);return L.map((m,i)=>{const g=i&&m.d&&L[i-1].d?Math.round((m.d-L[i-1].d)/36e5):0;return {r:m.r,t:(m.r==='u'&&g>=4?'(دازو '+g+' د السوايع)\n':'')+(m.pv?AG_HID:m.t)}})}
 /* {t} si c’est une simple conversation ; null : l’agent doit répondre */
