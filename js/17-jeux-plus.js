@@ -84,7 +84,7 @@ function pvgHlTxt(g){const h=g.hl;if(!h)return '';if(!h.main)return h.d?'⏱ م�
 const pvgHlSort=L=>L.slice().sort((a,b)=>((a.hl&&a.hl.main)||1e4)-((b.hl&&b.hl.main)||1e4));
 const pvgHlSum=L=>{const s=L.reduce((t,g)=>t+((g.hl&&g.hl.main)||0),0);return s?' · ⏱ ~'+Math.round(s)+' ساعة':''};
 /* durée : l'IA cherche sur HowLongToBeat et répond en JSON ; gardée 60 jours */
-async function pvgHl(g){if(g.kind)return null;if(g.hl&&g.hl.d>=addD(today(),-60))return g.hl;if(!navigator.onLine)return g.hl||null;
+async function pvgHl(g){if(pvgInf(g))return null;if(g.hl&&g.hl.d>=addD(today(),-60))return g.hl;if(!navigator.onLine)return g.hl||null;
  const W=PV.ghl=PV.ghl||{};if(W[g.k])return W[g.k];
  W[g.k]=(async()=>{try{const x=await gwCherche('Tu cherches la durée d’un jeu vidéo sur HowLongToBeat (howlongtobeat.com). Réponds UNIQUEMENT par une ligne JSON, sans texte autour.',
    'Jeu : «'+g.n+'». Donne les heures HowLongToBeat : {"n":"nom exact du jeu","main":heures Main Story,"extra":heures Main + Extras,"all":heures Completionist}. Nombres seulement (ex. 24.5). Si tu ne trouves pas le jeu : {"main":0}.',{court:1});
@@ -95,7 +95,7 @@ function pvgHlCard(bd,g){if(g.kind)return;const st=pvgSt(g);if(st!=='next'&&st!=
  const note=el('div','pvmeta',g.hl&&g.hl.main?'HowLongToBeat'+(g.hl.extra?' · القصة + extras: '+pvgH(g.hl.extra):'')+(g.hl.web?'':' · (؟) ماشي من الأنترنت'):'');c.appendChild(note);bd.appendChild(c);
  if(!g.hl||g.hl.d<addD(today(),-60))pvgHl(g).then(h=>{if(!c.isConnected)return;t.textContent=h?pvgHlTxt(g)||'⏱ ماعرفتش شحال':'⏱ ماقدرتش نعرف دابا';if(h&&h.main)note.textContent='HowLongToBeat'+(h.extra?' · القصة + extras: '+pvgH(h.extra):'')})}
 /* liste : durée sous chaque jeu à venir / en cours ; recherche des durées manquantes (3 à la fois) */
-function pvgListX(b,g,sk){if(g.kind||(sk!=='next'&&sk!=='cur'))return;const t=g.hl&&g.hl.main?pvgHlTxt(g):'',m=b.querySelector('.pvmeta');if(t&&m)m.textContent=t+(sk==='next'?'':' · '+m.textContent);
+function pvgListX(b,g,sk){if(pvgInf(g)||(sk!=='next'&&sk!=='cur'))return;const t=g.hl&&g.hl.main?pvgHlTxt(g):'',m=b.querySelector('.pvmeta');if(t&&m)m.textContent=t+(sk==='next'?'':' · '+m.textContent);
  if(!g.hl&&navigator.onLine){const Q=PV.ghq=PV.ghq||new Set();if(Q.size<3&&!Q.has(g.k)){Q.add(g.k);/* une à la fois : ne pas prendre le quota de la page ouverte */(PV.ghf=(PV.ghf||Promise.resolve()).then(()=>PV.d&&pvgHl(g))).then(h=>{if(h&&h.main&&PV.tab==='g'&&!PV.gv&&document.querySelector('#pv .pvgl'))PV.rr()})}}}
 /* bouton « plus tard » à côté de ＋ dans la carte d'ajout */
 function pvgNextAdd(f,i,re){const b=el('button','pvb g','⏭');b.title='نلعبها من بعد';b.setAttribute('aria-label','Ajouter aux jeux à venir');
@@ -103,6 +103,6 @@ function pvgNextAdd(f,i,re){const b=el('button','pvb g','⏭');b.title='نلعب
 
 /* crochet de la page d'un jeu */
 function pvgPlus(bd,g,re){if(g.kind){pvgPatch(bd,g,re);pvgCounter(bd,g,re);return}
- pvgHlCard(bd,g);if(pvgSt(g)==='cur')pvgProg(bd,g,re)}
+ /* foot, MOBA… : ni durée ni histoire */if(pvgInf(g))return;pvgHlCard(bd,g);if(pvgSt(g)==='cur')pvgProg(bd,g,re)}
 /* liste : badge quand un nouveau patch touche mes ⭐ */
 pvgListX=(function(old){return function(b,g,sk){old(b,g,sk);if(g.kind==='lol'&&pvgPatchNew('lol'))b.appendChild(el('span','pvgpb','🩹 patch جديد'))}})(pvgListX);
