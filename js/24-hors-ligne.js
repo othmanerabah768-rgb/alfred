@@ -35,6 +35,9 @@ O.mem.forEach(x=>P('🧠','عليك',x.d,x.t));(O.res||[]).forEach(x=>P('📅','
 (D.debts||[]).forEach(x=>P('🤝',x.dir==='io'?'خاصك ترد':'خاصو يرد ليك',x.due,x.who+' · '+pvMoney(x.a)+(x.n?' · '+x.n:'')));(D.goals||[]).forEach(x=>P('🎯','هدف',x.by,x.n));(D.wish||[]).forEach(x=>P('❤️','بغيتي تشري',x.d,x.n+' · '+pvMoney(x.p)));(D.tx||[]).forEach(x=>x.n&&P(x.t==='in'?'➕':'➖','عملية',x.d,x.n+' · '+pvMoney(x.a),'money'));
 ((D.gm||{}).L||[]).forEach(x=>P('🎮','لعبة','',x.n,'games'));return S}
 const hlOut=L=>L.map(x=>x.i+' '+x.k+(x.d?' ('+alDm(x.d)+')':'')+': '+x.t.replace(/\s+/g,' ').slice(0,180)).join('\n');
+/* demande de retrouver quelque chose : une vraie question courte, ou « tu te souviens… ». Quand il raconte ou demande conseil, ressortir ses vieux messages n’aide pas */
+const HL_CH=/(^|\s)(عاقل|عقل|عقلتي|كتعقل|فايت|3a9el|3a9l|ka?t3qel|rappelle|(?:قلت|حكيت|هضرت|glt|9olt)\s*(?:ليك|لك|lik)|شنو قلت|قلب|لقا|9elleb|cherche|trouve|كتعرف|kat3ref)(?=\s|$)/,HL_QU=/^(?:و |واش |wach )?(شنو|اشنو|شكون|فين|وقتاش|فوقاش|امتى|شحال|chno|chnou|achno|chkoun|chkon|fin|fo9ach|imta|ch7al|chhal|qui|quand|ou|combien)(?=\s)/;
+const hlCherche=q=>{const n=hlN(q).replace(/[؟?!،]/g,' ').replace(/\s+/g,' ').trim(),w=n.split(' ').length;return w<=14&&HL_CH.test(n)||w<=9&&(HL_QU.test(n)&&!/ (ندير|نعمل|خاصني|ndir|khasni|faire)( |$)/.test(n))||w<=3};
 function hlFind(q){const n=hlN(q),D=today();
 if(/(?:شنو|اشنو|chno|achno).{0,8}(?:كتعرف|kat3ref|عاقل|كتعقل).{0,5}(?:عليا|3liya)/.test(n)){const M=pvoOz().mem;return M.length?{t:'هادشي اللي عاقل عليه:\n'+M.slice(0,12).map(x=>'🧠 '+x.t).join('\n'),pv:M.some(x=>x.pv)?1:0}:{t:'مازال ما عاقل على والو. تقدر تزيد شي حاجة من 🧠 الفوق.'}}
 const W=[...new Set(hlW(q).filter(w=>!HL_STOP.has(w)).map(hlStem).filter(w=>w.length>2))],day=/(^|\s)(البارح|lbar7|lbareh)(\s|$)/.test(n)?addD(D,-1):/(^|\s)(اول البارح)(\s|$)/.test(n)?addD(D,-2):'';let S=hlSrc();
@@ -46,6 +49,7 @@ function hlSure(q){const x=hlTx(q);if(x)return {t:'أكد ليا هادي:',act:
 /* sans connexion : toujours une réponse */
 function hlOff(q){const s=hlSure(q);if(s)return s;const r=hlRem(q);if(r&&r.o)return {t:'شوف واش النهار والساعة صحاح، ومن بعد أكد:',act:[r.o]};if(r)return {t:r.no===1?'نهاش؟ كتبها كاملة، بحال: « فكرني نعيط لخويا غدا مع 18:00 ».':'بشنو نفكرك؟ كتبها كاملة، بحال: « فكرني نعيط لخويا غدا مع 18:00 ».'};
 if(HL_OUT.test(hlN(q))||HL_IN.test(hlN(q)))return {t:'ما فهمتش المبلغ. كتبها بحال: « صرفت 50 درهم فالقهوة ».'};
-const f=hlFind(q);if(f)return f;if(hlW(q).length<4&&/^(سلام|السلام|slm|salam|صباح|مساء|cv|cava|لاباس|كيداير|bjr|bonjour)/.test(hlN(q)))return {t:'السلام سي '+pvoMe()+'. ماكاينش الإنترنت دابا، ولكن أنا هنا: نقدر نسجل ليك مصروف، نفكرك بشي حاجة، ولا نقلب فالذاكرة.'};
+const ch=hlCherche(q),f=ch&&hlFind(q);if(f)return f;if(hlW(q).length<4&&/^(سلام|السلام|slm|salam|صباح|مساء|cv|cava|لاباس|كيداير|bjr|bonjour)/.test(hlN(q)))return {t:'السلام سي '+pvoMe()+'. ماكاينش الإنترنت دابا، ولكن أنا هنا: نقدر نسجل ليك مصروف، نفكرك بشي حاجة، ولا نقلب فالذاكرة.'};
+if(!ch)return {no:1,t:'قريتها، ولكن هادي خاصها جواب بعقل، والأنترنت ما كايناش دابا. ملي ترجع، ضغط على الزر ونجاوبك.',cp:1};
 return {no:1,t:'ما لقيت والو على هادي فالذاكرة، وبلا إنترنت ما نقدرش نفكر فيها مزيان. عاودها ليا ملي ترجع الكونيكسيون.'}}
-const hlMsg=x=>Object.assign({r:'a',t:x.t,d:Date.now(),hl:1},x.pv?{pv:1}:{},x.act?{act:x.act}:{},x.show?{show:x.show}:{},x.src?{src:x.src}:{});
+const hlMsg=x=>Object.assign({r:'a',t:x.t,d:Date.now(),hl:1},x.pv?{pv:1}:{},x.act?{act:x.act}:{},x.show?{show:x.show}:{},x.src?{src:x.src}:{},x.cp?{cp:1}:{});
