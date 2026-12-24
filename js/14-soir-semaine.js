@@ -22,7 +22,7 @@ const box=el('div');b.appendChild(box);const dr=()=>{box.innerHTML='';const L=al
 b.appendChild(el('p','pvp','شنو أهم 3 حوايج ديال غدا؟ غادي نفكرك بيهم.'));const I=S.t.map((v,k)=>{const x=el('input');x.dir='auto';x.value=v;x.placeholder=['الأهم','ومن بعد','وإلا بقا الوقت'][k];x.setAttribute('aria-label',x.placeholder);b.appendChild(x);return x});return ()=>S.t=I.map(x=>x.value.trim())}]
 ],()=>{const tx=[S.a&&'🌙 '+q1+'\n'+S.a,S.b&&'🌙 '+q2+'\n'+S.b].filter(Boolean).join('\n\n');
 if(tx||S.m){D.jr=D.jr||[];let e=D.jr.find(x=>x.d===j);if(!e)D.jr.push(e={d:j,m:S.m||'🙂',t:''});if(S.m)e.m=S.m;if(tx)e.t=(e.t?e.t+'\n\n':'')+tx}
-D.rem=D.rem||[];S.t.filter(Boolean).forEach(x=>D.rem.push({id:pvId(),done:0,n:x,d:dm,h:'',no:''}));D.rt=Object.assign({},D.rt,{soir:j});pvSv();toast('تصبح على خير، سي '+pvoMe()+' 🌙');re();alReagit('coeur','تصبح على خير، سي '+pvoMe()+'. غدا أنا معاك.')})}
+D.rem=D.rem||[];S.t.filter(Boolean).forEach(x=>D.rem.push({id:pvId(),done:0,n:x,d:dm,h:'',no:''}));D.rt=Object.assign({},D.rt,{soir:j});pvSv();toast('تصبح على خير، سي '+pvoMe()+' 🌙');re();alReagit('coeur','تصبح على خير، سي '+pvoMe()+'. اللي بقا، كنعس عليه أنا.')})}
 /* ---- semaine (lundi → dimanche) : proposée le dimanche, et encore le lundi ---- */
 const alLundi=d=>addD(d,-((new Date(d+'T12:00').getDay()+6)%7));
 function alSemK(){const g=new Date().getDay();return g===0?alLundi(today()):g===1?addD(today(),-7):null}
