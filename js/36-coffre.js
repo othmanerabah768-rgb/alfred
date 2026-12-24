@@ -1,5 +1,5 @@
 /* Coffre : quatre خزنات (numéros de téléphone : js/38). PDF et photos (PV.d.docs, fichiers chiffrés « doc:<id> ») et comptes avec mot de passe (PV.d.mdp).
-   Vie privée : les comptes ne sont lus que par cet écran. Rien ici ne part vers l’IA (ni pvoSys, ni l’outil « lire »).
+   Vie privée : les comptes ne sont lus que par cet écran. Rien ici ne part vers l’IA (ni pvoSys, ni l’outil « lire »), sauf un PDF qu’Othman choisit d’interroger (js/46-pdf.js, Groq seulement).
    Une synchro peut remplacer PV.d pendant qu’une fenêtre est ouverte : on retrouve toujours la ligne par son id au moment d’écrire. */
 const CF_T='application/pdf',CF_V={pdf:['📄','خزنة PDF','عقود، شواهد، فواتير…'],img:['🖼','خزنة التصاور','la carte، الباسبور، تصاور خاصة…'],cpt:['🔑','خزنة الحسابات','Facebook، Riot، Gmail… مع كلمة السر'],tel:['📞','خزنة الأرقام','نمرات الناس اللي تقدر تحتاجهم']};
 const cfDocs=k=>((PV.d&&PV.d.docs)||[]).filter(m=>(m.type===CF_T)===(k==='pdf')),cfN=k=>k==='cpt'?(PV.d.mdp||[]).length:k==='tel'?(PV.d.tel||[]).length:cfDocs(k).length;
@@ -32,10 +32,10 @@ cfP(bd,img?'التصاور كيتصغرو (1800 بيكسل) باش ما يثقل
 async function cfOuvre(m,re){let bl;try{if(!await pvGet('doc:'+m.id))toast('☁ كنجيبو من الـ cloud…');bl=await cfLit(m)}catch(e){info('ما قدرتش نحلو: '+(e&&e.message||e));return}if(!PV.d)return;
 if(PV.url)URL.revokeObjectURL(PV.url);PV.url=URL.createObjectURL(bl);const pdf=m.type===CF_T,id=m.id,moi=()=>((PV.d&&PV.d.docs)||[]).find(x=>x.id===id);
 pvPanel(pdf?'📄 PDF':'🖼 تصويرة',(p,close)=>{const n=el('p','pvp cfu',m.n);n.dir='auto';p.appendChild(n);
-if(pdf)cfB(p,'حل الـ PDF',()=>{pvAway();window.open(PV.url,'_blank')});else{const im=el('img','cfim');im.alt=m.n;im.src=PV.url;p.appendChild(im)}
+if(pdf){cfB(p,'🎩 لخصو ولا سول عليه',()=>{close();pqEcran(id)});cfB(p,'حل الـ PDF',()=>{pvAway();window.open(PV.url,'_blank')},'g')}else{const im=el('img','cfim');im.alt=m.n;im.src=PV.url;p.appendChild(im)}
 cfB(p,'📤 صيفط / حفظ فالتيليفون',async()=>{const fn=(m.n.replace(/[^\p{L}\p{N}_\- ]+/gu,'').trim()||'document')+(pdf?'.pdf':'.jpg'),f=new File([bl],fn,{type:m.type});pvAway();if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:fn});return}catch(e){if(e&&e.name==='AbortError')return}}const a=el('a');a.href=PV.url;a.download=fn;document.body.appendChild(a);a.click();a.remove()},'g');
 cfB(p,'✏️ بدل السمية',()=>pvSheet('السمية',q=>{const i=pvIn(q,'السمية',m.n);i.dir='auto';return ()=>i.value.trim()},v=>{if(!v)return false;const x=moi();if(x)x.n=v;pvSv();close();re()}),'g');
-cfB(p,'🗑 مسح',()=>pvAsk('نمسحو نهائيا؟',async()=>{PV.d.docs=PV.d.docs.filter(x=>x.id!==id);if(PV.th)delete PV.th[id];await pvSave();await pvDel('doc:'+id);pvDocCloudDel(id);close();re()}),'r')})}
+cfB(p,'🗑 مسح',()=>pvAsk('نمسحو نهائيا؟',async()=>{PV.d.docs=PV.d.docs.filter(x=>x.id!==id);if(PV.th)delete PV.th[id];await pvSave();await pvDel('doc:'+id);await pvDel('pq:'+id);pvDocCloudDel(id);close();re()}),'r')})}
 /* ---- comptes ---- */
 const CF_NOMS=['Facebook','Gmail','Riot'],cfCpt=id=>((PV.d&&PV.d.mdp)||[]).find(x=>x.id===id);
 const cfOeil=(b,on)=>{b.textContent=on?'🙈':'👁';b.setAttribute('aria-label',on?'خبي كلمة السر':'بين كلمة السر');b.setAttribute('aria-pressed',String(on))};
