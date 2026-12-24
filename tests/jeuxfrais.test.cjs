@@ -1,4 +1,4 @@
-// Jeux rapides et à jour : texte avant les images, relais, vieille réponse refaite, patch exact, jamais la mémoire du modèle en cachette.
+// Jeux rapides et à jour : texte avant les images, relais, réponse périmée jamais montrée, patch exact, jamais la mémoire du modèle.
 const {chromium,assert,phone,A,wait,shot}=require('./outils.cjs');
 const N="{{Infobox patch\n|Release = December {{NumberSup|8}}, 2026\n}}\n=== Champions ===\n;{{ci|Ahri}}\n* {{ai|Orb of Deception|Ahri}}\n** Base damage increased to {{ap|40 to 160 5}} from {{ap|40 to 140 5}}.\n** AP ratio reduced to {{as|40% '''bonus''' AP}} from {{as|50%|AP}}.\n;{{ci|Akali}}\n* {{csl|Akali|KDA}}\n** Added toggle emote.\n\n=== Items ===\n;{{ii|X}}\n* 5";
 (async()=>{const br=await chromium.launch(),L=[],W=[];let rep=async()=>({t:'x'}),V='16.24.1',wiki=0;const p=await phone(br,{sess:false,groq:()=>''});p.setDefaultTimeout(15000);
@@ -13,19 +13,20 @@ await has('NEUF');const d=Date.now()-t;assert(d<2500&&!/icons/.test(await txt())
 await wait(300);await go(AH);await wait(500);assert(!L.length,'réponse récente : rien de refait');assert(!/toggle/.test(JSON.stringify(await p.evaluate(()=>Object.values(PV.gwn)[0].ch))),'changement cosmétique ignoré');
 await wait(6500);wiki=0;
 // nouveau patch
-await p.evaluate(()=>{const G=pvgD();G.lol.d=addD(today(),-1)});V='16.25.1';rep=async()=>{await wait(500);return {t:'- Electrocute PATCH25【1†L1】'}};await go(AH);assert(/NEUF/.test(await txt()),'la réponse gardée reste visible');await has('كنقلب على الجديد');await shot(p,'71-maj');await has('PATCH25');assert(L.length===1&&/26\.25/.test(L[0].u)&&!/NEUF/.test(await txt()),'nouveau patch : réponse refaite toute seule');
+await p.evaluate(()=>{const G=pvgD();G.lol.d=addD(today(),-1)});V='16.25.1';rep=async()=>{await wait(500);return {t:'- Electrocute PATCH25【1†L1】'}};await go(AH);const vu=p.evaluate(()=>new Promise(ok=>{let v=0;const t0=Date.now(),f=()=>{const x=(document.querySelector('.pvgr')||{textContent:''}).textContent;if(/NEUF/.test(x))v=1;if(/PATCH25/.test(x)||Date.now()-t0>5000)ok(v);else setTimeout(f,15)};f()}));await has('كيقلب ليك على الجديد');await shot(p,'71-maj');await has('PATCH25');assert(L.length===1&&/26\.25/.test(L[0].u)&&!await vu,'nouveau patch : réponse refaite, l’ancienne jamais montrée');
 // autre jeu et Wild Rift : vieille réponse
 const vieux=(k,j)=>p.evaluate(([k,j])=>{pvgD().c[k+'|3']={t:'VIEUX',d:addD(today(),-j),web:true}},[k,j]);
 rep=async()=>({t:'- FRAIS【1†L1】'});await vieux('elden ring|بداية',15);await go({k:'elden ring'});await has('FRAIS');assert(/آخر version/.test(L[0].u),'autre jeu : vieille réponse refaite, dernière version demandée');
 await vieux('wr|Ahri|build',8);await go({k:'wild rift',ch:'Ahri',cn:'Ahri'});await has('FRAIS');assert(/رقم آخر patch/.test(L[0].u)&&!await p.$('.pvgnt'),'Wild Rift : vieille réponse refaite, pas les notes du PC');
-// échec : l’ancienne reste, avec un avertissement, sans boucle
-rep=async()=>({code:500});await vieux('elden ring|بداية',15);await go({k:'elden ring'});await has('ماقدرتش نجيب الجديد');assert(/VIEUX/.test(await txt()),'échec : l’ancienne reste, avec sa date');await go({k:'elden ring'});await wait(400);assert(!L.length,'pas de nouvel essai en boucle');
-// tout est lent : arrêt, jamais la mémoire du modèle sans demander
-await p.evaluate(()=>{pvgD().c={};PV.gf={}});rep=async x=>x.s?(await wait(5000),{t:'tard'}):{t:'MEMOIRE'};t=await go({k:'elden ring'});await p.waitForSelector('.pvgr .pvb.g');assert(Date.now()-t<4500&&L.every(x=>x.s),'trop lent : il s’arrête et le dit');await p.click('.pvgr .pvb.g');await has('MEMOIRE');assert(/بلا مصدر من الأنترنت/.test(await txt()),'mémoire du modèle : seulement si on la demande, et signalée');
+// échec : dit clairement, sans boucle
+rep=async()=>({code:500});await vieux('elden ring|بداية',15);await go({k:'elden ring'});await p.waitForSelector('.pvgr .pvc_out');assert(!/VIEUX/.test(await txt()),'échec : il le dit, l’ancienne ne se montre pas');await go({k:'elden ring'});await wait(400);assert(!L.length&&!/VIEUX/.test(await txt()),'pas de nouvel essai en boucle');
+// tout est lent : arrêt, jamais la mémoire du modèle
+await p.evaluate(()=>{pvgD().c={};PV.gf={}});rep=async x=>x.s?(await wait(5000),{t:'tard'}):{t:'MEMOIRE'};t=await go({k:'elden ring'});await p.waitForSelector('.pvgr .pvc_out');assert(Date.now()-t<4500&&L.length&&L.every(x=>x.s),'trop lent : il s’arrête et le dit, sans mémoire du modèle');
+await p.evaluate(()=>{PV.gf={}});rep=async()=>({t:'SANSSOURCE'});await go({k:'elden ring'});await p.waitForSelector('.pvgr .pvc_out');assert(!/SANSSOURCE/.test(await txt()),'réponse sans source : pas montrée');await p.evaluate(()=>{PV.gf={}});
 // relais
 await p.evaluate(()=>{pvgD().c={}});rep=async x=>/120b/.test(x.m)?(await wait(5000),{t:'tard'}):{t:'RELAIS【1†L1】'};t=await go({k:'elden ring'});await has('RELAIS');assert(Date.now()-t<2300,'grand modèle lent : le petit prend le relais');
 // question libre
-rep=async()=>({t:'- REPONSE【1†L1】'});const q=await p.$('.pvc textarea');await q.fill('kifach ?');await q.press('Enter');await p.waitForSelector('.pvgqa');assert(/REPONSE[\s\S]*من الأنترنت · \d\d\/\d\d\/\d{4}/.test(await p.textContent('.pvgqa')),'question libre : source et date');
+rep=async()=>({t:'- REPONSE【1†L1】'});const q=await p.$('.pvc textarea');await q.fill('kifach ?');await q.press('Enter');await p.waitForSelector('.pvgqa');assert(/REPONSE[\s\S]*من الأنترنت · \d\d\/\d\d\/\d{4}/.test(await p.textContent('.pvgqa')),'question libre : source et date');await p.evaluate(()=>{const x=pvgD().qa['elden ring'][0];x.d=addD(today(),-8);x.a='VIEILLEREP';PV.rr()});assert(!/VIEILLEREP/.test(await p.textContent('.pvgqa')),'vieille réponse libre cachée');await p.click('.pvgqa .pvb.g');await p.waitForFunction(()=>/REPONSE/.test(document.querySelector('.pvgqa').textContent));assert(await p.evaluate(()=>pvgD().qa['elden ring'].length)===1,'question reposée : une seule réponse, la nouvelle');
 assert(await p.evaluate(()=>[gwNom('16.24'),gwNom('16.1.1'),gwNom('14.3'),gwNom('')].join())==='26.24,26.1,14.3,','nom du patch');
 await p.setViewportSize({width:320,height:640});await go(AH);await wait(300);assert(await p.evaluate(()=>{const b=document.querySelector('.pvc');return b.scrollWidth<=b.clientWidth}),'320 px : rien ne dépasse');
 assert(!p.errs.length,'aucune erreur de page');await br.close()})().catch(e=>{console.log('ERR',e);process.exit(1)});
