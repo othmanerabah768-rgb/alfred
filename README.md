@@ -2,7 +2,7 @@
 
 Assistant personnel (application web installable). Les données sont chiffrées avec le code de l’utilisateur ; ce dépôt ne contient que le programme.
 
-- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `journal.css`, `coran.css`, `academie.css` et `js/01…46` (`13-demarrage.js` en dernier).
+- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `journal.css`, `coran.css`, `academie.css` et `js/01…47` (`13-demarrage.js` en dernier).
 - Après toute modification : `node tools/version.mjs` (met à jour la version dans `sw.js`), puis `node tests/run.mjs`.
 - `node tools/icons.cjs` redessine les icônes à partir de `js/09-visage.js`.
 - Alfred (`js/09-visage.js`, `visage/`, `.an*` dans `design.css`) : image d’Othman découpée en pièces et articulée, 15 expressions. Réactions (`js/31-reactions.js`) : toucher, regard, actions, et discussion : mots reconnus sur le téléphone (`alTon`), puis visage choisi par le modèle (`h` dans le JSON de `js/22-hedra.js`, liste `HD_VIS`).
@@ -16,6 +16,7 @@ Assistant personnel (application web installable). Les données sont chiffrées 
 - Panne de réseau (`iaOu`, js/02) : le message dit où ça coupe, avec une trace courte [g site · s serveur · a session · w wiki].
 - Jeux rapides et à jour (`js/43-jeux-frais.js`) : recherche avec relais (10 s, arrêt à 40 s), texte avant les images, patch exact (Data Dragon 16.24 = patch 26.24) et patch notes du wiki dans la demande, une réponse périmée ne se montre jamais, elle est refaite (LoL : à chaque patch ou 3 jours ; Wild Rift : 3 jours ; autres : 7 jours). Mise en page : espaces spéciaux nettoyés (`pvoEsp`), titres et lignes séparés (`gwRange`), étiquette au-dessus de la valeur (`pvoMd(…,1)`).
 - 👎 sous une réponse (`js/46-avis.js`, `PV.d.oz.av`) : la raison choisie ou écrite par Othman entre dans la consigne de la discussion, de l’agent, des questions d’actualité et des jeux (`avSys`) ; `avFaute` refait une réponse qui ressemble à une réponse refusée. Remarque sur une réponse privée (`pv`) : jamais montrée à Gemini.
+- Lien d’un article (`js/47-articles.js`) : le texte est lu par r.jina.ai (Gemini `url_context` en secours) et résumé en darija ; questions suivantes par l’outil `lire_lien`, qui n’ouvre que les liens écrits par l’utilisateur. Page illisible : il le dit, sans résumé inventé.
 - Exemples par situation (`js/40-exemples.js`) : argent, travail, famille, peur, échec, sagesse… ; le téléphone reconnaît la situation et n’ajoute que ceux-là à la consigne. Réponse ratée : corriger ou ajouter un exemple ici.
 - Caractère (`AL_CAR`, `js/22-hedra.js`, partagé avec l’agent) : majordome loyal à l’humour pince-sans-rire, dans l’esprit de celui de Batman, sans réplique de film ni image. L’ironie s’arrête quand c’est grave (`hdFaute`), « سي … » ne revient pas à chaque réponse (`hdSi`), une seule remarque sur le sommeil par nuit (`hdNuit`).
 - Promesses et remarque de la semaine (`js/39-promesses.js`) : « غادي ندير… » est retenu par le marqueur `[[وعد: … | date]]` (champ `w` du JSON), redemandé sur l’accueil (`pmHome`) et une fois par jour au plus dans la discussion ; `obSem` choisit un seul constat sur 4 semaines, sans IA, jamais de reproche après une semaine difficile.

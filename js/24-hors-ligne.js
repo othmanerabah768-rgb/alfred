@@ -42,7 +42,7 @@ if(day&&/قلت|هضرنا|حكيت|درت|glt|9olt|dert/.test(n)&&!W.length){co
 if(!W.length)return null;const R=S.map(x=>{const T=hlW(x.t+' '+x.k).map(hlStem);return {x,s:W.filter(w=>T.some(t=>t===w||w.length>3&&t.startsWith(w)||t.length>3&&w.startsWith(t))).length}}).filter(r=>r.s);if(!R.length)return null;const top=Math.max(...R.map(r=>r.s)),seen=new Set(),L=R.filter(r=>r.s===top).map(r=>r.x).sort((a,b)=>a.d<b.d?1:-1).filter(x=>{const k=x.i+hlN(x.t);if(seen.has(k))return false;seen.add(k);return true}).slice(0,5);
 return {t:'هادشي اللي لقيت فالذاكرة ديال التليفون:\n'+hlOut(L),pv:1}}
 /* phrase sûre, avec ou sans connexion */
-function hlSure(q){const x=hlTx(q);if(x)return {t:'أكد ليا هادي:',act:[x]};const r=hlRem(q);if(r&&r.o&&r.sure)return {t:'أكد ليا هادي:',act:[r.o]};if(PQ_DEM.test(q)&&!/كيفاش|kifa?ch|comment/i.test(q))return {t:'اختار الملف، وأنا نتكلف:',show:['pdf']};return hlShow(q)}
+function hlSure(q){const x=hlTx(q);if(x)return {t:'أكد ليا هادي:',act:[x]};const r=hlRem(q);if(r&&r.o&&r.sure)return {t:'أكد ليا هادي:',act:[r.o]};if(PQ_DEM.test(q)&&!lkTous(q).length/* un lien vers un PDF se lit en ligne */&&!/كيفاش|kifa?ch|comment/i.test(q))return {t:'اختار الملف، وأنا نتكلف:',show:['pdf']};return hlShow(q)}
 /* sans connexion : toujours une réponse */
 function hlOff(q){const s=hlSure(q);if(s)return s;const r=hlRem(q);if(r&&r.o)return {t:'شوف واش النهار والساعة صحاح، ومن بعد أكد:',act:[r.o]};if(r)return {t:r.no===1?'نهاش؟ كتبها كاملة، بحال: « فكرني نعيط لخويا غدا مع 18:00 ».':'بشنو نفكرك؟ كتبها كاملة، بحال: « فكرني نعيط لخويا غدا مع 18:00 ».'};
 if(HL_OUT.test(hlN(q))||HL_IN.test(hlN(q)))return {t:'ما فهمتش المبلغ. كتبها بحال: « صرفت 50 درهم فالقهوة ».'};
