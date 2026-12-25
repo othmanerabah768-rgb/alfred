@@ -536,3 +536,9 @@ Homemade Apple (main-la.woff2), Font Diner, Inc.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+===========================================================
+Amiri (jarida.css : la جريدة), version Google Fonts, sous-ensembles arabe et latin
+===========================================================
+Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri).
+SIL Open Font License 1.1 : texte complet plus haut.

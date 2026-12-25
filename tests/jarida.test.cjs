@@ -1,0 +1,54 @@
+// La جريدة : choix des nouvelles sans IA (tools/jarida.mjs), puis le journal sur l’accueil : plié, ouvert, pages tournées, hors ligne, fichier piégé.
+const {chromium,assert,phone,A,wait,shot}=require('./outils.cjs');
+const fs=require('fs');
+(async()=>{const J=await import('../tools/jarida.mjs'),now=Date.parse('2026-12-25T16:00:00Z');let n=0;
+const a=(s,o,t,d,h)=>({s,o,t,d:d||'',q:now-(h||2)*36e5,l:'https://ex.ma/'+(++n),c:[]});
+/* ---- le choix ---- */
+const L=[a('هسبريس','ma','زلزال بقوة 5 درجات يهز إقليم الحوز دون خسائر','سجل المعهد الوطني للجيوفيزياء هزة أرضية بلغت قوتها خمس درجات في إقليم الحوز صباح الجمعة.'),a('لكم','ma','هزة أرضية: زلزال بقوة 5 درجات يضرب إقليم الحوز'),a('العمق المغربي','ma','زلزال إقليم الحوز بقوة 5 درجات يوقظ السكان'),
+a('هسبريس','ma','خبر محلي وحيد لم ينقله أي موقع آخر في البلاد'),
+a('الجزيرة نت','mo','قمة باريس تتفق على وقف إطلاق النار في السودان'),a('فرانس 24','mo','السودان: قمة باريس تعلن اتفاق وقف إطلاق النار'),
+a('المنتخب','sp','الوداد يفوز على الرجاء في ديربي البيضاء بهدفين'),a('هسبريس','sp','ديربي البيضاء: الوداد يهزم الرجاء بهدفين'),
+a('MMAMAG','sp','بطل UFC توبوريا يدافع عن لقبه أمام غايتجي'),a('الجزيرة نت','mo','كارلسن يحرز لقب بطولة العالم في الشطرنج السريع'),
+a('ترو جيمنج','ga','الإعلان عن موعد إصدار لعبة GTA 6 على بلايستيشن'),
+a('هسبريس','ma','السجن لوزير سابق بتهمة الفساد وتبديد أموال عمومية'),a('لكم','ma','الحكم بالسجن على وزير سابق في ملف الفساد وتبديد أموال'),
+a('هسبريس','ma','فنان مشهور متورط في فضيحة احتيال حسب مصادر مقربة'),a('لكم','ma','فضيحة احتيال: فنان مشهور متورط حسب مصادر مقربة'),
+a('هسبريس','ma','طقس الجمعة: أمطار وثلوج بالأطلس'),a('لكم','ma','طقس الجمعة: أمطار وثلوج بالأطلس')];
+const E=J.edition(L,now),T=JSON.stringify(E),k=x=>(E.s.find(s=>s.k===x)||{a:[]}).a;
+assert(E.une.n===3&&/الحوز/.test(E.une.t)&&E.une.r==='ma','la une : le sujet le plus repris, compté par journal');assert((T.match(/الحوز/g)||[]).length<=2,'aucune répétition');assert(!/خبر محلي وحيد/.test(T),'un seul journal : pas assez pour le Maroc');assert(k('mo').length===1&&k('mo')[0].n===2,'deux journaux, une seule nouvelle');
+assert(k('sp').map(x=>x.k).join()==='foot,ufc,echecs','sport : '+k('sp').map(x=>x.k).join());assert(k('ga').length===1,'jeux : un journal spécialisé suffit');
+assert(k('sc').length===1&&/وزير سابق/.test(k('sc')[0].t)&&!/مصادر مقربة/.test(T),'scandale : confirmé par deux journaux, rumeur refusée');assert(!/طقس/.test(T),'pas de météo');assert(J.edition([],now)===null,'rien : pas d’édition');
+const seul=J.edition(L.filter(x=>!(x.s==='لكم'&&/وزير سابق/.test(x.t))),now);assert(!seul.s.some(s=>s.k==='sc'),'scandale vu dans un seul journal : pas de page');
+{const e=(s,o,t)=>({...a(s,o,t),e:1}),X=J.edition([...L.filter(x=>!/كارلسن/.test(x.t)),e('ChessBase','echecs','Sindarov wins the World Rapid Championship in Istanbul'),e('FIDE','echecs','Istanbul: Sindarov wins World Rapid Championship title'),e('HLTV','esport','Spirit bench zont1x'),e('BBC Sport','ufc','Topuria defends title against Gaethje'),e('Sherdog','ufc','Topuria defends his title, stops Gaethje')],now).s.find(s=>s.k==='sp').a;
+assert(X.map(x=>x.k).join()==='foot,ufc,echecs'&&X[2].n===2&&/^[ -~]+$/.test(X[2].t)&&/توبوريا/.test(X[1].t),'anglais : deux journaux exigés, l’arabe passe devant '+X.map(x=>x.k))}
+const h=(x,y)=>J.heure(Date.parse('2026-12-25T'+x+':00Z'),y&&Date.parse(y+':00Z'));
+{const o=(+new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',hourCycle:'h23'}).format(Date.parse('2026-12-25T12:00:00Z')))-12,z=H=>String(H-o).padStart(2,'0')+':07';assert(h(z(12),'2026-12-25T'+z(7))&&!h(z(13),'2026-12-25T'+z(12))&&h(z(21),'2026-12-25T'+z(17)),'cinq éditions par jour, une seule par créneau')}
+const rss='<rss><channel><item><title><![CDATA[خبر &amp; <b>مهم</b> جدا اليوم &#8220;هنا&#8221;]]></title><link>https://ex.ma/a</link><description>&lt;p&gt;نص&lt;/p&gt;&lt;script&gt;x()&lt;/script&gt;</description><pubDate>Fri, 25 Dec 2026 10:00:00 GMT</pubDate></item><item><title>رابط خطير في هذا الخبر</title><link>javascript:alert(1)</link><pubDate>Fri, 25 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>',f=J.flux(rss,'x','ma');
+assert(f.length===1&&f[0].t==='خبر & مهم جدا اليوم “هنا”'&&f[0].d==='نص','flux nettoyé, adresse dangereuse refusée '+JSON.stringify(f[0]));
+assert(!J.autorise('User-agent: *\nDisallow: /feed','/feed')&&J.autorise('User-agent: x\nDisallow: /\n\nUser-agent: *\nDisallow: /wp-admin','/feed'),'robots.txt respecté');
+/* ---- dans l’application ---- */
+const it=(t,i,k)=>({t:t+' '+i,d:'ملخص قصير ديال الخبر كيشرح شنو وقع فجوج سطور باش يفهم القارئ القصة كاملة بلا ما يحل المصدر.',s:'هسبريس',q:'2026-12-25T10:00Z',l:'https://ex.ma/'+t.length+i,n:i+1,...(k?{k}:{})}),
+vrai=process.env.JARIDA&&JSON.parse(fs.readFileSync(process.env.JARIDA,'utf8')),faux={v:1,at:new Date().toISOString(),une:{...it('عنوان الصفحة الأولى الكبير اللي هضرو عليه بزاف ديال الجرائد',4),r:'ma'},s:[
+{k:'ma',a:[it('خبر من المغرب',1),it('خبر آخر من المغرب',2),it('خبر ثالث طويل من المغرب',3)]},{k:'sp',a:['foot','foot','foot','boxe','ufc','echecs','esport','autres'].map((k,i)=>it('خبر رياضي مهم بزاف',i,k))},{k:'mu',a:[it('أغنية جديدة',1,'mu'),{...it('Famous band returns with a new album after ten years',2,'mum'),d:'The band confirmed the news on Friday.'}]},{k:'sc',a:[it('فضيحة مؤكدة',2)]}]};
+let sert=vrai||faux,lus=0;const br=await chromium.launch(),p=await phone(br,{sess:false,jarida:()=>{lus++;return sert}});p.setDefaultTimeout(15000);
+await p.goto(A);await p.waitForSelector('.algb .pvb.g');await p.evaluate(async()=>{await pvCreate('code-jarida-1',true);const O=pvoOz();O.nw={d:today(),t:''};alEnter(document.getElementById('pv'))});await p.waitForSelector('.jaf');await wait(300);
+assert((await p.textContent('.jaf h2'))===sert.une.t&&lus===1,'journal plié sur l’accueil, un seul téléchargement');await shot(p,'90-jarida-accueil');await p.$eval('.jaf',e=>e.scrollIntoView({block:'center'}));await shot(p,'91-jarida-pliee');
+const N=()=>p.$$eval('.japg',x=>x.length),num=()=>p.textContent('.jabar span'),dep=()=>p.$$eval('.jain',L=>L.map((e,i)=>[i,e.scrollHeight-e.clientHeight,e.scrollWidth-e.clientWidth]).filter(x=>x[1]>1||x[2]>1));
+await p.click('.jaf');await p.waitForSelector('.jarida .japg.vu');await wait(400);const nb=await N();assert(nb>=5&&await num()==='1 من '+nb,'ouvert : '+await num());await shot(p,'92-jarida-une');
+assert(!(await dep()).length,'390 px : tout tient dans les pages '+JSON.stringify(await dep()));if(!vrai)assert(await p.$$eval('.japg:not(.une) .jaart',x=>x.length)===14,'aucune nouvelle perdue en route');
+assert(await p.$$eval('.jarida :is(h1,h2)',L=>L.every(e=>getComputedStyle(e).color==='rgb(42, 30, 16)'&&/Amiri/.test(getComputedStyle(e).fontFamily))),'titres à l’encre brune, en Amiri');
+if(!vrai)assert(await p.$eval('.jaen h2',e=>getComputedStyle(e).direction+getComputedStyle(e).textAlign)==='ltrleft'&&/بالإنجليزية/.test(await p.textContent('.jaen')),'nouvelle anglaise : de gauche à droite, signalée');
+const glisse=async(x,y)=>{await p.mouse.move(x,400);await p.mouse.down();await p.mouse.move((x+y)/2,402,{steps:4});await p.mouse.move(y,404,{steps:4});await p.mouse.up();await wait(700)};
+await glisse(60,330);assert(await num()==='2 من '+nb,'glisser vers la droite : page suivante');await glisse(330,60);assert(await num()==='1 من '+nb,'vers la gauche : page précédente');await glisse(100,125);assert(await num()==='1 من '+nb,'petit geste : la page revient');
+if(process.env.SHOT){for(let i=2;i<=nb;i++){await p.click('.jabar div button:last-child');await wait(700);await shot(p,'93-jarida-page-'+i)}await p.evaluate(()=>document.querySelector('.jabar div button').click());await wait(700)}
+await p.evaluate(()=>alBack());assert(!await p.$('.jarida')&&await p.$('.jaf'),'retour du téléphone : le journal se ferme');
+await p.click('.jaf');await p.waitForSelector('.japg.vu');await wait(300);await p.click('.jasom button:nth-child(2)');await wait(700);assert((await num()).startsWith((await p.$eval('.jasom button:nth-child(2) span',e=>e.textContent))+' '),'le sommaire mène à la page');
+const l=await p.$eval('.japg .jaart',e=>[e.href,e.target,e.rel]);assert(/^https:/.test(l[0])&&l[1]==='_blank'&&/noopener noreferrer/.test(l[2]),'la nouvelle ouvre son journal');
+await p.setViewportSize({width:320,height:568});await wait(500);assert(!(await dep()).filter(x=>x[2]>1).length,'320 px : rien ne dépasse en largeur');await shot(p,'94-jarida-320');
+await p.click('.jabar>button');assert(!await p.$('.jarida'),'bouton fermer');await p.setViewportSize({width:390,height:844});
+/* fichier piégé, puis panne : la dernière bonne édition reste */
+if(!vrai){sert={...faux,at:new Date(Date.now()+6e4).toISOString(),une:{...faux.une,t:'<img src=x onerror=window.PWN=1>'},s:[{k:'ma',a:[{...it('رابط خطير',1),l:'javascript:window.PWN=1'},it('خبر سليم',2)]},{k:'zz',a:[it('x',1)]}]};
+await p.evaluate(async()=>{JA.lu=0;await jaLire();jaOuvre()});await p.waitForSelector('.japg.vu');await wait(300);assert(!await p.evaluate(()=>window.PWN||document.querySelector('.jarida img,.jarida a[href^=javascript]'))&&await N()===2,'fichier piégé : du texte, rien d’autre');await p.evaluate(()=>alBack());
+sert={v:2};assert(await p.evaluate(async()=>{JA.lu=0;const a=JA.j.at;await jaLire();JA.j=null;return jaGarde().at===a}),'fichier illisible : la dernière édition reste')}
+assert(!p.errs.length,'aucune erreur de page');
+const q=await phone(br,{sess:false});await q.goto(A);await q.waitForSelector('.algb .pvb.g');await q.evaluate(async()=>{await pvCreate('code-jarida-2',true);const O=pvoOz();O.nw={d:today(),t:''};alEnter(document.getElementById('pv'))});await q.waitForSelector('.alqk');await wait(300);assert(!await q.$('.jaf'),'pas encore d’édition : rien sur l’accueil');
+await br.close()})().catch(e=>{console.log('ERR',e);process.exit(1)});

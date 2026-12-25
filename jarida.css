@@ -1,0 +1,39 @@
+/* La جريدة : papier jauni, encre brune, Amiri (caractères des premières imprimeries arabes) */
+@font-face{font-family:Amiri;src:url(polices/amiri-la-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Amiri;src:url(polices/amiri-ar-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Amiri;src:url(polices/amiri-la-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Amiri;src:url(polices/amiri-ar-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+.jah,.jarida{--enc:#2a1e10;--pale:#6b5433;--rouge:#7d2316}
+.japap{color:var(--enc);background:radial-gradient(120% 90% at 50% 45%,#f0e4c6 0,#e8d9b5 58%,#d3bc89 100%);font:16px/1.6 Amiri,"Noto Naskh Arabic",serif}
+.jamast{text-align:center;font:400 26px/1.5 Main,Amiri,serif;-webkit-text-stroke:.7px currentColor}
+.jadt{display:flex;justify-content:space-between;gap:8px;padding:1px 2px;border-block:1px solid var(--enc);font-size:13.5px;line-height:1.7}
+/* plié, sur l’accueil */
+#pv .jaf{display:block;position:relative;width:calc(100% - 8px);margin:18px 4px 24px;padding:0;border:0;background:none;text-align:start;transition:transform .15s}#pv .jaf:active{transform:scale(.98)}
+.jaf:before,.jaf:after{content:"";position:absolute;inset:0;border-radius:3px;background:#cdb98d;transform:rotate(-1.4deg) translate(-2px,4px)}.jaf:before{background:#b9a476;transform:rotate(1.1deg) translate(3px,7px)}
+.jaf .japap{position:relative;z-index:1;padding:7px 15px 13px;border-radius:3px}#pv .jaf h2{margin:8px 0 2px;font:700 21px/1.45 Amiri,serif;color:var(--enc);text-align:center;text-wrap:balance;overflow-wrap:anywhere}.jaf p{margin:0;text-align:center;font-size:15px;color:var(--pale)}
+.japli{position:absolute;inset-inline:0;bottom:0;height:26px;background:linear-gradient(transparent,#7a5c2c55);pointer-events:none}
+/* nouvelle en anglais : de gauche à droite, la ligne des sources reste en arabe */
+#pv .jarida .jaen :is(h1,h2,p){direction:ltr;text-align:left}
+/* ouvert */
+#pv .pvs.jarida{display:flex;flex-direction:column;align-items:stretch;padding-top:env(safe-area-inset-top,0px);background:radial-gradient(90% 60% at 50% 40%,#4a3420,#1d130a);-webkit-backdrop-filter:none;backdrop-filter:none;overflow:hidden;animation:jaou .26s ease-out}@keyframes jaou{from{opacity:0;transform:scale(.8)}}
+.japile{position:relative;flex:1;min-height:0;width:min(560px,100% - 24px);margin:12px auto 0;perspective:1700px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.japg{position:absolute;inset:0;overflow:hidden;border-radius:2px;box-shadow:0 4px 18px #0008;transform-origin:100% 50%;-webkit-backface-visibility:hidden;backface-visibility:hidden;visibility:hidden}.japg.vu{visibility:visible}.japg.anim{transition:transform .5s cubic-bezier(.35,.05,.3,1)}
+.jaomb{position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,#5a3d1544,transparent 9%)}
+.jain{display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:15px 16px 16px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}.jain>*{flex:none}
+.une .jamast{font-size:clamp(34px,11vw,44px);line-height:1.45}
+.jadbl{height:6px;margin:7px 0;border-top:3px solid var(--enc);border-bottom:1px solid var(--enc);box-sizing:border-box}
+.jagr{display:block;width:100%;height:auto;margin:4px 0 8px;box-sizing:border-box;border:1px solid var(--enc);stroke:var(--enc);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.jagr .f{fill:var(--enc)}.jagr .p{fill:#e8d9b5}.jagr .h{fill:url(#jaha)}.jagr .h2{fill:url(#jahb)}
+.jarida a{display:block;color:inherit;text-decoration:none;-webkit-touch-callout:none}.jarida a:active{background:#7a5c2c33}#pv .jarida :is(h1,h2,h3,p){margin:0;color:inherit;letter-spacing:0;overflow-wrap:anywhere;text-align:right}
+#pv .jarida .jaune h1{margin:4px 0;font:700 29px/1.4 Amiri,serif;text-align:center;text-wrap:balance}#pv .jaune p{font-size:17px;line-height:1.65}#pv .court .jaune p{display:none}
+.jasrc{display:flex;flex-wrap:wrap;gap:0 8px;font-size:14px;line-height:1.6;color:var(--pale)}.jasrc b{color:var(--rouge)}
+.jasom{display:grid;grid-template-columns:1fr 1fr;column-gap:21px;position:relative;margin-top:auto}.jasom:before{content:"";position:absolute;inset-block:4px;left:50%;border-left:1px solid var(--enc)}
+#pv .jasom button{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 2px;border:0;border-bottom:1px dotted var(--pale);border-radius:0;background:none;color:var(--enc);font:700 17.5px/1.3 Amiri,serif;text-align:start}.jasom span{font-weight:400;font-size:15px;color:var(--pale)}
+.jasec{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--enc)}#pv .jasec h1{font:400 25px/1.6 Main,Amiri,serif;-webkit-text-stroke:.6px currentColor}.jasec span{font-size:14px;color:var(--pale)}
+.jaart{padding:8px 0 10px}.jaart+.jaart{border-top:1px solid #2a1e1066}#pv .jaart h2{font:700 20px/1.5 Amiri,serif}#pv .jaart.a1 h2{font-size:23px;line-height:1.42}#pv .jarida .jaart p{margin-top:2px;font-size:16.5px;line-height:1.65}
+.peu .jaart{padding:14px 0 18px}#pv .peu .jaart h2{font-size:24px;line-height:1.45}#pv .peu .jaart.a1 h2{font-size:28px;line-height:1.42}#pv .jarida .peu .jaart p{margin-top:6px;font-size:18.5px;line-height:1.75}.peu .jasrc{font-size:15px}
+#pv .jarida .jasous{margin-top:6px;font:700 18px/1.5 Amiri,serif;color:var(--rouge)}.jaart+.jasous{padding-top:6px;border-top:1px solid #2a1e1066}
+#pv .jarida .jafin{margin-top:auto;padding-top:14px;font-size:14px;line-height:1.6;color:var(--pale);text-align:center}
+.jabar{display:flex;align-items:center;justify-content:space-between;width:min(560px,100%);margin:0 auto;box-sizing:border-box;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));color:#f0e4c6}.jabar div{display:flex;align-items:center;gap:6px}.jabar span{min-width:84px;text-align:center;font:400 17px Amiri,serif}
+#pv .jabar button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#ffffff17;color:inherit}#pv .jabar button:disabled{opacity:.3}.jabar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.jarida .jaart:focus-visible,.jaune:focus-visible{outline:2px solid var(--rouge);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.japg.anim{transition:none}#pv .pvs.jarida{animation:none}}
