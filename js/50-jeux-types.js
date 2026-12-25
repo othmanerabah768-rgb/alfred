@@ -61,7 +61,7 @@ const pvgNom=g=>{const x=PVG_NOM.find(([,r])=>r.test(g.k));return x?x[0]:''};
 const pvgTy=g=>g.kind?'':PVG_TY[g.ty]?g.ty:pvgNom(g);
 /* jeu sans fin (foot en ligne, MOBA, battle royale…) */
 const pvgInf=g=>{const t=pvgTy(g);return !!g.kind||!!t&&!PVG_TY[t].fin};
-const pvgSet=g=>PVG_T[g.kind]||PVG_TY[pvgTy(g)||'autre'].T;
+const pvgSet=g=>aoEst(g)?AO_T():/* Albion : js/53 */PVG_T[g.kind]||PVG_TY[pvgTy(g)||'autre'].T;
 /* rappelé à l’IA avec chaque bouton : pas de combat dans un jeu de foot */
 const pvgNat=g=>{const t=pvgTy(g);return t&&t!=='autre'?'نوع اللعبة: '+PVG_TY[t].n+'. ':''};
 const PVG_NATQ='هضر غير على الحوايج اللي كاينين بصح فهاد اللعبة: إلا كان شي سؤال ماكيناسبهاش (مثلا ماكاينش فيها قتال ولا trophées)، قولها فسطر وعطيني اللي كيناسبها.';

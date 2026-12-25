@@ -4,7 +4,7 @@
 const TV_MSG={401:'المفتاح ديال Tavily ماشي صحيح. شوفو فـ Réglages.',432:'البحث ديال Tavily تسالا هاد الشهر.',433:'البحث ديال Tavily تسالا هاد الشهر.',429:'Tavily عامر دابا. عاود من هنا دقيقة.'};
 const tvCle=()=>PV.d&&PV.d.tv&&PV.d.tv.k||'',tvGarde=k=>{if(!PV.d)return;PV.d.tv={k,m:Date.now()};PV.gf={};pvSv()};
 /* q : la question en anglais ; rec : pages récentes seulement (jeux qui changent) */
-async function tvPages(q,rec,cle){const r=await iaFetch('https://api.tavily.com/search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(cle||tvCle())},body:JSON.stringify(Object.assign({query:q.slice(0,380),max_results:6,search_depth:'basic'},rec?{time_range:'month'}:{})),_to:15000});
+async function tvPages(q,rec,cle){const r=await iaFetch('https://api.tavily.com/search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(cle||tvCle())},body:JSON.stringify(Object.assign({query:q.slice(0,380),max_results:6,search_depth:'basic'},rec?{time_range:rec===true?'month':rec}:{})),_to:15000});
  if(!r.ok)throw {status:r.status,tv:TV_MSG[r.status]||''};
  return ((await r.json()).results||[]).filter(x=>x&&/^https?:/.test(x.url||'')&&x.content).slice(0,6)}
 /* un modèle sans recherche ; leger : la petite demande qui prépare la question */

@@ -1,0 +1,43 @@
+name: Données Albion Online
+# Chaque samedi soir : relit le flux officiel des combats pendant 3 h, refait albion/ depuis les fichiers du jeu, lance les tests, puis enregistre sur main. Un test rouge ou trop peu de combats : rien ne change.
+on:
+  schedule:
+    - cron: '43 17 * * 6'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: albion
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: othmanerabah768-rgb/hse
+          ref: 9001db2af4aba02f9a9237a1629631c24fc27752 # comme tests.yml
+          path: hse
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: git clone -q --depth 1 https://github.com/ao-data/ao-bin-dumps "$RUNNER_TEMP/ao" && python3 -I tools/albion-data.py "$RUNNER_TEMP/ao"
+      - run: node tools/albion-builds.cjs 180
+      - run: node tools/maj-albion.cjs && node tools/version.mjs
+      - run: git diff --quiet || node tests/run.mjs
+        env:
+          HSE_DIR: ${{ github.workspace }}/hse
+      - name: Enregistrer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add albion js sw.js
+          if git diff --cached --quiet; then echo "rien de nouveau"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Données Albion Online du $(date +%d/%m/%Y)"
+          git push origin HEAD:main
+          # un push fait par ce jeton ne relance pas GitHub Pages tout seul
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
