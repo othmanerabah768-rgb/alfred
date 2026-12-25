@@ -52,11 +52,26 @@ const W=[...new Set(hlW(q).filter(w=>!HL_STOP.has(w)).map(hlStem).filter(w=>w.le
 if(day&&/قلت|هضرنا|حكيت|درت|glt|9olt|dert/.test(n)&&!W.length){const L=S.filter(x=>x.d===day&&/[📅💬📓]/u.test(x.i));return L.length?{t:'هادشي ديال '+alDm(day)+':\n'+hlOut(L.slice(-6))}:null}
 if(!W.length)return null;const R=S.map(x=>{const T=hlW(x.t+' '+x.k).map(hlStem);return {x,s:W.filter(w=>T.some(t=>t===w||w.length>3&&t.startsWith(w)||t.length>3&&w.startsWith(t))).length}}).filter(r=>r.s);if(!R.length)return null;const top=Math.max(...R.map(r=>r.s)),seen=new Set(),L=R.filter(r=>r.s===top).map(r=>r.x).sort((a,b)=>a.d<b.d?1:-1).filter(x=>{const k=x.i+hlN(x.t);if(seen.has(k))return false;seen.add(k);return true}).slice(0,5);
 return {t:'هادشي اللي لقيت فالذاكرة ديال التليفون:\n'+hlOut(L),pv:1}}
+/* ---- l’ordre d’écrire : Alfred ne propose d’enregistrer, rappeler ou changer quelque chose que si Othman le demande (sa règle, 25/12/2026).
+   Raconter une dépense ou une heure n’est pas un ordre. ---- */
+const OR_AR='سجل|قيد|زيد|ضيف|اضف|مسح|امسح|حيد|بدل|صحح|عدل|اجل|رتب|سالي|لغي|الغي',OR_LA='saj+e?l|s[ae]?jj?e?l|9[ae]?y+e?d|qey+e?d|zi+d|ms[ae]?[7h]|[7h][ae]?y+e?d|b[ae]?d+e?l|r[ae]?t+e?b|ajout(?:e|er)|enregistre[rz]?|noter|supprime[rz]?|efface[rz]?|modifie[rz]?|annule[rz]?|rappel(?:le|er)?(?:[- ]moi)?',
+OR_D=new RegExp('(?:^|\\s)(?:و|ف|w|o)?(?:(?:ن|ت)?(?:'+OR_AR+')(?:ها|هم|هوم|و|ه|هاد|لي|ني)?|(?:n|t)?(?:'+OR_LA+')(?:ha|hom|hum|h|o|ou|li|lia|liya)?|ت?(?:فكرني|ذكرني|دكرني)|t?(?:f[ae]?k+[ae]?r+[ae]?ni|d[ae]?k+[ae]?r+[ae]?ni))(?=\\s|$)'),
+OR_N=/(?:^|\s)(?:دير|ديري|صاوب|حط|كتب|بغيت|dir|dire|sawb|7et|hett?|kteb|ktb|bghit|mets|cree|crée)(?=\s)(?:.*\s)?(?:ال|ل|ف|فال|l|f|fl)?(?:تذكير|تدكير|مصروف|مدخول|دين|هدف|يوميات|جورنال|journal|rappel|tadkir|tedkir|masrouf|msrof|objectif)(?=\s|$)/,
+OR_NON=/(?:^|\s)(?:ما|بلا|بلاش|ماشي|ma|bla|blach|machi|ne|pas)\s*(?:ما\s+|ma\s+)?(?:ت|t|n|ن)?\S*(?:سجل|فكر|ذكر|زيد|قيد|sj|saj|fk|zid|9yed)/,
+OR_OUI=/^(?:اه|ايه|اييه|نعم|واخا|اوك|صافي|يالاه|ديرها|ah|eh|iyeh|iyh|wakha|ok|oki|oui|yes|safi|dirha|yallah)(?=\s|$)/,OR_OFF=/ن(?:سجل|فكرك|ذكرك|زيد|مسح|بدل|قيد|حيد)/;
+const orDit=q=>{const n=hlN(q).replace(/[؟?!،,.]/g,' ').replace(/\s+/g,' ').trim();return !OR_NON.test(n)&&(OR_D.test(n)||OR_N.test(n))};
+/* vrai si le dernier message (jusqu’à l’indice i) est un ordre, un oui à une proposition d’Alfred, ou la suite d’un ordre (il manquait l’heure, ou une correction de la carte) */
+function alOrdre(i,p){const h=pvoOz().h;if(i==null)i=h.length-1;while(i>=0&&h[i].r!=='u')i--;if(i<0)return false;const u=h[i];if(orDit(u.t))return true;
+let a=i-1;while(a>=0&&h[a].r!=='a')a--;const A=h[a];if(!A||h.slice(a+1,i).some(x=>x.r==='u'))return false;if(OR_NON.test(hlN(u.t)))return false;
+if(OR_OUI.test(hlN(u.t).trim())&&OR_OFF.test(hlN(A.t))&&/[؟?]/.test(A.t))return true;
+return (p||0)<3&&String(u.t).trim().split(/\s+/).length<=8&&(/[؟?]\s*$/.test(A.t)||(A.act||[]).some(x=>!x.st)&&/^(?:لا|ماشي|خليها|la|machi|non|khliha)(?=\s|$)/.test(hlN(u.t).trim()))&&alOrdre(a,(p||0)+1)}
+/* « سجل صرفت 50 فالقهوة », « سجل 50 درهم فالقهوة », « sajel tslft 50 mn 3and karim » : compris sans IA */
+function hlOrd(q){const m=String(q||'').trim().match(/^(?:عافاك\s+|3afak\s+)?(?:سجل|قيد|saj+e?l|sjj?e?l|9ye?d|enregistre|note)(?:\s+(?:ليا|لي|liya|lia|li|بلي|bli))*\s+(.+)$/i);if(!m)return null;const r=m[1];return hlTx(r)||hlDt(r)||(/^[\d٠-٩]/.test(r)?hlTx('صرفت '+r):null)}
 /* phrase sûre, avec ou sans connexion */
-function hlSure(q){const x=hlTx(q)||hlDt(q);if(x)return {t:'أكد ليا هادي:',act:[x]};const r=hlRem(q);if(r&&r.o&&r.sure)return {t:'أكد ليا هادي:',act:[r.o]};if(PQ_DEM.test(q)&&!lkTous(q).length/* un lien vers un PDF se lit en ligne */&&!/كيفاش|kifa?ch|comment/i.test(q))return {t:'اختار الملف، وأنا نتكلف:',show:['pdf']};return hlShow(q)}
+function hlSure(q){const x=hlOrd(q);if(x)return {t:'أكد ليا هادي:',act:[x]};const r=hlRem(q);if(r&&r.o&&r.sure)return {t:'أكد ليا هادي:',act:[r.o]};if(PQ_DEM.test(q)&&!lkTous(q).length/* un lien vers un PDF se lit en ligne */&&!/كيفاش|kifa?ch|comment/i.test(q))return {t:'اختار الملف، وأنا نتكلف:',show:['pdf']};return hlShow(q)}
 /* sans connexion : toujours une réponse */
 function hlOff(q){const s=hlSure(q);if(s)return s;const r=hlRem(q);if(r&&r.o)return {t:'شوف واش النهار والساعة صحاح، ومن بعد أكد:',act:[r.o]};if(r)return {t:r.no===1?'نهاش؟ كتبها كاملة، بحال: « فكرني نعيط لخويا غدا مع 18:00 ».':'بشنو نفكرك؟ كتبها كاملة، بحال: « فكرني نعيط لخويا غدا مع 18:00 ».'};
-if(HL_OUT.test(hlN(q))||HL_IN.test(hlN(q)))return {t:'ما فهمتش المبلغ. كتبها بحال: « صرفت 50 درهم فالقهوة ».'};
+if(hlTx(q)||hlDt(q))return {t:'فهمتك. ما غادي نسجل والو حتى تأمرني: « سجل '+q.trim().slice(0,120)+' ».'};if(orDit(q)&&/(^|\s)(صرفت|srft|sreft|شريت|chrit)(\s|$)/.test(hlN(q)))return {t:'ما فهمتش المبلغ. كتبها بحال: « سجل صرفت 50 درهم فالقهوة ».'};
 const ch=hlCherche(q),f=ch&&hlFind(q);if(f)return f;if(hlW(q).length<4&&/^(سلام|السلام|slm|salam|صباح|مساء|cv|cava|لاباس|كيداير|bjr|bonjour)/.test(hlN(q)))return {t:'السلام سي '+pvoMe()+'. ماكاينش الإنترنت دابا، ولكن أنا هنا: نقدر نسجل ليك مصروف، نفكرك بشي حاجة، ولا نقلب فالذاكرة.'};
 if(!ch)return {no:1,t:'قريتها، ولكن هادي خاصها جواب بعقل، والأنترنت ما كايناش دابا. ملي ترجع، ضغط على الزر ونجاوبك.',cp:1};
 return {no:1,t:'ما لقيت والو على هادي فالذاكرة، وبلا إنترنت ما نقدرش نفكر فيها مزيان. عاودها ليا ملي ترجع الكونيكسيون.'}}
