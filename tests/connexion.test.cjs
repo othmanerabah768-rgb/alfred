@@ -6,7 +6,7 @@ await p.context().route(/supabase\.co\/(functions|auth)/,r=>{const u=r.request()
  if(M.sup)return r.abort();return r.fulfill({headers:cors,json:{}})});
 await p.context().route(/manifest\.webmanifest\?h=/,r=>M.site?r.abort():r.continue());
 await p.addInitScript(()=>localStorage.setItem('oss-ia',JSON.stringify({p:'groq',srv:1,groqs:1})));
-await p.goto(A);await p.waitForSelector('.algb .pvb.g, #pv form input');await p.evaluate(async()=>{const s=sess()||{};localStorage.setItem('oss-sess',JSON.stringify(Object.assign(s,{at:s.at||'x',rt:'r',exp:Date.brut()+1e9})));await pvCreate('code-net-12',true);PV.d.gm={L:[{k:'elden ring',n:'Elden Ring',kind:'',d:today(),st:'done'}],c:{},fav:{},qa:{}};GW_ENCORE=1000;alEnter(document.getElementById('pv'));PV.go('g')});
+await p.goto(A);await p.waitForSelector('.algb .pvb.g, #pv form input');await p.evaluate(async()=>{const s=sess()||{};localStorage.setItem('oss-sess',JSON.stringify(Object.assign(s,{at:s.at||'x',rt:'r',exp:Date.brut()+1e9})));await pvCreate('code-net-12',true);PV.d.gm={L:[{k:'elden ring',n:'Elden Ring',no:'',kind:'',d:today(),st:'done'}],c:{},fav:{},qa:{}};GW_ENCORE=1000;alEnter(document.getElementById('pv'));PV.go('g')});
 const go=()=>p.evaluate(()=>{pvgD().c={};PV.gf={};iaSrv.ko=0;PV.gv={k:'elden ring'};PV.rr()}),err=async()=>{await p.waitForSelector('.pvgr .pvc_out');return p.textContent('.pvgr .pvc_out')},ok=()=>p.waitForFunction(()=>/REPONSE/.test((document.querySelector('.pvgr')||{textContent:''}).textContent));
 // deux coupures puis ça passe : rien de visible
 N=0;ko=()=>N<=2;await go();await ok();assert(N===3,'coupure courte : réessayé sans rien dire');
