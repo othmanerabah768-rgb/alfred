@@ -22,7 +22,10 @@ function gwVieux(c,kind){return gwBoucle(c.t||c.a)||!kind&&gwLettre(c.t||c.a)||!
 /* range une réponse mal mise en page : « Skill order: … » devient un titre, et « a؛ b؛ c » des lignes séparées */
 const GW_T=/^(?:[-*•]\s*)?\**(patch(?: و ?role)?|runes?|summoner spells?|build|skill order|combos?(?: الأساسية)?|power spikes?|counters?|(?:\d )?tips?|نصائح)\**\s*:\s*\**\s*(.*)$/i,GW_S=/^(?:[-*•]\s*)?\**(roles?|keystone|primary|secondary|shards|start(?:ing items?)?|core(?: items?| build)?|boots(?: \+ enchant\w*)?|situational)\**\s*:\s*\**\s*(.*)$/i;
 const gwRange=t=>pvoEsp(t).split('\n').flatMap(l=>{l=gwDroit(l.trim());if(!l||/^#/.test(l))return [l];const li=x=>x.split(/\s*[؛;]\s*/).map(y=>y.replace(/^[-*•]\s+/,'').trim()).filter(y=>/[^\s.،,]/.test(y)).map(y=>'- '+y);let m=l.match(GW_T);if(m)return ['## '+m[1],...li(m[2])];m=l.match(GW_S);if(m)return m[2]?li('**'+m[1]+'**: '+m[2]):['**'+m[1]+'**'];return /[؛;]/.test(l)?li(l):[l]}).join('\n');
-const gwSans=t=>String(t||'').replace(/\[\[\s*(icons?|wiki)\s*:[^\]]*(\]\]|$)/gi,'').trim();
+/* « أهلاً بيك، معاك ألفريد… » avant la réponse : enlevé, seulement s’il y a une suite */
+const GW_SAL=/^[\s\p{P}\p{S}]*(أهلا|اهلا|مرحبا|سلام|السلام|صباح|مساء|هاي|hello|hi\b|salut|bonjour)|معاك (ألفريد|الفريد|alfred)|^(أكيد|بالتأكيد|طبعا)[\s!،,.]/iu;
+const gwIntro=t=>{const L=t.split('\n');let i=0;while(i<2&&i<L.length-1&&(!L[i].trim()||!/^\s*(#|[-*•]|\d+[.)])/.test(L[i])&&L[i].length<220&&GW_SAL.test(L[i].replace(/[\u064b-\u0652]/g,''))))i++;return L.slice(i).join('\n')};
+const gwSans=t=>gwIntro(String(t||'').replace(/\[\[\s*(icons?|wiki)\s*:[^\]]*(\]\]|$)/gi,'').trim()).trim();
 /* patch notes du wiki officiel (LoL PC) : ce qui a vraiment changé, par champion */
 function gwNet(s){s=s.replace(/<ref[\s\S]*?<\/ref>|<[^>]+>/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1');for(let i=0;i<8&&/\{\{[^{}]*\}\}/.test(s);i++)s=s.replace(/\{\{([^{}]*)\}\}/g,(_,x)=>{const a=x.split('|'),f=a.find(y=>/^\s*formula\s*=/.test(y)),v=a[1]||'';return /;/.test(v)&&f?f.split('=').slice(1).join('=').trim():a[0].trim()==='ap'?v.replace(/( to [\d.]+) \d+$/,'$1'):v});return s.replace(/'''?/g,'').replace(/[ \t]+/g,' ')}
 function gwLit(t){const o={d:'',ch:{},L:[]},r=(t.match(/\|\s*Release\s*=\s*([^\n]*)/)||[])[1];if(r)o.d=gwNet(r).trim();const s=(t.split(/\n===\s*Champions\s*===\s*\n/)[1]||'').split(/\n==/)[0];

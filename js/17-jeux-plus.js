@@ -74,9 +74,9 @@ function pvgProg(bd,g,re){const card=el('div','pvcard pvgpr');card.appendChild(e
  bd.appendChild(card);
  const sv=()=>{const t=i.value.trim();if(t===(g.pr||''))return;if(t){g.pr=t;g.prd=today()}else{delete g.pr;delete g.prd}pvSv();re()};go.onclick=sv;i.onkeydown=e=>{if(e.key==='Enter')sv()};
  if(!g.pr)return;
- pvgBlock(bd,g.k+'|prog|'+pvgKey(g.pr),'📍 '+g.pr,
+ pvgBlock(bd,g.k+'|prog2|'+pvgKey(g.pr),'📍 '+g.pr,
   'اللعبة: '+pvgLbl(g)+'.\nأنا وصلت لـ: «'+g.pr+'».\nعطيني نصائح لهاد الجزء بالضبط. قاعدة مهمة بزاف: بلا spoilers. ماتقولش شنو غادي يوقع فالقصة من بعد، وماتذكرش شخصيات ولا أحداث ولا boss ولا بلايص اللي مازال ماوصلتلهمش، ولا شكون غادي يموت ولا يخون. هضر غير على gameplay.\n'+
-  '## دابا: شنو الأهداف ديال هاد الجزء وشنو خاصك تدير قبل ما تزيد.\n## ماتفوتش: side quests و collectibles اللي كاينين هنا ويقدرو يتفاتو (missable).\n## طور دابا: skills، عتاد، upgrades اللي مزيانين لهاد المرحلة.\n## اللي جاي: نصيحة gameplay للمرحلة الجاية بلا ما تقول شنو فيها.\nإلا ما فهمتيش فين وصل بالضبط، قول ليا شنو تكتب باش تفهم.',re,{kind:'',n:g.n})}
+  '## دابا: كيفاش ندوز هاد البلاصة بالضبط، خطوة بخطوة. إلا كانت قتالة مع boss: كل phase بوحدها، سميات الـ attacks ديالو، باش نرد على كل وحدة (gadget، skill، الزر)، ومتى نضرب.\n## طور دابا: غير skills، gadgets، upgrades اللي كيعاونو فهاد البلاصة، وعلاش.\n## ماتفوتش: side quests و collectibles اللي كيتفاتو (missable) من هنا.\n## اللي جاي: نصيحة gameplay للمرحلة الجاية بلا ما تقول شنو فيها.\nأول عنوان هو المهم: 6 حتى لـ 10 نقط. العنوان اللي ما عندو معنى هنا (مثلا أنا فآخر قتالة) ما تكتبوش كاع. قلب على walkthrough ديال هاد القتالة ولا المهمة بالسمية ديالها.\nإلا ما فهمتيش فين وصل بالضبط، قول ليا شنو تكتب باش تفهم.',re,{kind:'',n:g.n})}
 
 /* ---------- 4. jeux à venir + combien de temps pour les finir ---------- */
 const pvgH=h=>!h?'':(h<10?Math.round(h*2)/2:Math.round(h))+' ساعة';
