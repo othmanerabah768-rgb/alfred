@@ -45,6 +45,11 @@ await p.click('.jaf');await p.waitForSelector('.japg.vu');await wait(300);await 
 const l=await p.$eval('.japg .jaart',e=>[e.href,e.target,e.rel]);assert(/^https:/.test(l[0])&&l[1]==='_blank'&&/noopener noreferrer/.test(l[2]),'la nouvelle ouvre son journal');
 await p.setViewportSize({width:320,height:568});await wait(500);assert(!(await dep()).filter(x=>x[2]>1).length,'320 px : rien ne dépasse en largeur');await shot(p,'94-jarida-320');
 await p.click('.jabar>button');assert(!await p.$('.jarida'),'bouton fermer');await p.setViewportSize({width:390,height:844});
+/* une édition sort pendant que l’app est ouverte */
+if(!vrai){const T=t=>({...faux,at:new Date(Date.now()+t).toISOString(),une:{...faux.une,t:'نسخة رقم '+t}}),retour=()=>p.evaluate(async()=>{JA.lu=0;document.dispatchEvent(new Event('visibilitychange'));await new Promise(r=>setTimeout(r,400))});
+sert=T(1000);await retour();assert(/1000/.test(await p.textContent('.jaf h2')),'retour dans l’app : la nouvelle édition est sur l’accueil');
+await p.click('.jaf');await p.waitForSelector('.japg.vu');sert=T(2000);await retour();assert(/2000/.test(await p.textContent('.jaune h1')),'journal ouvert à la une : il change tout de suite');
+await p.click('.jabar div button:last-child');await wait(700);sert=T(3000);await retour();assert(/2000/.test(await p.textContent('.jaune h1'))&&(await num()).startsWith('2 '),'en pleine lecture : rien ne bouge');await p.click('.jabar div button');await wait(800);assert(/3000/.test(await p.textContent('.jaune h1')),'retour à la une : nouvelle édition');await p.evaluate(()=>alBack())}
 /* fichier piégé, puis panne : la dernière bonne édition reste */
 if(!vrai){sert={...faux,at:new Date(Date.now()+6e4).toISOString(),une:{...faux.une,t:'<img src=x onerror=window.PWN=1>'},s:[{k:'ma',a:[{...it('رابط خطير',1),l:'javascript:window.PWN=1'},it('خبر سليم',2)]},{k:'zz',a:[it('x',1)]}]};
 await p.evaluate(async()=>{JA.lu=0;await jaLire();jaOuvre()});await p.waitForSelector('.japg.vu');await wait(300);assert(!await p.evaluate(()=>window.PWN||document.querySelector('.jarida img,.jarida a[href^=javascript]'))&&await N()===2,'fichier piégé : du texte, rien d’autre');await p.evaluate(()=>alBack());
