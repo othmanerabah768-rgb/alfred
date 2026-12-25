@@ -11,6 +11,7 @@ permissions:
 concurrency: jarida
 jobs:
   edition:
+    if: github.ref == 'refs/heads/main' # l’édition est poussée sur main : jamais depuis une autre branche
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
