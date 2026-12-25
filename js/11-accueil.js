@@ -49,7 +49,7 @@ const b=B(c,'🔄 Synchroniser maintenant',async()=>{b.disabled=true;await pvPus
 /* IA */
 {const c=card('🤖 LA VOIX D’ALFRED (IA)'),cf=iaCfg(),p=iaProv();note(c,p?'✔ Prête : '+[iaKey(cf,'gem')&&'Gemini',iaKey(cf,'groq')&&'Groq'].filter(Boolean).join(' et ')+(cf.srv?' (clés sur le serveur)':'')+'. Clés communes avec OSS.\nIl ne lit vos données qu’avec votre permission (ci-dessous). Ce que vous écrivez dans la discussion lui est envoyé.':'Aucune clé sur ce téléphone : Alfred ne peut pas discuter pour l’instant. Le reste marche.').style.whiteSpace='pre-wrap';
 if(!p&&sess())B(c,'🔑 Récupérer mes clés d’OSS',()=>pvSheet('Clés d’OSS',q=>{const i=pvIn(q,'Votre « code des clés » (OSS → Paramètres → Cloud)','','','password');return ()=>i.value},v=>{alKeys(v).then(ok=>{toast(ok?'Clés récupérées ✅':'Code incorrect');re()},e=>info(e&&e.msg||'Récupération impossible (connexion ?).'))}));
-B(c,'✏️ Clés Gemini / Groq',()=>pvSheet('Clés IA',q=>{const a=pvIn(q,'Gemini',cf.gemk||'','AIza…','password'),b=pvIn(q,'Groq',cf.groqk||'','gsk_…','password');q.appendChild(el('p','pvp','Les mêmes clés servent à OSS sur ce téléphone.'));return ()=>[a.value.trim(),b.value.trim()]},v=>{const x=iaCfg();x.gemk=v[0];x.groqk=v[1];iaSv(x);re()}))}
+B(c,'✏️ Clés Gemini / Groq',()=>pvSheet('Clés IA',q=>{const a=pvIn(q,'Gemini',cf.gemk||'','AIza…','password'),b=pvIn(q,'Groq',cf.groqk||'','gsk_…','password');q.appendChild(el('p','pvp','Les mêmes clés servent à OSS sur ce téléphone.'));return ()=>[a.value.trim(),b.value.trim()]},v=>{const x=iaCfg();x.gemk=v[0];x.groqk=v[1];iaSv(x);re()}));tvRegle(c,B,note,re)}
 /* permissions de l’agent */
 agSet(card,note,re);
 /* verrou */
