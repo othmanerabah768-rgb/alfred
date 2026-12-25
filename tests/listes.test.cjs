@@ -19,6 +19,9 @@ const S=await p.evaluate(()=>({t:Object.keys(JL_T).sort().join()===Object.keys(P
  adr:[jlAdr('Tekken 8'),jlAdr('God of War: Ragnarök'),jlAdr('Dark Souls III'),jlAdr("Assassin's Creed")]}));
 assert(S.t&&!S.c.length&&!S.ic.length&&!S.pos.length,'chaque type a ses listes, icônes et postes connus '+JSON.stringify([S.c,S.ic,S.pos]));assert(S.nb.join()==='19,13,6,61','eFootball complet '+S.nb);
 assert(S.adr[0].includes('tekken.fandom.com')&&S.adr[1].includes('godofwar.fandom.com')&&S.adr[2].includes('darksouls.fandom.com')&&!S.adr[2].includes('dark.fandom.com')&&S.adr[3][0]==='assassinscreed.fandom.com','adresses '+JSON.stringify(S.adr));
+// suites d’une série (« Redemption 2 », II ou 2) et images rangées par liste
+const R=await p.evaluate(async()=>{const h='reddead.fandom.com',w={c:'Weapons in Redemption 2'};return{n:jlNoms('Red Dead Redemption 2'),a:Object.values(await jlImgs(h,w)).filter(x=>/^UklGR/.test(x)).length,s:Object.keys(await jlImgs(h,{c:'Playable characters',de:{c:'Characters in Redemption 2'}})).length,v:Object.keys(await jlImgs(h,{c:'Nulle part'})).length}});
+assert(R.n.includes('Redemption 2')&&R.n.includes('Redemption II')&&R.a>40&&R.s>400&&!R.v,'Red Dead 2 : noms de la suite, images par liste '+JSON.stringify([R.a,R.s,R.v]));
 // Ghost
 await go('ghost of tsushima');await p.waitForSelector('.jlgr .pvcard');let t=await T('.jlgr .pvcard');assert(t.length===3&&/السلاح24/.test(t[0])&&/الشخصيات87/.test(t[1])&&/4 أنواع/.test(t[2]),'listes : celles du jeu avant celles de la série, vides écartées '+t);assert(await p.evaluate(()=>pvgGame('ghost of tsushima').wk==='ghostfranchise.fandom.com'),'adresse finale gardée');
 const n0=U.length;await go('ghost of tsushima');await p.waitForSelector('.jlgr .pvcard');assert(U.length===n0,'pas redemandé');
