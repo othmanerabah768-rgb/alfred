@@ -11,6 +11,14 @@ const raw=q.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),N=ra
 const W=hlW(n);let d=today();if(W.some(w=>/^(البارح|lbar7|lbareh|hier)$/.test(w)))d=addD(d,-1);else if(W.some(w=>/^(غدا|ghda|demain|الاثنين|الثلاثاء|التلات|الاربعاء|لاربع|الخميس|الجمعه|السبت|الاحد|اول)$/.test(w)))return null;
 const tail=raw.split(/\s+/).slice(v[0].trim().split(/\s+/).length).join(' ').replace(N[0],' ').replace(/(^|\s)(البارح|اليوم|lbar7|lbareh|lyoum|hier)(?=\s|$)/gi,' ').replace(/\s+/g,' ').trim(),t=hlCut(hlCut(tail).replace(/^ف(?:ـ\s*)?(?=\p{L}{3})/u,'')).slice(0,80);if(t.split(' ').length>6)return null;
 const c=(HL_CAT.find(([r])=>r.test(hlN(t)))||[0,8])[1];return {t:o?'out':'in',a,c:o?pvCats[c]:/salaire|صالير|خلصه|اجره/.test(hlN(t))||/تخلصت|tkhelest/.test(v[1])?pvCatsIn[0]:pvCatsIn[2],n:t,d}}
+/* ---- dette : « تسلفت 50 درهم من عند كريم » (je dois), « سلفت كريم 100 » (on me doit) ---- */
+const HL_DT=/^(?:(?:يالاه|يلاه|ylh|yallah|yalah|ylah|راني|انا|rani|ana)\s+)*(تسلفت|tslft|tsleft|tslaft|tsllft|tsalaft|سلفت|sllft|slleft|sellft|sleft|slft)\s+/;
+function hlDt(q){const raw=q.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),n=hlN(raw),v=n.match(HL_DT);if(!v||/الف|مليون|ريال|euro|€|\$|dollar|دولار|\?|؟/.test(n))return null;
+const N=raw.match(/(?<![\p{L}\d])\d+(?:[.,]\d{1,2})?(?![\p{L}\d]|[.,:/]\d)/gu)||[],io=/^(ت|ts)/.test(v[1]);if(N.length!==1)return null;
+let r=raw.split(/\s+/).slice(v[0].trim().split(/\s+/).length).join(' ').replace(/(^|\s)(اليوم|دابا|lyoum|daba)(?=\s|$)/gi,' ').replace(/\s+/g,' ').trim();if(/(^|\s)(البارح|lbar7|lbareh|hier|غدا|ghda|رديت|rdit|ورديت|باش|bach|حيت|7it|و|o|w)(?=\s|$)/i.test(r))return null;
+const S='(?:(?:واحد|شي|wahd|wa7d|chi)\\s+)?'+N[0].replace('.','\\.')+'(?:\\s*(?:درهم|دراهم|dhs?|drhm|derhem|mad))?',P=io?'(?:من\\s+عند|من\\s+عن|من|mn\\s+3and|mn\\s+3nd|men\\s+3end|mn\\s+3end|mn|men)':'(?:لـ?|ل|l|li)',
+m=r.match(new RegExp('^'+S+'\\s+'+P+'\\s*(.+)$','i'))||r.match(new RegExp('^'+(io?P+'\\s*':'(?:'+P+'\\s+)?')+'(.+?)\\s+'+S+'$','i'));if(!m)return null;
+const w=m[1].trim(),a=pvNum(N[0]);if(!(a>0)||!/\p{L}{2}/u.test(w)||w.split(' ').length>6||/\d{2}|\d[/:.]/.test(w))return null;return {t:'debt',dir:io?'io':'om',who:w.slice(0,80),a,due:'',n:''}}
 /* ---- rappel : jour et heure lus mot à mot ---- */
 const HL_REM=/^(?:عافاك |3afak )?(?:فكرني|ذكرني|دكرني|fkerni|fekerni|fekrni|fakarni|rappelle[ -]moi)(?=\s)/,HL_J=[/^(?:ف|نهار)?(?:الاحد|لحد|الحد|dimanche)$/,/^ف?(?:الاثنين|التنين|الاتنين|lundi)$/,/^ف?(?:الثلاثاء|التلات|الثلاثا|mardi)$/,/^ف?(?:الاربعاء|لاربع|الاربع|mercredi)$/,/^ف?(?:الخميس|لخميس|jeudi)$/,/^ف?(?:الجمعه|vendredi)$/,/^ف?(?:السبت|samedi)$/];
 /* {o} rappel complet ; {sure:0} si une supposition a été faite (réservé au mode hors ligne) */
@@ -45,7 +53,7 @@ if(day&&/قلت|هضرنا|حكيت|درت|glt|9olt|dert/.test(n)&&!W.length){co
 if(!W.length)return null;const R=S.map(x=>{const T=hlW(x.t+' '+x.k).map(hlStem);return {x,s:W.filter(w=>T.some(t=>t===w||w.length>3&&t.startsWith(w)||t.length>3&&w.startsWith(t))).length}}).filter(r=>r.s);if(!R.length)return null;const top=Math.max(...R.map(r=>r.s)),seen=new Set(),L=R.filter(r=>r.s===top).map(r=>r.x).sort((a,b)=>a.d<b.d?1:-1).filter(x=>{const k=x.i+hlN(x.t);if(seen.has(k))return false;seen.add(k);return true}).slice(0,5);
 return {t:'هادشي اللي لقيت فالذاكرة ديال التليفون:\n'+hlOut(L),pv:1}}
 /* phrase sûre, avec ou sans connexion */
-function hlSure(q){const x=hlTx(q);if(x)return {t:'أكد ليا هادي:',act:[x]};const r=hlRem(q);if(r&&r.o&&r.sure)return {t:'أكد ليا هادي:',act:[r.o]};if(PQ_DEM.test(q)&&!lkTous(q).length/* un lien vers un PDF se lit en ligne */&&!/كيفاش|kifa?ch|comment/i.test(q))return {t:'اختار الملف، وأنا نتكلف:',show:['pdf']};return hlShow(q)}
+function hlSure(q){const x=hlTx(q)||hlDt(q);if(x)return {t:'أكد ليا هادي:',act:[x]};const r=hlRem(q);if(r&&r.o&&r.sure)return {t:'أكد ليا هادي:',act:[r.o]};if(PQ_DEM.test(q)&&!lkTous(q).length/* un lien vers un PDF se lit en ligne */&&!/كيفاش|kifa?ch|comment/i.test(q))return {t:'اختار الملف، وأنا نتكلف:',show:['pdf']};return hlShow(q)}
 /* sans connexion : toujours une réponse */
 function hlOff(q){const s=hlSure(q);if(s)return s;const r=hlRem(q);if(r&&r.o)return {t:'شوف واش النهار والساعة صحاح، ومن بعد أكد:',act:[r.o]};if(r)return {t:r.no===1?'نهاش؟ كتبها كاملة، بحال: « فكرني نعيط لخويا غدا مع 18:00 ».':'بشنو نفكرك؟ كتبها كاملة، بحال: « فكرني نعيط لخويا غدا مع 18:00 ».'};
 if(HL_OUT.test(hlN(q))||HL_IN.test(hlN(q)))return {t:'ما فهمتش المبلغ. كتبها بحال: « صرفت 50 درهم فالقهوة ».'};

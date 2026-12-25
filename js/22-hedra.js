@@ -83,14 +83,20 @@ soMem(5)+avSys(0,hdNu((H||[])[(H||[]).length-1]),5)+pmSys(0,e)+(e&&!hdPm(e)?soFu
 'k: "talab" إلا الرسالة الأخيرة طلب ولا كتكمل طلب قبل منها (يسجل، يفكرو، يكتب مايل ولا نص، يحسب، يقرا الفلوس ولا التذكيرات ولا Journal ولا طلبات الخدمة، خطة، يتعلم موضوع بالدروس، شرح مفصل، سؤال على شي حاجة كاينة فالتطبيق (دروس QHSE والسلامة، الدين: قرآن، تفسير، دعاء، حديث؛ الشطرنج؛ كيفاش كيخدم Alfred)، ولا معلومة خاصها البحث بحال نتيجة ماتش ولا خبر)، وخلي r خاوية. وإلا "hdra".\n'+
 'h: الوجه ديالك وانت كتجاوبو، على حساب الإحساس ديال الكلام ديالو: '+Object.entries(HD_VIS).map(([k,v])=>'"'+k+'" '+v).join('، ')+'. إلا كان حزين ولا وقعات ليه مصيبة عمرك ما تضحك.\n'+
 'r: الجواب، مبني على m. قراه قبل ما تصيفطو: واش كيجاوب على m؟ واش كل كلمة مفهومة عند أي مغربي؟ واش كيشبه لـ Alfred، ماشي لأي chatbot؟ إلا لا، عاود كتبو بسيط.\nmem: حاجة جديدة ومهمة قالها هو على راسو، ولا خاوية.\nw: غير إلا التزم بوضوح يدير شي حاجة من بعد (« غادي نبدا… »، « واعدتك »)، ماشي أمنية ولا حاجة كيديرها دابا: {"t":"الحاجة باختصار","d":"YYYY-MM-DD"} (النهار اللي تسولو فيه واش دارها، من بعد ما يدوز وقتها). إلا قال بلي دار وعد من الوعود اللي الفوق: {"r":"P1","s":"ok"}، وإلا ما بقاش باغيه: {"r":"P1","s":"no"}. وإلا خاوية.\nc: رمز البطاقة من المحتوى اللي الفوق، ولا خاوية.'}
-/* un appel aux modèles légers, l’un après l’autre ; texte, ou null si aucun n’a répondu.
+/* modèles légers ; texte, '' si l’un a répondu vide (l’agent prend la suite), ou null si aucun n’a répondu.
+   Le premier part seul ; s’il n’a rien rendu au bout de HD_REL, le suivant part aussi et la première bonne réponse gagne (avant : jusqu’à 15 s perdues par modèle muet).
    Sans thinkingLevel, les Flash-Lite répondent presque sans réfléchir (« minimal ») : c’est ce qui donnait des réponses à côté. */
+let HD_REL=5000;
 async function hdAsk(sys,H,json){const c=iaCfg(),G=iaKey(c,'gem'),Q=iaKey(c,'groq'),ex=iaEx(),J=(b,h)=>({method:'POST',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify(b),_seul:1,_to:HD_TO});let vu=0;
-if(G){const C=[];H.forEach(x=>{const role=x.r==='u'?'user':'model';if(C.length&&C[C.length-1].role===role)C[C.length-1].parts[0].text+='\n'+x.t;else C.push({role,parts:[{text:x.t}]})});if(C[0]&&C[0].role!=='user')C.shift();
-for(const m of HD_GEM){if(ex[m])continue;try{const r=await iaUp('gem','/models/'+m+':generateContent',J({systemInstruction:{parts:[{text:sys}]},contents:C,generationConfig:Object.assign({maxOutputTokens:4000,thinkingConfig:{thinkingLevel:'MEDIUM'}},json?{responseMimeType:'application/json'}:{})},{'x-goog-api-key':G}),G);if(!r.ok)continue;
-const j=await r.json(),t=(((j.candidates||[])[0]||{}).content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');if(t.trim())return t;vu=1}catch(e){if(e&&e.status==='oss')break}}if(vu)return ''/* réponse vide : l’agent prend la suite */}
-if(Q&&!ex[HD_GRQ])try{const r=await iaUp('groq','/chat/completions',J(iaBody(Object.assign({temperature:json?.3:.5,max_tokens:900,messages:[{role:'system',content:sys}].concat(H.slice(-10).map(x=>({role:x.r==='u'?'user':'assistant',content:x.t})))},json?{response_format:{type:'json_object'}}:{}),HD_GRQ),{Authorization:'Bearer '+Q}),Q);if(r.ok)return ((((await r.json()).choices||[])[0]||{}).message||{}).content||''}catch(_){}
-return null}
+const C=[];H.forEach(x=>{const role=x.r==='u'?'user':'model';if(C.length&&C[C.length-1].role===role)C[C.length-1].parts[0].text+='\n'+x.t;else C.push({role,parts:[{text:x.t}]})});if(C[0]&&C[0].role!=='user')C.shift();
+const gem=async m=>{const r=await iaUp('gem','/models/'+m+':generateContent',J({systemInstruction:{parts:[{text:sys}]},contents:C,generationConfig:Object.assign({maxOutputTokens:4000,thinkingConfig:{thinkingLevel:'MEDIUM'}},json?{responseMimeType:'application/json'}:{})},{'x-goog-api-key':G}),G);if(!r.ok)throw {status:r.status};
+const j=await r.json(),t=(((j.candidates||[])[0]||{}).content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');if(t.trim())return t;vu=1;throw {status:0}};
+const grq=async()=>{if(vu)throw {status:0};/* réponse vide de Gemini : l’agent prend la suite */const r=await iaUp('groq','/chat/completions',J(iaBody(Object.assign({temperature:json?.3:.5,max_tokens:900,messages:[{role:'system',content:sys}].concat(H.slice(-10).map(x=>({role:x.r==='u'?'user':'assistant',content:x.t})))},json?{response_format:{type:'json_object'}}:{}),HD_GRQ),{Authorization:'Bearer '+Q}),Q);if(!r.ok)throw {status:r.status};
+const t=(((await r.json()).choices||[])[0]||{}).message?.content||'';if(t.trim())return t;vu=1;throw {status:0}};
+const M=(G?HD_GEM.filter(m=>!ex[m]):[]).concat(Q&&!ex[HD_GRQ]?[HD_GRQ]:[]);
+/* clé d’un seul service absente du serveur : l’autre peut répondre ; toute autre panne du serveur arrête la course */
+const t=await vtCourse(M,m=>(m===HD_GRQ?grq():gem(m)).catch(e=>{throw e&&e.oss==='nokey'?{status:0}:e}),HD_REL,HD_TO+HD_REL);
+return typeof t==='string'?t:vu?'':null}
 /* {t, req} : la réponse en JSON, ou en texte simple si le modèle n’a pas suivi le format */
 function hdRead(x){x=String(x||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();if(!x)return {t:''};if(/\[\[\s*(طلب|do|show)/.test(x))return {t:'',req:1};
 const a=x.indexOf('{'),b=x.lastIndexOf('}');if(a<0||(a>0&&!/^```/.test(x)))return {t:pvoClean(x)};let o=null;try{o=JSON.parse(x.slice(a,b+1))}catch(_){return {t:''}}

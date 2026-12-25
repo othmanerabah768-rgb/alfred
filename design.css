@@ -121,7 +121,7 @@ html,body{background:var(--fond);font-family:var(--tx);color:var(--clair)}
 .m-triste .an-tete{animation:antriste 5s ease-in-out infinite}@keyframes antriste{0%,100%{transform:translateY(3px) rotate(-5deg)}50%{transform:translateY(5px) rotate(-3deg)}}
 .m-lit .an-tete{animation:none;transform:translateY(3px) rotate(-3deg)}.m-lit .an-iris{animation:anlit 1.8s steps(5) infinite}@keyframes anlit{from{transform:translateX(-3px)}to{transform:translateX(6px)}}
 .m-surpris .an-iris,.m-idee .an-iris,.m-triste .an-iris,.m-fache .an-iris,.m-surpris .an-clos,.m-dodo .an-sourc,.m-fache .an-sourc{animation:none}
-.pvoch .alf.big.alfch{width:144px;height:132px;flex:0 0 144px;margin:0 0 -12px -8px;cursor:default;clip-path:inset(-40px -40px 0)}.pvoch{align-items:flex-end}.pvoch>.pvi,.pvoch>div{align-self:center}
+.pvoch .alf.big.alfch{width:144px;height:132px;flex:0 0 144px;margin:0 0 -12px -8px;cursor:default;clip-path:inset(-40px -40px 0)}.pvoch{align-items:flex-end}.pvoch>.pvi,.pvoch>div{align-self:center}.pvoch>div:not(.alf) .pvmeta{white-space:nowrap}
 @media(max-height:560px){.pvoch .alf.big.alfch{width:100px;height:92px;flex-basis:100px}}
 .alnav .alf{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}.alnav .alf.vif{transform:translateY(-6px) scale(1.18)}
 .alf:not(.big) .alfs :is(.an-corps,.an-tete,.an-sourc,.an-moust,.an-iris,.an-pompon,.an-larme){animation:none}
