@@ -11,10 +11,9 @@ permissions:
 concurrency: jarida
 jobs:
   edition:
+    if: github.ref == 'refs/heads/main' # l’édition est poussée sur main : jamais depuis une autre branche
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      JARIDA_ETAT: ${{ github.workspace }}/../jarida-etat.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,13 +21,15 @@ jobs:
           node-version: 22
       - uses: actions/cache/restore@v4
         with:
-          path: ../jarida-etat.json
+          path: ${{ runner.temp }}/jarida-etat.json # le cache refuse « .. »
           key: jarida-${{ github.run_id }}
           restore-keys: jarida-
       - run: node tools/jarida.mjs ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+        env:
+          JARIDA_ETAT: ${{ runner.temp }}/jarida-etat.json
       - uses: actions/cache/save@v4
         with:
-          path: ../jarida-etat.json
+          path: ${{ runner.temp }}/jarida-etat.json # le cache refuse « .. »
           key: jarida-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Enregistrer
         env:
