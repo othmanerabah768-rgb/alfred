@@ -17,9 +17,12 @@ p=L.find(x=>imCle(x.title)===k)||L.find(x=>{const S=imCle(x.title).split(' ');re
 return p?{u:p.thumbnail.source,l:/logo|\.svg$/i.test(p.pageimage||'')}:null}
 /* petite image webp, prête pour le coffre */
 async function imPetite(bl){const bm=await createImageBitmap(bl),k=Math.min(1,400/bm.width,600/bm.height),c=el('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close();return c.toDataURL('image/webp',.8)}
-function imPose(b,g){const v=b.querySelector('.pvgcv');if(v)v.remove();b.classList.remove('cv','lg');if(!g.im)return;const i=el('img','pvgcv');i.alt='';i.onerror=()=>{i.remove();b.classList.remove('cv','lg')};i.src=g.im;b.classList.add('cv');if(g.il)b.classList.add('lg');b.prepend(i)}
+/* jaquettes gardées dans l’application : pour les jeux où Wikipédia n’en donne pas une qui s’affiche (Clash of Clans, 25/12/2026) */
+const IM_LOC=[[/clash of clans/,'clashofclans'],[/^(gta|grand theft auto) ?(v|5)\b/,'gtav']],imLoc=g=>(IM_LOC.find(x=>x[0].test(g.k))||[])[1],imWeb=g=>/^https?:/.test(g.im||'');
+function imPose(b,g){const v=b.querySelector('.pvgcv');if(v)v.remove();b.classList.remove('cv','lg');if(!g.im)return;const i=el('img','pvgcv');i.alt='';i.onerror=()=>{i.remove();b.classList.remove('cv','lg');/* adresse qui ne répond plus : oubliée, sinon on ne chercherait plus jamais */const y=PV.d&&pvgGame(g.k);if(y&&imWeb(y)&&y.im===g.im){delete y.im;delete y.il;y.ia=Date.now();pvSv()}};i.src=g.im;b.classList.add('cv');if(g.il)b.classList.add('lg');b.prepend(i)}
 const imVue=g=>document.querySelectorAll('#pv [data-jeu]').forEach(b=>{if(b.dataset.jeu===g.k)imPose(b,g)});
-function imCherche(g){const k=g.k;if(g.im||IM_Q.has(k)||!navigator.onLine||g.ia&&Date.now()-g.ia<6048e5)return;IM_Q.add(k);
+function imCherche(g){const k=g.k,lo=imLoc(g);if(g.im&&!(lo&&imWeb(g))||IM_Q.has(k)||!navigator.onLine||!lo&&g.ia&&Date.now()-g.ia<6048e5)return;IM_Q.add(k);
+if(lo){(async()=>{const x=await fetch('jeux/couvertures/'+lo+'.webp');if(!x.ok)return;const s=await imPetite(await x.blob()),y=PV.d&&pvgGame(k);if(!y||y.im&&!imWeb(y))return;y.im=s;delete y.il;delete y.ia;pvSv();imVue(y)})().catch(()=>{}).finally(()=>IM_Q.delete(k));return}
 imFil=imFil.then(async()=>{let r,s;try{r=await imWiki(imNom(g));if(r){s=r.u;try{const x=await fetch(r.u);if(x.ok)s=await imPetite(await x.blob())}catch(_){}}}catch(_){return}
 /* verrouillé, ou jeu effacé / remplacé par la synchro entre-temps */
 if(!PV.d)return;const y=pvgGame(k);if(!y||y.im)return;if(r){y.im=s;if(r.l)y.il=1;else delete y.il;delete y.ia}else y.ia=Date.now();pvSv();imVue(y)}).catch(()=>{}).finally(()=>IM_Q.delete(k))}
