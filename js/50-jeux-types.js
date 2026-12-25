@@ -80,7 +80,7 @@ function pvgConseils(bd,g,re){pvgMenage(g);const z=el('div','pvgcs');bd.appendCh
  const dr=()=>{z.innerHTML='';const T=pvgSet(g),k=g.kind,cur=T.find(x=>x[1]===PV.gv.t)||(k?null:T[0]),h=el('div','pvcrh');h.appendChild(el('label','pvl',k?'💡 نصائح عامة':'💡 اختار شنو بغيتي'));
   if(!k){const b=el('button','pvi pvgtyb','✏️ '+PVG_TY[pvgTy(g)||'autre'].n);b.type='button';b.dir='rtl';b.title='بدل نوع اللعبة';b.setAttribute('aria-label','بدل نوع اللعبة');b.onclick=()=>pvgTyChoix(g,re);h.appendChild(b)}
   const tb=el('div','pvch pvgtb');T.forEach(x=>{const b=el('button',x===cur?'on':'',x[0]+' '+x[1]);b.type='button';b.onclick=()=>{PV.gv.t=k&&x===cur?null:x[1];re()};tb.appendChild(b)});z.append(h,tb);
-  if(cur)pvgBlock(z,g.k+'|'+cur[1],cur[0]+' '+cur[1],'اللعبة: '+pvgLbl(g)+'.\n'+(k?'':pvgNat(g))+cur[2]+(k?'':'\n'+PVG_NATQ),re,{kind:k,n:g.n,ch:cur[1]==='Meta'&&k?'*':null})};
+  if(cur)pvgBlock(z,g.k+'|'+cur[1]+(cur[3]?'|'+cur[3]:'')/* demande changée : l’ancienne réponse ne sert plus */,cur[0]+' '+cur[1],'اللعبة: '+pvgLbl(g)+'.\n'+(k?'':pvgNat(g))+cur[2]+(k?'':'\n'+PVG_NATQ),re,{kind:k,n:g.n,ch:cur[1]==='Meta'&&k?'*':null,rec:aoEst(g)&&'year'})};
  if(g.kind||pvgTy(g)||!navigator.onLine||(PV.gty&&PV.gty[g.k]||{}).t)return dr();
  z.appendChild(el('div','pvcard pvmeta pvow','كنشوف شنو نوع هاد اللعبة…'));
  gwCap(pvgClasse(g),12000).then(t=>{if(!z.isConnected||!PV.d||!PV.gv||PV.gv.k!==g.k)return;/* ne pas effacer ce qu’il est en train d’écrire */const w=[...bd.querySelectorAll('input,textarea')].some(i=>i===document.activeElement||i.value!==i.defaultValue&&i.value!==(g.pr||''));if(t&&!w)re();else dr()})}
