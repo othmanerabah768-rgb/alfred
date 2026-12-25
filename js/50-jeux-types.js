@@ -44,7 +44,7 @@ const PVG_NOM=[
  ['foot',/e ?football|\bpes\b|pro evolution|\bfifa\b|\bfc ?(mobile|\d\d)\b|dream league|score hero|captain tsubasa|\bufl\b|football|soccer|كرة القدم/],
  ['combat',/street fighter|tekken|mortal kombat|\bufc\b|\bwwe\b|smash bros|dragon ball (fighterz|sparking|z budokai)|budokai|guilty gear|king of fighters|\bkof\b|injustice|soul ?calibur|brawlhalla|fatal fury|undisputed|shadow fight/],
  ['sport',/\bnba\b|\bnhl\b|\bmadden\b|\bmlb\b|tennis|golf|rocket league|skate|tony hawk|cricket|volley|8 ball|snooker|bowling/],
- ['cartes',/clash royale|hearthstone|marvel snap|yu gi oh|master duel|legends of runeterra|magic the gathering|\bmtg|pokemon (tcg|pocket)|gwent|slay the spire|balatro|solitaire|poker|\buno\b/],
+ ['cartes',/clash ?royale?\b|hearthstone|marvel snap|yu gi oh|master duel|legends of runeterra|magic the gathering|\bmtg|pokemon (tcg|pocket)|gwent|slay the spire|balatro|solitaire|poker|\buno\b/],
  ['moba',/mobile legends|\bmlbb\b|dota|honor of kings|arena of valor|\bsmite\b|pokemon unite|heroes of the storm|brawl stars/],
  ['tir',/call of duty|\bcod\b|valorant|counter strike|\bcs ?(go|2)\b|overwatch|rainbow six|battlefield|\bhalo\b|\bdoom\b|destiny|titanfall|splatoon|the finals|marvel rivals|team fortress|critical ops|standoff|\bcrossfire\b|\bdelta force\b/],
  ['strat',/clash of clans|age of empires|civilization|\bciv\b|starcraft|warcraft (3|iii)|total war|\bxcom\b|crusader kings|hearts of iron|europa universalis|rise of kingdoms|command conquer|company of heroes|boom beach|plants vs zombies|bloons|teamfight tactics|\btft\b|anno \d|stronghold/],
@@ -58,7 +58,8 @@ const PVG_NOM=[
  ['puzzle',/portal|candy crush|tetris|\bchess\b|the witness|baba is you|sudoku|monument valley|royal match|gardenscapes|wordle|cut the rope/],
  ['aventure',/ghost of|assassin s creed|god of war|the last of us|uncharted|horizon|tomb raider|hades|hollow knight|silksong|sekiro|devil may cry|batman|metal gear|death stranding|a plague tale|days gone|control|prince of persia|dying light|star wars|metroid|castlevania|dead cells|shadow of|hitman|stray|sifu|bayonetta|ninja gaiden/]];
 const pvgNom=g=>{const x=PVG_NOM.find(([,r])=>r.test(g.k));return x?x[0]:''};
-const pvgTy=g=>g.kind?'':PVG_TY[g.ty]?g.ty:pvgNom(g);
+/* « autre » trouvé par l’IA pour un nom mal écrit : le nom reconnu gagne */
+const pvgTy=g=>g.kind?'':PVG_TY[g.ty]&&(g.ty!=='autre'||!pvgNom(g))?g.ty:pvgNom(g);
 /* jeu sans fin (foot en ligne, MOBA, battle royale…) */
 const pvgInf=g=>{const t=pvgTy(g);return !!g.kind||!!t&&!PVG_TY[t].fin};
 const pvgSet=g=>aoEst(g)?AO_T():/* Albion : js/53 */PVG_T[g.kind]||PVG_TY[pvgTy(g)||'autre'].T;
