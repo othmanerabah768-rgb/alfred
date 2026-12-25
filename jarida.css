@@ -12,6 +12,8 @@
 .jaf:before,.jaf:after{content:"";position:absolute;inset:0;border-radius:3px;background:#cdb98d;transform:rotate(-1.4deg) translate(-2px,4px)}.jaf:before{background:#b9a476;transform:rotate(1.1deg) translate(3px,7px)}
 .jaf .japap{position:relative;z-index:1;padding:7px 15px 13px;border-radius:3px}#pv .jaf h2{margin:8px 0 2px;font:700 21px/1.45 Amiri,serif;color:var(--enc);text-align:center;text-wrap:balance;overflow-wrap:anywhere}.jaf p{margin:0;text-align:center;font-size:15px;color:var(--pale)}
 .japli{position:absolute;inset-inline:0;bottom:0;height:26px;background:linear-gradient(transparent,#7a5c2c55);pointer-events:none}
+/* nouvelle en anglais : de gauche à droite, la ligne des sources reste en arabe */
+#pv .jarida .jaen :is(h1,h2,p){direction:ltr;text-align:left}
 /* ouvert */
 #pv .pvs.jarida{display:flex;flex-direction:column;align-items:stretch;padding-top:env(safe-area-inset-top,0px);background:radial-gradient(90% 60% at 50% 40%,#4a3420,#1d130a);-webkit-backdrop-filter:none;backdrop-filter:none;overflow:hidden;animation:jaou .26s ease-out}@keyframes jaou{from{opacity:0;transform:scale(.8)}}
 .japile{position:relative;flex:1;min-height:0;width:min(560px,100% - 24px);margin:12px auto 0;perspective:1700px;touch-action:pan-y;user-select:none;-webkit-user-select:none}

@@ -6,7 +6,7 @@
    - سكوب وفضائح : deux journaux au moins, une personnalité publique, et aucun titre au conditionnel (AL_DOUTE). */
 import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';
 const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
-/* [nom affiché, flux, pays ou rubrique d’origine]. L’ordre est celui de préférence quand plusieurs racontent la même chose. */
+/* [nom affiché, flux, pays ou rubrique d’origine, 1 si anglais]. L’ordre est celui de préférence quand plusieurs racontent la même chose. */
 export const SOURCES=[
 ['هسبريس','https://www.hespress.com/feed','ma'],['هسبريس','https://www.hespress.com/politique/feed','po'],['هسبريس','https://www.hespress.com/sport/feed','sp'],['هسبريس','https://www.hespress.com/art-et-culture/feed','ma'],
 ['الجزيرة نت','https://www.aljazeera.net/rss','mo'],['بي بي سي عربي','https://feeds.bbci.co.uk/arabic/rss.xml','mo'],['فرانس 24','https://www.france24.com/ar/rss','mo'],['فرانس 24','https://www.france24.com/ar/%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9/rss','sp'],
@@ -15,9 +15,15 @@ export const SOURCES=[
 ['المنتخب','https://almountakhab.com/feed','sp'],['MMAMAG','https://mmamag.ma/feed','sp'],
 ['ترو جيمنج','https://www.true-gaming.net/home/feed','ga'],['عرب هاردوير','https://www.arabhardware.net/feed','te'],['أراجيك','https://www.arageek.com/feed','te'],['VGA4A','https://www.vga4a.com/feed','ga'],['شبكة أخبار الأنمي','https://gateanime.net/feed','an'],['أنمي العرب','https://www.animearabs.com/feed','an'],
 ['العربي الجديد','https://www.alaraby.co.uk/rss','mo'],['النهار','https://www.annahar.com/rss','mo'],['سيدتي','https://www.sayidaty.net/rss.xml','mo'],['مونت كارلو الدولية','https://www.mc-doualiya.com/%D8%AB%D9%82%D8%A7%D9%81%D8%A9/rss','mo'],
-['فرانس 24','https://www.france24.com/ar/%D8%AB%D9%82%D8%A7%D9%81%D8%A9/rss','mo'],['يورونيوز','https://arabic.euronews.com/rss?level=vertical&name=culture','mo'],['DW عربية','https://rss.dw.com/rdf/rss-ar-cul','mo']];
+['فرانس 24','https://www.france24.com/ar/%D8%AB%D9%82%D8%A7%D9%81%D8%A9/rss','mo'],['يورونيوز','https://arabic.euronews.com/rss?level=vertical&name=culture','mo'],['DW عربية','https://rss.dw.com/rdf/rss-ar-cul','mo'],
+/* en anglais, pour ce que la presse arabe couvre peu (demande d’Othman, 25/12/2026) : l’origine dit la rubrique, et il faut toujours deux journaux */
+['ChessBase','https://en.chessbase.com/feed','echecs',1],['FIDE','https://www.fide.com/feed','echecs',1],['The Guardian','https://www.theguardian.com/sport/chess/rss','echecs',1],['The Week in Chess','https://theweekinchess.com/twic-rss-feed','echecs',1],
+['Esports Insider','https://esportsinsider.com/feed','esport',1],['Esports.net','https://www.esports.net/feed','esport',1],['HLTV','https://www.hltv.org/rss/news','esport',1],['Esports News UK','https://esports-news.co.uk/feed','esport',1],
+['BBC Sport','https://feeds.bbci.co.uk/sport/mixed-martial-arts/rss.xml','ufc',1],['Sherdog','https://www.sherdog.com/rss/news.xml','ufc',1],['BBC Sport','https://feeds.bbci.co.uk/sport/boxing/rss.xml','boxe',1],['The Guardian','https://www.theguardian.com/sport/boxing/rss','boxe',1],
+['Anime News Network','https://www.animenewsnetwork.com/news/rss.xml','an',1],['Anime Corner','https://animecorner.me/feed','an',1],['MyAnimeList','https://myanimelist.net/rss/news.xml','an',1],
+['Billboard','https://www.billboard.com/feed','mum',1],['Rolling Stone','https://www.rollingstone.com/music/feed','mum',1],['Pitchfork','https://pitchfork.com/feed/feed-news/rss','mum',1],['NME','https://www.nme.com/news/music/feed','mum',1],['The Guardian','https://www.theguardian.com/music/rss','mum',1],['Consequence','https://consequence.net/feed','mum',1]];
 /* rubrique : max d’articles, journaux exigés, âge accepté en heures */
-export const RUB={ma:[3,2,36],po:[3,2,36],we:[2,1,96],mo:[3,2,30],foot:[3,2,36],boxe:[1,1,96],ufc:[1,1,96],echecs:[1,1,168],esport:[1,1,96],autres:[2,1,36],ga:[3,1,48],te:[3,1,36],an:[2,1,168],mu:[2,1,96],mum:[2,1,96],sc:[3,2,72]};
+export const RUB={ma:[3,2,36],po:[3,2,36],we:[2,1,96],mo:[3,2,30],foot:[3,2,36],boxe:[2,1,96],ufc:[2,1,96],echecs:[2,1,168],esport:[2,1,96],autres:[2,1,36],ga:[3,1,48],te:[3,1,36],an:[2,1,168],mu:[2,1,96],mum:[2,1,96],sc:[3,2,72]};
 const H=36e5,MAXH=168;
 /* ---- texte ---- */
 export const propre=s=>String(s||'').replace(/<!\[CDATA\[|\]\]>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/<(script|style)[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]*>/g,' ')
@@ -26,7 +32,7 @@ const car=n=>n>0&&n<0x110000&&!(n>=0xd800&&n<0xe000)?String.fromCodePoint(n):'';
 export const norm=s=>String(s).toLowerCase().normalize('NFKC').replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ترمب/g,'ترامب').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 /* mot arabe avec ses préfixes collés (و، ف، ب، ل، ال…) ; * à la fin : suite libre */
 const mots=L=>new RegExp('(?:^| )(?:[وف]?(?:ال|بال|لل|كال|ب|ل|ك)?)(?:'+L.trim().split(/\s*\|\s*/).map(w=>{const x=w.endsWith('*');return norm(w)+(x?'\\p{L}*':'')+'(?= |$)'}).join('|')+')','u');
-const VIDE=new Set(norm('في من على إلى عن مع بعد قبل بين هل ما ماذا كيف لماذا هذا هذه ذلك التي الذي أن إن أو ثم قد لا لم لن كل أي أكثر أقل خلال حول ضد عبر منذ حتى أمام تحت فوق دون غير بسبب اليوم أمس غدا عام سنة يوم فيديو صور مباشر عاجل خاص هو هي هم كان كانت يكون تكون نحو لدى عند إذا كما أول ثاني جديد جديدة المغرب مغربي مغربية المغربي المغربية وفق حسب ملف قضية يعلن تعلن أعلن بشأن رئيس وزير').split(' '));
+const VIDE=new Set(norm('في من على إلى عن مع بعد قبل بين هل ما ماذا كيف لماذا هذا هذه ذلك التي الذي أن إن أو ثم قد لا لم لن كل أي أكثر أقل خلال حول ضد عبر منذ حتى أمام تحت فوق دون غير بسبب اليوم أمس غدا عام سنة يوم فيديو صور مباشر عاجل خاص هو هي هم كان كانت يكون تكون نحو لدى عند إذا كما أول ثاني جديد جديدة المغرب مغربي مغربية المغربي المغربية وفق حسب ملف قضية يعلن تعلن أعلن بشأن رئيس وزير the and for with from after over into his her its their who will has have had was are but not new first more than out about says said ahead against this that anime chess esports ufc boxing music news announced announces reveals season').split(' '));
 const racine=w=>{let x=w.replace(/^[وف](?=ال|بال|لل|كال)/,'').replace(/^(?:بال|كال|لل|ال)(?=\p{L}{3})/u,'');if(x===w)x=w.replace(/^[وفبل](?=\p{L}{4})/u,'');return x.replace(/(?:يات|ات|ون|ين|ان|يه|ها|هم|ه|ي)$/u,m=>x.length-m.length>=3?'':m)};
 export const jetons=s=>norm(s).split(' ').filter(w=>w.length>2||/^\d{2,}$/.test(w)).filter(w=>!VIDE.has(w)).map(racine).filter(w=>w.length>1);
 /* ---- tri par rubrique ---- */
@@ -47,13 +53,14 @@ sc:mots('فضيحة | فضيحه | فضائح | سكوب | تورط | متورط
 pub:mots('فنان | الفنان | الفنانة | فنانة | مغني | مغنية | ممثل | الممثل | ممثلة | الممثلة | نجم | نجمة | لاعب | مدرب | وزير | الوزير | وزيرة | الوزيرة | رئيس | الرئيس | برلماني | نائب | أمير | الأمير | ملياردير | مؤثر | مؤثرة | يوتيوبر | إعلامي | إعلامية | مشهور | مشاهير | مخرج | سيناتور | حاكم | عمدة | قاض | جنرال | روبياليس | الرابور | رابور | زعيم | مستشار')};
 const MA=mots('المغرب | مغربي* | مغاربة | المملكة المغربية | الدار البيضاء | البيضاء | الرباط | مراكش | طنجة | أكادير | فاس | تطوان | الناظور | البوليساريو');
 /* ce qui n’est pas une nouvelle importante : avis, listes, conseils, météo, hommages, direct, faits divers */
-const NON=new RegExp(['(^| )(الطقس|طقس|احوال الطقس|ابراج|برجك|خطبه الجمعه|مواقيت الصلاه|اسعار الذهب|سعر الدولار|كاريكاتير|بودكاست|بالصور|شاهد|تحليل|راي|مقال|وصفه|فوايد|نصايح|دليل)( |$)','^(كيف|لماذا|هل|ماذا|ما الذي|ما هي|من هو|من هي|اين|حصاد|ابرز|اهم|افضل|اسعار|مقارنه|تعلم|شرح|ماذا نعرف|وداعا)( |$)','(^| )(اهم|افضل|ابرز) \\d+','^\\d+ (اشياء|نصايح|طرق|اسباب|مستودعات|مفاتيح|تطبيقات)','(^| )(يعزي|تعازي|يعزون|عزاء|تعازيه|جنازه|جثمان|جثه|بث مباشر|لحظه بلحظه|مباراه الان|صحتك|فيتامين|لحظه انهيار)( |$)'].join('|'),'u');
+const NON=new RegExp(['(^| )(الطقس|طقس|احوال الطقس|ابراج|برجك|خطبه الجمعه|مواقيت الصلاه|اسعار الذهب|سعر الدولار|كاريكاتير|بودكاست|بالصور|شاهد|تحليل|راي|مقال|وصفه|فوايد|نصايح|دليل)( |$)','^(كيف|لماذا|هل|ماذا|ما الذي|ما هي|من هو|من هي|اين|حصاد|ابرز|اهم|افضل|اسعار|مقارنه|تعلم|شرح|ماذا نعرف|وداعا)( |$)','(^| )(اهم|افضل|ابرز) \\d+','^\\d+ (اشياء|نصايح|طرق|اسباب|مستودعات|مفاتيح|تطبيقات)','(^| )(odds|picks|promo|previews?|predictions?|podcast|quiz|puzzles?|rankings|play by play|reviews?|as it happened|in pictures|photos|watch|codes|recap|interview|features?|games and results|deal|editorials?|opinion|best|worst|favou?rites?|readers|top \\d+|\\d+ (songs|albums|best|things))( |$)','^(how|why|what|when|where|meet|listen|ranking) ','(^| )(يعزي|تعازي|يعزون|عزاء|تعازيه|جنازه|جثمان|جثه|بث مباشر|لحظه بلحظه|مباراه الان|صحتك|فيتامين|لحظه انهيار)( |$)'].join('|'),'u');
 const FAIT=mots('حوادث | جثة | حادثة سير | انتحار | سيارة تصطدم | ترويج المخدرات | مخدر | مخدرات | محل | سرقة | عصابة | جريمة قتل | غرق | تلميذ | تلاميذ | قاصر');
 /* une rumeur n’entre nulle part, même reprise par dix journaux */
-const RUMEUR=mots('يقال | إشاعة | إشاعات | شائعات | مصادر مقربة | مصدر مقرب | مزاعم | أنباء عن | تكهنات | لم يتم التأكد | غير مؤكد*');
+const RUMEUR=mots('يقال | إشاعة | إشاعات | شائعات | مصادر مقربة | مصدر مقرب | مزاعم | أنباء عن | تكهنات | لم يتم التأكد | غير مؤكد* | rumor | rumors | rumour | rumours | rumored | rumoured | reportedly | allegedly | speculation');
 export const DOUTE=mots('يقال | إشاعة | إشاعات | شائعة | شائعات | مصادر مقربة | مصدر مقرب | مزاعم | يزعم | تزعم | أنباء عن | ربما | قد يكون | قد تكون | تكهنات | لم يتم التأكد | غير مؤكد* | محتمل* | حقيقة وفاة | حقيقة طلاق | تسريب | تسريبات | قاصر | تلميذ | تلاميذ | شاب | شابة | سيدة | مواطن | مواطنة');
 /* rubriques d’un sujet : on compte dans tous ses titres, plus le début du plus long résumé */
-export function rubrique(G){const n=G.length,T=G.map(a=>norm(a.t+' '+(a.c||[]).join(' '))),D=G.map(a=>norm(a.d)),o=G.map(a=>a.o);
+export function rubrique(G){const ar=G.filter(a=>!a.e);if(!ar.length){const c={};for(const a of G)c[a.o]=(c[a.o]||0)+1;return c.boxe?'boxe':Object.keys(c).sort((a,b)=>c[b]-c[a])[0]}G=ar;
+const n=G.length,T=G.map(a=>norm(a.t+' '+(a.c||[]).join(' '))),D=G.map(a=>norm(a.d)),o=G.map(a=>a.o);
 const v=k=>T.filter(t=>K[k].test(t)).length/n+.25*D.filter(t=>K[k].test(t)).length/n,is=k=>o.filter(x=>x===k).length/n,ma=o.some(x=>x==='ma'||x==='po')||T.some(t=>MA.test(t));
 if(v('esport')>=.5)return 'esport';if(v('echecs')>=.5)return 'echecs';
 const sport=is('sp')||T.some(t=>/(^| )(رياضه|سبور|رياضي|اخبار الرياضه|رياضه عالميه|رياضه عربيه)( |$)/.test(t));
@@ -80,17 +87,18 @@ return G.map(g=>g.map(i=>A[i]))}
 const titres=G=>G.map(a=>new Set(jetons(a.t))),proche=(A,B)=>A.some(a=>B.some(b=>{let c=0;for(const w of a)if(b.has(w))c++;return c>=3||c>=2&&c/Math.min(a.size,b.size)>=.5}));
 const nb=G=>new Set(G.map(a=>a.s)).size;
 /* résumé : une ou deux phrases du journal lui-même, jamais complétées */
-export function resume(d,t){d=propre(d).replace(/^[-–—•*]\s*/,'').replace(/^(هسبريس|العمق المغربي|لكم|هبة بريس|الصحيفة|فبراير|الأناضول)[^:–—-]{0,30}[:–—-]\s*/,'').replace(/\s*(The post .*|ظهرت المقالة .*|\[…\]|\[\.\.\.\]|اقرأ المزيد.*|قراءة المزيد.*)$/,'').trim();
+export function resume(d,t){d=propre(d).replace(/^[-–—•*]\s*/,'').replace(/^(هسبريس|العمق المغربي|لكم|هبة بريس|الصحيفة|فبراير|الأناضول)[^:–—-]{0,30}[:–—-]\s*/,'').replace(/\s*(The post .*|ظهرت المقالة .*|\[…\]|\[\.\.\.\]|اقرأ المزيد.*|قراءة المزيد.*|Read more.*|Continue reading.*)$/i,'').trim();
 if(d.length<40||norm(d).startsWith(norm(t).slice(0,60))&&d.length<t.length+40)return '';if(d.length<=170)return d;const c=d.slice(0,170),p=Math.max(c.lastIndexOf('. '),c.lastIndexOf('؛ '),c.lastIndexOf('! '),c.lastIndexOf('؟ '));return p>70?c.slice(0,p+1):c.slice(0,c.lastIndexOf(' ')).replace(/[،,:\s]+$/,'')+'…'}
 const rang=new Map();SOURCES.forEach(([s],i)=>rang.has(s)||rang.set(s,i));
 /* l’article montré : journal préféré, avec un résumé, titre ni trop long ni en question */
-const choisi=G=>{const q=Math.max(...G.map(a=>a.q)),v=a=>note(a)-(q-a.q)/H/10;return [...G].sort((a,b)=>v(b)-v(a))[0]},note=a=>(resume(a.d,a.t)?3:0)-(rang.get(a.s)||0)/9-(a.t.length>95?2:0)-(/[؟?]/.test(a.t)?2:0)-(/فيديو/.test(a.t)?2:0);
+const choisi=G=>{const q=Math.max(...G.map(a=>a.q)),v=a=>note(a)-(q-a.q)/H/10;return [...G].sort((a,b)=>v(b)-v(a))[0]},note=a=>(resume(a.d,a.t)?3:0)-(rang.get(a.s)||0)/9-(a.t.length>95?2:0)-(/[؟?]/.test(a.t)?2:0)-(/فيديو/.test(a.t)?2:0)-(a.e?9:0);
 export function edition(A,now){A=A.filter(a=>a.q<=now+H&&now-a.q<MAXH*H&&!NON.test(norm(a.t)));
 const P={},vus=[];for(const G of sujets(A)){const n=nb(G),age=(now-Math.max(...G.map(a=>a.q)))/H,T=norm(G.map(a=>a.t).join(' '));let k=rubrique(G);if(!k)continue;
  if((k==='ma'||k==='mo'||k==='po')&&FAIT.test(T)&&n<4)k='';if(n>=2&&['ma','po','mo','foot','autres','mu','mum','we','boxe','ufc'].includes(k)&&scandale(G))k='sc';if(!k)continue;
- const [,min,h]=RUB[k];if(n<min||age>h||RUMEUR.test(T))continue;if(n<2&&DOUTE.test(T))continue;(P[k]=P[k]||[]).push({G,n,p:Math.log2(n)*2.2+Math.min(G.length-n,3)*.3-age/30+(k==='ga'&&GRANDS.test(T)?1:0)})}
+ const [,min,h]=RUB[k];const en=G.every(a=>a.e);if(n<(en?2:min)||age>h||RUMEUR.test(T))continue;if(n<2&&DOUTE.test(T))continue;(P[k]=P[k]||[]).push({G,n,en,p:Math.log2(n)*2.2+Math.min(G.length-n,3)*.3-age/30+(k==='ga'&&GRANDS.test(T)?1:0)})}
 const it=(x,k)=>{const a=choisi(x.G);return {t:a.t,d:resume(a.d,a.t),s:a.s,q:new Date(a.q).toISOString().slice(0,16)+'Z',l:a.l,n:x.n,...(k?{k}:{})}};
-const pr=k=>(P[k]||[]).sort((a,b)=>b.p-a.p);
+/* sport : l’anglais seulement si aucun journal arabe n’en parle, sinon le même combat paraîtrait deux fois */
+const pr=k=>{const L=P[k]||[],ar=L.filter(x=>!x.en);return (ar.length&&['boxe','ufc','echecs','esport'].includes(k)?ar:L).sort((a,b)=>b.p-a.p)};
 /* la une : le sujet le plus repris ; à deux journaux près, le Maroc passe devant */
 const C=['ma','po','mo','foot'].flatMap(k=>pr(k).slice(0,1).map(x=>({x,k,p:x.p+(k==='mo'?0:1.5)}))).sort((a,b)=>b.p-a.p)[0];if(!C)return null;vus.push(titres(C.x.G));
 const S=[],sec=(k,L)=>{if(L.length)S.push({k,a:L})},tete=(k,s)=>{const L=[];for(const x of pr(k)){if(L.length>=RUB[k][0])break;const t=titres(x.G);if(vus.some(v=>proche(v,t)))continue;vus.push(t);L.push(it(x,s))}return L},une={...it(C.x),r:C.k==='foot'?'sp':C.k};
@@ -101,9 +109,9 @@ const UA='AlfredJarida/1.0 (lecteur RSS personnel)',rob={};
 const lit=async u=>{const r=await fetch(u,{headers:{'user-agent':UA,accept:'application/rss+xml, application/xml, text/xml, */*'},signal:AbortSignal.timeout(25000)});return {s:r.status,t:await r.text()}};
 export function autorise(txt,chemin){let on=0,fin=0;const L=[];for(const l of String(txt).split(/\r?\n/)){const m=l.replace(/#.*/,'').match(/^\s*([\w-]+)\s*:\s*(.*?)\s*$/);if(!m)continue;const k=m[1].toLowerCase();if(k==='user-agent'){if(fin)on=0;fin=0;if(m[2]==='*')on=1}else{fin=1;if(on&&/^(dis)?allow$/.test(k)&&m[2])L.push([k,m[2]])}}
 const h=L.filter(([,p])=>new RegExp('^'+p.replace(/[.+?^{}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')).test(chemin)).sort((a,b)=>b[1].length-a[1].length||(a[0]==='allow'?-1:1))[0];return !h||h[0]==='allow'}
-export function flux(x,s,o){return [...String(x).matchAll(/<(item|entry)[\s>][\s\S]*?<\/\1>/g)].slice(0,60).map(([m])=>{const g=k=>propre((m.match(new RegExp('<'+k+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+k+'>'))||[])[1]);
-return {t:g('title').slice(0,220),d:(g('description')||g('summary')).slice(0,400),q:Date.parse(g('pubDate')||g('dc:date')||g('updated')||g('published')),l:g('link')||(m.match(/<link[^>]*href="([^"]+)"/)||[])[1]||'',c:[...m.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/g)].map(c=>propre(c[1]).slice(0,40)).slice(0,4),s,o}}).filter(a=>a.t.length>12&&a.q>0&&/^https:\/\/[^\s"'<>]+$/.test(a.l))}
-async function un([s,u,o]){const U=new URL(u);rob[U.origin]??=lit(U.origin+'/robots.txt').then(r=>r.s===200?r.t:'');if(!autorise(await rob[U.origin],U.pathname+U.search))throw 'refusé par robots.txt';const r=await lit(u);if(r.s!==200)throw 'HTTP '+r.s;const L=flux(r.t,s,o);if(!L.length)throw 'aucun article';return L}
+export function flux(x,s,o,e){return [...String(x).matchAll(/<(item|entry)[\s>][\s\S]*?<\/\1>/g)].slice(0,60).map(([m])=>{const g=k=>propre((m.match(new RegExp('<'+k+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+k+'>'))||[])[1]);
+return {t:g('title').slice(0,220),d:(g('description')||g('summary')).slice(0,400),q:Date.parse(g('pubDate')||g('dc:date')||g('updated')||g('published')),l:g('link')||(m.match(/<link[^>]*href="([^"]+)"/)||[])[1]||'',c:[...m.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/g)].map(c=>propre(c[1]).slice(0,40)).slice(0,4),s,o,...(e?{e:1}:{})}}).filter(a=>a.t.length>12&&a.q>0&&/^https:\/\/[^\s"'<>]+$/.test(a.l))}
+async function un([s,u,o,e]){const U=new URL(u);rob[U.origin]??=lit(U.origin+'/robots.txt').then(r=>r.s===200?r.t:'');if(!autorise(await rob[U.origin],U.pathname+U.search))throw 'refusé par robots.txt';const r=await lit(u);if(r.s!==200)throw 'HTTP '+r.s;const L=flux(r.t,s,o,e);if(!L.length)throw 'aucun article';return L}
 /* cinq éditions par jour, à l’heure du Maroc (demande d’Othman, 25/12/2026). GitHub lance parfois en retard : l’édition sort au premier passage après l’heure. */
 export const HEURES=[0,7,12,17,21];
 export function heure(now,avant){if(!avant)return true;const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now).split(':').map(Number),d=HEURES.filter(x=>x<=h).pop();return (now-avant)/6e4>(h-d)*60+m}
