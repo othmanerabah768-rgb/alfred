@@ -2,7 +2,7 @@
    PC : Data Dragon de Riot à la version du jour (arabe et anglais) ; la copie lol/boutique-pc.json et lol/c/*.json sert quand elle a cette version, ou sans réseau.
    Wild Rift : pas de source officielle ouverte ; textes du wiki LoL gardés dans l’application (il refuse les navigateurs), avec la date de la source toujours écrite.
    Rien ne vient de l’IA, sauf la traduction en darija demandée par un bouton. Fichiers refaits par tools/boutique-lol.py ; changer alors BQ_PK. */
-const BQ_PK='16.24.1-20261213',BQ={},BQ_K={};
+const BQ_PK='16.24.1-20261225',BQ={},BQ_K={};
 /* fichier gardé dans l’application, lu une fois puis conservé sur le téléphone */
 const bqLit=async n=>{const u='lol/'+n+'.json',k=u+'?v='+BQ_PK;let c=null,r=null;try{c=await caches.open('img-alfred');r=await c.match(k)}catch(_){}
 if(!r){r=await fetch(u);if(!r.ok)throw {status:r.status};if(c)try{await c.delete(u,{ignoreSearch:true});await c.put(k,r.clone())}catch(_){}}return r.json()};

@@ -108,7 +108,7 @@ async function pvgChamps(kind){const L=await pvgLol();if(kind!=='wr')return L&&L
  return {ch,isNew:pvgSeen('wr',ch)}}
 /* images gardées dans l’application (lol/*.json, faites par tools/images-lol.py) : elles marchent hors ligne, et sur un réseau qui bloque les sites de Riot et du wiki.
    Changer PVG_PK après avoir refait les fichiers. */
-const PVG_PK='16.24.1-64',PVG_PKS={};
+const PVG_PK='16.24.1-20261225',PVG_PKS={};
 const pvgPack=n=>PVG_PKS[n]=PVG_PKS[n]||(async()=>{const u='lol/'+n+'.json',k=u+'?v='+PVG_PK;let c=null,r=null;try{c=await caches.open('img-alfred');r=await c.match(k)}catch(_){}
 if(!r){r=await fetch(u);if(!r.ok)throw 0;if(c)try{await c.delete(u,{ignoreSearch:true});await c.put(k,r.clone())}catch(_){}}
 const I=(await r.json()).i;return PVG_PKS['='+n]=I})().catch(()=>{delete PVG_PKS[n];return {}});
