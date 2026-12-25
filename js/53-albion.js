@@ -2,7 +2,7 @@
    albion/objets.json et albion/sorts.json : fichiers du jeu, texte arabe officiel (tools/albion-data.py). albion/builds.json : flux officiel des combats, serveur Europe, sans aucun nom (tools/albion-builds.cjs).
    Le flux ne dit pas quels sorts sont choisis, ni si c’est du tracking ou des Mists : ces builds-là viennent d’une recherche web, à la demande, un seul bouton à la fois.
    Images : petites copies du service officiel dans albion/images-*.json (tools/albion-images.py), car il ne répond pas sur tous les téléphones ; il ne sert que pour une image manquante. Fichiers refaits : changer AO_PK. */
-const AO_PK='20261225',AO_PI='48e060c4',AO={},AO_IMG='https://render.albiononline.com/v1/';
+const AO_PK='20261225-7719',AO_PI='48e060c4',AO={},AO_IMG='https://render.albiononline.com/v1/';
 const aoEst=g=>!!g&&/\balbion\b/.test(g.k);
 const aoLit=n=>AO[n]=AO[n]||(async()=>{const u='albion/'+n+'.json',k=u+'?v='+(/^images/.test(n)?AO_PI:AO_PK);let c=null,r=null;try{c=await caches.open('img-alfred');r=await c.match(k)}catch(_){}
  if(!r){r=await fetch(u);if(!r.ok)throw {status:r.status};if(c)try{await c.delete(u,{ignoreSearch:true});await c.put(k,r.clone())}catch(_){}}return r.json()})().catch(e=>{delete AO[n];throw e});
