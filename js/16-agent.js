@@ -25,7 +25,7 @@ if(q==='candidatures')return cut((D.cand||[]).filter(x=>I(x.d)&&F(x.ent,x.poste,
 if(q==='progres')return knProgres();
 return {erreur:'inconnu'}}
 /* exécute un appel ; peut interrompre le tour : {ask} (permission) ou {groq:1} (à refaire chez Groq) */
-async function agTool(n,a,ctx){a=a&&typeof a==='object'?a:{};
+async function agTool(n,a,ctx){ctx.ou=1;a=a&&typeof a==='object'?a:{};
 if(n==='lire'){if(!PV.d)throw {lk:1};/* verrouillé : la question reprendra à l’ouverture */const c=AG_Q[a.quoi];if(!c)return {erreur:'quoi invalide'};if(!agGroq())return {erreur:'lecture impossible : pas de clé Groq. Utilise [[show: '+AG_CAT[c][1]+']].'};
 if(!agOk(c))throw {ask:c};if(ctx.p!=='groq')throw {groq:1};ctx.say(AG_CAT[c][0]+' · كيقرا…');ctx.pv=1;ctx.st.add('📖 '+AG_CAT[c][0].replace(/^\S+\s/,''));return agLire(a,ctx)}
 if(n==='chercher_web'){const q=String(a.question||'').trim().slice(0,300);if(!q)return {erreur:'question vide'};ctx.say('🌐 كيقلب فالويب…');try{const x=await pvoAI('Réponds en français, court et factuel, seulement avec ce que la recherche web donne. Date du jour : '+today()+'. Donne les chiffres et les dates exacts. Si tu ne trouves pas, dis-le.',q,{search:true,only:ctx.pv?'groq':''});if(x.web)ctx.st.add('🌐 الويب');return {reponse:x.t.slice(0,3500),source:x.web?'web':'mémoire du modèle, peut être dépassée',sites:x.src||[]}}catch(e){return {erreur:'recherche impossible : '+pvoErr(e)}}}
@@ -34,8 +34,8 @@ if(n==='lire_lien')return lkOutil(a,ctx);
 return {erreur:'outil inconnu'}}
 const AG_MAX=6;
 async function agErr(r){let m='';try{m=((await r.json()).error||{}).message||''}catch(_){}return {status:r.status,msg:m.slice(0,120)}}
-async function agGem(sys,H,ctx){const c=iaCfg(),k=iaKey(c,'gem'),C=[];H.forEach(x=>{const role=x.r==='u'?'user':'model';if(C.length&&C[C.length-1].role===role)C[C.length-1].parts[0].text+='\n'+x.t;else C.push({role,parts:[{text:x.t}]})});if(C[0]&&C[0].role!=='user')C.shift();
-for(let i=0;i<AG_MAX;i++){const b={systemInstruction:{parts:[{text:sys}]},contents:C,tools:[{functionDeclarations:AG_TOOLS}],generationConfig:{maxOutputTokens:4096}};if(i===AG_MAX-1)b.toolConfig={functionCallingConfig:{mode:'NONE'}};
+async function agGem(sys,H,ctx){const c=iaCfg(),k=iaKey(c,'gem'),C=[];H.forEach(x=>{const role=x.r==='u'?'user':'model';if(C.length&&C[C.length-1].role===role)C[C.length-1].parts[0].text+='\n'+x.t;else C.push({role,parts:[{text:x.t}]})});if(C[0]&&C[0].role!=='user')C.shift();const du=(H[H.length-1]||{}).t||'',lg=du.length<=120&&!/[?؟]/.test(du)&&/^\S*\s?\S*\s?\S*(فكرني|ذكرني|سجل|زيد ليا|صرفت|خلصت|شريت|سلفت|fkerni|fekrni|sajel|srft|sreft|khlst|chrit|slft)/i.test(du);
+for(let i=0;i<AG_MAX;i++){const b={systemInstruction:{parts:[{text:sys}]},contents:C,tools:[{functionDeclarations:AG_TOOLS}],generationConfig:Object.assign({maxOutputTokens:4096},/* demande courte (noter, rappeler) : réflexion légère, réponse plus rapide */lg?{thinkingConfig:{thinkingLevel:'LOW'}}:{})};if(i===AG_MAX-1)b.toolConfig={functionCallingConfig:{mode:'NONE'}};
 const r=await iaUp('gem','/models/'+PVO_GM+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify(b)},k);if(!r.ok)throw await agErr(r);
 const j=await r.json(),ct=((j.candidates||[])[0]||{}).content||{},P=ct.parts||[],F=P.filter(x=>x.functionCall);if(!F.length)return pvoClean(P.filter(x=>!x.thought).map(x=>x.text||'').join(''));
 C.push({role:'model',parts:P});const R=[];for(const x of F){const fc=x.functionCall;R.push({functionResponse:Object.assign({name:fc.name,response:await agTool(fc.name,fc.args,ctx)},fc.id?{id:fc.id}:{})})}C.push({role:'user',parts:R})}
@@ -48,10 +48,15 @@ M.push({role:'assistant',content:m.content||'',tool_calls:T});for(const t of T){
 return ''}
 /* un tour complet. msgs : historique brut ; renvoie {t,refs,pv,st} ou {ask} */
 const AG_HID='(جواب فيه معلومات خاصة، ماكيبانش ليك. إلا محتاجها عيط لـ lire.)';
+let AG_REL=9000;
 async function agTurn(msgs,say){const c=iaCfg(),G=iaKey(c,'gem'),Q=agGroq(),mk=p=>({p,say,refs:{},pv:0,st:new Set()});if(!G&&!Q)throw {status:0,msg:'زيد مفتاح IA فالإعدادات باش Alfred يقدر يجاوب.'};
 const out=async(t,x)=>{t=await knPropre(lkSur(t,x),x.refs);if(!t)throw {status:0,msg:'ما جاوبش هاد المرة. عاود جرب.'};return {t,refs:x.refs,pv:x.pv,st:[...x.st]}};let err=null;/* préparé avant : Alfred peut se verrouiller pendant l’attente */const S1=Q?pvoSys(1)+PVO_LANG:'';
-if(G){const x=mk('gem');try{return await out(await agGem(pvoSys(0)+PVO_LANG,msgs.slice(-16).map(m=>({r:m.r,t:m.pv?AG_HID:m.t})),x),x)}catch(e){if(e&&e.ask)return e;if(!Q||e&&e.lk)throw e;if(!(e&&e.groq))err=e}say('')}
-const x=mk('groq');try{x.pv=msgs.some(m=>m.pv)?1:0;return await out(await agGrq(S1,msgs.slice(-10),x),x)}catch(e){if(e&&e.ask)return e;throw err&&!(e&&(e.status||e.lk))?err:e}}
+const grq=async()=>{const x=mk('groq');x.pv=msgs.some(m=>m.pv)?1:0;return out(await agGrq(S1,msgs.slice(-10),x),x)};
+if(!G)try{return await grq()}catch(e){if(e&&e.ask)return e;throw e}
+/* Gemini d’abord. Groq part s’il échoue, ou s’il est encore muet au bout de AG_REL (pas s’il est déjà en train de chercher) ; la première bonne réponse, ou demande de permission, gagne */
+return new Promise((ok,ko)=>{const x=mk('gem');let g=0,gk=0,qk=0,eq=null;const fin=()=>{clearTimeout(tr);if(gk&&(qk||!g))ko(qk&&!(err&&!(eq&&(eq.status||eq.lk)))?eq:err)},
+part=()=>{if(g||!Q)return;g=1;grq().then(ok,e=>{if(e&&e.ask)return ok(e);eq=e;qk=1;fin()})},tr=setTimeout(()=>{if(!x.ou)part()},AG_REL);
+agGem(pvoSys(0)+PVO_LANG,msgs.slice(-16).map(m=>({r:m.r,t:m.pv?AG_HID:m.t})),x).then(t=>out(t,x)).then(r=>{clearTimeout(tr);ok(r)},e=>{clearTimeout(tr);if(e&&e.ask)return ok(e);if(e&&e.lk)return ko(e);if(!(e&&e.groq))err=e;gk=1;if(!g&&Q){try{say('')}catch(y){return ko(y)}part()}else{if(!err)err=e;fin()}})})}
 /* ---- mail : Alfred écrit, Gmail s’ouvre déjà rempli, Othman envoie lui-même. Une adresse n’est gardée que s’il l’a écrite (discussion ou mémoire) ---- */
 function agAddr(v){v=String(v||'').trim().toLowerCase();if(!/^[^\s@,;?&]+@[^\s@,;?&]+\.[a-z]{2,}$/.test(v))return '';const O=pvoOz(),has=t=>(String(t).toLowerCase().match(/[^\s@,;:<>()«»"'،؛]+@[^\s@,;:<>()«»"'،؛]+/g)||[]).some(x=>x.replace(/[.!?؟]+$/,'')===v);return O.h.some(x=>x.r==='u'&&has(x.t))||O.mem.some(x=>has(x.t))?v:''}
 const agMailUrl=o=>'mailto:'+encodeURIComponent(o.to).replace('%40','@')+'?subject='+encodeURIComponent(o.s)+'&body='+encodeURIComponent(o.x.replace(/\r?\n/g,'\r\n'));
