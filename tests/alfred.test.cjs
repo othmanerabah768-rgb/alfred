@@ -9,7 +9,7 @@ await ask('srft 45 dh f l9ahwa w fekrni ghda nkhelles lma','وجدتهم ليك�
 assert((await p.$$('.alact')).length===2&&!/\[\[/.test(await p.textContent('.pvol2')),'deux actions proposées, aucune balise visible');
 assert(await p.evaluate(()=>PV.d.tx.length===2&&PV.d.rem.length===1),'rien n’est écrit avant confirmation');await shot(p,'5-actions');
 await p.click('.alact .alab .pvb');await p.click('.alact .alab .pvb');assert(await p.evaluate(()=>PV.d.tx[2].a===45&&PV.d.tx[2].c==='🛒 Alimentation'&&PV.d.rem[1].h==='18:00'&&PV.d.oz.mem[0].t==='كيبغي القهوة'),'dépense, rappel et souvenir enregistrés');
-await ask('ch7al b9a 3ndi?','ها الحساب ديالك.\n[[show: money]]');assert(/Alimentation|Logement/.test(await p.textContent('.alsh')),'solde affiché par le téléphone');await shot(p,'6-solde');
+await ask('ch7al b9a 3ndi?','ها الحساب ديالك.\n[[show: money]]');assert(/الماكلة|السكن/.test(await p.textContent('.alsh')),'solde affiché par le téléphone');await shot(p,'6-solde');
 await ask('test','جرب [[do:{"t":"out","a":-5}]] [[do:{"t":"rem","n":"x","d":"2026-02-31"}]] [[do:{cassé}]] [[do: {"t":"out"');assert((await p.$$('.alact:not(.alsh)')).length===2&&!/\[\[/.test(await p.textContent('.pvol2')),'actions invalides ignorées');
 assert(EXT.length>=3&&!EXT.some(x=>/SECRETLOYER|SECRETRAPPEL|SECRETJOURNAL|777|6200/.test(x)),'aucun montant, rappel ni page de journal envoyé à l’IA');
 await p.goBack();await wait(250);assert(!(await p.$('.pvoc'))&&await p.evaluate(()=>!!PV.d),'retour ferme la discussion');

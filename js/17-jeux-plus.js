@@ -20,7 +20,7 @@ function pvgChips(body,kind,txt,go,skip){pvgChamps(kind).then(C=>{if(!C||!C.ch||
 
 /* ---------- 1. counter : l'adversaire de ma lane -> qui prendre + build ---------- */
 function pvgCounter(bd,g,re){const v=PV.gv||{},cs=v.vs||null,card=el('div','pvcard pvgcnt');card.appendChild(el('div','pvl','⚔️ COUNTER · شكون قدامك فـ lane؟'));
- const f=el('div','pvoin');const i=pvgChampIn(f,'سمية champion ديال العدو… (ex. Yasuo)',g.kind,cs&&cs.e);const go=el('button','pvb','🔎');f.appendChild(go);card.appendChild(f);
+ const f=el('div','pvoin');const i=pvgChampIn(f,'سمية champion ديال العدو، بحال Yasuo',g.kind,cs&&cs.e);const go=el('button','pvb','🔎');f.appendChild(go);card.appendChild(f);
  let role=cs&&cs.r||'';const rc=el('div','pvch');const drR=()=>{rc.innerHTML='';PVG_ROLES.forEach(([k,l])=>{const b=el('button',k===role?'on':'',l);b.type='button';b.onclick=()=>{role=k;drR();if(cs&&cs.e){PV.gv=Object.assign({},PV.gv,{vs:{e:cs.e,r:role}});re()}};rc.appendChild(b)})};drR();card.appendChild(rc);
  if(cs)card.appendChild(Object.assign(el('button','pvi pvgx','✕ مسح'),{onclick:()=>{delete PV.gv.vs;re()}}));
  bd.appendChild(card);
@@ -98,7 +98,7 @@ function pvgHlCard(bd,g){if(g.kind)return;const st=pvgSt(g);if(st!=='next'&&st!=
 function pvgListX(b,g,sk){if(pvgInf(g)||(sk!=='next'&&sk!=='cur'))return;const t=g.hl&&g.hl.main?pvgHlTxt(g):'',m=b.querySelector('.pvmeta');if(t&&m)m.textContent=t+(sk==='next'?'':' · '+m.textContent);
  if(!g.hl&&navigator.onLine){const Q=PV.ghq=PV.ghq||new Set();if(Q.size<3&&!Q.has(g.k)){Q.add(g.k);/* une à la fois : ne pas prendre le quota de la page ouverte */(PV.ghf=(PV.ghf||Promise.resolve()).then(()=>PV.d&&pvgHl(g))).then(h=>{if(h&&h.main&&PV.tab==='g'&&!PV.gv&&document.querySelector('#pv .pvgl'))PV.rr()})}}}
 /* bouton « plus tard » à côté de ＋ dans la carte d'ajout */
-function pvgNextAdd(f,i,re){const b=el('button','pvb g','⏭');b.title='نلعبها من بعد';b.setAttribute('aria-label','Ajouter aux jeux à venir');
+function pvgNextAdd(f,i,re){const b=el('button','pvb g','⏭');b.title='نلعبها من بعد';b.setAttribute('aria-label','زيدها للألعاب الجاية');
  b.onclick=()=>{const g=pvgAdd(i.value);if(!g)return;if(!g.kind){g.st='next';pvSv()}toast('⏭ '+g.n+' تزادت للألعاب الجاية');i.value='';re()};f.appendChild(b)}
 
 /* crochet de la page d'un jeu */

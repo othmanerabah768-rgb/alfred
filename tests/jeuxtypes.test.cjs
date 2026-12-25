@@ -24,7 +24,7 @@ await go('ghost of tsushima');await p.waitForSelector('.pvgr');t=await T();asser
 await go('zorblax turbo');await p.waitForSelector('.pvgtb');t=await T();assert(t.includes('السياقة')&&await ty('zorblax turbo')==='course'&&nIA()===1,'jeu inconnu classé par l’IA '+t.join('، '));await go('zorblax turbo');await wait(300);assert(nIA()===1,'classé une seule fois');await shot(p,'82-course');
 // réponse inutilisable : boutons neutres, pas de boucle ; puis choix à la main
 code='nimporte';await go('machin truc');await p.waitForSelector('.pvgtb');t=await T();assert(t.includes('كيفاش نتحسن')&&!t.some(x=>/القتال/.test(x))&&await ty('machin truc')==='','type introuvable : boutons neutres');await go('machin truc');await wait(300);assert(nIA()===2,'pas de nouvel essai tout de suite');
-await p.click('.pvgtyb');await p.waitForSelector('.pvgtl');await wait(300);await shot(p,'81-choix');await p.click('.pvgtl button:has-text("Battle Royale")');await p.click('button:text-is("Enregistrer")');
+await p.click('.pvgtyb');await p.waitForSelector('.pvgtl');await wait(300);await shot(p,'81-choix');await p.click('.pvgtl button:has-text("Battle Royale")');await p.click('button:text-is("سجل")');
 await p.waitForFunction(()=>/فين تهبط/.test((document.querySelector('.pvgtb')||{textContent:''}).textContent));assert(await ty('machin truc')==='br','type changé à la main');
 // Wild Rift inchangé
 await go('wild rift');await p.waitForSelector('.pvgtb');t=await T();assert(t.join()==='Meta,Jungle,Rank'&&!await p.$('.pvgtyb'),'Wild Rift garde ses boutons');

@@ -1,7 +1,7 @@
 /* Coffre : quatre خزنات (numéros de téléphone : js/38). PDF et photos (PV.d.docs, fichiers chiffrés « doc:<id> ») et comptes avec mot de passe (PV.d.mdp).
    Vie privée : les comptes ne sont lus que par cet écran. Rien ici ne part vers l’IA (ni pvoSys, ni l’outil « lire »), sauf un PDF qu’Othman choisit d’interroger (js/46-pdf.js, Groq seulement).
    Une synchro peut remplacer PV.d pendant qu’une fenêtre est ouverte : on retrouve toujours la ligne par son id au moment d’écrire. */
-const CF_T='application/pdf',CF_V={pdf:['📄','خزنة PDF','عقود، شواهد، فواتير…'],img:['🖼','خزنة التصاور','la carte، الباسبور، تصاور خاصة…'],cpt:['🔑','خزنة الحسابات','Facebook، Riot، Gmail… مع كلمة السر'],tel:['📞','خزنة الأرقام','نمرات الناس اللي تقدر تحتاجهم']};
+const CF_T='application/pdf',CF_V={pdf:['📄','خزنة PDF','عقود، شواهد، فواتير…'],img:['🖼','خزنة التصاور','لاكارط، الباسبور، تصاور خاصة…'],cpt:['🔑','خزنة الحسابات','Facebook، Riot، Gmail… مع كلمة السر'],tel:['📞','خزنة الأرقام','نمرات الناس اللي تقدر تحتاجهم']};
 const cfDocs=k=>((PV.d&&PV.d.docs)||[]).filter(m=>(m.type===CF_T)===(k==='pdf')),cfN=k=>k==='cpt'?(PV.d.mdp||[]).length:k==='tel'?(PV.d.tel||[]).length:cfDocs(k).length;
 const cfP=(p,t,c)=>{const e=el('p','pvp '+(c||''),t);e.dir='rtl';p.appendChild(e);return e};
 const cfB=(p,l,f,c)=>{const b=el('button','pvb '+(c||''),l);b.dir='rtl';b.onclick=f;p.appendChild(b);return b};

@@ -16,7 +16,7 @@ clip-path:polygon(0 0,18% 2px,41% 0,67% 1px,88% 0,99% 2px,100% 9%,calc(100% - 2p
 .jrpg.tb{height:auto;min-height:calc(100dvh - 268px)}.jrpg{--lg:25px;--jh:calc(100dvh - 264px)}
 .jrgh{position:absolute!important;inset:9px 11px auto 7px;z-index:1}.jrgh.sort{z-index:2;animation:jrs .55s cubic-bezier(.45,.05,.6,1) forwards}.jrpg.entre{z-index:2;animation:jrs .55s cubic-bezier(.4,0,.55,.95) reverse}
 @keyframes jrs{from{transform:rotateY(0);filter:none}to{transform:rotateY(-96deg);filter:brightness(.55)}}
-.jrru{right:28px;width:13px;height:54px}.jrh{flex:none;padding-inline:6px 36px}#pv .jrh b{display:block;font:400 min(22px,5.2vw)/1.5 Main;letter-spacing:-.01em;white-space:nowrap}.jrh small{display:block;font:400 13.5px/1.6 Main;opacity:.78}
+.jrru{right:28px;width:13px;height:54px}.jrh{flex:none;padding:0 36px 0 6px}#pv .jrh b{display:block;font:400 min(22px,5.2vw)/1.5 Main;letter-spacing:-.01em;white-space:nowrap}.jrh small{display:block;font:400 13.5px/1.6 Main;opacity:.78}
 #pv .jrpg.suite .jrh b,.jrpg.suite .jrhu{display:none}
 #pv .jrpg button{font-family:Main,var(--tx);color:var(--encre);background:none;border:0;padding:0;box-shadow:none}
 .jrhu{display:flex;gap:2px;flex:none;margin:2px -4px 4px}.jrhu button{flex:1;max-width:56px;height:46px;display:grid;place-items:center;opacity:.6}.jrhu svg{width:33px;height:33px}

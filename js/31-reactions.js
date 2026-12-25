@@ -4,7 +4,7 @@ const AL_JR={'😄':['rire','زوين. هاد الوجه كيليق بيك.'],'�
 /* humeur passagère de l’accueil ; elle survit à un redessin de la page */
 let _alR=null,_alT=0,_alN2=0;
 function alScene(f,p,S){f._b=S.mood;p._b=S.t;if(_alR&&_alR.fin>Date.now())alPose(f,p,_alR.m,_alR.t);else _alR=null}
-function alPose(f,p,m,t){if(f._m!==m){f._m=m;f.innerHTML=alfSvg(m,{corps:1});f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')}if(t!=null)p.textContent=t}
+function alPose(f,p,m,t){if(f._m!==m){f._m=m;f.innerHTML=alfSvg(m,{corps:1});f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')}if(t!=null){p.textContent=t;p.parentNode.classList.toggle('re',t!==p._b)}}
 function alReagit(m,t,ms){const fin=Date.now()+(ms||4600);_alR={m,t,fin};const f=$('.alstage .alf'),p=$('.alsay p');if(f&&p)alPose(f,p,m,t);alNav(m);clearTimeout(_alT);_alT=setTimeout(()=>{_alR=null;alNav('calme');const f=$('.alstage .alf'),p=$('.alsay p');if(f&&p&&f._b)alPose(f,p,f._b,p._b)},fin-Date.now())}
 /* plus bas dans la page, on ne voit que le rond de la barre : il réagit aussi */
 function alNav(m){const a=$('.alnav .alf');if(a){a.innerHTML=alfSvg(m);a.classList.toggle('vif',m!=='calme')}}

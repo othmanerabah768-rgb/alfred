@@ -8,7 +8,7 @@ async function oldDoc(m){const x=await oldGet('doc:'+m.id);if(x)return x;if(!pvC
 const oldKeyOf=(k,v)=>k==='jr'?v.d:v.id;
 const alHash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
 const oldIds=D=>{const o={};Object.keys(D).forEach(k=>{if(Array.isArray(D[k])&&D[k].every(v=>v&&typeof v==='object'&&oldKeyOf(k,v)!=null))o[k]=D[k].map(v=>k==='jr'?v.d+'|'+alHash(v.t||''):String(v.id))});return o};
-const alCount=D=>[['💰 Opérations',(D.tx||[]).length],['🔁 Charges fixes',(D.fx||[]).length],['🤝 Dettes',(D.debts||[]).length],['🎯 Objectifs',(D.goals||[]).length],['❤️ Envies',(D.wish||[]).length],['📓 Pages du journal',(D.jr||[]).length],['🗄 Documents',(D.docs||[]).length],['🔑 Comptes',(D.mdp||[]).length],['📞 Numéros',(D.tel||[]).length],['🔔 Rappels',(D.rem||[]).length],['♟ Parties d’échecs',(D.cxg||[]).length+(((D.cxc||{}).g)||[]).length],['🎮 Jeux',(((D.gm||{}).L)||[]).length],['💬 Messages',(((D.oz||{}).h)||[]).length],['🧠 Souvenirs',(((D.oz||{}).mem)||[]).length]];
+const alCount=D=>[['💰 العمليات',(D.tx||[]).length],['🔁 مصاريف كل شهر',(D.fx||[]).length],['🤝 الديون',(D.debts||[]).length],['🎯 الأهداف',(D.goals||[]).length],['❤️ حوايج بغيتهم',(D.wish||[]).length],['📓 صفحات اليوميات',(D.jr||[]).length],['🗄 الوثائق',(D.docs||[]).length],['🔑 الحسابات',(D.mdp||[]).length],['📞 الأرقام',(D.tel||[]).length],['🔔 التذكيرات',(D.rem||[]).length],['♟ لعبات الشطرنج',(D.cxg||[]).length+(((D.cxc||{}).g)||[]).length],['🎮 الألعاب',(((D.gm||{}).L)||[]).length],['💬 الرسائل',(((D.oz||{}).h)||[]).length],['🧠 الذكريات',(((D.oz||{}).mem)||[]).length]];
 async function alMove(code){const rec=await oldGet('r');let D=rec?await oldOpen(code,rec):null;
 /* l’ancienne salle du cloud, si elle est plus récente (autre téléphone) ou s’il n’y a rien ici */
 if(pvCanCloud())try{const s=(await oldGet('sync'))||{},c=await oldRow(!D);if(c&&(!D||c.updated_at!==s.up)){const f=c.data?c:await oldRow(true),cd=await oldOpen(code,pvRecIn(f.data));if(cd)D=D?pvMerge(D,cd):cd}}catch(e){if(!D)throw e}
@@ -18,7 +18,7 @@ const N=Object.assign(pvEmpty(),JSON.parse(snap));N.alf={from:{at:Date.now(),iv:
 PV.enc=1;PV.hash=null;PV.salt=salt;PV.key=key;PV.d=N;clearTimeout(PV.t);
 try{await pvSave();const back=await pvDec(key,await pvGet());delete back.alf;if(back.oz&&back.oz.h&&back.oz.h.length&&back.oz.h[back.oz.h.length-1].r==='s')back.oz.h.pop();
 const sort=v=>Array.isArray(v)?v.map(sort):v&&typeof v==='object'?Object.keys(v).sort().reduce((o,k)=>(o[k]=sort(v[k]),o),{}):v;if(JSON.stringify(sort(back))!==JSON.stringify(sort(Object.assign(pvEmpty(),D))))throw new Error('vérification')}
-catch(e){PV.d=null;PV.key=null;await alClear();throw new Error('La copie n’est pas complète, elle a été annulée. L’ancienne salle est intacte. ('+(e&&e.message||e)+')')}
+catch(e){PV.d=null;PV.key=null;await alClear();throw new Error('النسخة ما كملاتش وتلغات. الغرفة القديمة باقا كيف هي. ('+(e&&e.message||e)+')')}
 return N.alf.from}
 /* si Othman ajoute encore quelque chose dans l’ancienne salle après le déménagement, Alfred va le chercher (ajouts seulement) */
 async function alOldNews(code){const D=PV.d,F=D&&D.alf&&D.alf.from;if(!F)return 0;const rec=await oldGet('r');if(!rec||!rec.enc||pvB64(rec.iv)===F.iv)return 0;const O=await oldOpen(code,rec);if(!O||PV.d!==D)return 0;let n=0;const now=oldIds(O);

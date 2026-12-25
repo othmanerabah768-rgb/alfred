@@ -75,7 +75,7 @@ const wait=t=>{const d=el('div','pvmeta pvow',t);ls.appendChild(d);face('pense')
 const put=(t,n)=>{const d=pvoMd(t);d.classList.add('cxpfa');ls.appendChild(d);if(n)ls.appendChild(el('div','pvmeta',n));face('calme')};
 let F;const w=wait('⏳ Stockfish كيحسب…');try{F=await cxpFacts(o)}catch(_){if(!on())return;w.remove();const m=o.pm&&cxParse(o.s,o.pm),k=cxParse(o.s,o.bm);put(m?cxWhy(o.s,m,{bm:k,bs:0,ps:null},false,99):'الحركة الصحيحة: '+cxI(cxSan(o.s,k)),'Stockfish ماتحملش دابا، على هادشي الشرح قصير.');return}
 if(!on())return;
-const no=e=>!iaProv()?'هادا شرح Stockfish. زيد مفتاح IA فـ Réglages باش Alfred يشرح ليك كثر.':!navigator.onLine?'هادا شرح Stockfish حيت ماكاينش الإنترنت.':e?'هادا شرح Stockfish. '+pvoErr(e):'هادا شرح Stockfish: جواب الـ IA كانت فيه حركات ماشي محسوبة وماقبلتوش.';
+const no=e=>!iaProv()?'هادا شرح Stockfish. زيد مفتاح IA فالإعدادات باش Alfred يشرح ليك كثر.':!navigator.onLine?'هادا شرح Stockfish حيت ماكاينش الإنترنت.':e?'هادا شرح Stockfish. '+pvoErr(e):'هادا شرح Stockfish: جواب الـ IA كانت فيه حركات ماشي محسوبة وماقبلتوش.';
 /* L : lignes calculées pour la question ; null = première explication */
 const say=async(q,w,L)=>{let t=null,er=null;if(iaProv()&&navigator.onLine){w.textContent='⏳ Alfred كيشرح…';try{t=await cxpSay(F,H,q)}catch(e){er=e}}if(!on())return;w.remove();
 if(t){H.push([q,t]);put(cxpShow(t));return}

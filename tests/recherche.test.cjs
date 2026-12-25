@@ -10,8 +10,8 @@ await p.goto(A);await p.waitForSelector('.algb .pvb.g');await p.evaluate(async()
 const ch=(o={})=>p.evaluate(async o=>{try{return await gwCherche('SYS','اللعبة: Elden Ring Margit',o)}catch(e){return {er:e.msg||e.status}}},o),raz=()=>p.evaluate(()=>localStorage.removeItem('oss-ia-ex'));
 let x=await ch();assert(!T.length&&/تسالا/.test(x.er)&&/Tavily/.test(x.er),'sans clé : Tavily jamais appelé, il dit comment l’avoir');
 // réglages : clé refusée puis bonne
-await p.evaluate(()=>PV.go('s'));const met=async k=>{await p.click('button:has-text("Clé Tavily")');await p.fill('.pvs input','');await p.fill('.pvs input',k);await p.click('.pvs button:text-is("Enregistrer")')};
-code=401;await met('tvly-faux');await p.waitForSelector('.ald');assert(/refuse cette clé/.test(await p.textContent('.ald'))&&!await p.evaluate(()=>tvCle()),'clé refusée : pas gardée');await p.click('.ald button');await p.evaluate(()=>document.querySelectorAll('.pvs').forEach(x=>x.closest('.pvov,.pvs').remove()));await p.evaluate(()=>PV.rr());
+await p.evaluate(()=>PV.go('s'));const met=async k=>{await p.click('button:has-text("مفتاح Tavily")');await p.fill('.pvs input','');await p.fill('.pvs input',k);await p.click('.pvs button:text-is("سجل")')};
+code=401;await met('tvly-faux');await p.waitForSelector('.ald');assert(/ما قبلش هاد المفتاح/.test(await p.textContent('.ald'))&&!await p.evaluate(()=>tvCle()),'clé refusée : pas gardée');await p.click('.ald button');await p.evaluate(()=>document.querySelectorAll('.pvs').forEach(x=>x.closest('.pvov,.pvs').remove()));await p.evaluate(()=>PV.rr());
 code=200;await met('tvly-bon');await p.waitForFunction(()=>tvCle()==='tvly-bon');assert(T.at(-1).h==='Bearer tvly-bon'&&!await p.evaluate(()=>/tvly/.test(localStorage.getItem('oss-ia'))),'clé essayée, gardée dans le coffre');
 // Groq marche : Tavily ne sert pas
 T.length=0;groq=200;await raz();x=await ch();assert(/DEGROQ/.test(x.t)&&!T.length,'Groq marche : Tavily au repos');
