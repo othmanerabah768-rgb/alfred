@@ -24,6 +24,7 @@ jobs:
           node-version: 22
       - run: npm install --no-save --no-audit --no-fund && npx playwright install --with-deps chromium
       - run: git clone -q --depth 1 https://github.com/ao-data/ao-bin-dumps "$RUNNER_TEMP/ao" && python3 -I tools/albion-data.py "$RUNNER_TEMP/ao"
+      - run: pip install --quiet pillow && python3 tools/albion-images.py # seulement les images nouvelles
       - run: node tools/albion-builds.cjs 180
       - run: node tools/maj-albion.cjs && node tools/version.mjs
       - run: git diff --quiet || node tests/run.mjs
