@@ -13,7 +13,7 @@ export const SOURCES=[
 ['الشرق الأوسط','https://aawsat.com/feed','mo'],['سكاي نيوز عربية','https://www.skynewsarabia.com/rss.xml','mo'],['DW عربية','https://rss.dw.com/rdf/rss-ar-all','mo'],['يورونيوز','https://arabic.euronews.com/rss','mo'],['الأناضول','https://www.aa.com.tr/ar/rss/default?cat=live','mo'],['اندبندنت عربية','https://www.independentarabia.com/rss.xml','mo'],['القدس العربي','https://www.alquds.co.uk/feed','mo'],
 ['العمق المغربي','https://al3omk.com/feed','ma'],['لكم','https://lakome2.com/feed','ma'],['الصحيفة','https://assahifa.com/feed','ma'],['هبة بريس','https://ar.hibapress.ma/feed','ma'],['فبراير','https://febrayer.com/feed','ma'],['Le12','https://le12.ma/feed','ma'],
 ['المنتخب','https://almountakhab.com/feed','sp'],['MMAMAG','https://mmamag.ma/feed','sp'],
-['ترو جيمنج','https://www.true-gaming.net/home/feed','ga'],['عرب هاردوير','https://www.arabhardware.net/feed','te'],['أراجيك','https://www.arageek.com/feed','te'],['VGA4A','https://www.vga4a.com/feed','ga'],['شبكة أخبار الأنمي','https://gateanime.net/feed','an'],['أنمي العرب','https://www.animearabs.com/feed','an'],
+['ترو جيمنج','https://www.true-gaming.net/home/feed','ga'],['عرب هاردوير','https://www.arabhardware.net/feed','te'],['أراجيك','https://www.arageek.com/feed','te'],['VGA4A','https://www.vga4a.com/feed','ga'],['كرانشي رول','https://cr-news-api-service.prd.crunchyrollsvc.com/v1/ar-SA/rss','an'],['شبكة أخبار الأنمي','https://gateanime.net/feed','an'],['أنمي العرب','https://www.animearabs.com/feed','an'],
 ['العربي الجديد','https://www.alaraby.co.uk/rss','mo'],['النهار','https://www.annahar.com/rss','mo'],['سيدتي','https://www.sayidaty.net/rss.xml','mo'],['مونت كارلو الدولية','https://www.mc-doualiya.com/%D8%AB%D9%82%D8%A7%D9%81%D8%A9/rss','mo'],
 ['فرانس 24','https://www.france24.com/ar/%D8%AB%D9%82%D8%A7%D9%81%D8%A9/rss','mo'],['يورونيوز','https://arabic.euronews.com/rss?level=vertical&name=culture','mo'],['DW عربية','https://rss.dw.com/rdf/rss-ar-cul','mo'],
 /* en anglais, pour ce que la presse arabe couvre peu (demande d’Othman, 25/12/2026) : l’origine dit la rubrique, et il faut toujours deux journaux */
@@ -23,7 +23,7 @@ export const SOURCES=[
 ['Anime News Network','https://www.animenewsnetwork.com/news/rss.xml','an',1],['Anime Corner','https://animecorner.me/feed','an',1],['MyAnimeList','https://myanimelist.net/rss/news.xml','an',1],
 ['Billboard','https://www.billboard.com/feed','mum',1],['Rolling Stone','https://www.rollingstone.com/music/feed','mum',1],['Pitchfork','https://pitchfork.com/feed/feed-news/rss','mum',1],['NME','https://www.nme.com/news/music/feed','mum',1],['The Guardian','https://www.theguardian.com/music/rss','mum',1],['Consequence','https://consequence.net/feed','mum',1]];
 /* rubrique : max d’articles, journaux exigés, âge accepté en heures */
-export const RUB={ma:[3,2,36],po:[3,2,36],we:[2,1,96],mo:[3,2,30],foot:[3,2,36],boxe:[2,1,96],ufc:[2,1,96],echecs:[2,1,168],esport:[2,1,96],autres:[2,1,36],ga:[3,1,48],te:[3,1,36],an:[2,1,168],mu:[2,1,96],mum:[2,1,96],sc:[3,2,72]};
+export const RUB={ma:[3,2,36],po:[3,2,36],we:[2,1,96],mo:[3,2,30],foot:[3,2,36],boxe:[2,1,96],ufc:[2,1,96],echecs:[2,1,168],esport:[2,1,96],autres:[2,1,36],ga:[3,1,48],te:[3,1,36],an:[3,1,168],mu:[2,1,96],mum:[2,1,96],sc:[3,2,72]};
 const H=36e5,MAXH=168;
 /* ---- texte ---- */
 export const propre=s=>String(s||'').replace(/<!\[CDATA\[|\]\]>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/<(script|style)[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]*>/g,' ')
@@ -65,7 +65,7 @@ const v=k=>T.filter(t=>K[k].test(t)).length/n+.25*D.filter(t=>K[k].test(t)).leng
 if(v('esport')>=.5)return 'esport';if(v('echecs')>=.5)return 'echecs';
 const sport=is('sp')||T.some(t=>/(^| )(رياضه|سبور|رياضي|اخبار الرياضه|رياضه عالميه|رياضه عربيه)( |$)/.test(t));
 if(v('ufc')>=.5&&!(v('boxe')>v('ufc')))return 'ufc';if(v('boxe')>=.5)return 'boxe';
-if(v('an')>=.5)return 'an';if(is('ga')>=.5||v('ga')>=.6&&!is('mo'))return 'ga';
+if(is('an')>=.5||v('an')>=.5)return 'an';if(is('ga')>=.5||v('ga')>=.6&&!is('mo'))return 'ga';
 if(v('autres')>=.5&&v('foot')<1)return 'autres';if(v('foot')>=.7||sport&&v('foot')>=.25)return 'foot';if(sport)return is('sp')&&o.every(x=>x==='sp')&&G.some(a=>a.s==='المنتخب')?'foot':'autres';
 if(v('mu')>=.5)return ma?'mu':'mum';
 if(v('te')>=(is('te')?.25:.6))return 'te';if(is('te')===1)return '';
