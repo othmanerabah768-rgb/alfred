@@ -56,7 +56,8 @@ const MA=mots('المغرب | مغربي* | مغاربة | المملكة الم
 const NON=new RegExp(['(^| )(الطقس|طقس|احوال الطقس|ابراج|برجك|خطبه الجمعه|مواقيت الصلاه|اسعار الذهب|سعر الدولار|كاريكاتير|بودكاست|بالصور|شاهد|تحليل|راي|مقال|وصفه|فوايد|نصايح|دليل)( |$)','^(كيف|لماذا|هل|ماذا|ما الذي|ما هي|من هو|من هي|اين|حصاد|ابرز|اهم|افضل|اسعار|مقارنه|تعلم|شرح|ماذا نعرف|وداعا)( |$)','(^| )(اهم|افضل|ابرز) \\d+','^\\d+ (اشياء|نصايح|طرق|اسباب|مستودعات|مفاتيح|تطبيقات)','(^| )(odds|picks|promo|previews?|predictions?|podcast|quiz|puzzles?|rankings|play by play|reviews?|as it happened|in pictures|photos|watch|codes|recap|interview|features?|games and results|deal|editorials?|opinion|best|worst|favou?rites?|readers|top \\d+|\\d+ (songs|albums|best|things))( |$)','^(how|why|what|when|where|meet|listen|ranking) ','(^| )(يعزي|تعازي|يعزون|عزاء|تعازيه|جنازه|جثمان|جثه|بث مباشر|لحظه بلحظه|مباراه الان|صحتك|فيتامين|لحظه انهيار)( |$)'].join('|'),'u');
 const FAIT=mots('حوادث | جثة | حادثة سير | انتحار | سيارة تصطدم | ترويج المخدرات | مخدر | مخدرات | محل | سرقة | عصابة | جريمة قتل | غرق | تلميذ | تلاميذ | قاصر');
 /* une rumeur n’entre nulle part, même reprise par dix journaux */
-const RUMEUR=mots('يقال | إشاعة | إشاعات | شائعات | مصادر مقربة | مصدر مقرب | مزاعم | أنباء عن | تكهنات | لم يتم التأكد | غير مؤكد* | rumor | rumors | rumour | rumours | rumored | rumoured | reportedly | allegedly | speculation');
+const AFFAIRE=mots('شكاية | شكوى | دعوى | حشيش | مخدرات | يقاضي | تقاضي | arrested | charged | lawsuit | sued | accused');
+const RUMEUR=mots('يقال | إشاعة | إشاعات | شائعات | مصادر مقربة | مصدر مقرب | مصادر ل | مزاعم | أنباء عن | تكهنات | لم يتم التأكد | غير مؤكد* | rumor | rumors | rumour | rumours | rumored | rumoured | reportedly | allegedly | speculation');
 export const DOUTE=mots('يقال | إشاعة | إشاعات | شائعة | شائعات | مصادر مقربة | مصدر مقرب | مزاعم | يزعم | تزعم | أنباء عن | ربما | قد يكون | قد تكون | تكهنات | لم يتم التأكد | غير مؤكد* | محتمل* | حقيقة وفاة | حقيقة طلاق | تسريب | تسريبات | قاصر | تلميذ | تلاميذ | شاب | شابة | سيدة | مواطن | مواطنة');
 /* rubriques d’un sujet : on compte dans tous ses titres, plus le début du plus long résumé */
 export function rubrique(G){const ar=G.filter(a=>!a.e);if(!ar.length){const c={};for(const a of G)c[a.o]=(c[a.o]||0)+1;return c.boxe?'boxe':Object.keys(c).sort((a,b)=>c[b]-c[a])[0]}G=ar;
@@ -84,7 +85,7 @@ for(const i of ordre){const cand=new Set();for(const w of V[i].keys())if(df.get(
  if(m>=.3)G[mg].push(i);else{mg=G.length;G.push([i])}ou[i]=mg;for(const w of V[i].keys())(ix.get(w)||ix.set(w,[]).get(w)).push(i)}
 return G.map(g=>g.map(i=>A[i]))}
 /* deux sujets voisins (la même affaire, vue autrement) : un seul entre dans le journal */
-const titres=G=>G.map(a=>new Set(jetons(a.t))),proche=(A,B)=>A.some(a=>B.some(b=>{let c=0;for(const w of a)if(b.has(w))c++;return c>=3||c>=2&&c/Math.min(a.size,b.size)>=.5}));
+const titres=G=>G.map(a=>new Set(jetons(a.t))),proche=(A,B)=>A.some(a=>B.some(b=>{let c=0;for(const w of a)if(b.has(w))c++;return c>=4||c>=2&&c/Math.min(a.size,b.size)>=.5}));
 const nb=G=>new Set(G.map(a=>a.s)).size;
 /* résumé : une ou deux phrases du journal lui-même, jamais complétées */
 export function resume(d,t){d=propre(d).replace(/^[-–—•*]\s*/,'').replace(/^(هسبريس|العمق المغربي|لكم|هبة بريس|الصحيفة|فبراير|الأناضول)[^:–—-]{0,30}[:–—-]\s*/,'').replace(/\s*(The post .*|ظهرت المقالة .*|\[…\]|\[\.\.\.\]|اقرأ المزيد.*|قراءة المزيد.*|Read more.*|Continue reading.*)$/i,'').trim();
@@ -95,7 +96,8 @@ const choisi=G=>{const q=Math.max(...G.map(a=>a.q)),v=a=>note(a)-(q-a.q)/H/10;re
 export function edition(A,now){A=A.filter(a=>a.q<=now+H&&now-a.q<MAXH*H&&!NON.test(norm(a.t)));
 const P={},vus=[];for(const G of sujets(A)){const n=nb(G),age=(now-Math.max(...G.map(a=>a.q)))/H,T=norm(G.map(a=>a.t).join(' '));let k=rubrique(G);if(!k)continue;
  if((k==='ma'||k==='mo'||k==='po')&&FAIT.test(T)&&n<4)k='';if(n>=2&&['ma','po','mo','foot','autres','mu','mum','we','boxe','ufc'].includes(k)&&scandale(G))k='sc';if(!k)continue;
- const [,min,h]=RUB[k];const en=G.every(a=>a.e);if(n<(en?2:min)||age>h||RUMEUR.test(T))continue;if(n<2&&DOUTE.test(T))continue;(P[k]=P[k]||[]).push({G,n,en,p:Math.log2(n)*2.2+Math.min(G.length-n,3)*.3-age/30+(k==='ga'&&GRANDS.test(T)?1:0)})}
+ const [,min,h]=RUB[k];const en=G.every(a=>a.e);if(n<(en?2:min)||age>h||RUMEUR.test(T))continue;/* une affaire (plainte, arrestation, accusation) qu’un seul journal raconte n’entre dans aucune rubrique */
+ if(n<2&&(DOUTE.test(T)||K.sc.test(T)||AFFAIRE.test(T)))continue;(P[k]=P[k]||[]).push({G,n,en,p:Math.log2(n)*2.2+Math.min(G.length-n,3)*.3-age/30+(k==='ga'&&GRANDS.test(T)?1:0)})}
 const it=(x,k)=>{const a=choisi(x.G);return {t:a.t,d:resume(a.d,a.t),s:a.s,q:new Date(a.q).toISOString().slice(0,16)+'Z',l:a.l,n:x.n,...(k?{k}:{})}};
 /* sport : l’anglais seulement si aucun journal arabe n’en parle, sinon le même combat paraîtrait deux fois */
 const pr=k=>{const L=P[k]||[],ar=L.filter(x=>!x.en);return (ar.length&&['boxe','ufc','echecs','esport'].includes(k)?ar:L).sort((a,b)=>b.p-a.p)};
