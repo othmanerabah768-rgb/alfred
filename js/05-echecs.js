@@ -120,7 +120,7 @@ w.appendChild(el('div','chml','الأستاذ كيحلل كل حركة ديال�
 if(!list.length){w.appendChild(el('div','chp','ما كاينة حتى لعبة للتحليل. لعب لعبة (4 حركات على الأقل) وجي هنا.'));return}
 const rs={win:'ربحتي',loss:'خسرتي',draw:'تعادل',abd:'ما كملتيهاش',w:'الأبيض ربح',b:'الأسود ربح'};
 list.forEach(({lab,g})=>{const b=el('button','pvcard chlr');b.type='button';b.append(el('span',null,lab+' · '+(g.mode==='ai'?'🤖 '+(g.elo?'Elo '+g.elo:['','سهل','متوسط','قوي'][g.lvl||2]):'👥')+' · '+Math.ceil(g.mv.length/2)+' حركة'+(g.res?' · '+(rs[g.res]||''):'')),el('em',null,'›'));b.onclick=()=>{PV.cxv=g;PV.cxre=re;re()};w.appendChild(b)})}
-function pvChess(bd,re){const D=PV.d,s=PV.cxs||'train',T=[['train','🎯 تدريب'],['play','♟ لعب'],['learn','🎓 دروس'],['rev','📊 Analyse']];
+function pvChess(bd,re){const D=PV.d,s=PV.cxs||'train',T=[['train','🎯 تدريب'],['play','♟ لعب'],['learn','🎓 دروس'],['rev','📊 تحليل']];
 const tb=el('div','chr');T.forEach(([k,l])=>{const b=el('button','chc'+(s===k?' on':''),l);b.type='button';b.onclick=()=>{if(s!==k){PV.cxs=k;PV.cxv=null;PV.cxl=null;PV.cxm=null;re()}};tb.appendChild(b)});bd.appendChild(tb);
 PV.cxre=re;const box=el('div');bd.appendChild(box);
 if(s==='train')pvCxTrain(box,re);else if(s==='learn')pvCxLearn(box,re,D);else if(s==='rev')pvCxRev(box,re,D);else pvCxPlay(box,re,D)}
@@ -136,28 +136,28 @@ const play=m=>{G.mv.push({f:m.f,t:m.t,p:m.p});G.an=null;hist.push(cxMake(top(),m
 const maybeAI=()=>{const s=top();if(G.mode!=='ai'||s.t===G.me||!legal.length||stat())return;busy=1;draw();const n=G.mv.length,t0=Date.now();cxReply(s,G.elo).then(m=>setTimeout(()=>{if(!bd.isConnected||PV.d!==D||G.mv.length!==n)return;busy=0;if(m)play(m);else draw()},Math.max(0,450-(Date.now()-t0))))};
 const start=()=>{sync();sel=-1;promo=null;flip=G.mode==='ai'&&G.me===-1;draw();maybeAI()};
 const newg=()=>{if(G.mv.length>=8&&!stat())arch('abd');G.mv=[];G.arch=0;G.an=null;G.und=G.rtd=0;G.dl=null;G.elo=lvElo();pvSv();start()};
-const chg=(k,v)=>{if(G[k]===v||busy)return;const ap=()=>{if(G.mv.length>=8&&!stat())arch('abd');G[k]=v;G.mv=[];G.arch=0;G.an=null;G.und=G.rtd=0;G.dl=null;G.elo=lvElo();pvSv();start()};G.mv.length?ask('Changer cela relance une nouvelle partie. Continuer ?',ap,'Continuer'):ap()};
+const chg=(k,v)=>{if(G[k]===v||busy)return;const ap=()=>{if(G.mv.length>=8&&!stat())arch('abd');G[k]=v;G.mv=[];G.arch=0;G.an=null;G.und=G.rtd=0;G.dl=null;G.elo=lvElo();pvSv();start()};G.mv.length?ask('إلا بدلتي هادشي غادي تبدا لعبة جديدة. نكملو؟',ap,'آه، كمل'):ap()};
 const chip=(l,on,fn)=>{const b=el('button','chc'+(on?' on':''),l);b.type='button';b.onclick=fn;return b};
 const tap=sq=>{if(busy||promo)return;const s=top();if(stat())return;if(G.mode==='ai'&&s.t!==G.me)return;
 if(sel>=0){const c=legal.filter(m=>m.f===sel&&m.t===sq);if(c.length>1){promo=c;draw();return}if(c.length===1){play(c[0]);return}}
 if(s.b[sq]*s.t>0){sel=sq===sel?-1:sq}else sel=-1;draw()};
 function draw(){bd.innerHTML='';const w=el('div','pvch th-'+G.th);bd.appendChild(w);const s=top(),st=stat(),ai=G.mode==='ai';
 const chk=!st&&cxIn(s);let msg;
-if(st==='mate'){const win=-s.t;msg=ai?(win===G.me?'Échec et mat — vous avez gagné 🎉':'Échec et mat — l’ordinateur gagne'):'Échec et mat — '+(win===1?'les Blancs':'les Noirs')+' gagnent'}
-else if(st)msg='Match nul ('+({stale:'pat',rep:'position répétée 3 fois',fifty:'règle des 50 coups',insuf:'matériel insuffisant'}[st])+')';
-else if(busy)msg='⏳ L’ordinateur réfléchit…';else msg=(ai?(s.t===G.me?'À vous de jouer':'Tour de l’ordinateur'):'Tour des '+(s.t===1?'Blancs':'Noirs'))+(chk?' · Échec !':'');
+if(st==='mate'){const win=-s.t;msg=ai?(win===G.me?'كش مات — ربحتي 🎉':'كش مات — ربح الكمبيوتر'):'كش مات — ربحو '+(win===1?'البيضين':'الكحلين')+''}
+else if(st)msg='تعادل ('+({stale:'بات',rep:'نفس الوضعية 3 مرات',fifty:'قاعدة 50 نقلة',insuf:'القطع ما كافيينش'}[st])+')';
+else if(busy)msg='⏳ الكمبيوتر كيفكر…';else msg=(ai?(s.t===G.me?'نوبتك':'نوبة الكمبيوتر'):'نوبة '+(s.t===1?'البيضين':'الكحلين'))+(chk?' · كش!':'');
 w.appendChild(el('div','chst'+(st||chk?' al':''),msg));if(st&&ai&&G.dl!=null&&G.rtd)w.appendChild(el('div','chml','Elo '+X.gr+' ('+(G.dl>=0?'+':'')+G.dl+')'));
 const lm=G.mv.length?G.mv[G.mv.length-1]:null,tg={};if(sel>=0)legal.forEach(m=>{if(m.f===sel)tg[m.t]=1});
 w.appendChild(cxBoard(s,{flip,sel,tg,lm,ck:chk?s.b.indexOf(6*s.t):-1,onTap:tap}));
-if(promo){const pr=el('div','chr');pr.appendChild(el('span','chl','Promotion :'));[5,4,3,2].forEach(k=>{const b=el('button','chc big',CXG[k]+'︎');b.onclick=()=>play(promo.find(m=>m.p===k));pr.appendChild(b)});w.appendChild(pr)}
+if(promo){const pr=el('div','chr');pr.appendChild(el('span','chl','الترقية:'));[5,4,3,2].forEach(k=>{const b=el('button','chc big',CXG[k]+'︎');b.onclick=()=>play(promo.find(m=>m.p===k));pr.appendChild(b)});w.appendChild(pr)}
 const ml=G.mv.slice(-6).map((m,j,a)=>{const i=G.mv.length-a.length+j;return (i%2?'':(i/2+1|0)+'. ')+cxSan(hist[i],m)}).join('  ');if(ml)w.appendChild(el('div','chml',ml));
-const r3=el('div','chr'),un=el('button','pvb g','↩ Annuler'),nw=el('button','pvb g','🔄 Nouvelle'),fl=el('button','pvb g','↕ Tourner'),op=el('button','pvb g','⚙️');
+const r3=el('div','chr'),un=el('button','pvb g','↩ رجع'),nw=el('button','pvb g','🔄 جديدة'),fl=el('button','pvb g','↕ قلب'),op=el('button','pvb g','⚙️');
 un.onclick=()=>{if(busy||!G.mv.length)return;G.und=1;G.mv.pop();G.an=null;G.arch=0;sync();while(G.mode==='ai'&&top().t!==G.me&&G.mv.length){G.mv.pop();sync()}sel=-1;promo=null;pvSv();draw();maybeAI()};
-nw.onclick=()=>{if(busy)return;G.mv.length&&!stat()?ask('Abandonner la partie en cours ?',newg,'Nouvelle partie'):newg()};
+nw.onclick=()=>{if(busy)return;G.mv.length&&!stat()?ask('نخليو هاد اللعبة؟',newg,'لعبة جديدة'):newg()};
 fl.onclick=()=>{flip=!flip;draw()};op.onclick=()=>{opt=!opt;draw()};r3.append(un,nw,fl,op);w.appendChild(r3);
 if(G.mv.length>=4){const an=el('button','pvb','🎓 حلل هاد اللعبة مع الأستاذ');an.onclick=()=>{PV.cxs='rev';PV.cxv=G;re()};w.appendChild(an)}
-if(opt){const o=el('div','pvcard'),r1=el('div','chr');r1.append(chip('🤖 Contre l’ordi',ai,()=>chg('mode','ai')),chip('👥 À deux',!ai,()=>chg('mode','two')));o.appendChild(r1);
-if(ai){const r2=el('div','chr');r2.append(chip('🎯 Mon niveau',!G.lvl,()=>chg('lvl',0)),chip('Facile 800',G.lvl===1,()=>chg('lvl',1)),chip('Moyen 1300',G.lvl===2,()=>chg('lvl',2)),chip('Fort 1900',G.lvl===3,()=>chg('lvl',3)),chip('⚪ Blancs',G.me===1,()=>chg('me',1)),chip('⚫ Noirs',G.me===-1,()=>chg('me',-1)));o.appendChild(r2)}
-const r4=el('div','chr');r4.appendChild(el('span','chl','Plateau :'));[['vert','Vert'],['bois','Bois'],['bleu','Bleu'],['or','Or']].forEach(([k,l])=>r4.appendChild(chip(l,G.th===k,()=>{G.th=k;pvSv();draw()})));o.appendChild(r4);w.appendChild(o)}
-if(ai)w.appendChild(el('div','chml','Ordinateur : Elo '+G.elo+' environ'+(G.lvl?'':' (suit votre niveau)')+(G.und?' · coup annulé : partie hors Elo':'')+' · '+G.st.w+' victoire'+(G.st.w>1?'s':'')+' · '+G.st.d+' nul'+(G.st.d>1?'s':'')+' · '+G.st.l+' défaite'+(G.st.l>1?'s':'')))}
+if(opt){const o=el('div','pvcard'),r1=el('div','chr');r1.append(chip('🤖 ضد الكمبيوتر',ai,()=>chg('mode','ai')),chip('👥 جوج لاعبين',!ai,()=>chg('mode','two')));o.appendChild(r1);
+if(ai){const r2=el('div','chr');r2.append(chip('🎯 المستوى ديالي',!G.lvl,()=>chg('lvl',0)),chip('ساهل 800',G.lvl===1,()=>chg('lvl',1)),chip('متوسط 1300',G.lvl===2,()=>chg('lvl',2)),chip('صعيب 1900',G.lvl===3,()=>chg('lvl',3)),chip('⚪ البيضين',G.me===1,()=>chg('me',1)),chip('⚫ الكحلين',G.me===-1,()=>chg('me',-1)));o.appendChild(r2)}
+const r4=el('div','chr');r4.appendChild(el('span','chl','اللوحة:'));[['vert','خضر'],['bois','خشب'],['bleu','زرق'],['or','ذهبي']].forEach(([k,l])=>r4.appendChild(chip(l,G.th===k,()=>{G.th=k;pvSv();draw()})));o.appendChild(r4);w.appendChild(o)}
+if(ai)w.appendChild(el('div','chml','الكمبيوتر: Elo '+G.elo+' تقريبا'+(G.lvl?'':' (على قد مستواك)')+(G.und?' · رجعتي نقلة: ما كتحسبش فـ Elo':'')+' · '+'ربحتي '+G.st.w+' · تعادل '+G.st.d+' · خسرتي '+G.st.l))}
 start()}

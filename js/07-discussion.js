@@ -5,7 +5,7 @@ const pvoEsp=t=>String(t||'').replace(/[\u00A0\u2000-\u200A\u202F\u205F]/g,' ').
 const pvoClean=t=>{t=pvoEsp(t).replace(/<think>[\s\S]*?<\/think>/g,'').trim();try{if(typeof iagClean==='function')t=iagClean(t)}catch(_){}return t};
 /* appel IA : recherche web d'abord si demandée (infos à jour), sinon modèle normal */
 async function pvoAI(sys,user,o){o=o||{};const c=iaCfg();
- if(!iaProv())throw {status:0,msg:'زيد مفتاح IA فـ Réglages باش Alfred يقدر يجاوب.'};
+ if(!iaProv())throw {status:0,msg:'زيد مفتاح IA فالإعدادات باش Alfred يقدر يجاوب.'};
  if(o.search&&iaKey(c,'groq')){const k=iaKey(c,'groq');try{/* recherche web intégrée de Groq ; celle de Gemini n’est plus dans l’offre gratuite, elle reste en secours */
   for(const gm of ['openai/gpt-oss-120b','openai/gpt-oss-20b'].filter(m=>!iaEx()[m])){let r;try{r=await iaUp('groq','/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},_seul:1,_to:25e3,body:JSON.stringify({model:gm,temperature:.2,max_tokens:6000,reasoning_effort:'low',tool_choice:'required',tools:[{type:'browser_search'}],messages:[{role:'system',content:sys},{role:'user',content:user}]})},k)}catch(e){if(e&&e.status==='oss')throw e;continue}/* seuls ces deux modèles savent chercher */
   if(r.ok){const j=await r.json(),m=((j.choices||[])[0]||{}).message||{},raw=String(m.content||''),t=pvoClean(raw.replace(/【[^】]*】/g,''));if(t)return {t,web:/【\d/.test(raw)||!!(m.executed_tools||[]).length,src:[]}}}}catch(e){if(e&&e.status==='oss')throw e}}

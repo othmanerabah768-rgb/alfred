@@ -49,7 +49,7 @@ await go('ghost of tsushima');await p.click('.jlgr .pvcard >> nth=1');await p.wa
 // sous-listes, retour
 await go('ghost of tsushima');await p.click('.jlgr .pvcard >> nth=2');await p.waitForSelector('.jlsc button');assert(/ختار نوع/.test(await p.textContent('.bqbx')),'liste faite de sous-listes');await p.click('.jlsc button');await p.waitForFunction(()=>/Masako/.test(document.querySelector('.pvgh').textContent));await p.evaluate(()=>alBack());assert(await p.evaluate(()=>PV.gv.k==='ghost of tsushima'&&!PV.gv.bq),'retour à la page du jeu');
 // inconnu : rien d’inventé, adresse à la main
-await go('tekken 99');await p.waitForSelector('.jlb .pvf');assert(!await p.$('.jlgr'),'pas de wiki : aucune liste inventée');await p.click('.jlb .pvi');await p.fill('.pvs input','https://autrewiki.fandom.com/wiki/X');await p.click('button:text-is("Enregistrer")');await p.waitForFunction(()=>pvgGame('tekken 99').wk==='autrewiki.fandom.com');await p.waitForSelector('.ald');await p.click('.ald button');
+await go('tekken 99');await p.waitForSelector('.jlb .pvf');assert(!await p.$('.jlgr'),'pas de wiki : aucune liste inventée');await p.click('.jlb .pvi');await p.fill('.pvs input','https://autrewiki.fandom.com/wiki/X');await p.click('button:text-is("سجل")');await p.waitForFunction(()=>pvgGame('tekken 99').wk==='autrewiki.fandom.com');await p.waitForSelector('.ald');await p.click('.ald button');
 // panne : dit, puis reprise
 await p.evaluate(()=>{PV.jlc={}});panne=1;await go('ghost of tsushima');await p.waitForSelector('.jlb .pvb:has-text("عاود")');panne=0;await p.click('.jlb .pvb:has-text("عاود")');await p.waitForSelector('.jlgr .pvcard');assert(1,'panne puis reprise');
 // eFootball : sans réseau de wiki

@@ -26,7 +26,7 @@ const E=new Map((v.er||[]).map(e=>[e.id,e]));(o.er||[]).forEach(e=>{const x=E.ge
 /* ---------- IA ---------- */
 const apS=(v,n)=>pvoEsp(typeof v==='string'||typeof v==='number'?v:'').replace(/\*\*|__|\[\[|\]\]/g,'').replace(/^\s*#+\s*/gm,'').trim().slice(0,n||300);
 /* une réponse JSON, Gemini puis Groq ; les modèles de secours sont ceux de js/02 */
-async function apAI(sys,user){const c=iaCfg(),G=iaKey(c,'gem'),Q=iaKey(c,'groq');let er=null;if(!G&&!Q)throw {status:0,msg:'زيد مفتاح IA فـ Réglages باش Alfred يقدر يوجد الدروس.'};
+async function apAI(sys,user){const c=iaCfg(),G=iaKey(c,'gem'),Q=iaKey(c,'groq');let er=null;if(!G&&!Q)throw {status:0,msg:'زيد مفتاح IA فالإعدادات باش Alfred يقدر يوجد الدروس.'};
 const J=(b,h)=>({method:'POST',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify(b)}),lire=t=>{const m=String(t||'').replace(/<think>[\s\S]*?<\/think>/g,'').match(/\{[\s\S]*\}/);try{const o=JSON.parse(m[0]);if(pvObj(o))return o}catch(_){}throw {status:0,msg:'الجواب ديال IA ما كانش مقروء. عاود جرب.',json:1}};
 if(G)try{const r=await iaUp('gem','/models/'+PVO_GM+':generateContent',J({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{maxOutputTokens:8192,responseMimeType:'application/json'}},{'x-goog-api-key':G}),G);if(!r.ok)throw await agErr(r);
 return lire((((((await r.json()).candidates||[])[0]||{}).content||{}).parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join(''))}catch(e){er=e;if(!Q)throw e}
