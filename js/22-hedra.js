@@ -4,7 +4,9 @@
 let HD_TO=15000;
 const HD_GEM=['gemini-3.5-flash-lite','gemini-3.1-flash-lite'],HD_GRQ='qwen/qwen3.8-27b';
 /* demandes évidentes : directement à l’agent, sans passer par le modèle léger */
-const HD_REQ=/(^|\s)\d+([.,:]\d+)?(\s|$|h\b|dh)|فكرني|ذكرني|تذكير|سجل|زيد ليا|صرفت|خلصت|شريت|درهم|الرصيد|مصروف|الفلوس|ميزانية|مايل|إيميل|relance|entretien|candidature|لخص|ترجم|كتب ليا|قلب ليا|شنو عندي|نتعلم|علمني|الطقس|أخبار(?!ك)|\b(fkerni|fekrni|rappel|rappelle|sajel|srft|sreft|khlst|chrit|dhs?|mail|email|météo|meteo|traduis|résume|apprendre|n?t3a?ll?a?e?m|3a?ll?e?mni)\b/i;
+const HD_REQ=/فكرني|ذكرني|تذكير|سجل|زيد ليا|الرصيد|مصروف|ميزانية|مايل|إيميل|relance|entretien|candidature|لخص|ترجم|كتب ليا|قلب ليا|شنو عندي|نتعلم|علمني|الطقس|أخبار(?!ك)|\b(fkerni|fekrni|rappel|rappelle|sajel|mail|email|météo|meteo|traduis|résume|apprendre|n?t3a?ll?a?e?m|3a?ll?e?mni)\b/i;
+/* un nombre ou de l’argent : à l’agent seulement s’il donne un ordre ou pose une question ; « ra wlat 80dh » est de la conversation */
+const HD_NUM=/(^|\s)\d+([.,:]\d+)?(\s|$|h\b|dh)|صرفت|خلصت|شريت|درهم|الفلوس|\b(srft|sreft|khlst|chrit|dhs?|flous)\b/i,HD_ASK=/[?؟]|(^|\s)(شحال|شنو|كيفاش|واش|احسب|حسب|حلل|قارن|ch7al|chhal|chno|kifach|wach|7seb|combien|calcule)(\s|$)/i;
 /* le caractère, partagé avec l’agent : le majordome loyal, dans l’esprit de celui de Batman (demande d’Othman, 24/12/2026).
    Les traits seulement : aucune réplique de film. L’ironie reste simple et s’arrête dès que c’est grave : les phrases obscures avaient été son reproche. */
 const AL_CAR='الشخصية ديالك: majordome من المدرسة القديمة، فالروح ديال Alfred ديال Batman: خدام وفي، وفنفس الوقت بحال الواحد اللي رباه وعارفو مزيان. '+
@@ -21,7 +23,7 @@ const alCar=()=>AL_CAR.replace(/\{n\}/g,()=>pvoMe());
 const HD_TON='طريقة الهضرة: دارجة مغربية نقية ومؤدبة، بكلمات ديال كل نهار، جملة ولا جوج قصار (تلاتة إلا كنتي كتعطي رأيك)، وخاطبو بالمذكر. '+
 'فهم أولا شنو قال، وجاوب عليه هو بالضبط: إلا سول جاوب على السؤال، إلا رد عليك السؤال (« ونتا؟ ») جاوب على راسك، إلا كيتأكد من شي حاجة قول « آه » ولا « لا » هي الأولى، إلا حكى شي مشكل علق على داك المشكل. '+
 'ممنوع: الفصحى (بحال «فرحان لسماع»)، الفلسفة، الجمل الغامضة، الكلمات المخترعة، التشبيهات الغريبة، تبديل الموضوع بلا سبب، و« واش محتاج شي حاجة؟ » ولا أي صيغة ديال خدمة الزبناء. '+
-'ماتعاودش سؤال ديجا تسول ولا ديجا جاوب عليه، وماتساليش كل جواب بسؤال. emoji نادر. إلا ما فهمتيش قولها ببساطة، وإلا هو ما فهمش، ولا قلتي شي حاجة غالطة، قول « سمح ليا » وعاود المعنى بكلمات ساهلين. ';
+'بلا عناوين بحال «نصيحة:» ولا «تذكير:». ماتعطيش نصيحة على الفلوس ولا على الوقت إلا ما طلبهاش، وماتعاودش ليه نفس التنبيه. إلا صحح ليك معلومة، قبلها بكلمة وصافي. ماتعاودش سؤال ديجا تسول ولا ديجا جاوب عليه، وماتساليش كل جواب بسؤال. emoji نادر. إلا ما فهمتيش قولها ببساطة، وإلا هو ما فهمش، ولا قلتي شي حاجة غالطة، قول « سمح ليا » وعاود المعنى بكلمات ساهلين. ';
 /* échanges modèles : [ce qu’il écrit, ce qu’il veut dire, la bonne réponse, le visage d’Alfred] */
 const HD_EX=[['slm','كيسلم','وعليكم السلام سي {n}. كي داير؟','calme'],
 ['hmd wnta','هو لاباس، وكيسولني أنا كي داير','بيخير الحمد لله، وكلشي فبلاصتو. كيف داز النهار؟','calme'],
@@ -39,6 +41,8 @@ const HD_EX=[['slm','كيسلم','وعليكم السلام سي {n}. كي دا�
 ['chno ban lik nmchi l gym daba wla ghda','كيسول على الرأي ديالي: gym دابا ولا غدا','سير دابا. إلا خليتيها لغدا، غدا غادي تسولني نفس السؤال.','clin'],
 ['mazal fay9 kantfrj f film','سهران مع فيلم والوقت معطل','الفيلم غادي يبقى فبلاصتو حتى لغدا، سي {n}. النعاس هو اللي ما كيتعاودش.','dodo'],
 ['bghit nakhd tele jdid b lcredit','ناوي ياخد تيليفون بالكريدي','بصراحة، ما عجباتنيش الفكرة. التيليفون كيقدام والكريدي كيبقى. إلا القديم مازال خدام، جمع ثمنو بالشوية. والقرار ديالك.','inquiet'],
+['ra wlaw 3ndi 90dh mab9awch 20','كيصحح ليا: عندو دابا 90 درهم، ماشي 20','آه، 90 درهم. مزيان، هكا أحسن.','calme'],
+['mazal ankhroj m3a 5','غادي يخرج مع الخمسة، غير كيخبرني','وخا، مازال شوية. الله يسهل عليك.','calme'],
 ['s9ett f lpermis','سقط فامتحان السياقة','خسارة، عارف بلي ضراتك. كتعاود، وهاد المرة نوجدو ليها مزيان. فين طحتي، فالكود ولا فالسياقة؟','coeur'],
 ['ana fachel f kolchi','كيحگر راسو','ما متافقش معاك. نهار خايب ما كيحكمش عليك. شنو اللي وقع؟','coeur'],
 ['jaddi twfa lbar7','توفى ليه الجد ديالو','إنا لله وإنا إليه راجعون. الله يرحمو ويصبركم. أنا معاك.','triste'],
@@ -80,7 +84,7 @@ soMem(5)+avSys(0,hdNu((H||[])[(H||[]).length-1]),5)+pmSys(0,e)+(e&&!hdPm(e)?soFu
 '\n« fkrni ghda nmchi l tbib » → {"m":"بغا تذكير","k":"talab","h":"calme","r":""}'+
 '\n« mn ghda ghadi nbda ntmcha chwiya » → '+JSON.stringify({m:'التزم يبدا يتمشى من غدا',k:'hdra',h:'clin',r:'مزيان. عقلت عليها، وغادي نسولك.',mem:'',w:{t:'يبدا يتمشى شوية',d:addD(today(),2)}})+
 '\n\nجاوب غير بـ JSON بهاد الترتيب: {"m":"","k":"","h":"","r":"","mem":"","w":"","c":""}\nm: شنو بغا يقول فالرسالة الأخيرة، على حساب الهضرة اللي قبل منها (جملة قصيرة، ما كتبانش ليه).\n'+
-'k: "talab" إلا الرسالة الأخيرة طلب ولا كتكمل طلب قبل منها (يسجل، يفكرو، يكتب مايل ولا نص، يحسب، يقرا الفلوس ولا التذكيرات ولا Journal ولا طلبات الخدمة، خطة، يتعلم موضوع بالدروس، شرح مفصل، سؤال على شي حاجة كاينة فالتطبيق (دروس QHSE والسلامة، الدين: قرآن، تفسير، دعاء، حديث؛ الشطرنج؛ كيفاش كيخدم Alfred)، ولا معلومة خاصها البحث بحال نتيجة ماتش ولا خبر)، وخلي r خاوية. وإلا "hdra".\n'+
+'k: "talab" إلا الرسالة الأخيرة طلب ولا كتكمل طلب قبل منها (يسجل، يفكرو، يكتب مايل ولا نص، يحسب، يقرا الفلوس ولا التذكيرات ولا Journal ولا طلبات الخدمة، خطة، يتعلم موضوع بالدروس، شرح مفصل، سؤال على شي حاجة كاينة فالتطبيق (دروس QHSE والسلامة، الدين: قرآن، تفسير، دعاء، حديث؛ الشطرنج؛ كيفاش كيخدم Alfred)، ولا معلومة خاصها البحث بحال نتيجة ماتش ولا خبر)، وخلي r خاوية. وإلا "hdra". إلا غير كيحكي (شحال عندو، شحال صرف، فوقاش غادي يخرج، شنو غادي يدير) بلا ما يأمرك تسجل ولا تفكرو: هادي "hdra"، وماتعرضش عليه تسجل ولا تفكرو.\n'+
 'h: الوجه ديالك وانت كتجاوبو، على حساب الإحساس ديال الكلام ديالو: '+Object.entries(HD_VIS).map(([k,v])=>'"'+k+'" '+v).join('، ')+'. إلا كان حزين ولا وقعات ليه مصيبة عمرك ما تضحك.\n'+
 'r: الجواب، مبني على m. قراه قبل ما تصيفطو: واش كيجاوب على m؟ واش كل كلمة مفهومة عند أي مغربي؟ واش كيشبه لـ Alfred، ماشي لأي chatbot؟ إلا لا، عاود كتبو بسيط.\nmem: حاجة جديدة ومهمة قالها هو على راسو، ولا خاوية.\nw: غير إلا التزم بوضوح يدير شي حاجة من بعد (« غادي نبدا… »، « واعدتك »)، ماشي أمنية ولا حاجة كيديرها دابا: {"t":"الحاجة باختصار","d":"YYYY-MM-DD"} (النهار اللي تسولو فيه واش دارها، من بعد ما يدوز وقتها). إلا قال بلي دار وعد من الوعود اللي الفوق: {"r":"P1","s":"ok"}، وإلا ما بقاش باغيه: {"r":"P1","s":"no"}. وإلا خاوية.\nc: رمز البطاقة من المحتوى اللي الفوق، ولا خاوية.'}
 /* modèles légers ; texte, '' si l’un a répondu vide (l’agent prend la suite), ou null si aucun n’a répondu.
@@ -113,7 +117,7 @@ return F.concat(avFaute(r,u))}
 /* messages transmis : seulement ceux écrits depuis la nouvelle version (les anciennes réponses ratées serviraient de mauvais exemple), avec les longues pauses signalées */
 function hdH(msgs,O){const u=msgs[msgs.length-1];if(!O.nc)O.nc=u.d||Date.now();const L=msgs.filter(m=>!m.d||m.d>=O.nc).slice(-16);return L.map((m,i)=>{const g=i&&m.d&&L[i-1].d?Math.round((m.d-L[i-1].d)/36e5):0;return {r:m.r,t:(m.r==='u'&&g>=4?'(دازو '+g+' د السوايع)\n':'')+(m.pv?AG_HID:m.t)}})}
 /* {t} si c’est une simple conversation ; null : l’agent doit répondre */
-async function hdTalk(msgs){const u=msgs[msgs.length-1],b4=msgs[msgs.length-2],O=pvoOz();if(!u||u.r!=='u'||HD_REQ.test(u.t)||KN_REQ.test(u.t)||u.t.length>400||(b4&&(b4.pv||b4.src||b4.lk)&&!HD_SLM.test(u.t)&&!HD_VID.test(u.t)))return null;
+async function hdTalk(msgs){const u=msgs[msgs.length-1],b4=msgs[msgs.length-2],O=pvoOz();if(!u||u.r!=='u'||HD_REQ.test(u.t)||HD_NUM.test(u.t)&&(HD_ASK.test(u.t)||orDit(u.t))||KN_REQ.test(u.t)||u.t.length>400||(b4&&(b4.pv||b4.src||b4.lk)&&!HD_SLM.test(u.t)&&!HD_VID.test(u.t)))return null;
 const H=hdH(msgs,O),X=await lnCherche(H);if(!PV.d)throw {lk:1};const S=hdSys(H,X),t0=Date.now(),raw=await hdAsk(S,H,true);if(!raw)return null;let x=hdRead(raw);if(x.req)return null;if(!PV.d){/* verrouillé pendant l’attente : pas de relecture possible */if(x.t)return {t:await knPropre(x.t,{}),hm:x.hm,refs:{},pv:0,st:[]};throw {lk:1}}
 const f=x.t?hdFaute(x.t,H):['الجواب خاوي'];if(f.length&&(!x.t||Date.now()-t0<12000)){/* une seule reprise, avec la raison ; pas si la première a déjà traîné */const y=hdRead(await hdAsk(S+'\n\nتنبيه: جربتي هاد الجواب وما صالحش: « '+x.t.replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,300)+' ». السبب: '+f.join('، ')+'. كتب جواب آخر كيصلح هادشي.',H,true));if(y.req&&PV.d)return null;if(y.t&&PV.d&&hdFaute(y.t,H).length<=f.length)x=y}
 if(!x.t||KN_AYA_T.test(x.t)||x.t.search(KN_HAD)>=0)return null;if(PV.d&&hdEtat(H)){const q=hdPm(1);if(q)q.q=today();else if(O.fu)O.fu.n=(O.fu.n||0)+1}if(PV.d)hdNews();const F=lnFin(hdSi(x.t,H),x.c,X);return {t:F.t,hm:x.hm,refs:F.refs,pv:0,st:[]}}
