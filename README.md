@@ -2,7 +2,7 @@
 
 Assistant personnel (application web installable). Les données sont chiffrées avec le code de l’utilisateur ; ce dépôt ne contient que le programme.
 
-- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `interface.css`, `journal.css`, `coran.css`, `academie.css` et `js/01…54` (`13-demarrage.js` en dernier).
+- Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `interface.css`, `journal.css`, `coran.css`, `academie.css`, `jarida.css` et `js/01…55` (`13-demarrage.js` en dernier).
 - Après toute modification : `node tools/version.mjs` (met à jour la version dans `sw.js`), puis `node tests/run.mjs`.
 - `node tools/icons.cjs` redessine les icônes à partir de `js/09-visage.js`.
 - Alfred (`js/09-visage.js`, `visage/`, `.an*` dans `design.css`) : image d’Othman découpée en pièces et articulée, 15 expressions. Réactions (`js/31-reactions.js`) : toucher, regard, actions, et discussion : mots reconnus sur le téléphone (`alTon`), puis visage choisi par le modèle (`h` dans le JSON de `js/22-hedra.js`, liste `HD_VIS`).
@@ -51,3 +51,4 @@ Assistant personnel (application web installable). Les données sont chiffrées 
 - Alfred connaît le contenu (`js/35-contenu.js`) : son outil `chercher_contenu` cherche sur le téléphone dans les leçons, le Coran et son tafsir, les adhkar, les hadiths, les échecs et le mode d’emploi (`KN_APP`, à tenir à jour quand une section change). L’IA donne une référence, la carte montre le texte du fichier vérifié ; un verset ou un hadith écrit par l’IA est retiré (`knPropre`).
 - `chess/` : Stockfish.js 10.0.2 (GPL v3, voir `chess/Copying.txt`) et problèmes Lichess (CC0).
 - Les tests de déménagement utilisent la dernière version d’OSS qui contenait la salle (v252, commit fixé dans le workflow). En local : `HSE_DIR` = une copie de ce commit.
+- الجريدة (`js/55-jarida.js`, `jarida.css`, `tools/jarida.mjs`, `jarida/jour.json`) : journal du jour sur l’accueil, vieux papier, pages tournées du doigt. `.github/workflows/jarida.yml` passe toutes les heures et sort cinq éditions par jour (7 h, 12 h, 17 h, 21 h, minuit au Maroc), sans IA : flux RSS publics, robots.txt respecté, un site qui refuse n’est pas contourné. Un sujet entre s’il est repris par au moins deux journaux (rubriques spécialisées : un seul), une rumeur jamais ; سكوب وفضائح exige deux journaux et une personnalité publique. Ajouter un journal : `SOURCES` dans `tools/jarida.mjs`.

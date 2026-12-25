@@ -24,7 +24,7 @@ return d}
 const AL_EM=[...'👎✅➕➖🎯🧠⏳⚠💼♟🎮▶🔔📅🗑🔁🏆🎤✏🔄📓💡⏱📨✉❤⏭🤝📦📖💬➤❌🩹🤖🔎🔍💰🎓⭕♾🧩🔥🔐🔒📸📚📈📉💸👆👁🙈🏅🌐⚔☁🛡🛒🗄🖼🖥🔑📱📞📤📎📍📋💾👥🏁⚙🧾🧙🚌🗡🔮🔪🏹💚💊👕🏠🎁🔗📊📄📂⚡🎉🗺👤🔼🔽⬅➡📌🌙🔧🛠'];
 const AL_EMX=new RegExp('('+AL_EM.join('|')+')\\uFE0F?','gu');
 /* ce que l’utilisateur ou l’IA écrit reste tel quel */
-const AL_EMNO='.em,.pvom,.pvomd,.pvol,.chb,.alsay,.almood,.agmx,.jrtx,.qrm,.qrtx,.qrx,.ac,.cfu,.acpb,textarea,input,select,svg,style,script';
+const AL_EMNO='.em,.jah,.jarida,.pvom,.pvomd,.pvol,.chb,.alsay,.almood,.agmx,.jrtx,.qrm,.qrtx,.qrx,.ac,.cfu,.acpb,textarea,input,select,svg,style,script';
 function alIcons(root){if(!root||!root.isConnected)return;const e0=root.nodeType===1?root:root.parentNode;if(!e0||e0.closest(AL_EMNO))return;const T=[];if(root.nodeType===3)T.push(root);else{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode())T.push(w.currentNode)}
 T.forEach(n=>{const s=n.nodeValue;AL_EMX.lastIndex=0;if(!s||!AL_EMX.test(s)||n.parentNode.closest(AL_EMNO))return;const f=document.createDocumentFragment();let k=0;s.replace(AL_EMX,(a,e,i)=>{if(i>k)f.append(s.slice(k,i));const x=el('span','em',a);x.dataset.e=e;f.append(x);k=i+a.length;return a});if(k<s.length)f.append(s.slice(k));n.replaceWith(f)})}
 new MutationObserver(L=>{const S=new Set();L.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3)S.add(n)}));S.forEach(alIcons)}).observe($('#pv'),{childList:true,subtree:true});

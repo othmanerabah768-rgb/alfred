@@ -1,0 +1,44 @@
+name: La جريدة
+# Cinq éditions par jour (7 h, 12 h, 17 h, 21 h et minuit au Maroc) : lit les flux RSS, choisit les nouvelles sans IA et enregistre jarida/jour.json sur main.
+# Passe toutes les heures : entre deux éditions, il retient seulement les articles nouveaux. Lancé à la main, il écrit une édition tout de suite.
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: jarida
+jobs:
+  edition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      JARIDA_ETAT: ${{ github.workspace }}/../jarida-etat.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache/restore@v4
+        with:
+          path: ../jarida-etat.json
+          key: jarida-${{ github.run_id }}
+          restore-keys: jarida-
+      - run: node tools/jarida.mjs ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+      - uses: actions/cache/save@v4
+        with:
+          path: ../jarida-etat.json
+          key: jarida-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Enregistrer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A jarida 2>/dev/null || true
+          if git diff --cached --quiet; then echo "pas de nouvelle édition"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "La جريدة du $(TZ=Africa/Casablanca date '+%d/%m/%Y, %H h')"
+          git push origin HEAD:main || { git pull -q --rebase origin main && git push origin HEAD:main; }
+          # un push fait par ce jeton ne relance pas GitHub Pages tout seul
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
