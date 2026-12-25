@@ -1,8 +1,8 @@
 /* Deuxième moteur de recherche des jeux : Tavily, seulement quand la recherche de Groq est épuisée ou en panne.
    Tavily trouve les pages (tvPages), un modèle ordinaire (Gemini, sinon Qwen chez Groq, qui ont leur propre quota) écrit la réponse à partir de ces pages.
-   Sans page citée, pas de réponse : jamais la mémoire du modèle. La clé est gardée à part (alf-tvk) : « Récupérer mes clés d’OSS » remplace oss-ia. */
-const TV_K='alf-tvk',TV_MSG={401:'المفتاح ديال Tavily ماشي صحيح. شوفو فـ Réglages.',432:'البحث ديال Tavily تسالا هاد الشهر.',433:'البحث ديال Tavily تسالا هاد الشهر.',429:'Tavily عامر دابا. عاود من هنا دقيقة.'};
-const tvCle=()=>{try{return localStorage.getItem(TV_K)||''}catch(_){return ''}};
+   Sans page citée, pas de réponse : jamais la mémoire du modèle. La clé est dans le coffre chiffré (PV.d.tv = {k, m}) : posée sur un appareil, elle arrive sur les autres par la synchro ; la dernière changée gagne (pvMerge). */
+const TV_MSG={401:'المفتاح ديال Tavily ماشي صحيح. شوفو فـ Réglages.',432:'البحث ديال Tavily تسالا هاد الشهر.',433:'البحث ديال Tavily تسالا هاد الشهر.',429:'Tavily عامر دابا. عاود من هنا دقيقة.'};
+const tvCle=()=>PV.d&&PV.d.tv&&PV.d.tv.k||'',tvGarde=k=>{if(!PV.d)return;PV.d.tv={k,m:Date.now()};PV.gf={};pvSv()};
 /* q : la question en anglais ; rec : pages récentes seulement (jeux qui changent) */
 async function tvPages(q,rec,cle){const r=await iaFetch('https://api.tavily.com/search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(cle||tvCle())},body:JSON.stringify(Object.assign({query:q.slice(0,380),max_results:6,search_depth:'basic'},rec?{time_range:'month'}:{})),_to:15000});
  if(!r.ok)throw {status:r.status,tv:TV_MSG[r.status]||''};
@@ -24,6 +24,6 @@ async function tvCherche(sys,u,o){let q='';
  return {t,web:true,src:[...new Set(N.map(n=>tvHote(P[n-1].url)))].slice(0,4)}}
 /* Réglages : la clé est essayée avant d’être gardée */
 function tvRegle(c,B,note,re){const k=tvCle();note(c,k?'🔎 Tavily ✔ : il cherche pour les jeux quand la recherche gratuite de Groq est épuisée.':'🔎 La recherche gratuite de Groq s’épuise vite. Une clé Tavily (gratuite, 1000 recherches par mois) prend le relais pour les jeux.');
- B(c,'🔑 Clé Tavily',()=>pvSheet('Clé Tavily',q=>{const a=pvIn(q,'Tavily',k,'tvly-…','password'),l=el('a','pvb g','Ouvrir Tavily ↗');l.href='https://app.tavily.com/home';l.target='_blank';l.rel='noopener noreferrer';l.style.cssText='display:inline-block;text-decoration:none;margin:4px 0 10px';q.append(el('p','pvp','Créez un compte gratuit, copiez la clé « tvly-… » et collez-la ici. Vos questions sur les jeux passeront alors aussi par Tavily.'),l);return ()=>a.value.trim()},v=>{
-  if(!v){localStorage.removeItem(TV_K);re();return}
-  tvPages('League of Legends latest patch',0,v).then(()=>{localStorage.setItem(TV_K,v);PV.gf={};toast('Tavily marche ✅');re()},e=>{if(e&&e.status===401)info('Tavily refuse cette clé. Recopiez-la entière.');else if(e&&e.status){localStorage.setItem(TV_K,v);PV.gf={};info('Clé gardée, mais Tavily a répondu une erreur ('+e.status+').');re()}else info('Tavily ne répond pas. La clé n’est pas gardée, réessayez.')})}))}
+ B(c,'🔑 Clé Tavily',()=>pvSheet('Clé Tavily',q=>{const a=pvIn(q,'Tavily',k,'tvly-…','password'),l=el('a','pvb g','Ouvrir Tavily ↗');l.href='https://app.tavily.com/home';l.target='_blank';l.rel='noopener noreferrer';l.style.cssText='display:inline-block;text-decoration:none;margin:4px 0 10px';q.append(el('p','pvp','Créez un compte gratuit, copiez la clé « tvly-… » et collez-la ici. Elle est chiffrée avec vos données et arrive toute seule sur vos autres appareils. Vos questions sur les jeux passeront alors aussi par Tavily.'),l);return ()=>a.value.trim()},v=>{
+  if(!v){tvGarde('');re();return}
+  tvPages('League of Legends latest patch',0,v).then(()=>{tvGarde(v);toast('Tavily marche ✅');re()},e=>{if(e&&e.status===401)info('Tavily refuse cette clé. Recopiez-la entière.');else if(e&&e.status){tvGarde(v);info('Clé gardée, mais Tavily a répondu une erreur ('+e.status+').');re()}else info('Tavily ne répond pas. La clé n’est pas gardée, réessayez.')})}))}
