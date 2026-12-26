@@ -17,9 +17,29 @@ if(!t||!(/【\d/.test(b)||(x.executed_tools||[]).length))throw {status:0};return
 /* course : le premier modèle part, le suivant après rel ms ou dès un échec ; le premier bon résultat gagne. Sinon la réponse sans source mise de côté (e.v), {e} si la session est fermée, ou null */
 const vtCourse=(M,appel,rel,max,say)=>new Promise(ok=>{let n=0,fini=0,en=0,v0=null;const T=[],end=v=>{if(fini)return;fini=1;T.forEach(clearTimeout);ok(v||v0)},go=()=>{if(fini||n>=M.length)return;const m=M[n++];en++;appel(m).then(end,e=>{en--;if(e&&e.v)v0=v0||e.v;if(e&&e.status==='oss')end({e});else if(n<M.length)go();else if(!en)end(null)})};
 if(!M.length)return end(null);go();T.push(setTimeout(()=>{if(!fini&&say)say('🌐 مازال كيقلب…');go()},rel),setTimeout(()=>end(null),max))});
+/* suite d’une nouvelle : il corrige (« راه داز ») ou demande la suite sans redire de quoi il parle (« شحال كانت النتيجة ») */
+const VT_COR=VT_M('داز','دازت','دازو','فات','فاتت','سالا','سالات','تلعب','تلعبات','قديمة?','غلط','غالطة?','daze?t?','fate?t?','salat?','tle?3b','t3l3b','9dima?','qdima?','ghalta?','ghlt'),
+VT_NAT=VT_M('نتيجة','نتيجه','سكور','natija','score','résultat','resultat'),VT_QUI=/(^|\s)(شكون|chkou?n)\s+(اللي\s+|li\s+)?(ربح|خسر|rbe?7|rbah|khser|khsr)|(^|\s)(شحال|ch7al|chhal)\s+(سالا|سالات|تسالا|كانت|دارو|sala|tsala|kant|daro)/i,
+VT_LQ=VT_M('اشمن','أشمن','آشمن','وقتاش','فوقاش','امتى','إمتى','متأكد','مع من','ضد من','achme?n','achmn','wa9tach','fo9ach','imta','mt2kd','mt2ekked','quand','sûr'),VT_JEU=/رانك|شطرنج|\b(ranked|rank|chess|lol|wild rift|elo)\b/i;
+const vtMots=t=>nrm(t).split(/[^\p{L}\d]+/u).filter(w=>w.length>3);
+/* le message parle-t-il d’une actualité : un match, une équipe, ou une des nouvelles du jour */
+const vtActu=x=>!!x&&!x.pv&&!x.err&&!VT_JEU.test(x.t)&&(VT_MA.test(x.t)||VT_EQ.test(x.t)||x.r==='a'&&hdNwL().some(n=>{const M=new Set(vtMots(x.t));return new Set(vtMots(n.t).filter(w=>M.has(w))).size>1}));
+/* {s: de quoi ils parlaient, cor: il corrige} ou null */
+function vtSuite(msgs){const u=msgs[msgs.length-1],t=String(u.t||'');if(t.length>60||VT_AC.test(t)||VT_JEU.test(t)||pvgKind(t))return null;
+const P=msgs.slice(-6,-1).filter(x=>!u.d||!x.d||u.d-x.d<72e5),a=P[P.length-1],cor=VT_COR.test(t),res=VT_NAT.test(t)||VT_QUI.test(t);if(!a||a.r!=='a'||a.pv)return null;
+if(!(vtActu(a)&&(cor||res||VT_LQ.test(t)))&&!(res&&P.some(vtActu)))return null;
+return {cor,s:P.filter(vtActu).slice(-3).map(x=>x.t.replace(/\[\[[\s\S]*?\]\]/g,'').replace(/\s+/g,' ').trim().slice(0,160)).join(' / ')}}
+/* relecture : un match annoncé pour aujourd’hui ou bientôt, dont il n’a pas parlé et qu’aucune nouvelle datée ne confirme */
+const VT_JR=/(^|\s)(ديال )?(اليوم|الليلة|هاد (الليلة|العشية|النهار))(?=$|[\s.,!?؟،])/,VT_BI=/(^|\s)(غدا|هاد الأيام|هاد السيمانة|الجاي|جاي|غادي|كيتوجدو|كيوجدو)(?=$|[\s.,!?؟،])/;
+const vtFaux=s=>{if(!VT_MA.test(s)||VT_JEU.test(s))return false;const j=VT_JR.test(s);if(!j&&!VT_BI.test(s))return false;return !hdNwL().some(n=>(VT_MA.test(n.t)||VT_EQ.test(n.t))&&(j?n.d===today():n.d>=today()))};
+const vtLui=H=>H.filter(x=>x.r==='u').slice(-3).some(x=>VT_MA.test(x.t)||VT_EQ.test(x.t)),vtPh=r=>r.match(/[^.!?؟\n]+[.!?؟\n]*\s*/g)||[];
+const vtPerime=(r,H)=>!vtLui(H)&&vtPh(r).some(vtFaux);
+/* la phrase est retirée si le modèle l’écrit quand même */
+function vtPropre(t,H){if(!vtPerime(t,H))return t;const r=vtPh(t).filter(s=>/\[\[/.test(s)||!vtFaux(s)).join('').trim();return /[\u0621-\u064a]/.test(r.replace(/\[\[[\s\S]*?\]\]/g,''))?r:('أنا معاك.\n'+r).trim()}
 /* null : pas une question d’actualité, ou pas de clé Groq */
-async function vtRep(msgs,say){const u=msgs[msgs.length-1],k=iaKey(iaCfg(),'groq');if(!u||u.r!=='u'||!vtDit(u.t)||!k)return null;
-/* « w lmatch jay? » : sa question d’avant dit de quelle équipe il parle */const av=VT_EQ.test(u.t)?null:msgs.slice(-5,-1).filter(x=>x.r==='u'&&VT_EQ.test(x.t)).pop(),/* sinon l’équipe qu’il aime, seulement son nom ; sinon le chemin normal */eq=av||!VT_MA.test(u.t)||VT_EQ.test(u.t)?'':((pvoOz().mem.filter(x=>!x.pv).map(x=>x.t.match(VT_EQ)).find(Boolean)||[])[0]||'').trim();if(!av&&!eq&&VT_MA.test(u.t)&&!VT_EQ.test(u.t))return null;say('🌐 كيقلب فالويب…');const q=(av?'(قبل سول: '+av.t.slice(0,120)+')\n':eq?'(الفريق ديالو: '+eq+')\n':'')+u.t,ex=iaEx(),M=['openai/gpt-oss-120b','openai/gpt-oss-20b'].filter(m=>!ex[m]);
+async function vtRep(msgs,say){const u=msgs[msgs.length-1],k=iaKey(iaCfg(),'groq');if(!u||u.r!=='u'||!k)return null;let su=vtSuite(msgs);if(!su&&!vtDit(u.t))return null;/* question complète, et il a nommé l’équipe juste avant : la règle « av » suffit */if(su&&!su.cor&&vtDit(u.t)&&msgs.slice(-5,-1).some(x=>x.r==='u'&&VT_EQ.test(x.t)))su=null;
+/* il corrige : la nouvelle gardée ce jour est fausse, elle sera recherchée à nouveau */if(su&&su.cor)pvoOz().nw=null;
+/* « w lmatch jay? » : sa question d’avant dit de quelle équipe il parle */const av=su||VT_EQ.test(u.t)?null:msgs.slice(-5,-1).filter(x=>x.r==='u'&&VT_EQ.test(x.t)).pop(),/* sinon l’équipe qu’il aime, seulement son nom ; sinon le chemin normal */eq=su||av||!VT_MA.test(u.t)||VT_EQ.test(u.t)?'':((pvoOz().mem.filter(x=>!x.pv).map(x=>x.t.match(VT_EQ)).find(Boolean)||[])[0]||'').trim();if(!su&&!av&&!eq&&VT_MA.test(u.t)&&!VT_EQ.test(u.t))return null;say('🌐 كيقلب فالويب…');const q=(su?'(كنتو كتهضرو على: « '+su.s+' ». '+(su.cor?'كيقول ليك بلي المعلومة ديالك غالطة ولا قديمة: تأكد من الويب، اعترف بالغلط بكلمة وحدة، وعطي الصحيح بالتاريخ.':'جاوب على هاد الموضوع، وإلا كنتي غالط فالتاريخ قولها.')+')\n':av?'(قبل سول: '+av.t.slice(0,120)+')\n':eq?'(الفريق ديالو: '+eq+')\n':'')+u.t,ex=iaEx(),M=['openai/gpt-oss-120b','openai/gpt-oss-20b'].filter(m=>!ex[m]);
 const t=await vtCourse(M,m=>vtAppel(m,q,k,VT_MAX),VT_RELAIS,VT_MAX,say);
 if(t&&t.e)throw t.e;if(!t)throw {vt:1,msg:'الويب ما جاوبنيش فالوقت، وما بغيتش نعطيك شي حاجة ماشي مؤكدة. عاود سولني من هنا دقيقة.'};
 return {t,hm:'calme',refs:{},pv:0,st:['🌐 الويب']}}
