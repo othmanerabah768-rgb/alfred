@@ -29,6 +29,8 @@
 .jasom{display:grid;grid-template-columns:1fr 1fr;column-gap:21px;position:relative;margin-top:auto}.jasom:before{content:"";position:absolute;inset-block:4px;left:50%;border-left:1px solid var(--enc)}
 #pv .jasom button{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 2px;border:0;border-bottom:1px dotted var(--pale);border-radius:0;background:none;color:var(--enc);font:700 17.5px/1.3 Amiri,serif;text-align:start}.jasom span{font-weight:400;font-size:15px;color:var(--pale)}
 .jasec{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--enc)}#pv .jasec h1{font:400 25px/1.6 Main,Amiri,serif;-webkit-text-stroke:.6px currentColor}.jasec span{font-size:14px;color:var(--pale)}
+.janv{font-size:14.5px;font-weight:700;color:var(--rouge)}.jasec .janv{margin-inline:10px auto}#pv .jasom .jam{font-size:inherit;font-weight:700;color:inherit}.jam .janv{margin-inline-start:7px;white-space:nowrap}
+#pv .jarida .jasous.jalu{color:var(--pale);text-align:center}
 .jaart{padding:8px 0 10px}.jaart+.jaart{border-top:1px solid #2a1e1066}#pv .jaart h2{font:700 20px/1.5 Amiri,serif}#pv .jaart.a1 h2{font-size:23px;line-height:1.42}#pv .jarida .jaart p{margin-top:2px;font-size:16.5px;line-height:1.65}
 .peu .jaart{padding:14px 0 18px}#pv .peu .jaart h2{font-size:24px;line-height:1.45}#pv .peu .jaart.a1 h2{font-size:28px;line-height:1.42}#pv .jarida .peu .jaart p{margin-top:6px;font-size:18.5px;line-height:1.75}.peu .jasrc{font-size:15px}
 #pv .jarida .jasous{margin-top:6px;font:700 18px/1.5 Amiri,serif;color:var(--rouge)}.jaart+.jasous{padding-top:6px;border-top:1px solid #2a1e1066}
