@@ -16,7 +16,7 @@ adb install -r "$1";adb shell am start -W -n $P/.Accueil;sleep 4;cap 1-permissio
 adb shell appops set $P SYSTEM_ALERT_WINDOW allow;adb shell input keyevent HOME;adb shell am start -W -n $P/.Accueil;sleep 3
 adb shell input tap $(centre "خدم الدائرة");sleep 3;cap 2-accueil
 adb shell am start -W -a android.intent.action.DIAL;sleep 4;cap 3-bulle # pas les Paramètres : ils cachent les bulles
-adb shell dumpsys window windows | grep -q "type=APPLICATION_OVERLAY" || adb shell dumpsys window | grep -q "ty=APPLICATION_OVERLAY";dit $? "la bulle est affichée"
+adb shell dumpsys window windows | grep -q "type=APPLICATION_OVERLAY" || adb shell dumpsys window | grep -q "ty=APPLICATION_OVERLAY";dit $? "la bulle est affichée";adb shell dumpsys window | grep -A25 "ty=APPLICATION_OVERLAY" | grep -m3 -E "frame=|Frames"
 # bulle : collée au bord droit, au tiers de l’écran
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1);D=$(adb shell wm density | grep -oE '[0-9]+' | tail -1);W=${S%x*};H=${S#*x}
 bx=$((W-32*D/160));by=$((H/3+28*D/160))
@@ -28,8 +28,8 @@ adb shell input tap $bx $by;sleep 3;haut | grep -q Fenetre;dit $? "la bulle rouv
 adb shell input tap $((W/2)) $((H/12));sleep 2;haut | grep -q -i dialer;dit $? "toucher à côté ferme"
 adb shell input swipe $bx $by 200 $((H/2)) 600;sleep 2;cap 9-deplacee
 adb shell input swipe $((32*D/160)) $((H/2)) $((W/2)) $((H-104*D/160)) 900;sleep 2
-adb shell dumpsys activity services $P | grep -q Bulle;[ $? != 0 ];dit $? "glisser vers ✕ arrête la bulle";cap 10-arretee
-adb logcat -d -s Alfred AndroidRuntime chromium | tail -60 >sortie/journal.txt;cat sortie/journal.txt
+adb shell dumpsys activity services $P | grep -q "ServiceRecord.*Bulle";[ $? != 0 ];dit $? "glisser vers ✕ arrête la bulle";cap 10-arretee
+adb logcat -d | grep -E 'Alfred|AndroidRuntime: |ActivityTaskManager.*dev.alfred|Background activity' | tail -80 >sortie/journal.txt;cat sortie/journal.txt
 for k in PATCH POST DEL UP;do grep -q "ESSAI $k=403lecture" sortie/journal.txt;dit $? "écriture cloud refusée : $k";done
 grep -q "ESSAI origine=https://othmanerabah768-rgb.github.io" sortie/journal.txt;dit $? "même origine que le site"
 ! grep -q "FATAL EXCEPTION" sortie/journal.txt;dit $? "aucun plantage"

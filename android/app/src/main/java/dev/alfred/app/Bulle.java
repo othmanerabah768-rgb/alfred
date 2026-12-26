@@ -102,8 +102,11 @@ public class Bulle extends Service {
 
     private WindowManager.LayoutParams params(int t, int g) {
         WindowManager.LayoutParams l = new WindowManager.LayoutParams(t, t, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
         l.gravity = g;
+        /* positions comptées depuis le vrai coin de l’écran, barre d’état comprise, comme celles du doigt */
+        l.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        if (Build.VERSION.SDK_INT >= 30) l.setFitInsetsTypes(0);
         return l;
     }
 
