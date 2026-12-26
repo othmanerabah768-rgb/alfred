@@ -51,7 +51,7 @@ public class Accueil extends Activity {
         if (!ok) {
             texte("باش الدائرة تبان فوق التطبيقات، خاصها الإذن ديالك مرة وحدة.", 17, Color.WHITE);
             bouton("1. عطي الإذن", true, () -> aller(Settings.ACTION_MANAGE_OVERLAY_PERMISSION));
-            texte("إلا لقيتي الزر مطفي ولا قال ليك « إعداد محظور »: حل معلومات التطبيق، ورك على ⋮ الفوق، واختار « السماح بالإعدادات المحظورة »، ومن بعد رجع لهنا.", 14, Color.rgb(163, 181, 172));
+            texte("إلا لقيتي الزر مطفي ولا قال ليك « Paramètre restreint »: حل معلومات التطبيق، ورك على ⋮ الفوق، واختار « Autoriser les paramètres restreints »، ومن بعد رجع لهنا.", 14, Color.rgb(163, 181, 172));
             bouton("معلومات التطبيق", false, () -> aller(Settings.ACTION_APPLICATION_DETAILS_SETTINGS));
             return;
         }
@@ -69,7 +69,8 @@ public class Accueil extends Activity {
         });
         texte("جر الدائرة باش تبدل بلاصتها، ولا جرها حتى لـ ✕ لتحت باش تحبس. إلا طفيتي التيليفون، رجع لهنا وخدمها.", 14, Color.rgb(163, 181, 172));
         if (Build.MANUFACTURER.matches("(?i)xiaomi|redmi|poco"))
-            texte("تيليفون Xiaomi: إلا وركتي على الدائرة وما تحل والو، حل معلومات التطبيق › أذونات أخرى، وسمح بـ « عرض النوافذ المنبثقة فالخلفية ».", 14, Color.rgb(163, 181, 172));
+            texte("تيليفون Xiaomi: إلا وركتي على الدائرة وما تحل والو، حل معلومات التطبيق › « Autres autorisations »، وسمح بفتح النوافذ ملي يكون التطبيق فالخلفية (« arrière-plan »).", 14, Color.rgb(163, 181, 172));
+        if (Build.MANUFACTURER.matches("(?i)xiaomi|redmi|poco")) bouton("معلومات التطبيق", false, () -> aller(Settings.ACTION_APPLICATION_DETAILS_SETTINGS));
     }
 
     private void aller(String a) {
