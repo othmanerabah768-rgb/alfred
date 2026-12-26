@@ -41,6 +41,8 @@ public class App extends Application {
     private WebView web;
     /** Fenêtre affichée, ou null. */
     Hote fenetre;
+    /** Fenêtre au premier plan : la bulle est alors cachée. */
+    Hote devant;
 
     @Override
     public void onCreate() {

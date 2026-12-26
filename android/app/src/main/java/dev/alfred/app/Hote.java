@@ -21,15 +21,29 @@ abstract class Hote extends Activity {
     protected void onStart() {
         super.onStart();
         app.poser(this, carte);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        app.devant = this;
         Bulle.montrer(false);
+    }
+
+    /* dès onPause : Android peut retarder onStop de 10 s quand la page est animée */
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (app.devant == this) app.devant = null;
+        carte.postDelayed(() -> {
+            if (app.devant == null) Bulle.montrer(true);
+        }, 400);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        if (app.fenetre != this) return; /* l’autre fenêtre a déjà pris la page */
-        app.fenetre = null;
-        Bulle.montrer(true);
+        if (app.fenetre == this) app.fenetre = null; /* sinon l’autre fenêtre a déjà pris la page */
     }
 
     @Override

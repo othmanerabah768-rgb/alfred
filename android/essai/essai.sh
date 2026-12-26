@@ -15,7 +15,8 @@ for n in re.findall(r'<node [^>]*>',sys.stdin.read()):
 adb install -r "$1";adb shell appops set $P SYSTEM_ALERT_WINDOW allow;adb shell am start -W -n $P/.Principal;sleep 12;cap 1-code
 adb shell input text essai-123;adb shell input keyevent ENTER;sleep 7;cap 2-accueil
 adb shell am start -W -a android.intent.action.DIAL;sleep 4;cap 3-bulle # pas les Paramètres : ils cachent les bulles
-adb shell dumpsys window | grep -q "ty=APPLICATION_OVERLAY";dit $? "la bulle se lance avec Alfred"
+adb shell dumpsys activity services $P | grep -E "ServiceRecord|isForeground|startRequested";adb shell cmd appops get $P SYSTEM_ALERT_WINDOW;adb logcat -d | grep -E "Bulle|ForegroundService|FGS|ActivityManager.*dev.alfred" | tail -20
+adb shell dumpsys activity services $P | grep -q "ServiceRecord.*Bulle";dit $? "la bulle se lance avec Alfred"
 # bulle : collée au bord droit, au tiers de l’écran
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1);D=$(adb shell wm density | grep -oE '[0-9]+' | tail -1);W=${S%x*};H=${S#*x}
 bx=$((W-32*D/160));by=$((H/3+28*D/160))
@@ -25,6 +26,7 @@ adb shell input keyevent BACK;sleep 2;haut | grep -q Fenetre && { adb shell inpu
 adb shell input tap $bx $by;sleep 3;haut | grep -q Fenetre;dit $? "la bulle rouvre la fenêtre";cap 8-rouverte
 adb shell input tap $((W/2)) $((H/12));sleep 2;haut | grep -q -i dialer;dit $? "toucher à côté ferme"
 adb shell input swipe $bx $by 200 $((H/2)) 600;sleep 2;cap 9-deplacee
+adb shell dumpsys activity services $P | grep -q "ServiceRecord.*Bulle";dit $? "la bulle est encore là"
 adb shell input swipe $((32*D/160)) $((H/2)) $((W/2)) $((H-104*D/160)) 900;sleep 2
 adb shell dumpsys activity services $P | grep -q "ServiceRecord.*Bulle";[ $? != 0 ];dit $? "glisser vers ✕ arrête la bulle";cap 10-arretee
 adb shell am start -W -n $P/.Principal;sleep 4;haut | grep -q Principal;dit $? "l’icône rouvre Alfred entier";cap 11-entier

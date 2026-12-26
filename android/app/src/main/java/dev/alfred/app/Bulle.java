@@ -74,7 +74,7 @@ public class Bulle extends Service {
         }
         if (bulle == null) poser();
         moi = this;
-        if (((App) getApplication()).fenetre != null) montrer(false);
+        if (((App) getApplication()).devant != null) montrer(false);
         return START_STICKY;
     }
 
