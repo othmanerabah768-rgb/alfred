@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nom">Alfred تجريبي</string>
+    <color name="fond">#0d1714</color>
+    <style name="Plein" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#d8b25c</item>
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:statusBarColor">@color/fond</item>
+        <item name="android:navigationBarColor">@color/fond</item>
+    </style>
+    <style name="Flottant" parent="Plein">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.35</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+</resources>

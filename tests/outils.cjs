@@ -21,7 +21,6 @@ async function phone(br,o){o=o||{};const c=await br.newContext({serviceWorkers:'
   if(u.host==='api.groq.com'&&o.groq){const b=JSON.parse(r.request().postData()||'{}');GRQ.push(b);const m=o.groq(b);return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({choices:[{message:typeof m==='string'?{content:m}:m}]})})}
   return r.fulfill({status:404,body:'{}'})});
  /* le journal change tout seul cinq fois par jour : les tests ne lisent jamais le vrai */
- await c.route(/\/jarida\/foot\.json/,r=>o.foot?r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(o.foot())}):r.fulfill({status:404,body:''}));
  await c.route(/\/jarida\/jour\.json/,r=>o.jarida?r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(o.jarida())}):r.fulfill({status:404,body:''}));
  if(o.groq)await c.addInitScript(()=>localStorage.setItem('oss-ia',JSON.stringify({p:'gem',gemk:'k',groqk:'g',groqm:'llama-3.3-70b-versatile'})));
  await c.addInitScript(([t,s])=>{if(s&&!localStorage.getItem('oss-sess')&&!localStorage.getItem('nosess'))localStorage.setItem('oss-sess',JSON.stringify({at:t,rt:'r',exp:Date.now()+1e9,em:'t@t'}));if(!localStorage.getItem('oss-ia'))localStorage.setItem('oss-ia',JSON.stringify({p:'gem',gemk:'k'}))},[TOK,o.sess!==false]);
