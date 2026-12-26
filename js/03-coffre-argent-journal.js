@@ -7,13 +7,15 @@ const pvPut=async(r,k)=>{const d=await pvIdb();return new Promise((ok,ko)=>{cons
 const pvKeyOf=async(code,salt)=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
 const pvHashOf=async(code,salt)=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,256))};
 const pvEmpty=()=>({v:1});
-async function pvSave(){if(!PV.d)return;const js=JSON.stringify(PV.d),rk=PV.d.rk;
-if(PV.enc){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},PV.key,new TextEncoder().encode(js));await pvPut(Object.assign({enc:1,salt:PV.salt,iv,ct},rk&&rk.ct?{rk:{iv:rk.iv,ct:rk.ct}}:{}))}
-else await pvPut({enc:0,salt:PV.salt,hash:PV.hash,js});try{pvDirty()}catch(_){}}
+/* rien de changé depuis le dernier enregistrement (PV.sj) : rien à écrire ni à envoyer. Sinon un téléphone laissé ouvert se croit plus récent que les autres */
+const pvSu=()=>{PV.sj=JSON.stringify(PV.d);PV.sk=PV.key};
+async function pvSave(){if(!PV.d)return;const js=JSON.stringify(PV.d),rk=PV.d.rk,key=PV.key,salt=PV.salt;if(PV.enc&&PV.sj===js&&PV.sk===key)return;const n=PV.sn=(PV.sn||0)+1;PV.sj=null;
+if(PV.enc){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(js));await pvPut(Object.assign({enc:1,salt,iv,ct},rk&&rk.ct?{rk:{iv:rk.iv,ct:rk.ct}}:{}))}
+else await pvPut({enc:0,salt:PV.salt,hash:PV.hash,js});if(PV.enc&&PV.sn===n&&PV.d){PV.sj=js;PV.sk=key}try{pvDirty()}catch(_){}}
 const pvSv=()=>{clearTimeout(PV.t);PV.t=setTimeout(()=>pvSave().catch(()=>{}),250)};
 async function pvCreate(code,enc){const salt=crypto.getRandomValues(new Uint8Array(16));PV.d=pvEmpty();PV.enc=enc?1:0;PV.salt=salt;if(enc)PV.key=await pvKeyOf(code,salt);else PV.hash=await pvHashOf(code,salt);await pvSave()}
 async function pvUnlock0(code){const r=await pvGet();if(!r)return false;
-if(r.enc){try{const k=await pvKeyOf(code,r.salt),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv},k,r.ct);PV.d=Object.assign(pvEmpty(),JSON.parse(new TextDecoder().decode(pt)));PV.key=k;PV.salt=r.salt;PV.enc=1;return true}catch(e){return false}}
+if(r.enc){try{const k=await pvKeyOf(code,r.salt),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv},k,r.ct);PV.d=Object.assign(pvEmpty(),JSON.parse(new TextDecoder().decode(pt)));PV.key=k;PV.salt=r.salt;PV.enc=1;pvSu();return true}catch(e){return false}}
 const h=await pvHashOf(code,r.salt);if(h.length!==r.hash.length||h.some((v,i)=>v!==r.hash[i]))return false;PV.d=Object.assign(pvEmpty(),JSON.parse(r.js));PV.salt=crypto.getRandomValues(new Uint8Array(16));PV.key=await pvKeyOf(code,PV.salt);PV.hash=null;PV.enc=1;await pvSave();return true}
 const pvB64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
 const pvUnB=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
@@ -74,8 +76,9 @@ const pvId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const pvPad=n=>String(n).padStart(2,'0');
 function pvPanel(title,build){const o=document.getElementById('pv'),w=el('div','pvs'),p=el('div','pvsp');w.appendChild(p);p.appendChild(el('h2',null,title));const close=()=>w.remove();build(p,close);const b=el('button','pvb g','سد');b.onclick=close;p.appendChild(b);o.appendChild(w);return close}
 /* ---- charges fixes ---- */
-function pvFxApply(){const D=PV.d;if(!D.fx||!D.fx.length)return;D.tx=D.tx||[];const t=today(),cm=t.slice(0,7);let ch=0;D.fx.forEach(f=>{let [y,m]=(f.last?f.last:f.from).split('-').map(Number);if(f.last){m++;if(m>12){m=1;y++}}
-for(let g=0;g<600;g++){const ym=y+'-'+pvPad(m);if(ym>cm)break;const d=ym+'-'+pvPad(Math.min(f.day,28));if(d>t)break;D.tx.push({id:pvId(),t:f.t,a:f.a,c:f.c,n:f.n,d,fx:f.id});f.last=ym;ch=1;m++;if(m>12){m=1;y++}}});if(ch)pvSv()}
+/* l’identifiant ne dépend que de la charge et du mois : deux téléphones qui l’ajoutent chacun de leur côté n’en font qu’une. Les doubles exacts d’avant (même charge, même mois) sont retirés */
+function pvFxApply(){const D=PV.d;D.tx=D.tx||[];const t=today(),cm=t.slice(0,7);let ch=0;const vu={};D.tx.forEach(x=>{if(!x.fx)return;const k=[x.fx,x.d,x.t,x.a,x.c,x.n].join('|');if(!vu[k]||String(x.id)<String(vu[k].id))vu[k]=x});const N=D.tx.filter(x=>!x.fx||vu[[x.fx,x.d,x.t,x.a,x.c,x.n].join('|')]===x);if(N.length!==D.tx.length){D.tx=N;ch=1}if(!D.fx||!D.fx.length){if(ch)pvSv();return}D.fx.forEach(f=>{let [y,m]=(f.last?f.last:f.from).split('-').map(Number);if(f.last){m++;if(m>12){m=1;y++}}
+for(let g=0;g<600;g++){const ym=y+'-'+pvPad(m);if(ym>cm)break;const d=ym+'-'+pvPad(Math.min(f.day,28));if(d>t)break;const id='fx-'+f.id+'-'+ym;if(!D.tx.some(x=>x.id===id))D.tx.push({id,t:f.t,a:f.a,c:f.c,n:f.n,d,fx:f.id});f.last=ym;ch=1;m++;if(m>12){m=1;y++}}});if(ch)pvSv()}
 function pvFxForm(f,re){const D=PV.d;D.fx=D.fx||[];let ty=f?f.t:'out',cg;
 pvSheet(f?'بدل المصروف ديال كل شهر':'🔁 مصروف جديد كل شهر',p=>{p.appendChild(el('label','pvl','النوع'));pvChips(p,['➖ مصروف','➕ مدخول'],ty==='in'?'➕ مدخول':'➖ مصروف',x=>{ty=x[0]==='➕'?'in':'out';draw()});const a=pvIn(p,'شحال (درهم)',f&&f.a,'0','num');p.appendChild(el('label','pvl','النوع'));const box=el('div');p.appendChild(box);const draw=()=>{box.innerHTML='';const l=ty==='in'?pvCatsIn:pvCats;cg=pvChips(box,l,f&&f.t===ty&&l.includes(f.c)?f.c:l[0])};draw();const n=pvIn(p,'ملاحظة',f&&f.n,'مثلا: الكرا، الأنترنيت…');const dy=pvIn(p,'النهار فالشهر (من 1 حتى 28)',f?f.day:1,'1','num');p.appendChild(el('p','pvp','كيتسجل بوحدو كل شهر، من هاد الشهر.'));return ()=>({t:ty,a:pvNum(a.value),c:cg(),n:n.value.trim(),day:Math.round(pvNum(dy.value))})},
 v=>{if(!(v.a>0)||!(v.day>=1&&v.day<=28)){info('الرقم ولا النهار ماشي صحيح (النهار من 1 حتى 28).');return false}if(f)Object.assign(f,v);else D.fx.push(Object.assign({id:pvId(),from:today().slice(0,7)},v));pvSv();pvFxApply();re()},
@@ -138,8 +141,8 @@ else t='✅ آه. الرصيد من بعد: '+pvMoney(after)+(k.mi>0?' · باق
 if(k.avg>0)t+=' هادشي قد '+Math.round(p/k.avg)+' يوم من المصروف العادي ديالك.';out.textContent=t};
 wb.onclick=()=>pvEnvForm(null,re,pvNum(pr.value));bd.appendChild(c)}
 /* ---- Envies ---- */
-function pvEnvForm(w,re,p0){const D=PV.d;pvSheet(w?'بدل':'❤️ حاجة بغيتيها',p=>{const n=pvIn(p,'شنو؟',w&&w.n,'مثلا: سماعات');const pr=pvIn(p,'الثمن تقريبا (درهم)',w?w.p:(p0||''),'0','num');p.appendChild(el('label','pvl','الأهمية'));const pg=pvChips(p,['⭐ شوية','⭐⭐ متوسطة','⭐⭐⭐ بزاف'],w?['⭐ شوية','⭐⭐ متوسطة','⭐⭐⭐ بزاف'][w.pri-1]:'⭐⭐ متوسطة');const u=pvIn(p,'الرابط (إلا بغيتي)',w&&w.url,'https://…');return ()=>({n:n.value.trim(),p:pvNum(pr.value),pri:pg().length,url:u.value.trim()})},
-v=>{if(!v.n||!(v.p>0)){info('خاص السمية والثمن.');return false}if(v.pri>3)v.pri=3;if(w)Object.assign(w,v);else D.wish.push(Object.assign({id:pvId(),d:today()},v));pvSv();re()},w?()=>{D.wish=D.wish.filter(x=>x!==w);pvSv();re()}:null)}
+function pvEnvForm(w,re,p0){const D=PV.d;pvSheet(w?'بدل':'❤️ حاجة بغيتيها',p=>{const n=pvIn(p,'شنو؟',w&&w.n,'مثلا: سماعات');const pr=pvIn(p,'الثمن تقريبا (درهم)',w?w.p:(p0||''),'0','num');p.appendChild(el('label','pvl','الأهمية'));const pg=pvChips(p,['⭐ شوية','⭐⭐ متوسطة','⭐⭐⭐ بزاف'],w?['⭐ شوية','⭐⭐ متوسطة','⭐⭐⭐ بزاف'][w.pri-1]:'⭐⭐ متوسطة');const u=pvIn(p,'الرابط (إلا بغيتي)',w&&w.url,'https://…');return ()=>({n:n.value.trim(),p:pvNum(pr.value),pri:pg().split('⭐').length-1,url:u.value.trim()})},
+v=>{if(!v.n||!(v.p>0)){info('خاص السمية والثمن.');return false}if(w)Object.assign(w,v);else (D.wish=D.wish||[]).push(Object.assign({id:pvId(),d:today()},v));pvSv();re()},w?()=>{D.wish=D.wish.filter(x=>x!==w);pvSv();re()}:null)}
 function pvEnv(bd,re){const D=PV.d;D.wish=D.wish||[];D.goals=D.goals||[];
 const ad=el('button','pvb','➕ حاجة جديدة');ad.onclick=()=>pvEnvForm(null,re);bd.appendChild(ad);
 const tot=D.wish.reduce((s,x)=>s+x.p,0);bd.appendChild(el('div','pvmeta','المجموع: '+pvMoney(tot)));

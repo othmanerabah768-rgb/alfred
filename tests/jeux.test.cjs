@@ -16,7 +16,7 @@ await p.goto(A);await p.waitForSelector('.algb .pvb.g');
 await p.evaluate(async V=>{await pvCreate('code-jeux-1',true);const t=today();PV.d.gm={L:[{k:'league of legends',n:'League of Legends',kind:'lol',d:t},{k:'ghost of tsushima',n:'Ghost of Tsushima',kind:'',d:t,st:'cur'},{k:'hades',n:'Hades',kind:'',d:t,st:'next'},{k:'jeu inconnu',n:'Jeu Inconnu',kind:'',d:t,st:'next'}],c:{},fav:{lol:['Ahri','Yasuo']},qa:{},pt:{lol:'16.23'}};
  alEnter(document.getElementById('pv'))},V);await wait(200);
 // liste : jeux à venir avec durée, badge du patch
-await p.evaluate(()=>PV.go('g'));await p.waitForFunction(()=>/22 ساعة/.test(document.querySelector('.pvc').textContent),null,{timeout:8000});
+await p.evaluate(()=>PV.go('g'));await p.waitForFunction(()=>/22 ساعة/.test(document.querySelector('.pvc').textContent)&&(pvgD().L.find(g=>g.k==='jeu inconnu')||{}).hl,null,{timeout:8000});
 const L=await p.textContent('.pvc');assert(/الألعاب الجاية · 2/.test(L)&&/⏱ ~22 ساعة/.test(L),'jeux à venir : groupe et total des heures');
 assert(await p.evaluate(()=>{const G=pvgD();return G.L.find(g=>g.k==='hades').hl.all===95&&G.L.find(g=>g.k==='jeu inconnu').hl.main===0}),'durées HowLongToBeat gardées (jeu inconnu : 0)');
 const nx=await p.evaluate(()=>[...document.querySelectorAll('.pvgi b')].map(b=>b.textContent));assert(nx.indexOf('Hades')<nx.indexOf('Jeu Inconnu'),'le plus court d’abord');
