@@ -12,7 +12,8 @@ for n in re.findall(r'<node [^>]*>',sys.stdin.read()):
     a=dict(re.findall(r'([\w-]+)=\"([^\"]*)\"',n))
     if sys.argv[1] in (a.get('text',''),a.get('content-desc','')) or sys.argv[1]==a.get('class','') :
         x,y,z,t=map(int,re.findall(r'\d+',a['bounds']));print((x+z)//2,(y+t)//2);break" "$1"; }
-adb install -r "$1";adb shell appops set $P SYSTEM_ALERT_WINDOW allow;adb shell am start -W -n $P/.Principal;sleep 12;cap 1-code
+adb install -r "$1";adb shell am start -W -n $P/.Principal;sleep 3 # Android 15 remet le droit à zéro avant la première ouverture
+adb shell appops set $P SYSTEM_ALERT_WINDOW allow;adb shell am force-stop $P;adb shell am start -W -n $P/.Principal;sleep 20;cap 1-code
 adb shell input text essai-123;adb shell input keyevent ENTER;sleep 7;cap 2-accueil
 adb shell am start -W -a android.intent.action.DIAL;sleep 4;cap 3-bulle # pas les Paramètres : ils cachent les bulles
 adb shell dumpsys activity services $P | grep -E "ServiceRecord|isForeground|startRequested";adb shell cmd appops get $P SYSTEM_ALERT_WINDOW;adb logcat -d | grep -E "Bulle|ForegroundService|FGS|ActivityManager.*dev.alfred" | tail -20
