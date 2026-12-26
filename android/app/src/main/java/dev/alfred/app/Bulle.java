@@ -46,6 +46,16 @@ public class Bulle extends Service {
         if (moi != null && moi.bulle != null) moi.bulle.setVisibility(oui ? View.VISIBLE : View.GONE);
     }
 
+    static void arreter(Context c) {
+        c.getSharedPreferences("bulle", MODE_PRIVATE).edit().putBoolean("voulue", false).apply();
+        c.stopService(new Intent(c, Bulle.class));
+    }
+
+    static void lancer(Context c) {
+        c.getSharedPreferences("bulle", MODE_PRIVATE).edit().putBoolean("voulue", true).apply();
+        c.startForegroundService(new Intent(c, Bulle.class));
+    }
+
     static void ouvrir(Context c) {
         c.startActivity(new Intent(c, Fenetre.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
@@ -64,6 +74,7 @@ public class Bulle extends Service {
         }
         if (bulle == null) poser();
         moi = this;
+        if (((App) getApplication()).fenetre != null) montrer(false);
         return START_STICKY;
     }
 
@@ -190,7 +201,7 @@ public class Bulle extends Service {
                         fin.setVisibility(View.GONE);
                         if (!bouge) {
                             if (m.getActionMasked() == MotionEvent.ACTION_UP) v.performClick();
-                        } else if (surFin()) stopSelf();
+                        } else if (surFin()) arreter(Bulle.this);
                         else bord();
                         return true;
                     default:

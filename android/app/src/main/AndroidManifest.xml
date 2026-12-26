@@ -16,13 +16,24 @@
         android:usesCleartextTraffic="false"
         android:theme="@style/Plein">
         <activity
-            android:name=".Accueil"
-            android:exported="true">
+            android:name=".Principal"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".Accueil"
+            android:exported="false" />
+        <provider
+            android:name=".Partage"
+            android:authorities="dev.alfred.app.partage"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <activity
             android:name=".Fenetre"
             android:exported="false"
