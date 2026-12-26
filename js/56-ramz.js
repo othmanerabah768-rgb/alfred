@@ -1,26 +1,24 @@
 /* اللغة السرية : l’alphabet d’Othman. L’écriture (police), la règle et les leçons sont dans ramz/ramz.bin, chiffré (AES-GCM) avec un code d’activation
    qui n’est PAS dans ce dépôt : ne jamais les y mettre en clair, ni les décrire ici. Une fois activé, le code reste dans le coffre (PV.d.rz.k), donc sur tous ses appareils.
    Seul l’affichage change : les textes restent des textes normaux dans les données.
-   PV.d.rz = {k:code, p:{s,h} mot de passe de lecture, j:0 = journal en écriture normale, c:{leçon:meilleur %}, f:{signe:erreurs}}. Application entière : localStorage alf-rz, propre à l’appareil.
+   PV.d.rz = {k:code, p:{s,h} mot de passe de lecture, j:0 = journal en écriture normale, c:{leçon:meilleur %}, f:{signe:erreurs}}.
    PV.rzl = 1 : journal lisible jusqu’à ce qu’on en sorte. */
 const RZ={ok:0,o:null,by:{},p:null,n:0,u:0};
 const rzD=()=>PV.d&&PV.d.rz&&PV.d.rz.k?PV.d.rz:null;
 const rzJr=()=>{const z=rzD();return !!(z&&z.p&&z.j!==0)};
 /* journal fermé : ni montré, ni cherché, ni lu par l’IA */
 const rzFerme=()=>rzJr()&&!PV.rzl;
-const rzTout=()=>{try{return localStorage.getItem('alf-rz')==='1'}catch(_){return false}};
+/* le mode « application entière » a existé en 3.4 : on oublie le réglage laissé sur l’appareil */
+try{localStorage.removeItem('alf-rz')}catch(_){}
 const rzNet=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 async function rzLit(code){const r=await fetch('ramz/ramz.bin');if(!r.ok)throw {net:1};const b=new Uint8Array(await r.arrayBuffer());
 const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode('alfred-ramz:'+rzNet(code))),'AES-GCM',false,['decrypt']);
 let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}catch(_){throw {code:1}}
 const o=JSON.parse(new TextDecoder().decode(t)),f=pvUnB(o.f);
-for(const [n,x] of [['Ramz',{}],['RamzU',{sizeAdjust:'88%'}]])document.fonts.add(await new FontFace(n,f,x).load());
+document.fonts.add(await new FontFace('Ramz',f).load());
 RZ.o=o;RZ.by={};o.z.forEach(([l,i,c,tr])=>(RZ.by[l]=RZ.by[l]||[]).push({l,i,c,tr}));RZ.ok=1}
 /* à l’ouverture du coffre, ou quand un autre appareil vient de l’activer */
-function rzOuvre(){const z=rzD();if(!z||RZ.ok||RZ.p)return;RZ.p=rzLit(z.k).then(()=>{rzClasse();if(PV.rr)PV.rr()},()=>{}).finally(()=>{RZ.p=null})}
-function rzClasse(){const on=!!(rzD()&&RZ.ok&&rzTout());document.documentElement.classList.toggle('rz',on);const b=$('#pv .rzb');if(!b)return;b.hidden=!(rzD()&&RZ.ok);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'رجع الكتابة العادية':'حول التطبيق للغة السرية');b.innerHTML='';b.append(on?el('b',null,'عادي'):el('i','rzs',RZ.ok?(RZ.by.s||RZ.by.a)[0].c:''))}
-const rzBouton=()=>{const b=el('button','pvi rzb rzn');b.type='button';b.hidden=true;b.onclick=rzBascule;return b};
-function rzBascule(){try{localStorage.setItem('alf-rz',rzTout()?'0':'1')}catch(_){}rzClasse();if(PV.rr)PV.rr();if(rzTout())toast('باش ترجع العادي: ورك على « عادي » الفوق')}
+function rzOuvre(){const z=rzD();if(!z||RZ.ok||RZ.p)return;RZ.p=rzLit(z.k).then(()=>{if(PV.rr)PV.rr()},()=>{}).finally(()=>{RZ.p=null})}
 /* ---- mot de passe de lecture ---- */
 async function rzHache(v,s){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveBits']);return pvB64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:pvUnB(s),iterations:200000,hash:'SHA-256'},k,256)))}
 async function rzBon(v){const z=rzD();return !!(z&&z.p&&v)&&await rzHache(v,z.p.s)===z.p.h}
@@ -40,7 +38,7 @@ b.addEventListener('pointerdown',()=>{stop();t=setTimeout(()=>{if(!PV.d)return;i
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&PV.rzl){PV.rzl=0;if(PV.d&&PV.tab==='j'&&PV.rr)PV.rr()}});
 /* ---- réglages ---- */
 function rzRegle(card,B,note,re){if(!rzD())return;const z=rzD(),c=card('🔤 اللغة السرية');note(c,RZ.ok?'الدروس والتمارين فالأكاديمية.':'ماقدرتش نحل ملف الرموز. خاصو الإنترنت مرة وحدة.');if(!RZ.ok){B(c,'عاود',()=>{rzOuvre();setTimeout(re,800)});return}
-B(c,rzTout()?'رجع التطبيق للكتابة العادية':'حول التطبيق كامل للرموز',()=>{rzBascule();re()});if(z.p){B(c,'🔑 بدل كلمة السر ديال اليوميات',()=>rzChange(re));B(c,z.j===0?'رجع اليوميات للرموز':'اليوميات بالكتابة العادية',()=>{if(z.j===0){delete z.j;pvSv();re();return}rzDemande('كلمة السر',['كلمة السر'],([v])=>rzEssai(v),()=>{rzD().j=0;pvSv();re()})})}}
+if(z.p){B(c,'🔑 بدل كلمة السر ديال اليوميات',()=>rzChange(re));B(c,z.j===0?'رجع اليوميات للرموز':'اليوميات بالكتابة العادية',()=>{if(z.j===0){delete z.j;pvSv();re();return}rzDemande('كلمة السر',['كلمة السر'],([v])=>rzEssai(v),()=>{rzD().j=0;pvSv();re()})})}}
 /* ================= الأكاديمية ================= */
 const rzS=(c,k)=>{const s=el('i','rzs'+(k?' '+k:''),c);s.dir='ltr';return s};
 const rzAu=L=>L[Math.random()*L.length|0],rzMel=L=>L.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -60,9 +58,8 @@ const rzFen=(k,t,back)=>{const b=acPage(k,t,back),d=el('div','rzp rzn');d.dir='r
 function rzPage(){const b=rzFen('rz','اللغة السرية'),z=rzD();
 if(!z||!RZ.ok){const f=el('form'),m=el('div','pvm2'),g=el('button','pvb',z?'عاود':'فعل');m.setAttribute('role','alert');let i=null;if(!z){f.append(el('p','pvp','دخل كود التفعيل مرة وحدة. من بعد كيتحفظ مشفر مع حوايجك.'));i=el('input');i.id='rzcode';i.dir='ltr';i.autocomplete='off';i.autocapitalize='characters';i.spellcheck=false;i.placeholder='XXXXX-XXXXX-XXXXX-XXXXX';i.setAttribute('aria-label','كود التفعيل');f.append(i)}else f.append(el('p','pvp','ملف الرموز ما تحلش.'));f.append(m,g);b.append(f);
 f.onsubmit=async e=>{e.preventDefault();if(g.disabled)return;g.disabled=true;m.textContent='';const D0=PV.d,k=z?z.k:rzNet(i.value);try{await rzLit(k)}catch(x){g.disabled=false;m.textContent=x&&x.code?'الكود ماشي صحيح.':'ماقدرتش نجيب ملف الرموز. شوف الإنترنت.';return}
-if(PV.d!==D0)return;if(!z){PV.d.rz=Object.assign({},PV.d.rz,{k});pvSv()}rzClasse();if(PV.d.rz.p)rzPage();else rzNouveau(()=>{rzPage();toast('اليوميات ولات رموز ✅')})};return}
+if(PV.d!==D0)return;if(!z){PV.d.rz=Object.assign({},PV.d.rz,{k});pvSv()}if(PV.d.rz.p)rzPage();else rzNouveau(()=>{rzPage();toast('اليوميات ولات رموز ✅')})};return}
 if(!z.p){b.append(el('p','pvp','بقات كلمة السر باش اليوميات تولي رموز.'),acB('ختار كلمة السر',()=>rzNouveau(rzPage),''))}
-const sw=el('button','rzsw'),on=rzTout();sw.type='button';sw.setAttribute('role','switch');sw.setAttribute('aria-checked',String(on));sw.append(el('span',null,'التطبيق كامل بالرموز'),el('i'));sw.onclick=()=>{rzBascule();rzPage()};b.append(sw);
 b.append(el('div','lsec','الدروس'));const L=el('div','pvcard acls');RZ.o.l.forEach(([t,k],i)=>{const o=rzLibre(i),s=rzC()[i]||0,x=el('button','acli'+(s>=rzOk?' lu':'')),n=el('span');x.type='button';x.disabled=!o;n.append(el('b',null,t),el('small',null,s?'أحسن نتيجة '+s+'%':o?'واجد':'كمل الدرس اللي قبل'));x.append(el('i',null,i+1),n,el('em',null,s>=rzOk?'✓':o?'‹':''));x.onclick=()=>rzLecon(i);L.append(x)});b.append(L);
 b.append(el('div','lsec','التمرين'),acB('تمرين مخلط',()=>rzLibreEx(),''),acB('قرا جملة كاملة',()=>rzPhrase()),acB('المفتاح',()=>rzCle()))}
 const rzTuile=s=>{const d=el('div');d.append(rzS(s.c),el('b',null,rzNom(s.l)),el('small',null,RZ.o.m[s.i]||s.i));return d};
