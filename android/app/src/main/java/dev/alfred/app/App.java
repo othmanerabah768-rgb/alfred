@@ -19,8 +19,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -38,11 +40,33 @@ public class App extends Application {
 
     private WebView web;
     /** Fenêtre affichée, ou null. */
-    Fenetre fenetre;
+    Hote fenetre;
+    /** Fenêtre au premier plan : la bulle est alors cachée. */
+    Hote devant;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        /* copies en clair faites pour un partage : jamais gardées d’une fois à l’autre */
+        Partage.vider(this);
+    }
 
     WebView web() {
         if (web == null) web = creer();
         return web;
+    }
+
+    /** La page passe d’une fenêtre à l’autre (Alfred entier, ou la bulle). */
+    void poser(Hote h, ViewGroup ici) {
+        fenetre = h;
+        WebView w = web();
+        if (w.getParent() != ici) {
+            if (w.getParent() != null) ((ViewGroup) w.getParent()).removeView(w);
+            base(h);
+            ici.addView(w, new ViewGroup.LayoutParams(-1, -1));
+        }
+        w.requestFocus();
+        js("window.appMode&&appMode('" + h.mode() + "')", null);
     }
 
     void base(Context c) {
@@ -114,25 +138,32 @@ public class App extends Application {
 
     private WebResourceResponse repondre(Uri u, String m) {
         String h = String.valueOf(u.getHost()), p = String.valueOf(u.getPath());
-        /* version d’essai : aucune écriture dans les données d’Alfred du cloud, même si la page le demande */
-        if (h.endsWith(".supabase.co") && !"GET".equals(m) && !"HEAD".equals(m) && !"OPTIONS".equals(m)
-                && !p.startsWith("/auth/v1/token") && !p.equals("/functions/v1/ia") && !p.startsWith("/storage/v1/object/list/")) {
-            Map<String, String> e = new HashMap<>();
-            e.put("Access-Control-Allow-Origin", "*");
-            e.put("Access-Control-Expose-Headers", "x-alfred");
-            e.put("x-alfred", "lecture");
-            return new WebResourceResponse("application/json", "utf-8", 403, "Lecture seule", e, new ByteArrayInputStream("{}".getBytes()));
-        }
         /* HEAD part sur le réseau : Alfred s’en sert pour l’heure exacte et pour dire où la connexion coupe */
         if (!"GET".equals(m) || !HOTE.equals(h) || !p.startsWith(CHEMIN)) return null;
-        String f = p.substring(CHEMIN.length());
+        String f = p.substring(CHEMIN.length()), q = u.getQuery();
         if (f.isEmpty()) f = "index.html";
+        /* « fichier?empreinte » : la page (peut-être plus récente que l’application) veut une version précise */
+        if (q != null && !bonne("alfred/" + f, q)) return null;
         String t = TYPES.get(f.substring(f.lastIndexOf('.') + 1));
         try {
             boolean texte = t != null && (t.startsWith("text/") || t.endsWith("json"));
             return new WebResourceResponse(t == null ? "application/octet-stream" : t, texte ? "utf-8" : null, getAssets().open("alfred/" + f));
         } catch (IOException e) {
             return null; /* pas dans l’application : lu sur le site */
+        }
+    }
+
+    private boolean bonne(String f, String q) {
+        if (!q.matches("[0-9a-f]{12}")) return false;
+        try (InputStream i = getAssets().open(f)) {
+            MessageDigest d = MessageDigest.getInstance("SHA-256");
+            byte[] b = new byte[65536];
+            for (int n; (n = i.read(b)) > 0; ) d.update(b, 0, n);
+            StringBuilder s = new StringBuilder();
+            for (byte x : d.digest()) s.append(String.format("%02x", x));
+            return s.toString().startsWith(q);
+        } catch (IOException | NoSuchAlgorithmException e) {
+            return false;
         }
     }
 }

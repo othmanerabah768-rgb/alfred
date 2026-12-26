@@ -4,8 +4,11 @@
 const PVW='__alf';
 const pvFl=()=>{try{return JSON.parse(localStorage.getItem('alf-vf')||'{}')}catch(_){return {}}};
 const pvFlSet=o=>{try{localStorage.setItem('alf-vf',JSON.stringify(o))}catch(_){}};
-const pvSyGet=async()=>(await pvGet('sync'))||{};
-const pvSySet=async o=>{const c=await pvSyGet();await pvPut(Object.assign(c,o),'sync');return c};
+/* une écriture à la fois : une modification faite pendant un envoi ne doit pas être oubliée du compte (lv) */
+let pvSyQ=Promise.resolve();
+const pvSyLit=async()=>(await pvGet('sync'))||{},pvSyGet=()=>pvSyQ.catch(()=>{}).then(pvSyLit);
+const pvSyMaj=f=>pvSyQ=pvSyQ.catch(()=>{}).then(async()=>{const c=await pvSyLit();await pvPut(Object.assign(c,f(c)),'sync');return c});
+const pvSySet=o=>pvSyMaj(()=>o);
 const pvCanCloud=()=>{try{return !!(sess()&&navigator.onLine)}catch(_){return false}};
 const pvSame=(a,b)=>!!a&&!!b&&a.length===b.length&&[...a].every((v,i)=>v===b[i]);
 /* rk : le code, chiffré avec le code de secours (js/29) */
@@ -15,11 +18,11 @@ const pvDec=async(k,rec)=>JSON.parse(new TextDecoder().decode(await crypto.subtl
 async function pvCloudRow(full){const r=await sbFetch('ws_state?ws=eq.'+PVW+'&select='+(full?'data,updated_at':'updated_at'));return r[0]||null}
 async function pvCloudHas(){if(!pvCanCloud())return false;try{return !!(await pvCloudRow())}catch(_){return false}}
 /* chaque enregistrement local = une version de plus ; pv = dernière version envoyée ; ls = depuis quand l’envoi attend */
-async function pvDirty(now){const y=await pvSyGet(),c=await pvSySet(Object.assign({lv:(y.lv||0)+1},(y.lv||0)>(y.pv||0)&&y.ls?{}:{ls:Date.now()}));pvPushSoon(now?0:1500);return c}
+async function pvDirty(now){const c=await pvSyMaj(y=>Object.assign({lv:(y.lv||0)+1},(y.lv||0)>(y.pv||0)&&y.ls?{}:{ls:Date.now()}));pvPushSoon(now?0:1500);return c}
 function pvPushSoon(ms){clearTimeout(PV.pt);PV.pt=setTimeout(()=>pvPush().catch(()=>{}),ms==null?1500:ms)}
 async function pvPush(){if(PV.pu){PV.pu2=1;return PV.pu}PV.pu=(async()=>{try{do{PV.pu2=0;await pvPush1()}while(PV.pu2)}finally{PV.pu=null}})();return PV.pu}
 async function pvPush1(){
-if(!pvCanCloud())return;const r=await pvGet();if(!r||!r.enc)return;const sy=await pvSyGet(),lv=sy.lv||0;
+if(!pvCanCloud())return;/* le compte d’abord, le contenu ensuite : jamais l’inverse, sinon un ancien contenu passerait pour le dernier */const sy=await pvSyGet(),lv=sy.lv||0,r=await pvGet();if(!r||!r.enc)return;
 try{
 if(lv>(sy.pv||0)||!sy.up){
 const body=JSON.stringify({ws:PVW,meta:null,data:pvRecOut(r),updated_at:new Date().toISOString()});let rows;

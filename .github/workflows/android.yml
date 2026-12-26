@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   pull_request:
     paths: ['android/**', '.github/workflows/android.yml']
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
 permissions:
   contents: write # dépose l’APK et les captures dans la pré-version « android-essai »
 concurrency:
@@ -36,4 +39,5 @@ jobs:
         run: |
           for f in sortie/*.png; do convert "$f" -resize 50% "$f"; done || true
           gh release view android-essai >/dev/null 2>&1 || gh release create android-essai --prerelease --title "Android : sortie de construction" --notes "Fichiers de travail, non signés : ne pas installer."
+          for a in $(gh release view android-essai --json assets -q '.assets[].name'); do gh release delete-asset android-essai "$a" -y; done
           gh release upload android-essai sortie/* --clobber

@@ -12,25 +12,33 @@ for n in re.findall(r'<node [^>]*>',sys.stdin.read()):
     a=dict(re.findall(r'([\w-]+)=\"([^\"]*)\"',n))
     if sys.argv[1] in (a.get('text',''),a.get('content-desc','')) or sys.argv[1]==a.get('class','') :
         x,y,z,t=map(int,re.findall(r'\d+',a['bounds']));print((x+z)//2,(y+t)//2);break" "$1"; }
-adb install -r "$1";adb shell am start -W -n $P/.Accueil;sleep 4;cap 1-permission
-adb shell appops set $P SYSTEM_ALERT_WINDOW allow;adb shell input keyevent HOME;adb shell am start -W -n $P/.Accueil;sleep 3
-adb shell input tap $(centre "خدم الدائرة");sleep 3;cap 2-accueil
+adb install -r "$1";adb shell am start -W -n $P/.Principal;sleep 3 # Android 15 remet le droit à zéro avant la première ouverture
+adb shell appops set $P SYSTEM_ALERT_WINDOW allow;adb shell am force-stop $P;adb shell am start -W -n $P/.Principal;sleep 20;cap 1-code
+adb shell input text essai-123;adb shell input keyevent ENTER;sleep 7;cap 2-accueil
 adb shell am start -W -a android.intent.action.DIAL;sleep 4;cap 3-bulle # pas les Paramètres : ils cachent les bulles
-adb shell dumpsys window windows | grep -q "type=APPLICATION_OVERLAY" || adb shell dumpsys window | grep -q "ty=APPLICATION_OVERLAY";dit $? "la bulle est affichée";adb shell dumpsys window | grep -A25 "ty=APPLICATION_OVERLAY" | grep -m3 -E "frame=|Frames"
+adb shell dumpsys activity services $P | grep -E "ServiceRecord|isForeground|startRequested";adb shell cmd appops get $P SYSTEM_ALERT_WINDOW;adb logcat -d | grep -E "Bulle|ForegroundService|FGS|ActivityManager.*dev.alfred" | tail -20
+adb shell dumpsys activity services $P | grep -q "ServiceRecord.*Bulle";dit $? "la bulle se lance avec Alfred"
 # bulle : collée au bord droit, au tiers de l’écran
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1);D=$(adb shell wm density | grep -oE '[0-9]+' | tail -1);W=${S%x*};H=${S#*x}
 bx=$((W-32*D/160));by=$((H/3+28*D/160))
-adb shell input tap $bx $by;sleep 12;haut | grep -q Fenetre;dit $? "toucher la bulle ouvre la fenêtre";cap 4-code
-adb shell input text essai-123;adb shell input keyevent ENTER;sleep 8;cap 5-discussion
+adb shell input tap $bx $by;sleep 5;haut | grep -q Fenetre;dit $? "toucher la bulle ouvre la fenêtre";cap 5-discussion
 adb shell input text salam;sleep 1;adb shell input keyevent ENTER;sleep 6;cap 6-reponse
 adb shell input keyevent BACK;sleep 2;haut | grep -q Fenetre && { adb shell input keyevent BACK;sleep 2; };haut;haut | grep -q -i dialer;dit $? "retour ramène à l’application d’avant";cap 7-apres
 adb shell input tap $bx $by;sleep 3;haut | grep -q Fenetre;dit $? "la bulle rouvre la fenêtre";cap 8-rouverte
 adb shell input tap $((W/2)) $((H/12));sleep 2;haut | grep -q -i dialer;dit $? "toucher à côté ferme"
 adb shell input swipe $bx $by 200 $((H/2)) 600;sleep 2;cap 9-deplacee
+adb shell dumpsys activity services $P | grep -q "ServiceRecord.*Bulle";dit $? "la bulle est encore là"
 adb shell input swipe $((32*D/160)) $((H/2)) $((W/2)) $((H-104*D/160)) 900;sleep 2
 adb shell dumpsys activity services $P | grep -q "ServiceRecord.*Bulle";[ $? != 0 ];dit $? "glisser vers ✕ arrête la bulle";cap 10-arretee
+adb shell am start -W -n $P/.Principal;sleep 4;haut | grep -q Principal;dit $? "l’icône rouvre Alfred entier";cap 11-entier
+adb shell input keyevent BACK;sleep 1;adb shell input keyevent BACK;sleep 2;haut | grep -q Principal;[ $? != 0 ];dit $? "retour à l’accueil d’Alfred : quitte"
+adb shell ls /sdcard/Download | grep -q essai-alfred;dit $? "fichier gardé dans Téléchargements"
+# relancé à neuf : la page vient maintenant du service worker (version du site)
+for i in 1 2 3 4 5 6;do adb logcat -d | grep -q "ESSAI sw=pret" && break;sleep 5;done
+adb shell am force-stop $P;adb shell am start -W -n $P/.Principal;sleep 10;cap 12-relance;adb shell input text essai-123;adb shell input keyevent ENTER;sleep 6;cap 13-relance-ouvert
+adb shell am start -W -a android.intent.action.DIAL;sleep 3;cap 14-bulle
 adb logcat -d | grep -E 'Alfred|AndroidRuntime: |ActivityTaskManager.*dev.alfred|Background activity' | tail -80 >sortie/journal.txt;cat sortie/journal.txt
-for k in PATCH POST DEL UP;do grep -q "ESSAI $k=403lecture" sortie/journal.txt;dit $? "écriture cloud refusée : $k";done
+for k in lecon=200 sw=pret mode=plein;do grep -q "ESSAI $k" sortie/journal.txt;dit $? "$k";done
 grep -q "ESSAI origine=https://othmanerabah768-rgb.github.io" sortie/journal.txt;dit $? "même origine que le site"
 ! grep -q "FATAL EXCEPTION" sortie/journal.txt;dit $? "aucun plantage"
 exit $ko

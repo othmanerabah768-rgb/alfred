@@ -6,7 +6,7 @@ fs.rmSync(S,{recursive:true,force:true});fs.mkdirSync(S,{recursive:true});
 /* le reste (jeux/, lol/, albion/, coran/…) est lu sur le site quand il faut */
 for(const f of fs.readdirSync(R))if(/\.(css|png|webmanifest)$/.test(f))fs.copyFileSync(path.join(R,f),path.join(S,f));
 for(const d of ['js','visage','polices','academie','pdf','ramz','journal'])fs.cpSync(path.join(R,d),path.join(S,d),{recursive:true});
-fs.copyFileSync(path.join(D,'pont.js'),path.join(S,'pont.js'));if(E)fs.copyFileSync(path.join(D,'essai/essai.js'),path.join(S,'essai.js'));
-const h=fs.readFileSync(path.join(R,'index.html'),'utf8'),m='<script src="js/13-demarrage.js"></script>';if(!h.includes(m))throw new Error('index.html : js/13-demarrage.js introuvable');
-fs.writeFileSync(path.join(S,'index.html'),h.replace(m,'<script src="pont.js"></script>\n'+(E?'<script src="essai.js"></script>\n':'')+m));
+fs.mkdirSync(path.join(S,'android'));fs.copyFileSync(path.join(D,'pont.js'),path.join(S,'android/pont.js'));if(E)fs.copyFileSync(path.join(D,'essai/essai.js'),path.join(S,'essai.js'));
+const h=fs.readFileSync(path.join(R,'index.html'),'utf8'),m='<script src="js/13-demarrage.js"></script>';if(!h.includes(m)||!h.includes('android/pont.js'))throw new Error('index.html : pont.js ou js/13-demarrage.js introuvable');
+fs.writeFileSync(path.join(S,'index.html'),E?h.replace(m,'<script src="essai.js"></script>\n'+m):h);
 console.log('assets prêts'+(E?' (essai)':''));
