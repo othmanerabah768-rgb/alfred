@@ -28,9 +28,24 @@ const si=pvB64(r.iv);await pvSySet({si:(sy.si||[]).filter(x=>x!==si).concat(si).
 if(!sy.up){if(await pvCloudRow())return pvPull(null);rows=await sbFetch('ws_state?on_conflict=owner,ws&select=updated_at',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body})}
 else rows=await sbFetch('ws_state?ws=eq.'+PVW+'&updated_at=eq.'+encodeURIComponent(sy.up)+'&select=updated_at',{method:'PATCH',headers:{Prefer:'return=representation'},body});
 if(!rows.length)return pvPull(null);/* modifiée ailleurs entre-temps : on fusionne */
-await pvSySet({up:rows[0].updated_at,pv:lv})}
+await pvBase(rows[0].updated_at,r);await pvSySet({up:rows[0].updated_at,pv:lv})}
 await pvDocsUp();await pvSySet({at:Date.now(),err:''});await svJour().catch(()=>{})
 }catch(e){await pvSySet({err:e&&e.code==='auth'?'auth':String(e&&(e.txt||e.message||e.code)||'erreur').slice(0,100)})}}
+/* « base » : la dernière version commune avec le cloud, chiffrée. Elle dit qui a changé quoi depuis : une modification ou un effacement fait d’un seul côté passe des deux côtés */
+const pvBase=(up,r)=>pvPut({up,salt:r.salt,iv:r.iv,ct:r.ct},'base');
+async function pvBaseLit(up,cles){const q=up&&await pvGet('base');if(!q||q.up!==up)return null;for(const [salt,k] of cles)if(k&&pvSame(q.salt,salt))try{return await pvDec(k,q)}catch(_){}return null}
+const pvEg=(a,b)=>{if(a===b||a==null&&b==null)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;if(Array.isArray(a))return a.length===b.length&&a.every((v,i)=>pvEg(v,b[i]));for(const k in a)if(!pvEg(a[k],b[k]))return false;for(const k in b)if(b[k]!=null&&a[k]==null)return false;return true};
+/* fusion à trois : z = version commune. Changé des deux côtés : champ par champ, et ce téléphone gagne ; effacé d’un côté mais modifié de l’autre : gardé */
+function pvM3(k,x,y,z){if(pvEg(x,y))return x;if(pvEg(x,z))return y;if(pvEg(y,z))return x;if(x==null)return y;if(y==null)return x;
+if(k==='ac'&&pvObj(x)&&pvObj(y)&&[x,y].some(v=>v.isor||v.gm||v.acs))return acUnir(JSON.parse(JSON.stringify(x)),y);if(k==='tv'&&pvObj(x)&&pvObj(y))return (y.m||0)>(x.m||0)?y:x;
+if(Array.isArray(x)&&Array.isArray(y)){const Z=Array.isArray(z)?z:[],f=pvListKey(k,x.concat(y,Z));
+if(!f){if(!x.concat(y,Z).every(pvObj))return x;/* paiements, versements : sans identifiant, comptés */const J=JSON.stringify,moins=(A,B)=>{const r=B.map(v=>J(v));return A.filter(v=>{const i=r.indexOf(J(v));if(i<0)return true;r.splice(i,1);return false})};return moins(x,moins(Z,y)).concat(moins(y,Z))}
+const M=L=>new Map(L.map(v=>[f(v),v])),X=M(x),Y=M(y),B=M(Z),R=[];for(const q of new Set([...Y.keys(),...X.keys()])){const p=X.get(q),r=Y.get(q),b=B.get(q);const v=p&&r&&!pvEg(p,r)&&!pvEg(p,b)&&!pvEg(r,b)?k==='jr'?pvPage(p,r,0):k==='ap'?apUnir(p,r):(k==='mdp'||k==='tel')?(r.m||0)>(p.m||0)?r:p:pvM3('',p,r,b):pvM3('',p,r,b);if(v!=null)R.push(v)}
+if(k==='h'&&R.every(v=>typeof v.d==='number'))R.sort((p,q)=>p.d-q.d);return R}
+if(pvObj(x)&&pvObj(y)){const o={},Z=pvObj(z)?z:{};for(const q of new Set([...Object.keys(x),...Object.keys(y)])){const v=pvM3(q,x[q],y[q],Z[q]);if(v!==undefined)o[q]=v}return o}return x}
+/* o devient égal à n sans changer d’objet : un formulaire ouvert pendant une réception écrit toujours au bon endroit */
+function pvDans(o,n){if(o===n)return o;for(const k of Object.keys(o))if(!(k in n))delete o[k];for(const k of Object.keys(n)){const x=o[k],y=n[k];if(x===y)continue;if(pvObj(x)&&pvObj(y)){pvDans(x,y);continue}
+if(Array.isArray(x)&&Array.isArray(y)){const f=pvListKey(k,x.concat(y)),m=new Map(f?x.map(v=>[f(v),v]):[]),L=y.map(v=>{if(!f)return v;const q=f(v),a=m.get(q);m.delete(q);return a?pvDans(a,v):v});x.length=0;L.forEach(v=>x.push(v));continue}o[k]=y}return o}
 /* fusion de a (ce téléphone) et b. Listes : réunies par id (jeux par k, journal par date, messages et souvenirs par contenu) ; objets : champ par champ.
    En cas de désaccord a gagne. md=1 : premier contact avec cette copie (téléphone neuf), les réglages simples de b gagnent (solde de départ…). md=2 : on complète a avec ce qui lui manque, sans toucher aux pages déjà écrites. */
 const pvObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -55,7 +70,7 @@ try{let sy=await pvSyGet();const D0=PV.d,j0=JSON.stringify(D0),c=await pvCloudRo
 /* plus de copie dans le cloud : on la refait en entier, documents compris */
 if(!c){await pvSySet({up:'',du:[]});if(PV.d)pvPushSoon(0);return}
 if(c.updated_at===sy.up){if((sy.lv||0)>(sy.pv||0))pvPushSoon(0);else await pvSySet({at:Date.now(),err:''});return}
-if((sy.si||[]).includes(c.data.iv)){await pvSySet({up:c.updated_at});pvPushSoon(0);return}
+if((sy.si||[]).includes(c.data.iv)){await pvBase(c.updated_at,pvRecIn(c.data));await pvSySet({up:c.updated_at});pvPushSoon(0);return}
 if(!PV.d)return;
 const rec=pvRecIn(c.data);let cd,k=null;
 try{if(code){k=await pvKeyOf(code,rec.salt);cd=await pvDec(k,rec)}else if(PV.key&&pvSame(rec.salt,PV.salt))cd=await pvDec(PV.key,rec);else throw 0}
@@ -64,20 +79,20 @@ if(PV.d!==D0)return;sy=await pvSyGet();
 const dirty=(sy.lv||0)>(sy.pv||0)||!sy.up||JSON.stringify(PV.d)!==j0;/* ou modifié pendant le téléchargement */
 if(dirty){const vu=new Set((cd.docs||[]).map(m=>m.id));await pvReDk((PV.d.docs||[]).filter(m=>!vu.has(m.id)),PV.d.dk,cd.dk);if(PV.d!==D0)return;
 const R=[PV.d.rk,cd.rk].filter(Boolean).sort((a,b)=>b.at-a.at)[0],rk=R&&(k?await rkWrap(R.r,code,R.at):R);
-PV.d=pvMerge(PV.d,cd,sy.up?0:1);if(cd.dk)PV.d.dk=cd.dk;if(rk)PV.d.rk=rk}
-else PV.d=Object.assign(pvEmpty(),cd);if(k){PV.key=k;PV.salt=rec.salt}
-if(dirty){await pvSySet({up:c.updated_at,err:''});await pvSave()}/* pvSave relance l'envoi */
-else{clearTimeout(PV.t);await pvPut(rec);await pvSySet({up:c.updated_at,pv:sy.lv||0,at:Date.now(),err:''});await pvDocsUp()}
+const B=await pvBaseLit(sy.up,[[PV.salt,PV.key],[rec.salt,k||PV.key]]);if(PV.d!==D0)return;pvDans(PV.d,B?pvM3('',PV.d,cd,B):pvMerge(PV.d,cd,sy.up?0:1));if(cd.dk)PV.d.dk=cd.dk;if(rk)PV.d.rk=rk}
+else pvDans(PV.d,Object.assign(pvEmpty(),cd));if(k){PV.key=k;PV.salt=rec.salt}
+await pvBase(c.updated_at,rec);if(dirty){PV.sj=null;await pvSySet({up:c.updated_at,err:''});await pvSave()}/* pvSave relance l'envoi */
+else{clearTimeout(PV.t);pvSu();await pvPut(rec);await pvSySet({up:c.updated_at,pv:sy.lv||0,at:Date.now(),err:''});await pvDocsUp()}
 if(PV.rr)PV.rr();alVue()}catch(e){await pvSySet({err:String(e&&(e.txt||e.message||e.code)||'erreur').slice(0,100)}).catch(()=>{})}}
 /* nouveau téléphone, ou code changé sur un autre téléphone : on ouvre la copie du cloud */
 async function pvFromCloud(code){
 if(!pvCanCloud())return false;
 let c;try{c=await pvCloudRow(true)}catch(_){return false}if(!c)return false;
 const rec=pvRecIn(c.data);let k,d;try{k=await pvKeyOf(code,rec.salt);d=await pvDec(k,rec)}catch(_){return false}
-PV.d=Object.assign(pvEmpty(),d);PV.key=k;PV.salt=rec.salt;PV.enc=1;PV.hash=null;
+PV.d=Object.assign(pvEmpty(),d);PV.key=k;PV.salt=rec.salt;PV.enc=1;PV.hash=null;pvSu();
 const sy=await pvSyGet(),loc=await pvGet();/* ce que ce téléphone n’avait pas encore envoyé est mis de côté, pas perdu */
 if(loc&&loc.enc&&(!sy.up||(sy.lv||0)>(sy.pv||0)))await svAvant(loc,1);
-await pvPut(rec);await pvSySet({up:c.updated_at,pv:sy.lv||0,at:Date.now(),err:''});return true}
+await pvPut(rec);await pvBase(c.updated_at,rec);await pvSySet({up:c.updated_at,pv:sy.lv||0,at:Date.now(),err:''});return true}
 /* documents du coffre */
 const pvDocPath=async id=>'photos/'+(await sbUid())+'/alf/'+encodeURIComponent(id);
 async function pvStor(method,path,body,ct){const tk=await sbTok(),h={apikey:SB.key,Authorization:'Bearer '+tk};if(ct)h['Content-Type']=ct;return fetch(SB.url+'/storage/v1/object/'+path,{method,headers:h,body})}
