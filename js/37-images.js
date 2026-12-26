@@ -40,7 +40,7 @@ if(lo){(async()=>{const x=await fetch('jeux/couvertures/'+lo+'.webp');if(!x.ok)r
 imFil=imFil.then(async()=>{let r,s;try{r=await imWiki(imNom(g));if(!r&&!g.kind){const o=await imOfficiel(g);if(!PV.d)return;if(o&&imCle(o)!==imCle(imNom(g)))r=await imWiki(o)}if(r){s=r.u;try{const x=await fetch(r.u);if(x.ok)s=await imPetite(await x.blob())}catch(_){}}}catch(_){return}
 /* verrouillé, ou jeu effacé / remplacé par la synchro entre-temps */
 if(!PV.d)return;const y=pvgGame(k);if(!y||y.im)return;if(r){y.im=s;if(r.l)y.il=1;else delete y.il;delete y.ia}else{y.ia=Date.now();y.iv=2}pvSv();imVue(y)}).catch(()=>{}).finally(()=>IM_Q.delete(k))}
-pvgListX=(function(old){return function(b,g,sk){old(b,g,sk);b.dataset.jeu=g.k;imPose(b,g);imCherche(g)}})(pvgListX);
+pvgListX=(function(old){return function(b,g,sk){old(b,g,sk);b.dataset.jeu=g.k;imPose(b,g);if(pvgVis(g)||imLoc(g))imCherche(g)}})(pvgListX);
 function imChoisir(k,re){const f=el('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const x=f.files[0];if(!x)return;try{const s=await imPetite(x),g=PV.d&&pvgGame(k);if(!g)return;g.im=s;g.iu=1;delete g.il;delete g.ia;pvSv();toast('التصويرة تبدلات ✅');re()}catch(_){info('ما قدرتش نقرا هاد التصويرة.')}};pvAway();f.click()}
 pvgPage=(function(old){return function(bd,g,re){old(bd,g,re);const h=bd.querySelector('.pvgh');if(!h)return;const w=el('div','pvgjq'),v=el('div','pvgjv'),a=el('div');v.dataset.jeu=g.k;imPose(v,g);imCherche(g);
 const B=(t,f)=>{const b=el('button','pvb g',t);b.type='button';b.dir='rtl';b.onclick=f;a.appendChild(b)};B(g.im?'🖼 بدل التصويرة':'🖼 زيد تصويرة',()=>imChoisir(g.k,re));
