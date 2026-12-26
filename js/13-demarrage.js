@@ -43,4 +43,6 @@ function alNeuf(){if(alNeuf.vu)return;alNeuf.vu=1;alBarre('كاينة نسخة �
 function alPerdu(){if(!PV.d||$('.pvoc')||$('.almaj'))return;alBarre('الحساب ديال cloud تسد، و Alfred ما يقدرش يجاوب','دخل',()=>alLogin(()=>{if(PV.rr)PV.rr()}))}
 (function(){const o=$('#pv');['pointerdown','keydown','input'].forEach(e=>o.addEventListener(e,pvIdleReset,{passive:true}));alGate(o);
 /* nouvelle version : prise en compte à l’écran du code, jamais pendant l’utilisation */
-if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),36e5)}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;const t=()=>{const i=$('#pv.lk input');if(!PV.d&&!PV.lk&&!(i&&i.value))location.reload();else{alNeuf();setTimeout(t,5000)}};t()})}})();
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>{if(!r)return;let vu=Date.now();const maj=()=>{vu=Date.now();r.update().catch(()=>{})},si=()=>{if(!document.hidden&&Date.now()-vu>3e5)maj()};setInterval(maj,36e5);
+/* mise à jour coupée par le réseau : reprise au retour de la connexion ou de l’application */
+window.addEventListener('online',maj);document.addEventListener('visibilitychange',si)}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;const t=()=>{const i=$('#pv.lk input');if(!PV.d&&!PV.lk&&!(i&&i.value))location.reload();else{alNeuf();setTimeout(t,5000)}};t()})}})();
