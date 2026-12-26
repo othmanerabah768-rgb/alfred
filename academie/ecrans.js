@@ -26,7 +26,7 @@ const h=el('div','pvcard achero'),tx=el('div'),lg=el('div','aclg'),pc=Math.round
 tx.append(el('b',null,LX('قريتي ','Lues : ')+gmI(n+' / '+N)+LX(' درس',' leçons')),el('small',null,r.e+' '+r.n+' · '+gmI('⭐ '+r.t+' / '+gmMax())));
 const av=acTout.slice().reverse().find(e=>acLus()[e.id]),li=A.der&&AC_DE[A.der]?acStd(AC_DE[A.der])[4]:av?acStd(AC_DE[av.id])[4]:ISO,nx=li.find(e=>!acLus()[e.id])||acTout.find(e=>!acLus()[e.id]);
 h.append(acAnneau(pc,pc+'%'),tx,lg);if(nx){const b=acB('',()=>acLecon(nx),'');b.append(el('span',null,(n?LX('كمل: ','Continuer : '):LX('بدا: ','Commencer : '))+acTitre(nx)),el('small',null,acStd(AC_DE[nx.id])[1]));b.classList.add('acgo');h.appendChild(b)}else h.appendChild(el('p','pvp',LX('🎉 قريتي كلشي! راجع باللعبة.','🎉 Tout est lu ! Révisez avec le jeu.')));p.appendChild(h);
-apCarte(p,1);acSeance(p);acDemandeCarte(p);acDefi(p);
+rzCarte(p);apCarte(p,1);acSeance(p);acDemandeCarte(p);acDefi(p);
 p.appendChild(el('div','pvmeta',LX('شرح مبسط مبني على ISO 45001:2018، 14001:2015 و9001:2015، APSAD R4 وR7، مدونة الشغل وDGPC. فالتدقيق الرسمي والقانون رجع للنص الأصلي.','Explication simplifiée fondée sur les ISO 45001:2018, 14001:2015 et 9001:2015, l’APSAD R4 et R7, le Code du travail et la DGPC. Pour un audit officiel ou la loi, reportez-vous aux textes originaux.')))}
 /* séance du jour : flash-back, leçon, reformulation, mission */
 const ACMD={'15':[1,7,3,4],'30':[2,15,5,8],'60':[3,30,10,17]},ACPL={1:['45','9'],2:['K','14'],3:['E','C'],4:['A','R','G'],5:['P','N'],6:['S','T'],0:['rev']};
