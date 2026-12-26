@@ -93,17 +93,20 @@ if(d.length<40||norm(d).startsWith(norm(t).slice(0,60))&&d.length<t.length+40)re
 const rang=new Map();SOURCES.forEach(([s],i)=>rang.has(s)||rang.set(s,i));
 /* l’article montré : journal préféré, avec un résumé, titre ni trop long ni en question */
 const choisi=G=>{const q=Math.max(...G.map(a=>a.q)),v=a=>note(a)-(q-a.q)/H/10;return [...G].sort((a,b)=>v(b)-v(a))[0]},note=a=>(resume(a.d,a.t)?3:0)-(rang.get(a.s)||0)/9-(a.t.length>95?2:0)-(/[؟?]/.test(a.t)?2:0)-(/فيديو/.test(a.t)?2:0)-(a.e?9:0);
+const signe=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(36)},UNE=['ma','po','mo','foot'];
 export function edition(A,now){A=A.filter(a=>a.q<=now+H&&now-a.q<MAXH*H&&!NON.test(norm(a.t)));
 const P={},vus=[];for(const G of sujets(A)){const n=nb(G),age=(now-Math.max(...G.map(a=>a.q)))/H,T=norm(G.map(a=>a.t).join(' '));let k=rubrique(G);if(!k)continue;
  if((k==='ma'||k==='mo'||k==='po')&&FAIT.test(T)&&n<4)k='';if(n>=2&&['ma','po','mo','foot','autres','mu','mum','we','boxe','ufc'].includes(k)&&scandale(G))k='sc';if(!k)continue;
  const [,min,h]=RUB[k];const en=G.every(a=>a.e);if(n<(en?2:min)||age>h||RUMEUR.test(T))continue;/* une affaire (plainte, arrestation, accusation) qu’un seul journal raconte n’entre dans aucune rubrique */
- if(n<2&&(DOUTE.test(T)||K.sc.test(T)||AFFAIRE.test(T)))continue;(P[k]=P[k]||[]).push({G,n,en,p:Math.log2(n)*2.2+Math.min(G.length-n,3)*.3-age/30+(k==='ga'&&GRANDS.test(T)?1:0)})}
-const it=(x,k)=>{const a=choisi(x.G);return {t:a.t,d:resume(a.d,a.t),s:a.s,q:new Date(a.q).toISOString().slice(0,16)+'Z',l:a.l,n:x.n,...(k?{k}:{})}};
+ if(n<2&&(DOUTE.test(T)||K.sc.test(T)||AFFAIRE.test(T)))continue;(P[k]=P[k]||[]).push({G,n,en,k,p:Math.log2(n)*2.2+Math.min(G.length-n,3)*.3-age/30+(k==='ga'&&GRANDS.test(T)?1:0)})}
+/* pour que l’app montre d’abord ce qu’Othman n’a pas lu (26/12/2026) : i reconnaît l’histoire d’une édition à l’autre (ses plus anciens articles), f dit quand assez de journaux l’ont reprise, u la classe pour la une */
+const it=(x,k)=>{const a=choisi(x.G),V=[...x.G].sort((a,b)=>a.q-b.q),vus=new Set();let f=0;for(const y of V){vus.add(y.s);if(!f&&vus.size>=(x.en?2:Math.min(RUB[x.k][1],x.n)))f=y.q}return {i:V.slice(0,8).map(y=>signe(y.l)),f:new Date(f).toISOString().slice(0,16)+'Z',...(UNE.includes(x.k)?{u:+(x.p+(x.k==='mo'?0:1.5)).toFixed(2)}:{}),t:a.t,d:resume(a.d,a.t),s:a.s,q:new Date(a.q).toISOString().slice(0,16)+'Z',l:a.l,n:x.n,...(k?{k}:{})}};
 /* sport : l’anglais seulement si aucun journal arabe n’en parle, sinon le même combat paraîtrait deux fois */
 const pr=k=>{const L=P[k]||[],ar=L.filter(x=>!x.en);return (ar.length&&['boxe','ufc','echecs','esport'].includes(k)?ar:L).sort((a,b)=>b.p-a.p)};
 /* la une : le sujet le plus repris ; à deux journaux près, le Maroc passe devant */
-const C=['ma','po','mo','foot'].flatMap(k=>pr(k).slice(0,1).map(x=>({x,k,p:x.p+(k==='mo'?0:1.5)}))).sort((a,b)=>b.p-a.p)[0];if(!C)return null;vus.push(titres(C.x.G));
-const S=[],sec=(k,L)=>{if(L.length)S.push({k,a:L})},tete=(k,s)=>{const L=[];for(const x of pr(k)){if(L.length>=RUB[k][0])break;const t=titres(x.G);if(vus.some(v=>proche(v,t)))continue;vus.push(t);L.push(it(x,s))}return L},une={...it(C.x),r:C.k==='foot'?'sp':C.k};
+const C=UNE.flatMap(k=>pr(k).slice(0,1).map(x=>({x,k,p:x.p+(k==='mo'?0:1.5)}))).sort((a,b)=>b.p-a.p)[0];if(!C)return null;vus.push(titres(C.x.G));
+/* e : des nouvelles en réserve, montrées seulement à la place de celles qu’il a déjà lues */
+const S=[],sec=(k,L)=>{const a=L.filter(x=>!x.x),e=L.filter(x=>x.x).map(({x,...y})=>y);if(a.length)S.push({k,a,...(e.length?{e}:{})})},tete=(k,s)=>{const L=[];for(const x of pr(k)){if(L.length>=RUB[k][0]+3)break;const t=titres(x.G);if(vus.some(v=>proche(v,t)))continue;vus.push(t);L.push({...it(x,s),...(L.length<RUB[k][0]?{}:{x:1})})}return L},une={...it(C.x),r:C.k==='foot'?'sp':C.k};
 sec('ma',tete('ma'));sec('po',tete('po'));sec('we',tete('we'));sec('mo',tete('mo'));sec('sp',['foot','boxe','ufc','echecs','esport','autres'].flatMap(k=>tete(k,k)));sec('ga',tete('ga'));sec('te',tete('te'));sec('an',tete('an'));sec('mu',[...tete('mu','mu'),...tete('mum','mum')]);sec('sc',tete('sc'));
 return {v:1,at:new Date(now).toISOString().slice(0,16)+'Z',une,s:S}}
 /* ---- lecture des flux ---- */
