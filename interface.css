@@ -91,3 +91,4 @@
 #pv :is(input,textarea)[dir=auto]:placeholder-shown{direction:rtl;text-align:right}
 #pv .chr .pvb{min-width:64px}
 .alht small{text-align:right;direction:rtl}
+.pvgau{margin-top:18px}.pvgvu{width:100%;margin:10px 0 0}

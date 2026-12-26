@@ -52,7 +52,7 @@ const HD_EX=[['slm','كيسلم','وعليكم السلام سي {n}. كي دا�
 /* visages que le modèle peut choisir (js/09) */
 const HD_VIS={calme:'عادي',rire:'كيضحك ولا كيقشب',triste:'خبر حزين، خسارة، موت',coeur:'عيان ولا مقلق ومحتاج المساندة',fete:'نجاح ولا خبر مفرح',fier:'دار شي حاجة مزيانة',surpris:'حاجة غريبة ولا صدمة',inquiet:'مشكل ولا خطر',clin:'مزاح خفيف',idee:'اقتراح ولا فكرة',dodo:'غادي ينعس'};
 /* ce qu’il aime : souvenirs non privés, jeux en cours, échecs */
-function hdLike(u){const D=PV.d,G=((D.gm||{}).L||[]).filter(g=>pvgSt(g)!=='done').slice(0,4).map(g=>'كيلعب دابا '+g.n);return (u?lnTri(pvoOz().mem.filter(x=>!x.pv),u):pvoOz().mem.filter(x=>!x.pv)).slice(0,20).map(x=>x.t).concat(G,D.cxt&&(D.cxt.pr||D.cxt.gr)?['كيتدرب على الشطرنج']:[])}
+function hdLike(u){const D=PV.d,G=pvgVus().filter(g=>pvgSt(g)!=='done').slice(0,4).map(g=>'كيلعب دابا '+g.n);return (u?lnTri(pvoOz().mem.filter(x=>!x.pv),u):pvoOz().mem.filter(x=>!x.pv)).slice(0,20).map(x=>x.t).concat(G,D.cxt&&(D.cxt.pr||D.cxt.gr)?['كيتدرب على الشطرنج']:[])}
 /* sujet à ouvrir si la conversation retombe : un goût dont on n’a pas parlé récemment, différent selon l’heure */
 function hdTopic(){const say=nrm(pvoOz().h.slice(-12).map(x=>x.t).join(' ')),L=hdLike(),N=L.filter(t=>!/عندو\s*=/.test(t)&&!nrm(t).split(/\s+/).some(w=>w.length>4&&!/^(كات?عجب|عزيز|كيلعب|كيتدرب)/.test(w)&&say.includes(w)));const P=N.length?N:L,n=new Date();return P.length?P[(n.getDate()*24+n.getHours())%P.length]:''}
 /* une fois par jour au plus : nouvelles vérifiées sur le web à propos de ses goûts publics (Groq), pour ne rien inventer */

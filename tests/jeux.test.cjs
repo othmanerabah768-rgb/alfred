@@ -13,7 +13,7 @@ const rep=b=>{const t=JSON.stringify(b);
 await p.route(DD+'/**',r=>{const u=r.request().url();if(u.endsWith('versions.json'))return r.fulfill({json:[V]});if(/champion\.json$/.test(u))return r.fulfill({json:{data:Object.fromEntries(Object.entries(CH).map(([id,[n,t]])=>[id,{id,name:n,tags:[t],image:{full:id+'.png'}}]))}});
  if(/\.png$/.test(u))return r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=','base64')});return r.fulfill({json:[]})});
 await p.goto(A);await p.waitForSelector('.algb .pvb.g');
-await p.evaluate(async V=>{await pvCreate('code-jeux-1',true);const t=today();PV.d.gm={L:[{k:'league of legends',n:'League of Legends',kind:'lol',d:t},{k:'ghost of tsushima',n:'Ghost of Tsushima',kind:'',d:t,st:'cur'},{k:'hades',n:'Hades',kind:'',d:t,st:'next'},{k:'jeu inconnu',n:'Jeu Inconnu',kind:'',d:t,st:'next'}],c:{},fav:{lol:['Ahri','Yasuo']},qa:{},pt:{lol:'16.23'}};
+await p.evaluate(async V=>{await pvCreate('code-jeux-1',true);const t=today();PV.d.gm={L:[{k:'league of legends',n:'League of Legends',kind:'lol',d:t},{k:'ghost of tsushima',n:'Ghost of Tsushima',kind:'',d:t,st:'cur',vu:1},{k:'hades',n:'Hades',kind:'',vu:1,d:t,st:'next'},{k:'jeu inconnu',n:'Jeu Inconnu',kind:'',vu:1,d:t,st:'next'}],c:{},fav:{lol:['Ahri','Yasuo']},qa:{},pt:{lol:'16.23'}};
  alEnter(document.getElementById('pv'))},V);await wait(200);
 // liste : jeux à venir avec durée, badge du patch
 await p.evaluate(()=>PV.go('g'));await p.waitForFunction(()=>/22 ساعة/.test(document.querySelector('.pvc').textContent)&&(pvgD().L.find(g=>g.k==='jeu inconnu')||{}).hl,null,{timeout:8000});
@@ -21,8 +21,8 @@ const L=await p.textContent('.pvc');assert(/الألعاب الجاية · 2/.te
 assert(await p.evaluate(()=>{const G=pvgD();return G.L.find(g=>g.k==='hades').hl.all===95&&G.L.find(g=>g.k==='jeu inconnu').hl.main===0}),'durées HowLongToBeat gardées (jeu inconnu : 0)');
 const nx=await p.evaluate(()=>[...document.querySelectorAll('.pvgi b')].map(b=>b.textContent));assert(nx.indexOf('Hades')<nx.indexOf('Jeu Inconnu'),'le plus court d’abord');
 // ajout « plus tard »
-await p.fill('.pvc .pvoin input','Hollow Knight');await p.click('.pvc .pvoin .pvb.g');assert(await p.evaluate(()=>pvgGame('hollow knight').st==='next'),'⏭ ajoute aux jeux à venir');
-await p.evaluate(()=>{const G=pvgD();G.L.find(g=>g.k==='hollow knight').hl={main:27,extra:42,all:63,d:today(),web:true};G.lol=null;pvSv();PV.rr()});await wait(300);
+await p.click('.pvgau button');await p.fill('.pvc .pvoin input','Hollow Knight');await p.click('.pvc .pvoin .pvb.g');assert(await p.evaluate(()=>pvgGame('hollow knight').st==='next'),'⏭ ajoute aux jeux à venir');
+await p.evaluate(()=>{const G=pvgD();G.L.find(g=>g.k==='hollow knight').hl={main:27,extra:42,all:63,d:today(),web:true};G.lol=null;PV.gv=null;pvSv();PV.rr()});await wait(300);
 // LoL : patch détecté au chargement des champions
 await p.click('.pvgi:has-text("League of Legends")');await p.waitForSelector('.pvgpt:has-text("26.24")',{timeout:8000});
 assert(/Patch 26\.24 خرج/.test(await p.textContent('.pvgpt')),'nouveau patch annoncé');await p.waitForFunction(()=>/الملخص/.test(document.querySelector('.pvc').textContent),null,{timeout:8000});
