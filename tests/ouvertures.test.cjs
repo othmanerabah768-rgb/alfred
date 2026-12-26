@@ -19,6 +19,14 @@ await p.evaluate(()=>PV.go('x'));await btn(p,'مدرب الافتتاحات');as
 await p.evaluate(()=>cxCcSync('Joueur1'));await p.evaluate(()=>PV.go('x'));
 const st=await p.evaluate(()=>{const X=cxOp();return {n:X.opg.length,w:cxOpStats(X,1),b:cxOpStats(X,-1),nx:cxLnNext(X).id}});
 assert(st.n===5&&st.w[0].n==='Italian Game'&&st.w[0].s===1.5&&st.b[0].n==='Damiano Defense'&&st.b[0].s===0&&st.nx==='it','ouvertures reconnues, ligne la plus utile proposée '+JSON.stringify(st));
+// choisies par lui / jouées contre lui
+const by=await p.evaluate(()=>['Caro Kann Defense','Nimzowitsch Defense','Kings Indian Defense','Indian Game','Englund Gambit','Albin Countergambit','Scotch Game','Reti Opening','Ruy Lopez Opening','Queens Pawn Opening','Queens Gambit','Kings Indian Attack','London System'].map(cxOpBy).join());
+assert(by==='-1,-1,-1,-1,-1,-1,1,1,1,1,1,1,1','camp qui choisit l’ouverture '+by);
+const ls=await p.evaluate(()=>{const X=cxOp(),old=X.opg,g=(me,n,k,w=0)=>Array.from({length:k},(_,i)=>({id:n+me+i,e:1,me,n,r:i<w?'win':'loss',u:'e2e4 e7e5'}));X.opg=[...g(1,'Caro Kann Defense',3,1),...g(1,'Queens Pawn Opening',1),...g(1,'Ruy Lopez Opening',1),...g(-1,'Scotch Game',2),...g(-1,'Nimzowitsch Defense',1),...g(-1,'Reti Opening',1),...g(-1,'Caro Kann Defense',11)];PV.cxm={m:'op'};PV.go('x');
+window._opg=old;return [...document.querySelectorAll('.cxoh,.cxor')].map(e=>e.className==='cxoh'?'# '+e.textContent:e.querySelector('span').textContent.replace(/[^A-Za-z ]/g,'').trim()+' | '+e.querySelector('small').textContent)});
+assert(JSON.stringify(ls)===JSON.stringify(['# اللي كتختارها نتا','Queens Pawn Opening | لعبة وحدة','Ruy Lopez Opening | لعبة وحدة','Caro Kann Defense | 11 لعبة','Nimzowitsch Defense | لعبة وحدة','# اللي كيلعبوها ضدك','Caro Kann Defense | 3 لعبات','Scotch Game | جوج لعبات','Reti Opening | لعبة وحدة']),'liste en deux parties, nombres bien accordés '+JSON.stringify(ls));
+await p.evaluate(()=>document.querySelector('.cxoh').parentNode.scrollIntoView());await wait(300);await shot(p,'29-ouvertures-deux-listes');
+await p.evaluate(()=>{cxOp().opg=window._opg;PV.cxm={m:'op'};PV.go('x')});
 // analyse
 await btn(p,'شوف فين كنغلط');assert(await until(p,()=>cxTr().my.some(m=>m.op),60000),'erreurs d’ouverture trouvées');await wait(400);await shot(p,'30-ouvertures');
 const my=await p.evaluate(()=>cxTr().my.map(m=>[m.pm,m.op,m.k,m.ok]));assert(my.some(m=>m[0]==='f7f6'&&m[1]==='Damiano Defense'&&m[2]===2)&&my.every(m=>m[1]==='Damiano Defense'),'2…f6 joué deux fois devient un exercice, l’italienne et la viennoise non '+JSON.stringify(my));

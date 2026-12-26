@@ -38,7 +38,10 @@ function cxOpKeep(L,lo){const X=cxOp(),have=new Set(X.opg.map(g=>g.id));for(cons
 X.opg.push({id,e:g.end_time,me:w?1:-1,r:CXCR[(w?g.white:g.black).result]||'loss',n:cxEco(g.pgn),u:mv.slice(0,16).map(cxU).join(' ')})}X.opg=X.opg.sort((a,b)=>b.e-a.e).slice(0,120)}
 /* prochaine ligne : la plus proche de ses parties (coups communs), parmi celles jamais apprises */
 function cxLnNext(X){const L=CXOL.filter(l=>!X.ln[l.id]);let b=null,bs=-1;L.forEach(l=>{let s=0;X.opg.forEach(g=>{if(g.me!==l.me)return;const u=g.u.split(' ');let k=0;while(k<u.length&&k<l.mv.length&&u[k]===l.mv[k])k++;if(k>2)s+=k*k});if(s>bs){bs=s;b=l}});return b}
-function cxOpStats(X,me){const M={};X.opg.filter(g=>g.me===me&&g.n).forEach(g=>{const a=M[g.n]=M[g.n]||{n:g.n,k:0,s:0};a.k++;a.s+=g.r==='win'?1:g.r==='draw'?.5:0});return Object.values(M).sort((a,b)=>b.k-a.k).slice(0,3)}
+/* camp qui choisit l’ouverture, d’après son nom : une défense est aux noirs, le reste aux blancs, sauf ces gambits et « Indian Game » (1.d4 Nf6), joués par les noirs */
+const cxOpBy=n=>/\bDefense\b|Counter ?gambit|^Indian Game|^(Englund|Benko|Budapest|Latvian|Elephant|Blumenfeld|Duras) Gambit/i.test(n)?-1:1;
+/* by : 1 = ouvertures choisies par les blancs, -1 = par les noirs, absent = toutes */
+function cxOpStats(X,me,by){const M={};X.opg.filter(g=>g.me===me&&g.n&&(!by||cxOpBy(g.n)===by)).forEach(g=>{const a=M[g.n]=M[g.n]||{n:g.n,k:0,s:0};a.k++;a.s+=g.r==='win'?1:g.r==='draw'?.5:0});return Object.values(M).sort((a,b)=>b.k-a.k).slice(0,3)}
 /* coups du répertoire dans une position : jamais comptés comme erreurs */
 let CXBK=null;function cxBook(f){const k=x=>x.split(' ').slice(0,3).join(' ');if(!CXBK){CXBK=new Map();CXOL.forEach(l=>{let s=cxNew();l.mv.forEach(u=>{const q=k(cxToFen(s));if(!CXBK.has(q))CXBK.set(q,new Set());CXBK.get(q).add(u);s=cxMake(s,cxParse(s,u))})})}return CXBK.get(k(f))||new Set()}
 /* cherche ses erreurs d’ouverture dans les parties pas encore lues ; renvoie {n:nouveaux exercices, g:parties lues} */
@@ -63,12 +66,12 @@ else if(nx){c.append(el('div','chp','الخط الجاي: '+nx.n+' · '+cxCol(nx
 else c.appendChild(el('div','chp','🎉 تعلمتي كاع الخطوط. المراجعة كترجع فوقتها.'));
 c.appendChild(el('div','chml','تعلمتي '+kn+' من '+CXOL.length+' خط'));
 /* ses parties */
-const g=el('div','pvcard');w.appendChild(g);g.appendChild(el('div','chst','♟ الافتتاحات لي كتلعب'));
+const g=el('div','pvcard');w.appendChild(g);g.appendChild(el('div','chst','♟ الافتتاحات فاللعبات ديالك'));
 if(!X.opg.length){g.appendChild(el('div','chml','جيب اللعبات ديالك من Chess.com باش نشوف شنو كتلعب وفين كتغلط.'));const b=el('button','pvb','♟ جيب اللعبات');b.onclick=()=>{PV.cxm=null;PV.cxv=null;PV.cxs='rev';re()};g.appendChild(b)}
-else{[1,-1].forEach(me=>cxOpStats(X,me).forEach(a=>{const r=el('div','cxor'),p=Math.round(a.s/a.k*100);r.append(el('span',null,(me===1?'⚪ ':'⚫ ')+cxI(a.n)),el('b',p<45?'lo':p>55?'hi':'',p+'%'),el('small',null,a.k+' لعبات'));g.appendChild(r)}));g.appendChild(el('div','chml','النسبة = النقط لي ربحتي (التعادل كيتحسب نص).'));
+else{[['اللي كتختارها نتا',1],['اللي كيلعبوها ضدك',-1]].forEach(([t,k])=>{const L=[1,-1].flatMap(me=>cxOpStats(X,me,me*k).map(a=>[me,a]));if(!L.length)return;g.appendChild(el('div','cxoh',t));L.forEach(([me,a])=>{const r=el('div','cxor'),p=Math.round(a.s/a.k*100);r.append(el('span',null,(me===1?'⚪ ':'⚫ ')+cxI(a.n)),el('b',p<45?'lo':p>55?'hi':'',p+'%'),el('small',null,cxNb(a.k)));g.appendChild(r)})});g.appendChild(el('div','chml','⚪ ⚫ = اللون باش لعبتي نتا. النسبة = النقط لي ربحتي (التعادل كيتحسب نص).'));
 const td=X.opg.filter(x=>!x.z).length,bd=cxDue().filter(m=>m.op);
 if(bd.length){const b=el('button','pvb cxgo','🎯 صحح أغلاط الافتتاح ('+bd.length+')');b.onclick=go({m:'my',op:1});g.appendChild(b)}
-if(td){const b=el('button','pvb'+(bd.length?' g':''),'🔍 شوف فين كنغلط فـ '+Math.min(30,td)+' لعبات');b.onclick=async()=>{b.disabled=true;try{const r=await cxOpScan(p=>{b.textContent='⏳ Stockfish كيقرا الافتتاحات… '+p+'%'},()=>b.isConnected&&!!PV.d);if(r&&b.isConnected){re();toast(r.n?r.n+' أغلاط ولاو تمارين 🎯':'مزيان، ما لقيتش أغلاط كبار جداد')}}catch(_){if(b.isConnected){b.disabled=false;b.textContent='المحرك ما تحملش. تأكد من الإنترنت وعاود.'}}};g.appendChild(b)}
+if(td){const b=el('button','pvb'+(bd.length?' g':''),'🔍 شوف فين كنغلط فـ '+cxNb(Math.min(30,td)));b.onclick=async()=>{b.disabled=true;try{const r=await cxOpScan(p=>{b.textContent='⏳ Stockfish كيقرا الافتتاحات… '+p+'%'},()=>b.isConnected&&!!PV.d);if(r&&b.isConnected){re();toast(r.n?r.n+' أغلاط ولاو تمارين 🎯':'مزيان، ما لقيتش أغلاط كبار جداد')}}catch(_){if(b.isConnected){b.disabled=false;b.textContent='المحرك ما تحملش. تأكد من الإنترنت وعاود.'}}};g.appendChild(b)}
 else if(!bd.length)g.appendChild(el('div','chml',X.my.some(m=>m.op&&m.iv<4)?'الأغلاط ديالك غادي يرجعو فالوقت ديالهم.':'ما كاين حتى غلطة كبيرة فالافتتاح دابا.'))}
 if(PV.cxola){CXOL.forEach(l=>{const t=X.ln[l.id];row((t?t.iv>=4?'🏆 ':'✅ ':'▫️ ')+l.n,l.me===1?'⚪':'⚫',go({m:'ln',id:l.id}))})}else row('📚 كاع الخطوط',kn+'/'+CXOL.length,()=>{PV.cxola=1;re()})}
 function cxLnPlay(w,re,l,direct){const X=cxOp(),go=m=>()=>{PV.cxm=m;re()},host=el('div'),ft=el('div');w.append(el('h3','chh',l.n+' · '+cxCol(l.me)),host,ft);
