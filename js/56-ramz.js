@@ -14,7 +14,7 @@ async function rzLit(code){const r=await fetch('ramz/ramz.bin');if(!r.ok)throw {
 const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode('alfred-ramz:'+rzNet(code))),'AES-GCM',false,['decrypt']);
 let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}catch(_){throw {code:1}}
 const o=JSON.parse(new TextDecoder().decode(t)),f=pvUnB(o.f);
-for(const [n,x] of [['Ramz',{}],['RamzU',{sizeAdjust:'70%'}]])document.fonts.add(await new FontFace(n,f,x).load());
+for(const [n,x] of [['Ramz',{}],['RamzU',{sizeAdjust:'88%'}]])document.fonts.add(await new FontFace(n,f,x).load());
 RZ.o=o;RZ.by={};o.z.forEach(([l,i,c,tr])=>(RZ.by[l]=RZ.by[l]||[]).push({l,i,c,tr}));RZ.ok=1}
 /* à l’ouverture du coffre, ou quand un autre appareil vient de l’activer */
 function rzOuvre(){const z=rzD();if(!z||RZ.ok||RZ.p)return;RZ.p=rzLit(z.k).then(()=>{rzClasse();if(PV.rr)PV.rr()},()=>{}).finally(()=>{RZ.p=null})}
@@ -44,12 +44,11 @@ B(c,rzTout()?'رجع التطبيق للكتابة العادية':'حول ال�
 /* ================= الأكاديمية ================= */
 const rzS=(c,k)=>{const s=el('i','rzs'+(k?' '+k:''),c);s.dir='ltr';return s};
 const rzAu=L=>L[Math.random()*L.length|0],rzMel=L=>L.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-/* un texte latin en signes : chaque lettre prend au hasard un de ses signes */
 const rzCoupe=t=>nrm(t).match(/ch|gh|kh|ou|[a-z0-9]|[^a-z0-9]+/g)||[];
-/* un nombre seul prend les signes des nombres (n3, n7, n9) ; collés à une lettre, 3 7 9 sont des lettres */
-function rzMot(t){let av='';return nrm(t).split(/([^a-z0-9]+)/).filter(Boolean).flatMap(w=>/^\d+$/.test(w)?[...w].map(c=>RZ.by['n'+c]?'n'+c:c):rzCoupe(w)).map(x=>{const l=RZ.by[x]?x:'sep';if(l===av&&rzDouble(l)){av='';return RZ.by.bis[0].c}av=l;return rzAu(RZ.by[l]).c}).join('')}
+/* la police compose les signes : on lui donne le texte tel quel */
+const rzMot=nrm;
 /* sortes de signes : n nombre, a lettre propre à l’arabe, l lettre latine */
-const rzSorte=l=>/^(n\d|[0124568])$/.test(l)?'n':/^[\u0600-\u06ff]$/.test(l)?'a':'l',rzDouble=l=>l.length===1&&rzSorte(l)!=='n',rzNom=l=>/^n\d$/.test(l)?l[1]:l;
+const rzSorte=l=>/^(n\d|[0124568])$/.test(l)?'n':/^[\u0600-\u06ff]$/.test(l)?'a':'l',rzNom=l=>/^n\d$/.test(l)?l[1]:l;
 const rzOk=70,rzC=()=>{const z=rzD();return z.c||(z.c={})},rzF=()=>{const z=rzD();return z.f||(z.f={})};
 const rzLibre=i=>i===0||(rzC()[i-1]||0)>=rzOk;
 const rzSu=n=>new Set(RZ.o.l.slice(0,n).flatMap(l=>l[1]));
@@ -69,7 +68,7 @@ b.append(el('div','lsec','التمرين'),acB('تمرين مخلط',()=>rzLibre
 const rzTuile=s=>{const d=el('div');d.append(rzS(s.c),el('b',null,rzNom(s.l)),el('small',null,RZ.o.m[s.i]||s.i));return d};
 const rzGrille=L=>{const g=el('div','rzg');g.append(...L.map(rzTuile));return g};
 const rzRegles=b=>RZ.o.r.forEach(t=>b.append(el('p','pvp',t)));
-function rzCle(){const b=rzFen('rzk','المفتاح');rzRegles(b);b.append(rzGrille(RZ.o.z.map(([l,i,c])=>({l,i,c})).filter(s=>s.l!=='sep').map(s=>s.l==='bis'?Object.assign({},s,{l:'×2'}):s)));const s=el('div','rzsep');s.append(rzS(RZ.by.sep.map(x=>x.c).join('')),el('small',null,'فراغ بين الكلمات'));b.append(s)}
+function rzCle(){const b=rzFen('rzk','المفتاح');rzRegles(b);b.append(rzGrille(RZ.o.z.map(([l,i,c])=>({l,i,c}))));const s=el('div','rzsep');RZ.o.k.forEach(([c,t])=>s.append(rzS(c),el('small',null,t)));b.append(s)}
 function rzLecon(i){const [t,k,x]=RZ.o.l[i],b=rzFen('rzl','الدرس '+(i+1)+' من '+RZ.o.l.length);b.append(el('h2',null,t),el('p','pvp',x));if(k.length)b.append(rzGrille(k.flatMap(l=>RZ.by[l])));else{const g=el('div','rzg ar');RZ.o.ar.slice(0,6).forEach(w=>{const d=el('div'),s=rzS(w);s.dir='rtl';d.append(s,el('b',null,w));g.append(d)});b.append(g)}
 b.append(acB('بدا التمرين',()=>rzJeu(rzQuestions(k,rzSu(i+1),i),p=>{const c=rzC();if(p>(c[i]||0)){c[i]=p;pvSv()}},()=>rzLecon(i),p=>p>=rzOk&&RZ.o.l[i+1]?()=>rzLecon(i+1):null),''))}
 /* ---- questions : {s: ce qu’on montre, q, r: bonne réponse, c: choix, d: explication, g: signe travaillé, e: 1 = à écrire} ---- */
@@ -93,5 +92,5 @@ const juge=(ok,x)=>{if(ok)bon++;if(q.g){F[q.g.i]=ok?Math.max(0,(F[q.g.i]||0)-1):
 if(q.e){const f=el('form'),i=el('input'),g=el('button','pvb','تأكد');i.dir='ltr';i.autocomplete='off';i.autocapitalize='off';i.spellcheck=false;i.setAttribute('aria-label',q.q);f.append(i,g);z.append(f);f.onsubmit=e=>{e.preventDefault();if(g.disabled||!i.value.trim())return;g.disabled=i.readOnly=true;juge(nrm(i.value).replace(/\s/g,'')===q.r)};i.focus()}
 else q.c.forEach(c=>{const x=el('button',q.si?'rzs':null,c);x.type='button';x.dir=q.ar?'rtl':'ltr';x.dataset.r=c===q.r?1:0;x.onclick=()=>{z.querySelectorAll('button').forEach(y=>{y.disabled=true;if(y.dataset.r==='1')y.classList.add('ok')});if(c!==q.r)x.classList.add('ko');juge(c===q.r)};z.append(x)})};
 const fer=()=>{const w=$('#pv .acp[data-p="rzq"]');if(w)w.remove();document.querySelectorAll('#pv .acp[data-p="rzl"]').forEach(x=>x.remove());rzPage()};suite()}
-function rzPhrase(){const b=rzFen('rzf','قرا جملة'),s=rzAu(RZ.o.s),f=el('form'),t=el('input'),g=el('button','pvb','تأكد'),r=el('p','rzr');t.dir='ltr';t.autocomplete='off';t.autocapitalize='off';t.spellcheck=false;t.setAttribute('aria-label','الجملة بالحروف العادية');t.placeholder='كتب شنو قريتي';r.setAttribute('role','status');r.dir='ltr';const h=el('div','rzh');h.append(rzS(rzMot(s),'phrase'));f.append(t,g);b.append(el('p','pvp','قرا الرموز وكتب الجملة. رموز الجوج نقط هوما الفراغ.'),h,f,r);
+function rzPhrase(){const b=rzFen('rzf','قرا جملة'),s=rzAu(RZ.o.s),f=el('form'),t=el('input'),g=el('button','pvb','تأكد'),r=el('p','rzr');t.dir='ltr';t.autocomplete='off';t.autocapitalize='off';t.spellcheck=false;t.setAttribute('aria-label','الجملة بالحروف العادية');t.placeholder='كتب شنو قريتي';r.setAttribute('role','status');r.dir='ltr';const h=el('div','rzh');h.append(rzS(rzMot(s),'phrase'));f.append(t,g);b.append(el('p','pvp','قرا الرموز وكتب الجملة.'),h,f,r);
 f.onsubmit=e=>{e.preventDefault();if(g.disabled||!t.value.trim())return;g.disabled=true;const A=nrm(t.value).trim().split(/\s+/);s.split(' ').forEach((w,i)=>r.append(el('span',A[i]===w?'ok':'ko',w),' '));b.append(acB('جملة أخرى',rzPhrase,''))}}

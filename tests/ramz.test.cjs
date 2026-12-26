@@ -1,7 +1,7 @@
 // اللغة السرية : activation, journal fermé (affichage, recherche, IA, copie), geste caché, application entière, leçons. Le vrai fichier est chiffré : ici, un faux (RAMZ_CODE = code réel pour essayer le vrai).
 const fs=require('fs'),path=require('path'),C=require('crypto');const {chromium,assert,phone,A,wait,shot}=require('./outils.cjs');
 const CODE=process.env.RAMZ_CODE||'TESTA-TESTB-TESTC-TESTD';
-function faux(){const L=[...'abcdefghijklmnopqrstuvwxyz3790124568','n3','n7','n9','ط','ch','gh','kh','ou','bis','sep'],o={v:1,f:fs.readFileSync(path.join(__dirname,'../polices/texte-la.woff2')).toString('base64'),z:L.map((l,i)=>[l,'i'+l,String.fromCharCode(0xE001+i),l==='b'?'a':'']),m:{ia:'image a'},r:['règle'],l:[['un',['a','m'],'x'],['deux',['l','n'],'y'],['arabe',[],'z']],w:['mama ماما','mal مال','lma الماء','ana أنا','nmla نملة'].map(x=>x.split(' ')),s:['lyoum zwin'],ar:['دار','شمس','قلب','بحر','خبز']};
+function faux(){const L=[...'abcdefghijklmnopqrstuvwxyz3790124568','n3','n7','n9','ط','ch','gh','kh','ou'],o={v:1,k:[['.','fin']],f:fs.readFileSync(path.join(__dirname,'../polices/texte-la.woff2')).toString('base64'),z:L.map((l,i)=>[l,'i'+l,String.fromCharCode(0xE001+i),l==='b'?'a':'']),m:{ia:'image a'},r:['règle'],l:[['un',['a','m'],'x'],['deux',['l','n'],'y'],['arabe',[],'z']],w:['mama ماما','mal مال','lma الماء','ana أنا','nmla نملة'].map(x=>x.split(' ')),s:['lyoum zwin'],ar:['دار','شمس','قلب','بحر','خبز']};
 const k=C.createHash('sha256').update('alfred-ramz:'+CODE.replace(/-/g,'')).digest(),iv=C.randomBytes(12),c=C.createCipheriv('aes-256-gcm',k,iv);return Buffer.concat([iv,c.update(JSON.stringify(o)),c.final(),c.getAuthTag()])}
 (async()=>{const br=await chromium.launch(),p=await phone(br,{sess:false,vp:{width:process.env.SHOT?390:320,height:760}});if(!process.env.RAMZ_CODE){const b=faux();await p.route('**/ramz/ramz.bin',r=>r.fulfill({status:200,body:b}))}
 await p.goto(A);await p.waitForSelector('.algb .pvb.g');const T='Lyoum mchit m3a s7abi l lb7er. اليوم كان زوين';
@@ -18,7 +18,8 @@ assert(await p.locator('.rzp .acli:disabled').count()>0,'les leçons s’ouvrent
 let i=0;for(;i<30&&await p.locator('.rzfin').count()===0;i++){if(i===1)await shot(p,'ramz-3-question');await p.locator('.rzc button[data-r="1"]').first().click();if(i===1)await shot(p,'ramz-4-juste');await p.locator('.rzp > .pvb').last().click()}
 assert(await p.textContent('.rzfin')==='100%'&&await p.evaluate(()=>PV.d.rz.c[0]===100),'leçon réussie, résultat gardé ('+i+' questions)');
 await p.locator('.rzp > .pvb').last().click();await p.waitForSelector('.rzsw');assert(!await p.locator('.rzp .acli').nth(1).isDisabled(),'la leçon suivante est ouverte');
-assert(await p.evaluate(()=>{const w='mama lma 379 m3a';for(let i=0;i<50;i++){const m=[...rzMot(w)].map(c=>RZ.o.z.find(z=>z[2]===c)[0]);if((w.match(/379/)?1:0)!==(m.join().includes('n3,n7,n9')?1:0))return false;let o='';m.forEach(l=>o+=l==='sep'?' ':l==='bis'?o.slice(-1):l.replace(/^n(?=\d)/,''));if(o!==w)return false}return true}),'un mot en signes se relit exactement');
+assert(await p.evaluate(()=>RZ.o.s.every(x=>rzMot(x)===x)&&RZ.o.w.every(([w])=>rzMot(w)===w)&&RZ.o.l.every(([,k])=>[...k].every(l=>RZ.by[l]))),'mots et phrases donnés tels quels à la police, chaque leçon a ses signes');
+await p.evaluate(()=>rzCle());await shot(p,'ramz-8-cle');assert(await p.locator('.rzsep .rzs').count()===await p.evaluate(()=>RZ.o.k.length),'la clé montre aussi les traits');
 await p.evaluate(()=>rzPhrase());await p.fill('.rzp input','x');await p.click('.rzp form .pvb');assert(await p.locator('.rzr .ko').count()>0,'phrase : les mots ratés sont montrés');
 await p.evaluate(()=>document.querySelectorAll('#pv .acp').forEach(w=>w.remove()));
 /* journal */
