@@ -47,8 +47,8 @@ const rzAu=L=>L[Math.random()*L.length|0],rzMel=L=>L.map(x=>[Math.random(),x]).s
 const rzCoupe=t=>nrm(t).match(/ch|gh|kh|ou|[a-z0-9]|[^a-z0-9]+/g)||[];
 /* la police compose les signes : on lui donne le texte tel quel */
 const rzMot=nrm;
-/* sortes de signes : n nombre, a lettre propre à l’arabe, l lettre latine */
-const rzSorte=l=>/^(n\d|[0124568])$/.test(l)?'n':/^[\u0600-\u06ff]$/.test(l)?'a':'l',rzNom=l=>/^n\d$/.test(l)?l[1]:l;
+/* sortes de signes : p ponctuation, n nombre, a lettre propre à l’arabe, l lettre latine */
+const rzSorte=l=>/[:,\/.?!،"]/.test(l)?'p':/^(n\d|[0124568])$/.test(l)?'n':/^[\u0600-\u06ff]$/.test(l)?'a':'l',rzNom=l=>/^n\d$/.test(l)?l[1]:l;
 const rzOk=70,rzC=()=>{const z=rzD();return z.c||(z.c={})},rzF=()=>{const z=rzD();return z.f||(z.f={})};
 const rzLibre=i=>i===0||(rzC()[i-1]||0)>=rzOk;
 const rzSu=n=>new Set(RZ.o.l.slice(0,n).flatMap(l=>l[1]));
@@ -73,9 +73,9 @@ function rzLecon(i){const [t,k,x]=RZ.o.l[i],b=rzFen('rzl','الدرس '+(i+1)+' 
 b.append(acB('بدا التمرين',()=>rzJeu(rzQuestions(k,rzSu(i+1),i),p=>{const c=rzC();if(p>(c[i]||0)){c[i]=p;pvSv()}},()=>rzLecon(i),p=>p>=rzOk&&RZ.o.l[i+1]?()=>rzLecon(i+1):null),''))}
 /* ---- questions : {s: ce qu’on montre, q, r: bonne réponse, c: choix, d: explication, g: signe travaillé, e: 1 = à écrire} ---- */
 const rzAutres=(r,T,n,x)=>{const o=new Set([r]);if(x&&x!==r)o.add(x);const L=rzMel(T);while(o.size<n&&L.length)o.add(L.pop());return rzMel([...o])};
-const rzLettres=l=>Object.keys(RZ.by).filter(x=>x.length<3&&rzSorte(x)===rzSorte(l));
+const rzLettres=l=>Object.keys(RZ.by).filter(x=>x.length<4&&rzSorte(x)===rzSorte(l));
 const rzDit=g=>'« '+(RZ.o.m[g.i]||g.i)+' » هي '+rzNom(g.l);
-const rzQa=g=>({s:g.c,q:rzSorte(g.l)==='n'?'شنو هو الرقم؟':'شنو هو الحرف؟',r:rzNom(g.l),c:rzAutres(rzNom(g.l),rzLettres(g.l).map(rzNom),4,rzNom(g.tr)),d:rzDit(g),g});
+const rzQa=g=>({s:g.c,q:{n:'شنو هو الرقم؟',p:'شنو هي العلامة؟'}[rzSorte(g.l)]||'شنو هو الحرف؟',r:rzNom(g.l),c:rzAutres(rzNom(g.l),rzLettres(g.l).map(rzNom),4,rzNom(g.tr)),d:rzDit(g),g});
 const rzQb=g=>{const o=rzMel(rzLettres(g.l).filter(l=>l!==g.l)).slice(0,3).map(l=>rzAu(RZ.by[l]).c);return {t:rzNom(g.l),q:'شنو هو الرمز ديالو؟',r:g.c,c:rzMel([g.c,...o]),si:1,d:rzDit(g),g}};
 const rzQm=([w,a],e)=>e?{s:rzMot(w),q:'كتب الكلمة بالحروف العادية',r:w,e:1,d:w+' : '+a}:{s:rzMot(w),q:'شنو هي الكلمة؟',r:w,c:rzAutres(w,RZ.o.w.map(x=>x[0]).sort((x,y)=>Math.abs(x.length-w.length)-Math.abs(y.length-w.length)).slice(0,9).filter(x=>x!==w),4),d:w+' : '+a};
 const rzQar=w=>({s:w,ar:1,q:'شنو هي الكلمة؟',r:w,c:rzAutres(w,RZ.o.ar,4),d:w});
