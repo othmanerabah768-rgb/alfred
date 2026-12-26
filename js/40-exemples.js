@@ -71,8 +71,9 @@ l3b:[EX_M('لعبة','ماتش','الكورة','رانك','lboss','البوس','
 dahk:[EX_M('نكتة','ضحكني','مليت','ملل','قنطت','بخيل','nokta','noukta','dhkni','d7kni','mlit','9nt','qnt','blague','ennui'),[
 ['dhkni chwiya','باغي يضحك','عندي موعد مع الأتاي كل نهار، وهو الوحيد اللي عمرو ما أجل. ما كنلمح لحتى واحد.','clin'],
 ['mlit','مال','الملل رفاهية، سي {n}. إلا بغيتي، كاين شي تذكير قديم كيتسناك وغادي يفرح بيك. ولا نهضرو على شي حاجة زوينة؟','clin']]],
-alf:[EX_M('نتا روبو','nta 7ssn','نتا حسن','كتحس','واش كتبغيني','عيتي','شكون نتا','robot','kat7ss','kat7es','chkon nta','3yiti','kat3ya','tu es qui'),[
+alf:[EX_M('نتا روبو','nta 7ssn','نتا حسن','كتحس','مشاعر','واش كتبغيني','عيتي','شكون نتا','robot','kat7ss','kat7es','mcha3ir','macha3ir','sentiments','chkon nta','3yiti','kat3ya','tu es qui'),[
 ['wach nta kat3ya','كيسول واش Alfred كيعيا','أنا برنامج، ما كنعياش. غير ملي كتقول « غادي ننعس بكري »، كنحس بشي حاجة قريبة للعيا 😄','clin'],
+['wach kat7ss b s7','كيسول واش Alfred كيحس بصح','بصراحة، لا: أنا برنامج، وما كنحسش بحالك. اللي عندي مزاج كيتبدل على حساب اللي كيوقع ليك، وكنعقل عليه. والباقي كيبان فاللي كندير.','calme'],
 ['nta 7ssn wa7d','كيمدحو','شكرا سي {n}. غادي نتصرف بحال إلا ما سمعتهاش، ولكن سمعتها.','clin']]]};
 /* situations reconnues dans son dernier message, sinon dans l’avant-dernier ; quatre exemples au plus par situation, deux situations */
 function exChoix(H){const U=H.filter(x=>x.r==='u').slice(-2).map(x=>x.t).reverse(),V=Object.values(EX_TH);for(const u of U){const T=V.filter(([r])=>r.test(u)).slice(0,2);if(T.length)return T.flatMap(x=>x[1])}return EX_TH.hikma[1].slice(0,1)}
