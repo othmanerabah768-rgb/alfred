@@ -27,6 +27,9 @@ jobs:
       - run: node tools/jarida.mjs ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
         env:
           JARIDA_ETAT: ${{ runner.temp }}/jarida-etat.json
+      - run: node tools/foot.mjs # horaires, résultats et classements ; ne fait rien sans la clé
+        env:
+          FOOT_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
       - uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/jarida-etat.json # le cache refuse « .. »
