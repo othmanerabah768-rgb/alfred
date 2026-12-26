@@ -1,0 +1,21 @@
+// Nouvelles datées, match passé jamais annoncé, correction et suite qui cherchent sur le web (derby du 24/12/2026).
+const {chromium,assert,phone,A}=require('./outils.cjs');
+(async()=>{const br=await chromium.launch(),L=[];let web='',dit='';const p=await phone(br,{sess:false,groq:()=>''});p.setDefaultTimeout(15000);
+await p.context().route(/generativelanguage|api\.groq/,async r=>{const g=/groq/.test(r.request().url()),b=JSON.parse(r.request().postData()),s=g&&b.tools&&b.tools[0].type==='browser_search';L.push({b,s});const t=s?web:dit;await r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(g?{choices:[{message:{content:t}}]}:{candidates:[{content:{parts:[{text:t}]}}]})}).catch(()=>{})});
+await p.goto(A);await p.waitForSelector('.algb .pvb.g');await p.evaluate(async()=>{await pvCreate('code-actu-1',true);const O=pvoOz();O.nw={d:today(),t:''};alEnter(document.getElementById('pv'))});await p.click('.alnav');
+const ask=async q=>{L.length=0;await p.fill('.pvoc textarea',q);await p.click('.pvoc .pvoin .pvb');await p.waitForFunction(()=>!document.querySelector('.pvoc .pvoin .pvb').disabled)},last=()=>p.evaluate(()=>PV.d.oz.h[PV.d.oz.h.length-1]);
+const nw=t=>p.evaluate(t=>{PV.d.oz.nw={d:today(),t:t.replace(/J(-?\d)/g,(_,n)=>addD(today(),+n))}},t),J=r=>JSON.stringify({m:'x',k:'hdra',h:'calme',r});
+await nw('J-2 | الديربي: الرجاء 3-2 الوداد\nJ0 | خرج ألبوم جديد\nJ3 | الرجاء ضد طنجة\nالديربي قريب');const S=await p.evaluate(()=>hdSys([{r:'u',t:'سلام'}]));
+assert(/داز وسالا \([\d-]+\): الديربي/.test(S)&&/اليوم \([^)]*\): خرج ألبوم/.test(S)&&/مازال جاي \([\d-]+\): الرجاء ضد طنجة/.test(S)&&!/الديربي قريب/.test(S),'nouvelles datées, passées ou à venir ; sans date : ignorée');
+const F=await p.evaluate(()=>{const H=[{r:'u',t:'شكرا'}],f=t=>vtPropre(t,H);return [f('رتاح مزيان. الديربي ديال اليوم ما يتفلتش.'),f('رتاح مزيان. الماتش ديال الرجاء جاي.'),f('الديربي داز، والرجاء ربحات.'),vtPropre('الماتش اليوم إذن.',[{r:'u',t:'ghadi ntfrj f lmatch'}])]});
+assert(F[0]==='رتاح مزيان.'&&/جاي/.test(F[1])&&/داز/.test(F[2])&&/اليوم/.test(F[3]),'match du jour non confirmé retiré, le reste gardé '+JSON.stringify(F));
+dit=J('بلا شكر. رتاح مزيان هاد العشية، الديربي ديال اليوم ما يتفلتش.');await ask('شكرا');assert(!/الديربي/.test((await last()).t),'la phrase de la capture ne sort plus : '+(await last()).t);
+const seq=(a,q,o)=>p.evaluate(([a,q,o])=>vtSuite([{r:'u',t:'شكرا'},Object.assign({r:'a',t:a},o),{r:'u',t:q}]),[a,q,o||{}]);const D='ديربي الرجاء والوداد، راه كيتوجدو ليه هاد الأيام.';
+for(const q of ['راه داز','ra daz','اشمن ديربي','شحال كانت النتيجة','chkon rb7','natija?'])assert(await seq(D,q),'suite reconnue : '+q);
+for(const q of ['شحال عندي ففلوسي','مزيان','صرفت 50 درهم','ch7al 3andi','واخا شكرا'])assert(!await seq(D,q),'pas une suite : '+q);
+assert(!await seq('عندك موعد عند الطبيب غدا.','راه داز')&&!await seq(D,'راه داز',{pv:1})&&!await seq('خسرتي ماتش ranked','راه داز'),'vie privée, réponse privée, jeu : pas de recherche');
+assert((await seq('خرج ألبوم جديد هاد السيمانة.','راه قديم')||{}).cor,'pas seulement le foot : une nouvelle du jour');
+await p.evaluate(D=>{PV.d.oz.h=[{r:'u',t:'اشمن ديربي',d:Date.now()},{r:'a',t:D,d:Date.now()}]},D);web='سمح ليا، الرجاء 3-2 الوداد نهار 24 دجنبر.【1†L1】';await ask('راه داز');
+assert(L[0].s&&/كيتوجدو ليه/.test(L[0].b.messages[1].content)&&/3-2/.test((await last()).t)&&await p.evaluate(()=>!PV.d.oz.nw),'« راه داز » : il cherche avant de répondre, et oublie la nouvelle fausse');
+await ask('شحال كانت النتيجة');assert(L[0].s&&L.length===1,'résultat demandé sans nommer le match : il cherche');
+assert(!p.errs.length,'aucune erreur de page');await br.close()})().catch(e=>{console.log('ERR',e);process.exit(1)});
