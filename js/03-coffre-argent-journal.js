@@ -29,7 +29,7 @@ const o=document.getElementById('pv');const w=el('div','pvs'),p=el('div','pvsp')
 const f=el('div','pvf'),ok=el('button','pvb','سجل'),no=el('button','pvb g','بلاش');no.onclick=()=>w.remove();ok.onclick=()=>{if(onSave(get())!==false)w.remove()};f.append(ok,no);
 if(onDel){const d=el('button','pvb r','🗑 مسح');d.onclick=()=>pvAsk('نمسحوها نهائيا؟',()=>{onDel();w.remove()});f.appendChild(d)}
 p.appendChild(f);o.appendChild(w)}
-function pvAsk(m,fn){const o=document.getElementById('pv'),w=el('div','pvs'),p=el('div','pvsp');p.appendChild(el('p','pvp',m));const f=el('div','pvf'),y=el('button','pvb r','آه'),n=el('button','pvb g','لا');y.onclick=()=>{w.remove();fn()};n.onclick=()=>w.remove();f.append(y,n);p.appendChild(f);w.appendChild(p);o.appendChild(w)}
+function pvAsk(m,fn){const o=document.getElementById('pv'),w=el('div','pvs rzn'),p=el('div','pvsp');p.appendChild(el('p','pvp',m));const f=el('div','pvf'),y=el('button','pvb r','آه'),n=el('button','pvb g','لا');y.onclick=()=>{w.remove();fn()};n.onclick=()=>w.remove();f.append(y,n);p.appendChild(f);w.appendChild(p);o.appendChild(w)}
 const pvIn=(p,l,v,ph,ty)=>{p.appendChild(el('label','pvl',l));const i=el(ty==='area'?'textarea':'input');if(ty==='area')i.rows=4;else i.type=ty||'text';if(ty==='num'){i.type='text';i.inputMode='decimal'}i.value=v==null?'':v;i.placeholder=ph||'';p.appendChild(i);return i};
 const pvChips=(p,list,cur,cb)=>{const w=el('div','pvch');const dr=()=>{w.innerHTML='';list.forEach(x=>{const b=el('button',x===cur?'on':'',pvCn(x));b.setAttribute('aria-pressed',x===cur?'true':'false');b.type='button';b.onclick=()=>{cur=x;cb&&cb(x);dr()};w.appendChild(b)})};dr();p.appendChild(w);return ()=>cur};
 const pvCatsIn=['💼 Salaire','🎁 Prime','💸 Autre entrée'];

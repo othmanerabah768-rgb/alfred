@@ -20,6 +20,7 @@ if(q==='dettes')return cut((D.debts||[]).filter(x=>F(x.who,x.n)),30,x=>({ref:ref
 if(q==='objectifs')return cut((D.goals||[]).filter(x=>F(x.n)),30,x=>({ref:ref('goals',x),nom:x.n,cible:x.target,epargne:S(x.dep||[]),limite:x.by||''}));
 if(q==='envies')return cut((D.wish||[]).filter(x=>F(x.n)),30,x=>({ref:ref('wish',x),nom:x.n,prix:x.p,priorite:x.pri}));
 if(q==='rappels')return cut((D.rem||[]).filter(x=>I(x.d)&&F(x.n,x.no)&&(!x.done||du||f)).sort((x,y)=>x.d+(x.h||'')<y.d+(y.h||'')?-1:1),40,x=>({ref:ref('rem',x),texte:x.n,date:x.d,heure:x.h||'',note:x.no||'',fait:!!x.done,en_retard:!x.done&&x.d<today()}));
+if(q==='journal'&&rzFerme())return {verrouille:'اليوميات مقفولة بكلمة السر: ما تقدرش تقراها. قولها لـ Othman.'};
 if(q==='journal')return cut((D.jr||[]).filter(x=>I(x.d)&&F(x.t)).sort((x,y)=>x.d<y.d?1:-1),14,x=>({date:x.d,humeur:x.m,texte:String(x.t||'').slice(0,700)}));
 if(q==='candidatures')return cut((D.cand||[]).filter(x=>I(x.d)&&F(x.ent,x.poste,x.to)).sort((x,y)=>x.d<y.d?1:-1),30,x=>({ref:ref('cand',x),entreprise:cdNm(x),poste:x.poste||'spontanée',envoyee:x.d,etat:{att:'en attente',int:'entretien',ok:'acceptée',no:'refusée'}[x.st],entretien:x.di||'',relances:x.rl||[],relance_prevue:cdNext(x)}));
 if(q==='progres')return knProgres();
