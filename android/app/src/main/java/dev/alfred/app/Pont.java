@@ -1,5 +1,6 @@
 package dev.alfred.app;
 
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.hardware.biometrics.BiometricPrompt;
 import android.os.CancellationSignal;
@@ -34,6 +35,33 @@ class Pont {
         app.getMainExecutor().execute(() -> {
             if (app.fenetre != null) app.fenetre.cacher();
         });
+    }
+
+    @JavascriptInterface
+    public String mode() {
+        Hote h = app.fenetre;
+        return h == null ? "plein" : h.mode();
+    }
+
+    @JavascriptInterface
+    public boolean bulle() {
+        return Bulle.active();
+    }
+
+    @JavascriptInterface
+    public void regler() {
+        app.startActivity(new Intent(app, Accueil.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    @JavascriptInterface
+    public boolean fichier(String quoi, String nom, String type, String b64, String titre, String texte) {
+        try {
+            Partage.faire(app, quoi, nom, type, b64, titre, texte);
+            return true;
+        } catch (Exception e) {
+            Log.w("Alfred", "fichier : " + e.getClass().getSimpleName());
+            return false;
+        }
     }
 
     /** Le téléphone a un lecteur, et une empreinte forte y est enregistrée (sinon la clé ne peut pas être créée). */

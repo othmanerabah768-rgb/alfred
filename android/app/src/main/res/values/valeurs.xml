@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nom">Alfred تجريبي</string>
+    <string name="nom">Alfred</string>
     <color name="fond">#0d1714</color>
     <style name="Plein" parent="android:Theme.Material.NoActionBar">
         <item name="android:colorAccent">#d8b25c</item>

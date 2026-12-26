@@ -1,7 +1,9 @@
-/* Émulateur seulement : coffre inventé (code essai-123), fausse IA, et vérification que l’écriture vers le cloud est refusée. */
-addEventListener('DOMContentLoaded',()=>{hdTalk=async()=>({t:'أهلا سي عثمان. أنا هنا فوق التطبيق اللي كنتي فيه.',st:[]});
+/* Émulateur seulement : coffre inventé (code essai-123), fausse IA, et ce que seul un vrai téléphone peut montrer (service worker, fichiers). */
+addEventListener('DOMContentLoaded',()=>{localStorage.setItem('app-fini','1');hdTalk=async()=>({t:'أهلا سي عثمان. أنا هنا فوق التطبيق اللي كنتي فيه.',st:[]});
 (async()=>{const dit=(k,v)=>console.log('ESSAI '+k+'='+v);
 if(!await pvGet()){await pvCreate('essai-123',true);await pvSave();PV.d=null;PV.key=null;alGate($('#pv'));dit('coffre','cree')}else dit('coffre','garde');
-const W=(m,u)=>fetch(SB.url+u,{method:m,body:m==='DELETE'?undefined:'{}'}).then(r=>r.status+(r.headers.get('x-alfred')||''),e=>'erreur');
-dit('PATCH',await W('PATCH','/rest/v1/ws_state?ws=eq.x'));dit('POST',await W('POST','/rest/v1/ws_state'));dit('DEL',await W('DELETE','/storage/v1/object/photos/x'));dit('UP',await W('POST','/storage/v1/object/photos/x'));
-dit('origine',location.origin);dit('chiffre',!!crypto.subtle);dit('hidden',document.hidden);document.addEventListener('visibilitychange',()=>dit('hidden',document.hidden))})()});
+dit('origine',location.origin);dit('chiffre',!!crypto.subtle);dit('mode',APP.mode());
+const l=el('a');l.href=URL.createObjectURL(new Blob(['alfred'],{type:'text/plain'}));l.download='essai-alfred.txt';document.body.append(l);l.click();l.remove();
+/* une page plus récente que l’application demande une version précise : pas de vieux fichier */
+dit('lecon',await fetch('academie/cours.js?'+AC_SHA['cours.js'].slice(0,12)).then(r=>r.status,()=>'erreur'));
+navigator.serviceWorker.ready.then(()=>dit('sw','pret'))})()});

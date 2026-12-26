@@ -16,7 +16,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Écran de l’icône : autoriser la bulle, la lancer, l’arrêter. */
+/** Réglage de la bulle (ouvert depuis les réglages d’Alfred) : autoriser la bulle, la lancer, l’arrêter. */
 public class Accueil extends Activity {
     private LinearLayout l;
     private float d;
@@ -46,7 +46,7 @@ public class Accueil extends Activity {
         ImageView i = new ImageView(this);
         i.setImageResource(R.drawable.alfred);
         l.addView(i, new LinearLayout.LayoutParams(-1, (int) (120 * d)));
-        texte("Alfred تجريبي", 26, Color.rgb(240, 207, 133)).setGravity(Gravity.CENTER);
+        texte("الدائرة ديال Alfred", 26, Color.rgb(240, 207, 133)).setGravity(Gravity.CENTER);
         boolean ok = Settings.canDrawOverlays(this);
         if (!ok) {
             texte("باش الدائرة تبان فوق التطبيقات، خاصها الإذن ديالك مرة وحدة.", 17, Color.WHITE);
@@ -60,14 +60,14 @@ public class Accueil extends Activity {
         if (on) {
             bouton("حل الشات", true, () -> Bulle.ouvrir(this));
             bouton("حبس الدائرة", false, () -> {
-                stopService(new Intent(this, Bulle.class));
+                Bulle.arreter(this);
                 l.postDelayed(this::dessiner, 300);
             });
         } else bouton("خدم الدائرة", true, () -> {
-            startForegroundService(new Intent(this, Bulle.class));
+            Bulle.lancer(this);
             l.postDelayed(this::dessiner, 300);
         });
-        texte("جر الدائرة باش تبدل بلاصتها، ولا جرها حتى لـ ✕ لتحت باش تحبس. إلا طفيتي التيليفون، رجع لهنا وخدمها.", 14, Color.rgb(163, 181, 172));
+        texte("جر الدائرة باش تبدل بلاصتها، ولا جرها حتى لـ ✕ لتحت باش تحبس. إلا طفيتي التيليفون، كترجع ملي تحل Alfred.", 14, Color.rgb(163, 181, 172));
         if (Build.MANUFACTURER.matches("(?i)xiaomi|redmi|poco"))
             texte("تيليفون Xiaomi: إلا وركتي على الدائرة وما تحل والو، حل معلومات التطبيق › « Autres autorisations »، وسمح بفتح النوافذ ملي يكون التطبيق فالخلفية (« arrière-plan »).", 14, Color.rgb(163, 181, 172));
         if (Build.MANUFACTURER.matches("(?i)xiaomi|redmi|poco")) bouton("معلومات التطبيق", false, () -> aller(Settings.ACTION_APPLICATION_DETAILS_SETTINGS));
