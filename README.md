@@ -30,6 +30,7 @@ Assistant personnel (application web installable). Les données sont chiffrées 
 - Promesses et remarque de la semaine (`js/39-promesses.js`) : « غادي ندير… » est retenu par le marqueur `[[وعد: … | date]]` (champ `w` du JSON), redemandé sur l’accueil (`pmHome`) et une fois par jour au plus dans la discussion ; `obSem` choisit un seul constat sur 4 semaines, sans IA, jamais de reproche après une semaine difficile.
 - Mémoire des conversations (`js/23-resumes.js`) : un résumé par jour passé (`PV.d.oz.res`, 60 jours), sans les réponses privées, visible et effaçable dans 🧠.
 - Sans connexion (`js/24-hors-ligne.js`) : dépenses, rappels et affichages simples compris sans IA, et recherche dans tout ce que contient le téléphone.
+- Jeux montrés (`pvgVis`, `js/08-jeux.js`) : seulement LoL et Wild Rift. Les autres gardent leurs données derrière « ألعاب أخرى » (`PV.gv.au`), sans recherche automatique ni mention spontanée par Alfred ; `g.vu` = ramené dans la liste.
 - Comptes de jeu (`js/25-comptes.js`) : rang et statistiques lus dans une capture (Riot n’a pas d’API Wild Rift), vérifiés avant d’être enregistrés, avec l’évolution (`PV.d.acc`).
 - Chess.com (`js/26-chesscom.js`) : Elo par cadence et bilan, lus par l’API publique (une requête légère, 12 h entre deux) et gardés par jour (`PV.d.cxc.s`).
 - Emploi (`js/19-candidature.js`, `js/21-emploi.js`) : mail et CV, suivi des candidatures (`PV.d.cand`, notées seulement après confirmation de l’envoi), deux relances au plus, entretien d’essai corrigé par l’IA (`PV.d.itv`).

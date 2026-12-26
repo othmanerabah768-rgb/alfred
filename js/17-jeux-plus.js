@@ -96,7 +96,7 @@ function pvgHlCard(bd,g){if(g.kind)return;const st=pvgSt(g);if(st!=='next'&&st!=
  if(!g.hl||g.hl.d<addD(today(),-60))pvgHl(g).then(h=>{if(!c.isConnected)return;t.textContent=h?pvgHlTxt(g)||'⏱ ماعرفتش شحال':'⏱ ماقدرتش نعرف دابا';if(h&&h.main)note.textContent='HowLongToBeat'+(h.extra?' · القصة + extras: '+pvgH(h.extra):'')})}
 /* liste : durée sous chaque jeu à venir / en cours ; recherche des durées manquantes (3 à la fois) */
 function pvgListX(b,g,sk){if(pvgInf(g)||(sk!=='next'&&sk!=='cur'))return;const t=g.hl&&g.hl.main?pvgHlTxt(g):'',m=b.querySelector('.pvmeta');if(t&&m)m.textContent=t+(sk==='next'?'':' · '+m.textContent);
- if(!g.hl&&navigator.onLine){const Q=PV.ghq=PV.ghq||new Set();if(Q.size<3&&!Q.has(g.k)){Q.add(g.k);/* une à la fois : ne pas prendre le quota de la page ouverte */(PV.ghf=(PV.ghf||Promise.resolve()).then(()=>PV.d&&pvgHl(g))).then(h=>{if(h&&h.main&&PV.tab==='g'&&!PV.gv&&document.querySelector('#pv .pvgl'))PV.rr()})}}}
+ if(!g.hl&&pvgVis(g)&&navigator.onLine){const Q=PV.ghq=PV.ghq||new Set();if(Q.size<3&&!Q.has(g.k)){Q.add(g.k);/* une à la fois : ne pas prendre le quota de la page ouverte */(PV.ghf=(PV.ghf||Promise.resolve()).then(()=>PV.d&&pvgHl(g))).then(h=>{if(h&&h.main&&PV.tab==='g'&&!PV.gv&&document.querySelector('#pv .pvgl'))PV.rr()})}}}
 /* bouton « plus tard » à côté de ＋ dans la carte d'ajout */
 function pvgNextAdd(f,i,re){const b=el('button','pvb g','⏭');b.title='نلعبها من بعد';b.setAttribute('aria-label','زيدها للألعاب الجاية');
  b.onclick=()=>{const g=pvgAdd(i.value);if(!g)return;if(!g.kind){g.st='next';pvSv()}toast('⏭ '+g.n+' تزادت للألعاب الجاية');i.value='';re()};f.appendChild(b)}
