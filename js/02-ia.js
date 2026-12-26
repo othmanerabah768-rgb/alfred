@@ -6,11 +6,11 @@ const iaSv=c=>{try{localStorage.setItem('oss-ia',JSON.stringify(c))}catch(_){}};
 /* v205 : clés sur le serveur (fonction Supabase « ia ») : rien de secret sur le téléphone */
 const iaKey=(c,p)=>c.srv&&c[p+'s']?'@srv':(c[p+'k']||'');
 /* serveur « ia » injoignable : on réessaie, puis on cherche où ça coupe vraiment, au lieu d’accuser la connexion :
-   off = même le site d’Alfred ne répond pas ; net = Internet marche, pas supabase.co ; fn = supabase.co répond, pas sa partie IA ; sess = il répond, mais la session n’a pas pu être renouvelée.
-   d : trace courte montrée sous le message (g site, s serveur, a session, w un autre site ; 1 = répond), sans rien de personnel */
-async function iaOu(e,t0,ou){const T=(u,o)=>iaFetch(u,Object.assign({cache:'no-store',_to:6000},o)).then(()=>1,()=>0),n={mode:'no-cors'};
+   off = rien ne répond ; bloc = un autre site répond, mais ni celui d’Alfred ni supabase.co (DNS, bloqueur, forfait limité) ; net = Internet marche, pas supabase.co ; fn = supabase.co répond, pas sa partie IA ; sess = il répond, mais la session n’a pas pu être renouvelée.
+   d : trace courte montrée sous le message (g site, s serveur, a session, w un autre site ; 1 = répond, 0 = refusé tout de suite, t = pas de réponse en 6 s), sans rien de personnel */
+async function iaOu(e,t0,ou){const T=(u,o)=>iaFetch(u,Object.assign({cache:'no-store',_to:6000},o)).then(()=>1,e=>e&&e.name==='AbortError'?'t':0),n={mode:'no-cors'};
 const [g,s,a,w]=await Promise.all([T('manifest.webmanifest?h='+Date.brut(),{method:'HEAD'}),T(SB.url+'/auth/v1/health',n),T(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key}}),T('https://ddragon.leagueoflegends.com/api/versions.json')]);
-return {status:'oss',oss:s?ou==='tok'?'sess':'fn':g?'net':'off',d:[ou,'g'+g+' s'+s+' a'+a+' w'+w,((e&&(e.txt||e.name))||'?').slice(0,40),((Date.brut()-t0)/1000).toFixed(1)+'s'].join(' · ')}}
+return {status:'oss',oss:s===1?ou==='tok'?'sess':'fn':g===1?'net':w===1?'bloc':'off',d:[ou,'g'+g+' s'+s+' a'+a+' w'+w,((e&&(e.txt||e.name))||'?').slice(0,40),((Date.brut()-t0)/1000).toFixed(1)+'s'].join(' · ')}}
 async function iaSrv(init){const go=()=>iaFetch(SB.url+'/functions/v1/ia',init),t0=Date.brut();let e1;try{return await go()}catch(e){if(e&&e.name==='AbortError')throw e;e1=e}
 /* l’appel suivant du même message (autre IA, même serveur) n’attend pas une deuxième fois */if(iaSrv.er&&Date.brut()-(iaSrv.ko||0)<3000)throw iaSrv.er;
 /* petite coupure 4G : un seul autre essai si on vient d’échouer */
@@ -67,6 +67,6 @@ iaUp=(function(old0){const old=async(...a)=>{try{return await old0(...a)}catch(e
   if(!(IA_BUSY.includes(r2.status)||r2.status===429||r2.status===413||r2.status===404||r2.status===400))return r2}
  if(r._ab)throw r._ab;return r}})(iaUp);
 function iaErr(e){const s=e&&e.status;
-if(s==='oss')return (({auth:'خاصك تعاود تدخل للحساب ديال cloud (الأقسام › الإعدادات) باش نقدر نجاوبك.',fn:'السيرفر ديالنا كيجاوب، ولكن خدمة IA اللي فيه ما بغاتش تجاوب (fn). عاود من هنا شوية.',net:'الأنترنت خدامة، ولكن السيرفر ديالي (supabase.co) ما بغاش يتحل من هاد الشبكة.',sess:'ما قدرتش نجدد الدخول للحساب دابا. عاود من هنا شوية.',off:'الأنترنت ما كتوصلش للتطبيق دابا.',forbidden:'هاد الحساب ماعندوش الحق فـ IA ديال السيرفر.',nokey:'المفتاح ناقص فالسيرفر.',nofn:'الخدمة ديال IA ماراكباش فالسيرفر.'})[e.oss]||'مشكل فالسيرفر.')+(e.d?' ['+e.d+']':'');
+if(s==='oss')return (({auth:'خاصك تعاود تدخل للحساب ديال cloud (الأقسام › الإعدادات) باش نقدر نجاوبك.',fn:'السيرفر ديالنا كيجاوب، ولكن خدمة IA اللي فيه ما بغاتش تجاوب (fn). عاود من هنا شوية.',net:'الأنترنت خدامة، ولكن السيرفر ديالي (supabase.co) ما بغاش يتحل من هاد الشبكة.',sess:'ما قدرتش نجدد الدخول للحساب دابا. عاود من هنا شوية.',bloc:'الأنترنت خدامة، ولكن هاد الشبكة ما كتخلينيش نوصل للسيت ديالي ولا للسيرفر. شوف « DNS privé » فإعدادات التيليفون، ولا VPN، ولا الـ pass ديال 4G.',off:'الأنترنت ما كتوصلش للتطبيق دابا.',forbidden:'هاد الحساب ماعندوش الحق فـ IA ديال السيرفر.',nokey:'المفتاح ناقص فالسيرفر.',nofn:'الخدمة ديال IA ماراكباش فالسيرفر.'})[e.oss]||'مشكل فالسيرفر.')+(e.d?' ['+e.d+']':'');
 if(e&&e.name==='AbortError')return 'طول بزاف. عاود جرب.';if(s===401||s===403)return 'المفتاح ديال IA ما تقبلش. شوفو فالإعدادات.';if(s===429)return 'سالا الكوطا المجانية دابا. عاود من بعد شوية.';
 if(IA_BUSY.includes(s))return 'خدمة IA عامرة دابا ('+s+'). عاود من هنا دقيقة.';if(s)return 'مشكل فـ IA ('+s+')'+(e.msg?' : '+String(e.msg).slice(0,90):'')+'.';return 'ماوصلتش لـ IA. شوف الإنترنت.'}

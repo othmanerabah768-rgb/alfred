@@ -4,6 +4,7 @@ Assistant personnel (application web installable). Les données sont chiffrées 
 
 - Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `interface.css`, `journal.css`, `coran.css`, `academie.css`, `jarida.css`, `ramz.css` et `js/01…56` (`13-demarrage.js` en dernier).
 - Après toute modification : `node tools/version.mjs` (met à jour la version dans `sw.js`), puis `node tests/run.mjs`.
+- Mise à jour (`sw.js`) : chaque fichier a son empreinte (`H`, écrite par `tools/version.mjs`). Un fichier inchangé est repris de la version installée, un téléchargement coupé reprend où il s’est arrêté, un fichier d’une autre version est refusé. Vérifié par `tests/miseajour.test.cjs`.
 - `node tools/icons.cjs` redessine les icônes à partir de `js/09-visage.js`.
 - Alfred (`js/09-visage.js`, `visage/`, `.an*` dans `design.css`) : image d’Othman découpée en pièces et articulée, 15 expressions. Réactions (`js/31-reactions.js`) : toucher, regard, actions, et discussion : mots reconnus sur le téléphone (`alTon`), puis visage choisi par le modèle (`h` dans le JSON de `js/22-hedra.js`, liste `HD_VIS`).
 - À servir sur la même adresse qu’OSS (`…github.io/alfred/` à côté de `…github.io/hse/`) : c’est ce qui permet de lire l’ancienne salle privée du téléphone (lecture seule, `js/12-demenagement.js`) et de partager la session cloud et les clés IA.

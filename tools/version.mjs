@@ -1,7 +1,7 @@
 // Calcule la version du cache (sw.js) à partir du contenu des fichiers. --check : vérifie seulement.
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
-const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),sw=path.join(R,'sw.js'),s=fs.readFileSync(sw,'utf8');
-const F=JSON.parse(s.match(/const F=(\[[^\]]*\])/)[1].replace(/'/g,'"')).filter(f=>f!=='./');
+const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),sw=path.join(R,'sw.js'),s0=fs.readFileSync(sw,'utf8');
+const F=JSON.parse(s0.match(/const F=(\[[^\]]*\])/)[1].replace(/'/g,'"')).filter(f=>f!=='./');
 const page=fs.readFileSync(path.join(R,'index.html'),'utf8');
 for(const m of page.matchAll(/(?:src|href)="([^"]+)"/g))if(!F.includes(m[1])){console.error('absent de sw.js : '+m[1]);process.exit(1)}
 /* fichiers lus à la demande : leur empreinte est écrite dans js/34 et js/46 */
@@ -9,7 +9,9 @@ const A=path.join(R,'js/34-academie.js'),a=fs.readFileSync(A,'utf8'),b=a.replace
 if(a!==b){if(process.argv[2]==='--check'){console.error('empreintes de academie/ pas à jour : lancer « node tools/version.mjs »');process.exit(1)}fs.writeFileSync(A,b)}
 const D=path.join(R,'js/46-pdf.js'),d=fs.readFileSync(D,'utf8'),e=d.replace(/const PQ_SHA=\{[^}]*\}/,()=>'const PQ_SHA={'+['pdf.min.mjs','pdf.worker.min.mjs'].map(f=>"'"+f+"':'"+crypto.createHash('sha256').update(fs.readFileSync(path.join(R,'pdf',f))).digest('hex')+"'").join(',')+'}');
 if(d!==e){if(process.argv[2]==='--check'){console.error('empreintes de pdf/ pas à jour : lancer « node tools/version.mjs »');process.exit(1)}fs.writeFileSync(D,e)}
+/* après js/34 et js/46, qui viennent peut-être d’être réécrits */
+const s=s0.replace(/const H=\{[^}]*\}/,()=>'const H={'+F.map(f=>"'"+f+"':'"+crypto.createHash('sha256').update(fs.readFileSync(path.join(R,f))).digest('hex').slice(0,16)+"'").join(',')+'}');
 const h=crypto.createHash('sha256');h.update(s.replace(/const V='[^']*'/,''));for(const f of F)h.update(f).update(fs.readFileSync(path.join(R,f)));
 const v="const V='alfred-"+h.digest('hex').slice(0,10)+"'",t=s.replace(/const V='[^']*'/,()=>v);
-if(process.argv[2]==='--check'){if(t!==s){console.error('sw.js pas à jour : lancer « node tools/version.mjs »');process.exit(1)}console.log('version OK')}
+if(process.argv[2]==='--check'){if(t!==s0){console.error('sw.js pas à jour : lancer « node tools/version.mjs »');process.exit(1)}console.log('version OK')}
 else{fs.writeFileSync(sw,t);console.log(v)}
