@@ -46,7 +46,10 @@ const rzS=(c,k)=>{const s=el('i','rzs'+(k?' '+k:''),c);s.dir='ltr';return s};
 const rzAu=L=>L[Math.random()*L.length|0],rzMel=L=>L.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 /* un texte latin en signes : chaque lettre prend au hasard un de ses signes */
 const rzCoupe=t=>nrm(t).match(/ch|gh|kh|ou|[a-z0-9]|[^a-z0-9]+/g)||[];
-function rzMot(t){let av='';return rzCoupe(t).map(x=>{const l=RZ.by[x]?x:'sep';if(l===av&&l.length===1&&!/[0124568]/.test(l)){av='';return RZ.by.bis[0].c}av=l;return rzAu(RZ.by[l]).c}).join('')}
+/* un nombre seul prend les signes des nombres (n3, n7, n9) ; collés à une lettre, 3 7 9 sont des lettres */
+function rzMot(t){let av='';return nrm(t).split(/([^a-z0-9]+)/).filter(Boolean).flatMap(w=>/^\d+$/.test(w)?[...w].map(c=>RZ.by['n'+c]?'n'+c:c):rzCoupe(w)).map(x=>{const l=RZ.by[x]?x:'sep';if(l===av&&rzDouble(l)){av='';return RZ.by.bis[0].c}av=l;return rzAu(RZ.by[l]).c}).join('')}
+/* sortes de signes : n nombre, a lettre propre à l’arabe, l lettre latine */
+const rzSorte=l=>/^(n\d|[0124568])$/.test(l)?'n':/^[\u0600-\u06ff]$/.test(l)?'a':'l',rzDouble=l=>l.length===1&&rzSorte(l)!=='n',rzNom=l=>/^n\d$/.test(l)?l[1]:l;
 const rzOk=70,rzC=()=>{const z=rzD();return z.c||(z.c={})},rzF=()=>{const z=rzD();return z.f||(z.f={})};
 const rzLibre=i=>i===0||(rzC()[i-1]||0)>=rzOk;
 const rzSu=n=>new Set(RZ.o.l.slice(0,n).flatMap(l=>l[1]));
@@ -63,20 +66,23 @@ if(!z.p){b.append(el('p','pvp','بقات كلمة السر باش اليوميا
 const sw=el('button','rzsw'),on=rzTout();sw.type='button';sw.setAttribute('role','switch');sw.setAttribute('aria-checked',String(on));sw.append(el('span',null,'التطبيق كامل بالرموز'),el('i'));sw.onclick=()=>{rzBascule();rzPage()};b.append(sw);
 b.append(el('div','lsec','الدروس'));const L=el('div','pvcard acls');RZ.o.l.forEach(([t,k],i)=>{const o=rzLibre(i),s=rzC()[i]||0,x=el('button','acli'+(s>=rzOk?' lu':'')),n=el('span');x.type='button';x.disabled=!o;n.append(el('b',null,t),el('small',null,s?'أحسن نتيجة '+s+'%':o?'واجد':'كمل الدرس اللي قبل'));x.append(el('i',null,i+1),n,el('em',null,s>=rzOk?'✓':o?'‹':''));x.onclick=()=>rzLecon(i);L.append(x)});b.append(L);
 b.append(el('div','lsec','التمرين'),acB('تمرين مخلط',()=>rzLibreEx(),''),acB('قرا جملة كاملة',()=>rzPhrase()),acB('المفتاح',()=>rzCle()))}
-const rzTuile=s=>{const d=el('div');d.append(rzS(s.c),el('b',null,s.l),el('small',null,RZ.o.m[s.i]||s.i));return d};
+const rzTuile=s=>{const d=el('div');d.append(rzS(s.c),el('b',null,rzNom(s.l)),el('small',null,RZ.o.m[s.i]||s.i));return d};
 const rzGrille=L=>{const g=el('div','rzg');g.append(...L.map(rzTuile));return g};
 const rzRegles=b=>RZ.o.r.forEach(t=>b.append(el('p','pvp',t)));
-function rzCle(){const b=rzFen('rzk','المفتاح');rzRegles(b);b.append(rzGrille(Object.values(RZ.by).flat().filter(s=>s.l.length<3||s.l==='bis').map(s=>s.l==='bis'?Object.assign({},s,{l:'×2'}):s)));const s=el('div','rzsep');s.append(rzS(RZ.by.sep.map(x=>x.c).join(' ')),el('small',null,'فراغ بين الكلمات'));b.append(s)}
+function rzCle(){const b=rzFen('rzk','المفتاح');rzRegles(b);b.append(rzGrille(RZ.o.z.map(([l,i,c])=>({l,i,c})).filter(s=>s.l!=='sep').map(s=>s.l==='bis'?Object.assign({},s,{l:'×2'}):s)));const s=el('div','rzsep');s.append(rzS(RZ.by.sep.map(x=>x.c).join('')),el('small',null,'فراغ بين الكلمات'));b.append(s)}
 function rzLecon(i){const [t,k,x]=RZ.o.l[i],b=rzFen('rzl','الدرس '+(i+1)+' من '+RZ.o.l.length);b.append(el('h2',null,t),el('p','pvp',x));if(k.length)b.append(rzGrille(k.flatMap(l=>RZ.by[l])));else{const g=el('div','rzg ar');RZ.o.ar.slice(0,6).forEach(w=>{const d=el('div'),s=rzS(w);s.dir='rtl';d.append(s,el('b',null,w));g.append(d)});b.append(g)}
 b.append(acB('بدا التمرين',()=>rzJeu(rzQuestions(k,rzSu(i+1),i),p=>{const c=rzC();if(p>(c[i]||0)){c[i]=p;pvSv()}},()=>rzLecon(i),p=>p>=rzOk&&RZ.o.l[i+1]?()=>rzLecon(i+1):null),''))}
 /* ---- questions : {s: ce qu’on montre, q, r: bonne réponse, c: choix, d: explication, g: signe travaillé, e: 1 = à écrire} ---- */
 const rzAutres=(r,T,n,x)=>{const o=new Set([r]);if(x&&x!==r)o.add(x);const L=rzMel(T);while(o.size<n&&L.length)o.add(L.pop());return rzMel([...o])};
-const rzLettres=()=>Object.keys(RZ.by).filter(l=>l.length<3);
-const rzQa=g=>({s:g.c,q:'شنو هو الحرف؟',r:g.l,c:rzAutres(g.l,rzLettres(),4,g.tr),d:(RZ.o.m[g.i]||g.i)+' هي '+g.l,g});
-const rzQb=g=>{const o=rzMel(rzLettres().filter(l=>l!==g.l)).slice(0,3).map(l=>rzAu(RZ.by[l]).c);return {t:g.l,q:'شنو هو الرمز ديالو؟',r:g.c,c:rzMel([g.c,...o]),si:1,d:(RZ.o.m[g.i]||g.i)+' هي '+g.l,g}};
+const rzLettres=l=>Object.keys(RZ.by).filter(x=>x.length<3&&rzSorte(x)===rzSorte(l));
+const rzDit=g=>'« '+(RZ.o.m[g.i]||g.i)+' » هي '+rzNom(g.l);
+const rzQa=g=>({s:g.c,q:rzSorte(g.l)==='n'?'شنو هو الرقم؟':'شنو هو الحرف؟',r:rzNom(g.l),c:rzAutres(rzNom(g.l),rzLettres(g.l).map(rzNom),4,rzNom(g.tr)),d:rzDit(g),g});
+const rzQb=g=>{const o=rzMel(rzLettres(g.l).filter(l=>l!==g.l)).slice(0,3).map(l=>rzAu(RZ.by[l]).c);return {t:rzNom(g.l),q:'شنو هو الرمز ديالو؟',r:g.c,c:rzMel([g.c,...o]),si:1,d:rzDit(g),g}};
 const rzQm=([w,a],e)=>e?{s:rzMot(w),q:'كتب الكلمة بالحروف العادية',r:w,e:1,d:w+' : '+a}:{s:rzMot(w),q:'شنو هي الكلمة؟',r:w,c:rzAutres(w,RZ.o.w.map(x=>x[0]).sort((x,y)=>Math.abs(x.length-w.length)-Math.abs(y.length-w.length)).slice(0,9).filter(x=>x!==w),4),d:w+' : '+a};
 const rzQar=w=>({s:w,ar:1,q:'شنو هي الكلمة؟',r:w,c:rzAutres(w,RZ.o.ar,4),d:w});
-function rzQuestions(k,S,i){if(!k.length)return rzMel(RZ.o.ar).slice(0,10).map(rzQar);const G=k.flatMap(l=>RZ.by[l]),W=rzMel(rzLisible(S).filter(([w])=>rzCoupe(w).some(x=>k.includes(x)))).slice(0,5);return [...rzMel(G).map(rzQa),...rzMel(G).slice(0,3).map(rzQb),...W.map((w,n)=>rzQm(w,i>2&&n>2))]}
+const rzNb=()=>String(10+Math.random()*990|0),rzQn=()=>{const n=rzNb();return {s:rzMot(n),q:'شنو هو الرقم؟',r:n,c:rzAutres(n,[rzNb(),rzNb(),rzNb(),rzNb(),rzNb()],4),d:n}};
+function rzQuestions(k,S,i){if(!k.length)return rzMel(RZ.o.ar).slice(0,10).map(rzQar);const G=k.flatMap(l=>RZ.by[l]),so=rzSorte(k[0]),W=so==='n'?[1,2,3,4].map(rzQn):so==='a'?rzMel(RZ.o.ar.filter(w=>k.some(l=>w.includes(l)))).slice(0,6).map(rzQar):rzMel(rzLisible(S).filter(([w])=>rzCoupe(w).some(x=>k.includes(x)))).slice(0,5).map((w,n)=>rzQm(w,i>2&&n>2));
+return [...rzMel(G).map(rzQa),...rzMel(G).slice(0,3).map(rzQb),...W]}
 function rzLibreEx(){let n=1;while(n<RZ.o.l.length&&rzLibre(n))n++;const S=rzSu(n),F=rzF(),G=[...S].flatMap(l=>RZ.by[l]),sac=G.flatMap(g=>Array(1+3*(F[g.i]||0)).fill(g)),pris=new Set();while(pris.size<Math.min(8,G.length))pris.add(rzAu(sac));
 const P=[...pris],W=rzMel(rzLisible(S)).slice(0,5);rzJeu(rzMel([...P.map((g,j)=>j%3===2?rzQb(g):rzQa(g)),...W.map((w,j)=>rzQm(w,j>2&&n>3))]),()=>{},rzLibreEx)}
 /* joue une série ; fini(%) enregistre, encore() recommence, apres(%) = bouton « الدرس الجاي » */
