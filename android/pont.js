@@ -37,7 +37,7 @@ const FINI='app-fini',fini=()=>localStorage.getItem(FINI)==='1',ok=()=>localStor
 let code='';const un=alUnlock;alUnlock=async c=>{if(!fini()){if(!await pvGet())ok();else{
 if(!sess()){alLogin(()=>alGate(o));throw new Error('دخل للحساب ديالك مرة وحدة باش نكملو.')}
 let q;try{q=await pvCloudRow()}catch(_){throw new Error('أول مرة خاصها الإنترنت باش نجيب حوايجك. شوف الكونيكسيون ولا WARP وعاود.')}
-if(q){if(!await pvFromCloud(c))return null;ok();code=c;return {ok:1}}ok()}}
+if(q){/* l’essai est toujours mis de côté, même s’il se croit déjà envoyé */const y=await pvSyGet();await pvSySet({lv:Math.max(y.lv||0,(y.pv||0)+1)});if(!await pvFromCloud(c))return null;ok();code=c;return {ok:1}}ok()}}
 const r=await un(c);code=r&&r.ok?c:'';return r};
 const en=alEnter;alEnter=x=>{en(x);const c=code;code='';iaPret();appChatW=null;const go=PV.go;PV.go=k=>{if(appM==='bulle')appSec=1;go(k)};if(appM==='bulle')appChat();
 if(c)pvGet('bio').then(b=>{if(b||!APP.bioPrete()||localStorage.getItem('app-bio'))return;localStorage.setItem('app-bio','1');

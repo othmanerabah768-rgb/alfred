@@ -23,6 +23,8 @@ await envoi(b,()=>{PV.d.start=900;PV.d.debts[0].paid.push({a:20,d:today()});PV.d
 for(const p of [a,b]){d=await st(p);assert(d.start===900&&d.rem.map(x=>x.id).join()==='r1'&&d.debts[0].who==='Y'&&d.debts[0].paid.map(x=>x.a).sort().join()==='20,50','changements des deux côtés réunis, effacement gardé')}
 /* effacé d’un côté, modifié de l’autre : gardé */
 await envoi(a,()=>{PV.d.rem=[]});await envoi(b,()=>{PV.d.rem[0].n='modifié'});assert((await st(b)).rem.map(x=>x.n).join()==='modifié','effacé ici, modifié là : gardé');await calme();
+/* modifié juste pendant un envoi : toujours compté comme « à envoyer », jamais perdu */
+const pe=await a.evaluate(async()=>{let n=0;for(let i=0;i<120;i++){const x=(await pvSyGet()).lv||0,q=pvDirty();for(let j=0;j<i%6;j++)await pvGet('sync');await Promise.all([q,pvSySet({at:i})]);clearTimeout(PV.pt);if((await pvSyGet()).lv!==x+1)n++}await pvPush();return n});assert(pe===0,'modifié pendant un envoi : jamais oublié ('+pe+')');await calme();
 /* un formulaire ouvert pendant une réception écrit au bon endroit */
 await envoi(a,()=>{PV.d.start=901});await b.evaluate(async()=>{pvTxForm('out',null,()=>{});await pvPull(null);const w=[...document.querySelectorAll('.pvs')].pop();w.querySelector('.almt').value='33';[...w.querySelectorAll('.pvb')].find(x=>x.textContent==='سجل').click();await pvSave()});
 d=await st(b);assert(d.start===901&&d.tx.some(x=>x.a===33),'dépense tapée pendant une réception : gardée');
