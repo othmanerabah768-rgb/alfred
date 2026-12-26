@@ -48,4 +48,4 @@ const f=el('div','pvf'),a=el('button','pvb'+(L.length?' g':''),L.length?'➕ ح�
 pvgPlus=(old=>function(bd,g,re){acBox(bd,g,re);old(bd,g,re)})(pvgPlus);
 pvgListX=(old=>function(b,g,sk){old(b,g,sk);const a=acAll(g)[0],r=a&&acRank(acLast(a)),m=b.querySelector('.pvmeta');if(r&&m)m.textContent='🏅 '+r})(pvgListX);
 /* Alfred connaît le rang dans la conversation */
-hdLike=(old=>function(){return old().concat(((PV.d.acc)||[]).slice(0,3).map(a=>{const g=pvgGame(a.g),r=acRank(acLast(a));return g&&r?'الرانك ديالو فـ '+g.n+': '+r:''}).filter(Boolean))})(hdLike);
+hdLike=(old=>function(){return old().concat(((PV.d.acc)||[]).filter(a=>{const g=pvgGame(a.g);return g&&pvgVis(g)}).slice(0,3).map(a=>{const g=pvgGame(a.g),r=acRank(acLast(a));return g&&r?'الرانك ديالو فـ '+g.n+': '+r:''}).filter(Boolean))})(hdLike);

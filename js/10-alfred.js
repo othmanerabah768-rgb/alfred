@@ -4,7 +4,7 @@
 const pvoOz=()=>{const D=PV.d;D.oz=D.oz||{};D.oz.h=D.oz.h||[];D.oz.mem=D.oz.mem||[];return D.oz};
 const AL_JOUR=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 /* priv : le message part chez Groq, les souvenirs tirés des données privées sont permis */
-function pvoSys(priv){const O=pvoOz(),MEM=lnTri(O.mem.filter(x=>priv||!x.pv),(O.h.filter(x=>x.r==='u').slice(-1)[0]||{}).t||''),me=pvoMe(),D=PV.d,n=new Date(),jr=(D.jr||[]).find(x=>x.d===today()),L=((D.gm||{}).L||[]),gm=L.filter(g=>pvgSt(g)!=='done').map(g=>g.n),gd=L.filter(g=>pvgSt(g)==='done').map(g=>g.n);
+function pvoSys(priv){const O=pvoOz(),MEM=lnTri(O.mem.filter(x=>priv||!x.pv),(O.h.filter(x=>x.r==='u').slice(-1)[0]||{}).t||''),me=pvoMe(),D=PV.d,n=new Date(),jr=(D.jr||[]).find(x=>x.d===today()),L=pvgVus(),gm=L.filter(g=>pvgSt(g)!=='done').map(g=>g.n),gd=L.filter(g=>pvgSt(g)==='done').map(g=>g.n);
 return 'نتا Alfred، majordome ديال '+me+'، المساعد الشخصي والصاحب الوفي ديالو. كتهضر بالدارجة المغربية بحروف عربية. '+alCar()+
 'كتهتم بصحتو والنعاس والماكلة والأهداف ديالو، وكتفكرو بحوايج قالهم ليك. فالخدمة (تسجيل، حساب، خطة، شرح) الدقة هي الأولى: الجواب الواضح قبل، والملاحظة الباردة من بعد إلا كانت بلاصتها. الأرقام، المايلات والمحتوى الديني بلا ضحك. '+
 'أمثلة ديال الأسلوب والحكمة ديالك (ماتنقلهمش حرفيا): '+exChoix(O.h.filter(x=>x.r==='u'&&!x.pv)).slice(0,4).map(x=>'« '+x[0]+' » → « '+x[2].replace('{n}',()=>me)+' »').join(' · ')+'. '+
@@ -59,7 +59,7 @@ if(k==='jr'){l.appendChild(el('small',null,'📓 اليوميات'));const L=rzF
 if(k==='cand'){l.appendChild(el('small',null,'💼 طلبات الخدمة'));const L=cdL().slice().reverse();if(!L.length)l.appendChild(el('div','pvmeta','مازال ما مسجل حتى طلب.'));L.slice(0,6).forEach(x=>row(cdNm(x),CD_S[x.st][0]+' '+cdFr(x.d)));go='cd'}
 if(k==='chess'){l.appendChild(el('small',null,'♟ الشطرنج'));const X=D.cxt||{};row('Elo ديال التمارين',X.pr?String(Math.round(X.pr)):'-');row('Elo ديال الماتشات',X.gr?String(Math.round(X.gr)):'-');go='x'}
 if(k==='prog'){l.appendChild(el('small',null,'📈 التقدم'));knLignes().forEach(([a,b])=>row(a,b));go='p'}
-if(k==='games'){l.appendChild(el('small',null,'🎮 الألعاب'));const L=((D.gm||{}).L||[]).filter(g=>pvgSt(g)!=='done');if(!L.length)l.appendChild(el('div','pvmeta','مازال مازدتي حتى لعبة.'));L.slice(0,6).forEach(g=>row(g.n,g.kind?'♾':'🎮'));go='g'}
+if(k==='games'){l.appendChild(el('small',null,'🎮 الألعاب'));const L=pvgVus().filter(g=>pvgSt(g)!=='done');if(!L.length)l.appendChild(el('div','pvmeta','مازال مازدتي حتى لعبة.'));L.slice(0,6).forEach(g=>row(g.n,g.kind?'♾':'🎮'));go='g'}
 c.append(l,el('span','alst','حل ›'));c.onclick=()=>{close();PV.go(go)};return c}
 /* ---- discussion ---- */
 /* Une réponse en route (AL_JOB) ne dépend pas de la fenêtre de discussion : on peut la fermer, changer d’application ou laisser Alfred se verrouiller.
