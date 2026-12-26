@@ -79,7 +79,7 @@ const rzQa=g=>({s:g.c,q:{n:'شنو هو الرقم؟',p:'شنو هي العلا�
 const rzQb=g=>{const o=rzMel(rzLettres(g.l).filter(l=>l!==g.l)).slice(0,3).map(l=>rzAu(RZ.by[l]).c);return {t:rzNom(g.l),q:'شنو هو الرمز ديالو؟',r:g.c,c:rzMel([g.c,...o]),si:1,d:rzDit(g),g}};
 const rzQm=([w,a],e)=>e?{s:rzMot(w),q:'كتب الكلمة بالحروف العادية',r:w,e:1,d:w+' : '+a}:{s:rzMot(w),q:'شنو هي الكلمة؟',r:w,c:rzAutres(w,RZ.o.w.map(x=>x[0]).sort((x,y)=>Math.abs(x.length-w.length)-Math.abs(y.length-w.length)).slice(0,9).filter(x=>x!==w),4),d:w+' : '+a};
 const rzQar=w=>({s:w,ar:1,q:'شنو هي الكلمة؟',r:w,c:rzAutres(w,RZ.o.ar,4),d:w});
-const rzNb=()=>String(10+Math.random()*990|0),rzQn=()=>{const n=rzNb();return {s:rzMot(n),q:'شنو هو الرقم؟',r:n,c:rzAutres(n,[rzNb(),rzNb(),rzNb(),rzNb(),rzNb()],4),d:n}};
+const rzNb=()=>String(Math.round(10**(1+Math.random()*4))),rzQn=()=>{const n=rzNb();return {s:rzMot(n),q:'شنو هو الرقم؟',r:n,c:rzAutres(n,[rzNb(),rzNb(),rzNb(),rzNb(),rzNb()],4),d:n}};
 function rzQuestions(k,S,i){if(!k.length)return rzMel(RZ.o.ar).slice(0,10).map(rzQar);const G=k.flatMap(l=>RZ.by[l]),so=rzSorte(k[0]),W=so==='n'?[1,2,3,4].map(rzQn):so==='a'?rzMel(RZ.o.ar.filter(w=>k.some(l=>w.includes(l)))).slice(0,6).map(rzQar):rzMel(rzLisible(S).filter(([w])=>rzCoupe(w).some(x=>k.includes(x)))).slice(0,5).map((w,n)=>rzQm(w,i>2&&n>2));
 return [...rzMel(G).map(rzQa),...rzMel(G).slice(0,3).map(rzQb),...W]}
 function rzLibreEx(){let n=1;while(n<RZ.o.l.length&&rzLibre(n))n++;const S=rzSu(n),F=rzF(),G=[...S].flatMap(l=>RZ.by[l]),sac=G.flatMap(g=>Array(1+3*(F[g.i]||0)).fill(g)),pris=new Set();while(pris.size<Math.min(8,G.length))pris.add(rzAu(sac));
