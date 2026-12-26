@@ -70,7 +70,10 @@ public class Bulle extends Service {
     @Override
     public void onDestroy() {
         moi = null;
-        if (bulle != null) wm.removeView(bulle);
+        if (bulle != null) {
+            wm.removeView(bulle);
+            bulle = null;
+        }
         if (fin != null) wm.removeView(fin);
         super.onDestroy();
     }
@@ -111,7 +114,7 @@ public class Bulle extends Service {
         SharedPreferences s = getSharedPreferences("bulle", MODE_PRIVATE);
         Point e = ecran();
         p = params((int) (56 * d), Gravity.TOP | Gravity.LEFT);
-        p.x = s.getInt("x", e.x);
+        p.x = s.getInt("x", e.x - p.width);
         p.y = s.getInt("y", e.y / 3);
 
         bulle = new ImageView(this);
@@ -206,7 +209,7 @@ public class Bulle extends Service {
         ValueAnimator a = ValueAnimator.ofInt(de, x).setDuration(180);
         a.addUpdateListener(v -> {
             p.x = (int) v.getAnimatedValue();
-            if (bulle.isAttachedToWindow()) wm.updateViewLayout(bulle, p);
+            if (bulle != null) wm.updateViewLayout(bulle, p);
         });
         a.start();
         getSharedPreferences("bulle", MODE_PRIVATE).edit().putInt("x", x).putInt("y", p.y).apply();
