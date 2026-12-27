@@ -42,37 +42,75 @@ ufc:mots('ufc | يو إف سي | يو اف سي | mma | الفنون القتا�
 boxe:mots('ملاكمة | الملاكم | ملاكم | الملاكمان | الوزن الثقيل | تايسون فيوري | أوسيك | جيك بول | كانيلو | إيمان خليف'),
 echecs:mots('شطرنج | كارلسن | ناكامورا | الفيدي'),
 esport:mots('الرياضات الإلكترونية | رياضات إلكترونية | esports | e sports | الرياضة الإلكترونية | فالكونز | t1 | valorant champions | لاعبي ليغ أوف ليجندز'),
-autres:mots('كرة السلة | سلة | nba | التنس | تنس | ألعاب القوى | الأولمبياد | أولمبية | الأولمبية | فورمولا | رالي | موتو جي بي | كرة اليد | سباحة | الجودو | الكراطي | التايكواندو | المصارعة | الدراجات | ماراثون | العداء | عداء | سفيان البقالي | سينر | ألكاراز | ديوكوفيتش | كرة المضرب | nfl | ويمبلدون | ركوب الأمواج'),
+autres:mots('كرة السلة | سلة | nba | التنس | تنس | ألعاب القوى | الأولمبياد | أولمبية | الأولمبية | فورمولا | رالي | موتو جي بي | كرة اليد | سباحة | الجودو | الكراطي | التايكواندو | المصارعة | الدراجات | ماراثون | العداء | عداء | سفيان البقالي | سينر | ألكاراز | ديوكوفيتش | كرة المضرب | nfl | ويمبلدون | ركوب الأمواج | البادل | سابالينكا | أندرييفا | شفيونتيك | موزيتي | ميدفيديف | زفيريف | رولان غاروس | المصنف الأول عالميا | المصنفة الأولى عالميا | ليبرون | الدوري الأميركي للمحترفين | الجائزة الكبرى | ألعاب المتوسط | الكرة الطائرة | الغولف | موانع | الموانع'),
 ga:mots('بلايستيشن | إكسبوكس | نينتندو | steam | gta | playstation | xbox | nintendo | لعبة | ألعاب الفيديو | gamers | epic games | سويتش 2 | dlc | rpg | ps5'),
 te:mots('الذكاء الاصطناعي | openai | chatgpt | غوغل | google | آبل | iphone | آيفون | سامسونج | سامسونغ | galaxy | ميتا | meta | مايكروسوفت | هاتف | هواتف | اختراق | هجوم إلكتروني | سيبراني* | رقائق | الرقائق | تطبيق | نظارات ذكية | anthropic | claude | gemini | nvidia | إنفيديا | هواوي | روبوت* | تسريب بيانات | ناسا | سبيس إكس | قمر صناعي | واتساب'),
 an:mots('أنمي | انمي | الأنمي | مانجا | المانجا | anime | manga | ون بيس | one piece | kagurabachi | ناروتو | دراغون بول | crunchyroll | جيبلي'),
-mu:mots('حفلات | ألبومات | الموسيقار | المطرب | المطربة | مطرب | مطربة | الغنائي | الغنائية | ميوزيك | جولتها العالمية | جولته العالمية | شيرين عبد الوهاب | أغنية | أغاني | أغنيه | ألبوم | الألبوم | مغني | المغني | مغنية | الراب | رابور | الرابور | فنان الراب | موسيقى | موسيقي | الموسيقى | حفل غنائي | الحفل المشترك | سهرة فنية | كليب | بيلبورد | سبوتيفاي | غرامي | مهرجان موازين | منصة موازين | منصات موازين | موازين إيقاعات العالم | فرقة bts | ديو | فن الراي | موسيقى الراي | أغنية الراي | المهرجان الموسيقي | ستورمي | ديزي دروس | الدوزي | حاتم عمور | سعد لمجرد | طوطو | منال | تايلور سويفت | بيونسيه | دريك | باد باني'),
+mu:mots('حفلات | ألبومات | الموسيقار | المطرب | المطربة | مطرب | مطربة | الغنائي | الغنائية | ميوزيك | جولتها العالمية | جولته العالمية | شيرين عبد الوهاب | أغنية | أغاني | أغنيه | ألبوم | الألبوم | مغني | المغني | مغنية | الراب | رابور | الرابور | فنان الراب | موسيقى | موسيقي | الموسيقى | حفل غنائي | الحفل المشترك | سهرة فنية | كليب | بيلبورد | سبوتيفاي | غرامي | مهرجان موازين | منصة موازين | منصات موازين | موازين إيقاعات العالم | فرقة bts | ديو | فن الراي | موسيقى الراي | أغنية الراي | الغناء | يغني | تغني | أغنيته | أغنيتها | المهرجان الموسيقي | ستورمي | ديزي دروس | الدوزي | حاتم عمور | سعد لمجرد | طوطو | منال | تايلور سويفت | بيونسيه | دريك | باد باني'),
 we:mots('تيك توك | تيكتوك | tiktok | يوتيوبر | يوتيوب | إنستغرام | انستغرام | فيسبوك | مواقع التواصل | منصات التواصل | المؤثر | المؤثرة | المؤثرين | مؤثرين | مؤثرون | صانع محتوى | صناع المحتوى | صانعة محتوى | نشطاء | رواد التواصل | هاشتاغ | ترند | بث مباشر على | حسابات وهمية | طوندونس | المحتوى الرقمي'),
 po:mots('الحكومة | حكومة | حكومي* | البرلمان | البرلماني | برلماني | مجلس النواب | مجلس المستشارين | حزب | الحزب | أحزاب | الأحزاب | الأحرار | الأصالة والمعاصرة | الاستقلال | العدالة والتنمية | الاتحاد الاشتراكي | التقدم والاشتراكية | المنصوري | الانتخابات | انتخابية | الانتخابية | وزيرة | الوزيرة | الوزير | مجلس الحكومة | الملك | جلالة الملك | الصحراء | الدبلوماسية | سفير | السفير | الأغلبية | المعارضة | الثغور المحتلة | الاستقلالي | الوزراء'),
 sc:mots('فضيحة | فضيحه | فضائح | سكوب | تورط | متورط | اختلاس | رشوة | الرشوة | فساد | ابتزاز | تسريب* | تسجيل صوتي | تسجيل مسرب | اعتقال | توقيف | يوقف | إدانة | تدين | يدين | السجن | بالسجن | سجنا | محاكمة | يحاكم | أمام القضاء | النيابة العامة | تحقيق مع | متهم | تحرش | اعتداء جنسي | الاعتداء الجنسي | احتيال | النصب | نصب | تزوير | تبييض | غسل الأموال | طلاق | انفصال | خيانة | استقالة | إقالة | إعفاء | تهرب ضريبي | المنشطات | يفضح | تفضح'),
 pub:mots('فنان | الفنان | الفنانة | فنانة | مغني | مغنية | ممثل | الممثل | ممثلة | الممثلة | نجم | نجمة | لاعب | مدرب | وزير | الوزير | وزيرة | الوزيرة | رئيس | الرئيس | برلماني | نائب | أمير | الأمير | ملياردير | مؤثر | مؤثرة | يوتيوبر | إعلامي | إعلامية | مشهور | مشاهير | مخرج | سيناتور | حاكم | عمدة | قاض | جنرال | روبياليس | الرابور | رابور | زعيم | مستشار')};
-const MA=mots('المغرب | مغربي* | مغاربة | المملكة المغربية | الدار البيضاء | البيضاء | الرباط | مراكش | طنجة | أكادير | فاس | تطوان | الناظور | البوليساريو');
+const MA=mots('المغرب | مغربي* | مغاربة | المملكة المغربية | الدار البيضاء | البيضاء | الرباط | مراكش | طنجة | أكادير | فاس | تطوان | الناظور | البوليساريو | تندوف | بنكيران | أخنوش | العثماني | لشكر | بنسعيد | لقجع | تجمعيي | وجدة | ورزازات | مكناس | سوس | الحوز | بني ملال | آسفي | سبتة | مليلية');
 /* ce qui n’est pas une nouvelle importante : avis, listes, conseils, météo, hommages, direct, faits divers */
-const NON=new RegExp(['(^| )(الطقس|طقس|احوال الطقس|ابراج|برجك|خطبه الجمعه|مواقيت الصلاه|اسعار الذهب|سعر الدولار|كاريكاتير|بودكاست|بالصور|شاهد|تحليل|راي|مقال|وصفه|فوايد|نصايح|دليل)( |$)','^(كيف|لماذا|هل|ماذا|ما الذي|ما هي|من هو|من هي|اين|حصاد|ابرز|اهم|افضل|اسعار|مقارنه|تعلم|شرح|ماذا نعرف|وداعا)( |$)','(^| )(اهم|افضل|ابرز) \\d+','^\\d+ (اشياء|نصايح|طرق|اسباب|مستودعات|مفاتيح|تطبيقات)','(^| )(odds|picks|promo|previews?|predictions?|podcast|quiz|puzzles?|rankings|play by play|reviews?|as it happened|in pictures|photos|watch|codes|recap|interview|features?|games and results|deal|editorials?|opinion|best|worst|favou?rites?|readers|top \\d+|\\d+ (songs|albums|best|things))( |$)','^(how|why|what|when|where|meet|listen|ranking) ','(^| )(يعزي|تعازي|يعزون|عزاء|تعازيه|جنازه|جثمان|جثه|بث مباشر|لحظه بلحظه|مباراه الان|صحتك|فيتامين|لحظه انهيار)( |$)'].join('|'),'u');
+const NON=new RegExp(['(^| )(الطقس|طقس|احوال الطقس|ابراج|برجك|خطبه الجمعه|مواقيت الصلاه|اسعار الذهب|سعر الدولار|كاريكاتير|بودكاست|بالصور|شاهد|تحليل|راي|مقال|وصفه|فوايد|نصايح|دليل)( |$)','(^| )(القنوات الناقله|فستان|مكياج|ازياء|اجواء (بارده|حاره|مستقره)|توقعات احوال|نشره انذاريه|مقاييس التساقطات)( |$)','^(كيف|لماذا|هل|ماذا|ما الذي|ما هي|من هو|من هي|اين|حصاد|ابرز|اهم|افضل|اسعار|مقارنه|تعلم|شرح|ماذا نعرف|وداعا)( |$)','(^| )(اهم|افضل|ابرز) \\d+','^\\d+ (اشياء|نصايح|طرق|اسباب|مستودعات|مفاتيح|تطبيقات)','(^| )(odds|picks|promo|previews?|predictions?|podcast|quiz|puzzles?|rankings|play by play|reviews?|as it happened|in pictures|photos|watch|codes|recap|interview|features?|games and results|deal|editorials?|opinion|best|worst|favou?rites?|readers|top \\d+|\\d+ (songs|albums|best|things))( |$)','^(how|why|what|when|where|meet|listen|ranking) ','(^| )(يعزي|تعازي|يعزون|عزاء|تعازيه|جنازه|جثمان|جثه|بث مباشر|لحظه بلحظه|مباراه الان|صحتك|فيتامين|لحظه انهيار)( |$)'].join('|'),'u');
 /* pas d’économie : il n’en veut pas (25/12/2026) */
 const ECO=mots('البورصة | بورصة | الميزان التجاري | الصادرات | الواردات | صادرات | واردات | التجارة | المبادلات التجارية | التضخم | سعر الصرف | أسعار النفط | أسعار المحروقات | العجز التجاري | الفائض التجاري | النمو الاقتصادي | وول ستريت | الأسهم');
+/* au Maroc et en technique, tout ce qui parle d’argent ; à l’international, seulement les marchés : une sanction ou une crise reste une nouvelle */
+const ARGENT=mots('ضريب* | الضرائب | ضرائب | جبائي* | سعر | أسعار | الأسعار | استثمار* | الاقتصاد | اقتصاد | اقتصادي* | التسويق | بنك المغرب | القروض | مبيعات | أرباح | رقم المعاملات');
 const FAIT=mots('حوادث | جثة | حادثة سير | انتحار | سيارة تصطدم | ترويج المخدرات | مخدر | مخدرات | محل | سرقة | عصابة | جريمة قتل | غرق | تلميذ | تلاميذ | قاصر');
 /* une rumeur n’entre nulle part, même reprise par dix journaux */
 const AFFAIRE=mots('شكاية | شكوى | دعوى | حشيش | مخدرات | يقاضي | تقاضي | arrested | charged | lawsuit | sued | accused');
 const RUMEUR=mots('يقال | إشاعة | إشاعات | شائعات | مصادر مقربة | مصدر مقرب | مصادر ل | مزاعم | أنباء عن | تكهنات | لم يتم التأكد | غير مؤكد* | rumor | rumors | rumour | rumours | rumored | rumoured | reportedly | allegedly | speculation');
 export const DOUTE=mots('يقال | إشاعة | إشاعات | شائعة | شائعات | مصادر مقربة | مصدر مقرب | مزاعم | يزعم | تزعم | أنباء عن | ربما | قد يكون | قد تكون | تكهنات | لم يتم التأكد | غير مؤكد* | محتمل* | حقيقة وفاة | حقيقة طلاق | تسريب | تسريبات | قاصر | تلميذ | تلاميذ | شاب | شابة | سيدة | مواطن | مواطنة');
-/* rubriques d’un sujet : on compte dans tous ses titres, plus le début du plus long résumé */
+/* ---- la rubrique d’un sujet ----
+   Une nouvelle mal rangée venait toujours d’un mot à deux sens (« موازين », « الرأي », « العداء », « اختراق المجال »). Donc trois preuves, dans cet ordre (27/12/2026) :
+   1. la rubrique où le journal l’a lui-même mise (adresse de l’article, catégories du flux) ;
+   2. les mots : un mot sûr dans le titre suffit, un mot ambigu (FLOU) doit être confirmé par un autre ;
+   3. un veto : guerre, morts, police ne vont jamais en musique, technique, jeux, web ou sport, sauf si le journal l’a rangée là. */
+const FLOU=Object.fromEntries(Object.entries({
+foot:'الدوري | دوري | ديربي | الكاف | مدرب | مهاجم | هداف | الأهلي | الوداد | الرجاء | بونو | لقجع | ركلات | مباراة | مباريات | هازارد | الاتحاد | النصر | الهلال | الانتقالات',
+autres:'سلة | سباحة | المصارعة | رالي | العداء | عداء | الدراجات | ماراثون | الأولمبية | أولمبية',
+boxe:'الملاكم | ملاكم | الوزن الثقيل',echecs:'شطرنج',esport:'t1 | فالكونز',
+ga:'لعبة | steam | meta | dlc',
+te:'هاتف | هواتف | اختراق | تطبيق | ميتا | meta | رقائق | روبوت* | غوغل | google | قمر صناعي | galaxy | آبل | ناسا | claude | واتساب',
+mu:'حفلات | كليب | منال | دريك | ديو | غرامي | يوتيوب | سبوتيفاي | الغناء | الغنائي | الغنائية | حفل غنائي | موسيقى | موسيقي | الموسيقى | ميوزيك | مطرب | المطرب | مطربة | المطربة | الراب | طوطو',
+we:'مواقع التواصل | منصات التواصل | نشطاء | المؤثر | المؤثرة | فيسبوك | يوتيوب | ترند'}).map(([k,s])=>[k,new Set(s.split('|').map(norm))]));
+const suite=Object.fromEntries(Object.entries(K).map(([k,x])=>[k,new RegExp(x.source,'gu')])),PRE=/^(?:[وف]?(?:ال|بال|لل|كال|ب|ل|ك)?)/u;
+const flou=(k,w)=>{const S=FLOU[k];if(!S)return false;const x=w.replace(PRE,'');for(const s of S)if(s===w||s.replace(/^ال/,'')===x||s.endsWith(' ')&&x.startsWith(s.trim()))return true;return false};
+const trouves=(k,t)=>[...new Set([...String(t).matchAll(suite[k])].map(m=>m[0].trim()))];
+/* 2 pour un mot sûr du titre, 1 pour un mot ambigu, la moitié dans le résumé */
+const poids=(k,a)=>{const T=trouves(k,norm(a.t+' '+(a.c||[]).join(' ; '))),D=trouves(k,norm(a.d)).filter(w=>!T.includes(w)),p=L=>L.reduce((s,w)=>s+(flou(k,w)?1:2),0);return Math.min(3,p(T))+Math.min(1,p(D)/2)};
+const RAYON=new Map(Object.entries({
+sp:'sport | sports | football | رياضة | سبور | رياضة 24 | رياضة عالمية | رياضة عربية | رياضة سعودية | رياضات أخرى | كرة عربية | كرة عالمية | ميركاتو | بعيدا عن الملاعب | آخر أخبار الرياضة | أخبار الرياضة | الكرة | كرة القدم',
+mo:'politics | international | world | middle east | arab world | دولي | دوليات | الدول العربية | تركيا | السودان | اليمن | لبنان | إسطنبول | مصر | سوريا | ايران | أوروبا | أمريكا | أفريقيا | آسيا | فرنسا | المشرق العربي | شمال افريقيا | شؤون إقليمية | العالم العربي | الولايات المتحدة | أميركا اللاتينية | الخليج العربي | حول العالم | society | قضايا وناس | لجوء واغتراب | lebanon | syria news | north africa | iran',
+po:'سياسة | politique',ma:'مجتمع | societe | جهات | حوادث | نبض المجتمع',
+te:'technology | tech | تقنية | تكنولوجيا | هاردوير | تك و ai',ga:'ألعاب',
+cu:'arts | art | entertainment media | arts entertainment | culture | ثقافة | فن | فن وثقافة | أدب وفنون | ثقافة وفنون | فن ومشاهير | بيبل | سينما ودراما | مشاهير | مشاهير العرب | مشاهير العالم',
+eco:'business | ebusiness | economy | economie | اقتصاد | اقتصاد دولي | اقتصاد عربي | اقتصاد الناس | اقتصاد وأعمال | أسواق | الاقتصاد المغربي',
+non:'health | صحة | صحتك | lifestyle | لايف ستايل | موضة وجمال | fashion | opinion | voices | آراء | مقالات | تعليم | edu | أناقة | سياحة وسفر'}).flatMap(([k,s])=>s.split('|').map(x=>[norm(x),k])));
+/* rayon où le journal a mis l’article : l’adresse d’abord, puis les catégories ; à défaut, la spécialité du flux */
+export function rayon(a){let p=[];try{p=decodeURIComponent(new URL(a.l).pathname).split('/').slice(1,-1)}catch(_){}
+const maroc=a.o==='ma'||a.o==='po';for(const x of [...p,...(a.c||[])]){let k=RAYON.get(norm(x));if(k==='po'&&!maroc)k='mo';if(k)return k}
+return ['sp','ga','te','an','po'].includes(a.o)?a.o:''}
+const VETO=mots('مقتل | قتيل | قتيلا | قتلى | قتل | يقتل | مصرع | تدافع | غارة | غارات | قصف | صاروخ | صواريخ | مسيرة عسكرية | الجيش | عسكري* | الحرب | حرب | هجوم مسلح | إرهاب* | الشرطة | الدرك | الأمن الوطني | قضية أمنية | القوى | النووي | الاحتلال | الفلسطيني* | الحوثي* | حزب الله | حماس');
+const BALLON=mots('أرسنال | تشيلسي | توتنهام | ليفركوزن | بايرن | دورتموند | يوفنتوس | ميلان | نابولي | روما | لاتسيو | أتلتيكو | النصر | الهلال | الاتحاد | الترجي | صن داونز | بيراميدز | النادي | المدافع | مدافع | حارس مرمى | لاعب وسط | هدف | أهداف | الأهداف | كأس العالم | كأس أفريقيا | كأس أمم | السوبر | إعارة | الميركاتو | الانتقالات | المدير الفني | المدرب | مدربه | كروية | الكروي | الكروية | المنتخب | منتخب | فينيسيوس | نيمار | هالاند | دوناروما | مودريتش | غوارديولا | مورينيو | أنشيلوتي | أكرد | بلحيان | أوناحي | النصيري | الكرة الذهبية | اللاعب | اللاعبين | الملعب | الهداف');
+/* pays et guerres : une nouvelle de l’étranger lue dans un journal marocain va au monde */
+const AILLEURS=mots('إسرائيل | إسرائيلي* | لبنان | غزة | فلسطين | إيران | إيراني* | العراق | سوريا | اليمن | السعودية | مصر | الجزائر | تونس | ليبيا | السودان | تركيا | روسيا | أوكرانيا | فرنسا | ألمانيا | بريطانيا | إيطاليا | بلجيكا | هولندا | صربيا | الصين | اليابان | الهند | باكستان | أمريكا | أميركا | الولايات المتحدة | واشنطن | ترامب | كوبا | فنزويلا | البرازيل | الأرجنتين | الكاميرون | نيجيريا | مالي | النيجر | تشاد | السنغال | بيروت | طهران | موسكو | كييف | تل أبيب | حزب الله | حماس | الحوثيون | الأمم المتحدة | الناتو | أوروبا | أوروبي*');
 export function rubrique(G){const ar=G.filter(a=>!a.e);if(!ar.length){const c={};for(const a of G)c[a.o]=(c[a.o]||0)+1;return c.boxe?'boxe':Object.keys(c).sort((a,b)=>c[b]-c[a])[0]}G=ar;
-const n=G.length,T=G.map(a=>norm(a.t+' '+(a.c||[]).join(' '))),D=G.map(a=>norm(a.d)),o=G.map(a=>a.o);
-const v=k=>T.filter(t=>K[k].test(t)).length/n+.25*D.filter(t=>K[k].test(t)).length/n,is=k=>o.filter(x=>x===k).length/n,ma=o.some(x=>x==='ma'||x==='po')||T.some(t=>MA.test(t));
-if(v('esport')>=.5)return 'esport';if(v('echecs')>=.5)return 'echecs';
-const sport=is('sp')||T.some(t=>/(^| )(رياضه|سبور|رياضي|اخبار الرياضه|رياضه عالميه|رياضه عربيه)( |$)/.test(t));
-if(v('ufc')>=.5&&!(v('boxe')>v('ufc')))return 'ufc';if(v('boxe')>=.5)return 'boxe';
-if(is('an')>=.5||v('an')>=.5)return 'an';if(is('ga')>=.5||v('ga')>=.6&&!is('mo'))return 'ga';
-if(v('autres')>=.5&&v('foot')<1)return 'autres';if(v('foot')>=.7||sport&&v('foot')>=.25)return 'foot';if(sport)return is('sp')&&o.every(x=>x==='sp')&&G.some(a=>a.s==='المنتخب')?'foot':'autres';
-if(v('mu')>=.5)return ma?'mu':'mum';
-if(v('te')>=(is('te')?.25:.6))return 'te';if(is('te')===1)return '';
-const la=T.some(t=>MA.test(t))||is('mo')===0&&!T.some(t=>/(^| )(حول العالم|دولي|خارج الحدود|المغرب الكبير)( |$)/.test(t));if(ma&&la&&v('we')>=.5)return 'we';if(la&&is('ma')+is('po')>=.5)return is('po')>=.3||v('po')>=.5?'po':'ma';
+const n=G.length,T=G.map(a=>norm(a.t)),TC=G.map(a=>norm(a.t+' '+(a.c||[]).join(' '))),o=G.map(a=>a.o),R=G.map(rayon),su=R.filter(Boolean).length;
+const v=k=>G.reduce((s,a)=>s+poids(k,a),0)/n,ray=(...k)=>su?R.filter(x=>k.includes(x)).length/su:0,is=k=>o.filter(x=>x===k).length/n;
+if(ray('eco','non')>=.5)return '';
+const sport=ray('sp')>=.5,dur=!sport&&ray('mo','po')>=.5,veto=dur||T.filter(t=>VETO.test(t)).length>=n/2;
+if(!veto||sport){if(v('esport')>=1.5)return 'esport';if(v('echecs')>=1.5)return 'echecs';if(v('ufc')>=1.5&&v('ufc')>=v('boxe'))return 'ufc';if(v('boxe')>=1.5)return 'boxe'}
+if(is('an')>=.5||!veto&&v('an')>=1.5)return 'an';if(ray('ga')>=.5||!veto&&v('ga')>=2)return 'ga';
+if(sport){const f=v('foot'),x=v('autres');if(x>=1&&x>f)return 'autres';/* ni ballon ni autre sport reconnu : mieux vaut l’ôter que se tromper de sport */
+return f>=1||is('sp')&&G.some(a=>a.s==='المنتخب')||G.some(a=>BALLON.test(norm(a.t+' '+a.d)))?'foot':nb(G)>2?'autres':''}
+if(!veto){if(v('foot')>=2&&!ray('cu','te')&&v('foot')>=v('autres'))return 'foot';if(v('autres')>=2&&!ray('cu','te'))return 'autres';
+ if(v('mu')>=(ray('cu')>=.5?1:1.5)&&v('mu')>=v('te'))return o.filter(x=>x==='ma'||x==='po').length>=n/2||TC.some(t=>MA.test(t))?'mu':'mum';
+ if(ray('ma','cu')<.5&&v('te')>=(ray('te')>=.5?.5:2))return 'te'}
+if(is('te')+is('ga')>=.5||ray('cu')>=.5&&nb(G)<4)return '';
+const ici=TC.some(t=>MA.test(t)),la=ici||is('mo')===0&&(ray('po')>=.3||T.filter(t=>AILLEURS.test(t)).length<n/2)&&!TC.some(t=>/(^| )(حول العالم|دولي|خارج الحدود|المغرب الكبير)( |$)/.test(t));if(la&&is('ma')+is('po')>=.5){if(!veto&&v('we')>=1.5)return 'we';return ray('po')>=.3||is('po')>=.3||T.filter(t=>K.po.test(t)).length>=n/2?'po':'ma'}
 return 'mo'}
 /* pour départager des nouvelles de jeux qu’un seul journal donne : les titres que tout le monde connaît */
 const GRANDS=mots('gta | call of duty | fifa | ea sports | efootball | pokemon | elder scrolls | assassin s creed | resident evil | crimson desert | league of legends | wild rift | fortnite | minecraft | valorant | playstation | xbox | nintendo | البلايستيشن | سوني | إكسبوكس | red dead | ghost of | god of war | elden ring | final fantasy | zelda | clash | the witcher | cyberpunk | halo | counter strike | ps6 | steam');
@@ -100,7 +138,7 @@ const signe=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.char
 export function debut(now){const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now).split(':').map(Number),z=now-now%6e4-(h*60+m)*6e4;return h<5?z-24*H:h<12?z-6*H:z}
 export function edition(A,now){const deb=debut(now);A=A.filter(a=>a.q<=now+H&&now-a.q<MAXH*H&&!NON.test(norm(a.t)));
 const P={},vus=[];for(const tout of sujets(A)){const G=tout.filter(a=>a.q>=deb);if(!G.length)continue;const n=nb(G),age=(now-Math.max(...G.map(a=>a.q)))/H,T=norm(G.map(a=>a.t).join(' '));let k=rubrique(tout);if(!k)continue;
- if((k==='ma'||k==='mo'||k==='po')&&FAIT.test(T)&&n<4)k='';if(['ma','po','mo','mu','mum','we'].includes(k)&&G.filter(a=>ECO.test(norm(a.t))).length>=n/2)k='';if(n>=2&&['ma','po','mo','foot','autres','mu','mum','we','boxe','ufc'].includes(k)&&scandale(G))k='sc';if(!k)continue;
+ if((k==='ma'||k==='mo'||k==='po')&&FAIT.test(T)&&n<4)k='';if(['ma','po','mo','mu','mum','we','te'].includes(k)&&G.filter(a=>ECO.test(norm(a.t))||['ma','po','te','we'].includes(k)&&ARGENT.test(norm(a.t))).length>=G.length/2)k='';if(n>=2&&['ma','po','mo','foot','autres','mu','mum','we','boxe','ufc'].includes(k)&&scandale(G))k='sc';if(!k)continue;
  const [,min,h]=RUB[k];const en=G.every(a=>a.e);if(n<(en?2:min)||age>h||RUMEUR.test(T))continue;/* une affaire (plainte, arrestation, accusation) qu’un seul journal raconte n’entre dans aucune rubrique */
  if(n<2&&(DOUTE.test(T)||K.sc.test(T)||AFFAIRE.test(T)))continue;(P[k]=P[k]||[]).push({G,tout,n,en,k,p:Math.log2(n)*2.2+Math.min(G.length-n,3)*.3-age/30+(k==='ga'&&GRANDS.test(T)?1:0)})}
 /* pour que l’app montre d’abord ce qu’Othman n’a pas lu (26/12/2026) : i reconnaît l’histoire d’une édition à l’autre (ses plus anciens articles), f dit quand assez de journaux l’ont reprise, u la classe pour la une */
