@@ -9,7 +9,7 @@ const acTitre=e=>bdx(eL(e).t.replace(/\s*\((\d+|APSAD)\)\s*$/,'')),acMin=e=>Math
 const acBar=(v,c)=>{const b=el('div','acbar'+(c?' '+c:'')),i=el('i');i.style.width=Math.round(v*100)+'%';b.appendChild(i);return b};
 const acB=(l,f,c)=>{const b=el('button','pvb '+(c==null?'g':c),l);b.type='button';b.onclick=f;return b};
 /* ---- une page plein écran (leçon, jeu, carnet…). La même clé réutilise la même page. ---- */
-function acPage(k,titre,back){let w=$('#pv .acp[data-p="'+k+'"]');if(!w){w=el('div','pvs acp');w.dataset.p=k;w.dataset.s='ac';const p=el('div','pvsp'),h=el('div','acph'),b=el('button','pvi albk','‹');b.type='button';b.setAttribute('aria-label',LX('رجع','Retour'));b.onclick=()=>w._close();h.append(b,el('b'));p.append(h,el('div','acpb'));w.appendChild(p);$('#pv').appendChild(w)}
+function acPage(k,titre,back){let w=$('#pv .acp[data-p="'+k+'"]');if(!w){w=el('div','pvs acp');w.dataset.p=k;w.dataset.s='ac';const p=el('div','pvsp'),h=el('div','acph'),b=el('button','pvi albk','‹');b.type='button';b.setAttribute('aria-label',LX('رجع','Retour'));b.onclick=()=>w._close();h.append(b,el('b'));if(['lecon','apl','quiz','apq','jeu','q'].includes(k))qsTete(h,k);p.append(h,el('div','acpb'));w.appendChild(p);$('#pv').appendChild(w)}
 w._close=back||(()=>{w.remove();if(PV.rr)PV.rr()});w.querySelector('.acph b').textContent=titre;const p=w.querySelector('.pvsp');p.dir=acFr()?'ltr':'rtl';p.lang=acFr()?'fr':'ar';const o=w.querySelector('.acpb'),n=el('div','acpb');o.replaceWith(n);return n}
 /* ---- la section ---- */
 function acEcran(bd,re){const S=acEt(),fr=acFr();if(S.b){acLivreVue(bd,re);return}
@@ -21,7 +21,7 @@ function acLivre(k){document.querySelectorAll('#pv .acp').forEach(w=>w.remove())
 const acAnneau=(v,t)=>{const d=el('div','acring');d.innerHTML='<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33"/><circle cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="'+v+' 100"/></svg>';d.appendChild(el('b',null,t));return d};
 function acJour(p,re){const A=acD(),n=acNb(acTout),N=acTout.length,r=gmRank(),im=A.imp;
 if(im&&im.n&&!im.v){const c=el('div','pvcard acimp'),g=im.n;c.append(el('b',null,LX('📦 جبت التقدم ديالك من OSS','📦 Vos progrès d’OSS sont là')),el('p','pvp',[LX(g.l+' درس مقري',g.l+' leçon(s) lue(s)'),LX(g.e+' نجمة فاللعبة',g.e+' étoile(s) au jeu'),LX(g.s+' جلسة كاملة',g.s+' séance(s)')].join(' · ')),acB(LX('مزيان','Très bien'),()=>{im.v=1;acSv();re()}));p.appendChild(c)}
-const h=el('div','pvcard achero'),tx=el('div'),lg=el('div','aclg'),pc=Math.round(n/N*100);lg.dir='ltr';
+qsRayon(p);const h=el('div','pvcard achero'),tx=el('div'),lg=el('div','aclg'),pc=Math.round(n/N*100);lg.dir='ltr';
 [['ar','ع','العربية'],['fr','FR','Français']].forEach(([k,l,a])=>{const b=el('button',(acFr()?'fr':'ar')===k?'on':'',l);b.type='button';b.setAttribute('aria-label',a);b.onclick=()=>{acUi.set('aclang',k);re()};lg.appendChild(b)});
 tx.append(el('b',null,LX('قريتي ','Lues : ')+gmI(n+' / '+N)+LX(' درس',' leçons')),el('small',null,r.e+' '+r.n+' · '+gmI('⭐ '+r.t+' / '+gmMax())));
 const av=acTout.slice().reverse().find(e=>acLus()[e.id]),li=A.der&&AC_DE[A.der]?acStd(AC_DE[A.der])[4]:av?acStd(AC_DE[av.id])[4]:ISO,nx=li.find(e=>!acLus()[e.id])||acTout.find(e=>!acLus()[e.id]);
