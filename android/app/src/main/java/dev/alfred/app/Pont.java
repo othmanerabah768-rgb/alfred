@@ -13,6 +13,7 @@ import android.webkit.JavascriptInterface;
 
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 
@@ -62,6 +63,63 @@ class Pont {
             Log.w("Alfred", "fichier : " + e.getClass().getSimpleName());
             return false;
         }
+    }
+
+    @JavascriptInterface
+    public String copieEtat() {
+        return Copie.etat(app);
+    }
+
+    @JavascriptInterface
+    public void copieArreter() {
+        Copie.arreter(app);
+    }
+
+    @JavascriptInterface
+    public void copieChoisir(int n) {
+        app.getMainExecutor().execute(() -> {
+            if (app.fenetre == null) {
+                rendre(n, null, "AbortError");
+                return;
+            }
+            app.fenetre.choisirCopie(u -> {
+                try {
+                    if (u != null) Copie.choisi(app, u);
+                    rendre(n, u == null ? null : "ok", u == null ? "AbortError" : null);
+                } catch (SecurityException e) {
+                    rendre(n, null, "SecurityError"); /* cette application ne donne pas un accès durable */
+                }
+            });
+        });
+    }
+
+    /** La copie arrive par morceaux : avec les documents, elle peut être lourde. */
+    @JavascriptInterface
+    public boolean copieDebut() {
+        try {
+            Copie.debut(app);
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public boolean copieMorceau(String t) {
+        try {
+            Copie.morceau(t);
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public void copieFin(int n, int combien) {
+        new Thread(() -> {
+            String err = Copie.fin(app, combien);
+            app.getMainExecutor().execute(() -> rendre(n, err == null ? "ok" : null, err));
+        }).start();
     }
 
     /** Le téléphone a un lecteur, et une empreinte forte y est enregistrée (sinon la clé ne peut pas être créée). */

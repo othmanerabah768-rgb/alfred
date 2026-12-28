@@ -14,11 +14,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: othmanerabah768-rgb/hse
-          ref: 9001db2af4aba02f9a9237a1629631c24fc27752 # comme tests.yml
-          path: hse
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -27,8 +22,6 @@ jobs:
       - run: node tools/notes.cjs || git checkout -- lol/notes.json # page du patch pas encore écrite
       - run: node tools/maj-lol.cjs && node tools/version.mjs
       - run: git diff --quiet || node tests/run.mjs
-        env:
-          HSE_DIR: ${{ github.workspace }}/hse
       - name: Enregistrer
         env:
           GH_TOKEN: ${{ github.token }}

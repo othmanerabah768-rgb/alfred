@@ -33,6 +33,11 @@ adb shell dumpsys activity services $P | grep -q "ServiceRecord.*Bulle";[ $? != 
 adb shell am start -W -n $P/.Principal;sleep 4;haut | grep -q Principal;dit $? "l’icône rouvre Alfred entier";cap 11-entier
 adb shell input keyevent BACK;sleep 1;adb shell input keyevent BACK;sleep 2;haut | grep -q Principal;[ $? != 0 ];dit $? "retour à l’accueil d’Alfred : quitte"
 adb shell ls /sdcard/Download | grep -q essai-alfred;dit $? "fichier gardé dans Téléchargements"
+# copie de sauvegarde : « copie » dans la discussion ouvre le choix du fichier (Téléchargements ici, Drive chez Othman)
+adb shell am start -W -n $P/.Principal;sleep 3;adb shell input tap $((W/2)) $((H*9/10));sleep 3;adb shell input text copie;sleep 1;adb shell input keyevent ENTER;sleep 6;cap 15-copie-choix
+R=$(centre SAVE);[ -n "$R" ] || R=$(centre Save);adb shell input tap $R;sleep 6;cap 16-copie-faite;adb logcat -d | grep "ESSAI copie"
+adb shell cat /sdcard/Download/alfred-copie.json | python3 -c "import sys,json;o=json.load(sys.stdin);assert o['alfred']==1 and o['ct'] and o['docs']=={}";dit $? "copie de sauvegarde écrite dans le fichier choisi"
+adb logcat -d | grep "ESSAI copie" | grep -q '"relu":true';dit $? "copie relue identique"
 # relancé à neuf : la page vient maintenant du service worker (version du site)
 for i in 1 2 3 4 5 6;do adb logcat -d | grep -q "ESSAI sw=pret" && break;sleep 5;done
 adb shell am force-stop $P;adb shell am start -W -n $P/.Principal;sleep 10;cap 12-relance;adb shell input text essai-123;adb shell input keyevent ENTER;sleep 6;cap 13-relance-ouvert

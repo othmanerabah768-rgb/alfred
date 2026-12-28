@@ -11,15 +11,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: othmanerabah768-rgb/hse
-          ref: 9001db2af4aba02f9a9237a1629631c24fc27752 # v252, dernière version avec la salle
-          path: hse
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-save --no-audit --no-fund && npx playwright install --with-deps chromium
       - run: node tests/run.mjs
-        env:
-          HSE_DIR: ${{ github.workspace }}/hse
