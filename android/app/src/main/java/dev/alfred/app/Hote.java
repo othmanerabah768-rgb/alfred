@@ -8,11 +8,14 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.widget.FrameLayout;
 
+import java.util.function.Consumer;
+
 /** Fenêtre qui montre la page Alfred. */
 abstract class Hote extends Activity {
     protected App app;
     protected FrameLayout carte;
     private ValueCallback<Uri[]> fichier;
+    private Consumer<Uri> copie;
 
     /** « plein » ou « bulle » (android/pont.js). */
     abstract String mode();
@@ -49,6 +52,7 @@ abstract class Hote extends Activity {
     @Override
     protected void onDestroy() {
         if (fichier != null) fichier.onReceiveValue(null);
+        if (copie != null) copie.accept(null);
         boolean ici = carte.getChildCount() > 0;
         carte.removeAllViews();
         if (ici) app.base(app);
@@ -79,8 +83,26 @@ abstract class Hote extends Activity {
         }
     }
 
+    /** Où ranger la copie de sauvegarde (Copie). null : rien de choisi. */
+    void choisirCopie(Consumer<Uri> r) {
+        if (copie != null) copie.accept(null);
+        copie = r;
+        try {
+            startActivityForResult(Copie.demande(), 2);
+        } catch (ActivityNotFoundException e) {
+            copie = null;
+            r.accept(null);
+        }
+    }
+
     @Override
     protected void onActivityResult(int q, int c, Intent i) {
+        if (q == 2 && copie != null) {
+            Consumer<Uri> r = copie;
+            copie = null;
+            r.accept(c == RESULT_OK && i != null ? i.getData() : null);
+            return;
+        }
         if (q != 1 || fichier == null) return;
         fichier.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(c, i));
         fichier = null;

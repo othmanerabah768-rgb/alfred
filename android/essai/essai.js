@@ -1,5 +1,5 @@
 /* Émulateur seulement : coffre inventé (code essai-123), fausse IA, et ce que seul un vrai téléphone peut montrer (service worker, fichiers). */
-addEventListener('DOMContentLoaded',()=>{localStorage.setItem('app-fini','1');hdTalk=async()=>({t:'أهلا سي عثمان. أنا هنا فوق التطبيق اللي كنتي فيه.',st:[]});
+addEventListener('DOMContentLoaded',()=>{localStorage.setItem('app-fini','1');hdTalk=async m=>{if(/copie/.test(m[m.length-1].t))appBio('copieChoisir').then(coFaire).then(()=>console.log('ESSAI copie='+APP.copieEtat()),e=>console.log('ESSAI copie=erreur '+(e.message||e.name)));return {t:'أهلا سي عثمان. أنا هنا فوق التطبيق اللي كنتي فيه.',st:[]}};
 (async()=>{const dit=(k,v)=>console.log('ESSAI '+k+'='+v);
 if(!await pvGet()){await pvCreate('essai-123',true);await pvSave();PV.d=null;PV.key=null;alGate($('#pv'));dit('coffre','cree')}else dit('coffre','garde');
 dit('origine',location.origin);dit('chiffre',!!crypto.subtle);dit('mode',APP.mode());
