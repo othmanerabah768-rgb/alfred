@@ -4,6 +4,9 @@ const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),sw=pa
 const F=JSON.parse(s0.match(/const F=(\[[^\]]*\])/)[1].replace(/'/g,'"')).filter(f=>f!=='./');
 const page=fs.readFileSync(path.join(R,'index.html'),'utf8');
 for(const m of page.matchAll(/(?:src|href)="([^"]+)"/g))if(!F.includes(m[1])){console.error('absent de sw.js : '+m[1]);process.exit(1)}
+/* ouverture rapide : seuls ces fichiers sont lus avant l’écran du code ; toute section est une « suite » (js/13) */
+const G=['01','02','03','04','09','11','12','13','15','27','29','31'];
+for(const m of page.matchAll(/<script src="js\/(\d+)[^"]*"/g))if(!G.includes(m[1])){console.error('index.html : écrire <script type="suite" '+m[0].slice(8));process.exit(1)}
 /* fichiers lus à la demande : leur empreinte est écrite dans js/34, js/46 et js/64 */
 const A=path.join(R,'js/34-academie.js'),a=fs.readFileSync(A,'utf8'),b=a.replace(/const AC_SHA=\{[^}]*\}/,()=>'const AC_SHA={'+['outils.js','cours.js','jeu.js','ecrans.js'].map(f=>"'"+f+"':'"+crypto.createHash('sha256').update(fs.readFileSync(path.join(R,'academie',f))).digest('hex')+"'").join(',')+'}');
 if(a!==b){if(process.argv[2]==='--check'){console.error('empreintes de academie/ pas à jour : lancer « node tools/version.mjs »');process.exit(1)}fs.writeFileSync(A,b)}
