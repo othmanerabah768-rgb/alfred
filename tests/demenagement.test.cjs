@@ -1,6 +1,6 @@
-// Déménagement réel : on remplit la salle privée du vrai OSS, puis on ouvre Alfred avec le même code.
+// Déménagement réel : on remplit l’ancienne salle privée d’OSS (ancienne-salle.html), puis on ouvre Alfred avec le même code.
 const {chromium,assert,S,phone,A,H,wait,shot,code}=require('./outils.cjs');
-(async()=>{if(!process.env.HAS_HSE){console.log('ok   (OSS absent : test ignoré)');return}const br=await chromium.launch(),p=await phone(br);
+(async()=>{const br=await chromium.launch(),p=await phone(br);
 await p.goto(H);await p.waitForFunction(()=>typeof db!=='undefined'&&db&&typeof pvCreate==='function');await p.waitForTimeout(1200);
 await p.evaluate(async()=>{await pvCreate('vieux-code-1',true);const D=PV.d,t=today();D.start=1200;D.tx=[{id:'t1',t:'in',a:5000,c:'💼 Salaire',n:'paie',d:t},{id:1.5,t:'out',a:64.5,c:'🛒 Alimentation',n:'courses',d:t}];D.fx=[{id:'f1',t:'out',a:100,c:'🧾 Factures',n:'net',day:1,from:t.slice(0,7),last:t.slice(0,7)}];D.debts=[{id:'d1',dir:'om',who:'Ahmed',a:300,paid:[],d:t}];D.goals=[{id:'g1',n:'Tel',target:2000,dep:[{d:t,a:50}]}];
 D.jr=[{d:'2026-12-01',m:'😄',t:'نهار زوين'}];D.rem=[{id:'r1',n:'Facture',d:t,done:0}];D.gm={L:[{k:'elden ring',n:'Elden Ring',d:t}]};D.oz={h:[{r:'u',t:'salam',d:1},{r:'a',t:'أهلا',d:2}],mem:[{t:'كنبغي الأتاي',d:t}]};D.cxg=[{d:t,mv:[],res:'win'}];

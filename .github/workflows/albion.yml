@@ -14,11 +14,6 @@ jobs:
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: othmanerabah768-rgb/hse
-          ref: 9001db2af4aba02f9a9237a1629631c24fc27752 # comme tests.yml
-          path: hse
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -29,8 +24,6 @@ jobs:
       - run: pip install --quiet pillow && python3 tools/albion-images.py # seulement les images nouvelles
       - run: node tools/maj-albion.cjs && node tools/version.mjs
       - run: git diff --quiet || node tests/run.mjs
-        env:
-          HSE_DIR: ${{ github.workspace }}/hse
       - name: Enregistrer
         env:
           GH_TOKEN: ${{ github.token }}

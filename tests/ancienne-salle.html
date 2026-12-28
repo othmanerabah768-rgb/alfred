@@ -1,0 +1,86 @@
+<!doctype html><meta charset="utf-8"><title>Ancienne salle privée d’OSS (tests)</title>
+<!-- La salle d’OSS v252, celle qu’Othman a pu garder dans son téléphone : code de stockage, chiffrement et synchro recopié tel quel, sans l’écran.
+     Le dépôt d’OSS est reparti à neuf le 28/12/2026 et n’a plus cette version. Sert à tests/demenagement.test.cjs ; ne pas « corriger » : c’est l’ancien format. -->
+<script src="/alfred/js/01-base.js"></script>
+<script>
+const db={};
+const PV={key:null,d:null,enc:1,salt:null,hash:null,t:0,fail:0,lock:0,mo:null,tab:'g'};
+const pvIdb=()=>PV.dbp||(PV.dbp=new Promise((ok,ko)=>{const q=indexedDB.open('hse-priv',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>{const d=q.result;d.onversionchange=()=>{d.close();PV.dbp=null};ok(d)};q.onerror=()=>{PV.dbp=null;ko(q.error)}}));
+const pvGet=async(k)=>{try{const d=await pvIdb();return await new Promise(ok=>{const q=d.transaction('k').objectStore('k').get(k||'r');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(_){return null}};
+const pvPut=async(r,k)=>{const d=await pvIdb();return new Promise((ok,ko)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(r,k||'r');t.oncomplete=ok;t.onerror=()=>ko(t.error)})};
+const pvKeyOf=async(code,salt)=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
+const pvHashOf=async(code,salt)=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,256))};
+const pvEmpty=()=>({v:1});
+async function pvSave(){if(!PV.d)return;const js=JSON.stringify(PV.d);
+if(PV.enc){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},PV.key,new TextEncoder().encode(js));await pvPut({enc:1,salt:PV.salt,iv,ct})}
+else await pvPut({enc:0,salt:PV.salt,hash:PV.hash,js});try{pvDirty()}catch(_){}}
+const pvSv=()=>{clearTimeout(PV.t);PV.t=setTimeout(()=>pvSave().catch(()=>{}),250)};
+async function pvCreate(code,enc){const salt=crypto.getRandomValues(new Uint8Array(16));PV.d=pvEmpty();PV.enc=enc?1:0;PV.salt=salt;if(enc)PV.key=await pvKeyOf(code,salt);else PV.hash=await pvHashOf(code,salt);await pvSave()}
+async function pvUnlock(code){if(await pvUnlock0(code)){pvPull(code).catch(()=>{});return true}return pvFromCloud(code)}
+async function pvUnlock0(code){const r=await pvGet();if(!r)return false;
+if(r.enc){try{const k=await pvKeyOf(code,r.salt),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv},k,r.ct);PV.d=Object.assign(pvEmpty(),JSON.parse(new TextDecoder().decode(pt)));PV.key=k;PV.salt=r.salt;PV.enc=1;return true}catch(e){return false}}
+const h=await pvHashOf(code,r.salt);if(h.length!==r.hash.length||h.some((v,i)=>v!==r.hash[i]))return false;PV.d=Object.assign(pvEmpty(),JSON.parse(r.js));PV.salt=crypto.getRandomValues(new Uint8Array(16));PV.key=await pvKeyOf(code,PV.salt);PV.hash=null;PV.enc=1;await pvSave();return true}
+function pvLockNow(){clearTimeout(PV.t);if(PV.url){URL.revokeObjectURL(PV.url);PV.url=null}PV.place=null;PV.focus=null;const f=PV.d?pvSave().catch(()=>{}):Promise.resolve();f.then(()=>{PV.key=null;PV.d=null;PV.hash=null});const o=document.getElementById('pv');if(o)o.remove();document.documentElement.style.overflow='';clearTimeout(PV.idle);const q=PV.dq||[];PV.dq=[];if(q.length)setTimeout(()=>{if(document.getElementById('pv'))return;q.forEach(d=>{try{if(d.isConnected&&!d.open)PV_SM.call(d)}catch(_){}})},700)}
+const pvB64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const pvUnB=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function pvDocKey(){const D=PV.d;if(!D.dk){D.dk=pvB64(crypto.getRandomValues(new Uint8Array(32)));pvSv();await pvSave()}return crypto.subtle.importKey('raw',pvUnB(D.dk),'AES-GCM',false,['encrypt','decrypt'])}
+const PVW='__pv';
+const pvFl=()=>{try{return JSON.parse(localStorage.getItem('oss-vf')||'{}')}catch(_){return {}}};
+const pvFlSet=o=>{try{localStorage.setItem('oss-vf',JSON.stringify(o))}catch(_){}};
+const pvSyGet=async()=>(await pvGet('sync'))||{};
+const pvSySet=async o=>{const c=await pvSyGet();await pvPut(Object.assign(c,o),'sync');return c};
+const pvCanCloud=()=>{try{return !!(sess()&&navigator.onLine)}catch(_){return false}};
+const pvSame=(a,b)=>!!a&&!!b&&a.length===b.length&&[...a].every((v,i)=>v===b[i]);
+const pvRecOut=r=>({pv:2,salt:pvB64(r.salt),iv:pvB64(r.iv),ct:pvB64(r.ct)});
+const pvRecIn=d=>({enc:1,salt:pvUnB(d.salt),iv:pvUnB(d.iv),ct:pvUnB(d.ct)});
+const pvDec=async(k,rec)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:rec.iv},k,rec.ct)));
+async function pvCloudRow(full){const r=await sbFetch('ws_state?ws=eq.'+PVW+'&select='+(full?'data,updated_at':'updated_at'));return r[0]||null}
+async function pvCloudHas(){if(!pvCanCloud())return false;try{return !!(await pvCloudRow())}catch(_){return false}}
+/* chaque enregistrement local = une version de plus ; pv = dernière version envoyée */
+async function pvDirty(now){const c=await pvSySet({lv:((await pvSyGet()).lv||0)+1});pvPushSoon(now?0:1500);return c}
+function pvPushSoon(ms){clearTimeout(PV.pt);PV.pt=setTimeout(()=>pvPush().catch(()=>{}),ms==null?1500:ms)}
+async function pvPush(){if(PV.pu){PV.pu2=1;return PV.pu}PV.pu=(async()=>{try{do{PV.pu2=0;await pvPush1()}while(PV.pu2)}finally{PV.pu=null}})();return PV.pu}
+async function pvPush1(){
+if(!pvCanCloud())return;const r=await pvGet();if(!r||!r.enc)return;const sy=await pvSyGet(),lv=sy.lv||0;
+try{
+if(lv>(sy.pv||0)||!sy.up){
+const body=JSON.stringify({ws:PVW,meta:null,data:pvRecOut(r),updated_at:new Date().toISOString()});let rows;
+if(!sy.up){if(await pvCloudRow())return pvPull(null);rows=await sbFetch('ws_state?on_conflict=owner,ws&select=updated_at',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body})}
+else rows=await sbFetch('ws_state?ws=eq.'+PVW+'&updated_at=eq.'+encodeURIComponent(sy.up)+'&select=updated_at',{method:'PATCH',headers:{Prefer:'return=representation'},body});
+if(!rows.length)return pvPull(null);/* modifiée ailleurs entre-temps : on fusionne */
+await pvSySet({up:rows[0].updated_at,pv:lv})}
+await pvDocsUp();await pvSySet({at:Date.now(),err:''})
+}catch(e){await pvSySet({err:e&&e.code==='auth'?'auth':String(e&&(e.txt||e.message||e.code)||'erreur').slice(0,100)})}}
+/* fusion : listes par id (le journal par date), ce téléphone gagne en cas de doublon */
+function pvMerge(a,b){const o=Object.assign({},b,a);for(const k of Object.keys(b)){const x=a[k],y=b[k];if(!Array.isArray(x)||!Array.isArray(y))continue;const f=k==='jr'?'d':'id';if(!x.concat(y).every(v=>v&&typeof v==='object'&&v[f]!=null))continue;const m=new Map();y.forEach(v=>m.set(v[f],v));x.forEach(v=>m.set(v[f],v));o[k]=[...m.values()]}return o}
+/* réception : avec le code (à l'ouverture) ou avec la clé en cours (même sel) */
+async function pvPull(code){
+if(!pvCanCloud())return;
+try{const sy=await pvSyGet(),c=await pvCloudRow(true);
+if(!c){if(PV.d)pvPushSoon(0);return}
+if(c.updated_at===sy.up){if((sy.lv||0)>(sy.pv||0))pvPushSoon(0);return}
+if(!PV.d)return;
+const rec=pvRecIn(c.data);let cd,k=null;
+try{if(code){k=await pvKeyOf(code,rec.salt);cd=await pvDec(k,rec)}else if(PV.key&&pvSame(rec.salt,PV.salt))cd=await pvDec(PV.key,rec);else throw 0}
+catch(_){await pvSySet({err:'code'});return}
+const dirty=(sy.lv||0)>(sy.pv||0)||!sy.up;
+PV.d=dirty?pvMerge(PV.d,cd):Object.assign(pvEmpty(),cd);if(k){PV.key=k;PV.salt=rec.salt}
+if(dirty){await pvSySet({up:c.updated_at});await pvSave()}/* pvSave relance l'envoi */
+else{clearTimeout(PV.t);await pvPut({enc:1,salt:rec.salt,iv:rec.iv,ct:rec.ct});await pvSySet({up:c.updated_at,pv:sy.lv||0,at:Date.now(),err:''});await pvDocsUp()}
+if(PV.rr)PV.rr()}catch(e){await pvSySet({err:String(e&&(e.txt||e.message||e.code)||'erreur').slice(0,100)}).catch(()=>{})}}
+/* nouveau téléphone, ou code changé sur un autre téléphone : on ouvre la copie du cloud */
+async function pvFromCloud(code){
+if(!pvCanCloud())return false;
+let c;try{c=await pvCloudRow(true)}catch(_){return false}if(!c)return false;
+const rec=pvRecIn(c.data);let k,d;try{k=await pvKeyOf(code,rec.salt);d=await pvDec(k,rec)}catch(_){return false}
+PV.d=Object.assign(pvEmpty(),d);PV.key=k;PV.salt=rec.salt;PV.enc=1;PV.hash=null;
+await pvPut(rec);const sy=await pvSyGet();await pvSySet({up:c.updated_at,pv:sy.lv||0,err:''});return true}
+/* documents du coffre */
+const pvDocPath=async id=>'photos/'+(await sbUid())+'/pv/'+encodeURIComponent(id);
+async function pvStor(method,path,body,ct){const tk=await sbTok(),h={apikey:SB.key,Authorization:'Bearer '+tk};if(ct)h['Content-Type']=ct;return fetch(SB.url+'/storage/v1/object/'+path,{method,headers:h,body})}
+async function pvDocKeys(){const d=await pvIdb();return new Promise(ok=>{const q=d.transaction('k').objectStore('k').getAllKeys();q.onsuccess=()=>ok((q.result||[]).filter(k=>typeof k==='string'&&k.startsWith('doc:')).map(k=>k.slice(4)));q.onerror=()=>ok([])})}
+async function pvDocsUp(){const sy=await pvSyGet(),done=new Set(sy.du||[]),ids=(await pvDocKeys()).filter(id=>!done.has(id));
+for(const id of ids){const x=await pvGet('doc:'+id);if(!x)continue;const r=await pvStor('POST',await pvDocPath(id),new Blob([x.iv,x.ct]),'application/octet-stream');
+if(!r.ok){const t=await r.text().catch(()=>'');if(!(r.status===409||/Duplicate|already exists/i.test(t)))throw {code:r.status,txt:'coffre : '+t.slice(0,60)}}
+done.add(id);await pvSySet({du:[...done]})}}
+</script>
