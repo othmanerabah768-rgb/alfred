@@ -1,0 +1,21 @@
+/* كتاب العام : couverture de cuir vert et laiton, pages crème, Amiri comme le journal */
+#pv .pvs.kitab{--enc:#2a1e10;--pale:#6b5433;--rouge:#7d2316;background:radial-gradient(90% 60% at 50% 40%,#26443a,#0b1512)}
+.klp{color:var(--enc);background:linear-gradient(270deg,#cdb98a 0,#f1e6ca 7%,#f4ead1 60%,#e6d7b1);font:18px/1.75 Amiri,"Noto Naskh Arabic",serif;border-radius:10px 3px 3px 10px}
+.klp .jain{padding:24px 24px 44px}.klp>em{position:absolute;inset-inline:0;bottom:10px;text-align:center;font:400 15px Amiri,serif;color:var(--pale);pointer-events:none}
+#pv .klp h2{margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid var(--rouge);font:400 30px/1.5 Main,Amiri,serif;color:var(--rouge);text-align:right}#pv .klp h3{margin:14px 0 4px;font:700 19px/1.5 Amiri,serif;color:var(--rouge);text-align:right}#pv .klp p{margin:0 0 10px;font-size:18px;line-height:1.75}
+#pv .klp .klq{padding-inline-start:14px;border-inline-start:3px solid #b98f3e;font-size:20px}
+.klp.cv{background:radial-gradient(90% 70% at 40% 25%,#2a5a49,#12342a 75%);color:#e9c46a;box-shadow:inset -14px 0 18px -8px #0009,inset 0 0 0 9px #12342a,inset 0 0 0 10.5px #b98f3e,0 6px 24px #000a}.klp.cv .jain{align-items:center;justify-content:center;gap:6px;text-align:center}.klp.cv .jaomb{background:linear-gradient(270deg,#0008,transparent 7%)}
+#pv .klp.cv h1{margin:0;font:700 min(27vw,112px)/1.1 Amiri,serif;color:#f0cf7c;text-align:center;letter-spacing:.02em}.klp.cv small{font:400 30px/1.6 Main,Amiri,serif}.klp.cv b{font:400 23px/1.7 Main,Amiri,serif;color:#f3e7c8}.klp.cv i:not(.jaomb){font-style:normal;font-size:16px;color:#d8c79a}
+.klk{width:150px;margin:14px 0}.klk svg{display:block;width:100%;fill:none;stroke:#d9b04f;stroke-width:1.4}
+.klc,.klb{display:block;width:100%;height:auto;flex:none}.klc text{font:11px Amiri,serif;fill:var(--enc)}.klb rect{fill:#2f6a55}.klb text{font:11px Amiri,serif;text-anchor:middle;fill:var(--pale)}
+.klg{display:flex;flex-wrap:wrap;gap:2px 16px;margin:8px 0 12px;font-size:16px}.klg i{display:inline-block;width:12px;height:12px;margin-inline-end:6px;border-radius:3px;vertical-align:-1px}
+.klv{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:7px 0;border-bottom:1px dotted var(--pale)}.klv b{font-size:21px;white-space:nowrap}.klv span{min-width:0;overflow-wrap:anywhere}
+.klv+p,.klb+p{margin-top:12px!important}.kls{mix-blend-mode:multiply}.kls svg{display:block;width:100%;max-height:34vh}.kls .jrv{fill:#fff}
+#pv .klp .klj{font:400 20px/1.85 Main,Amiri,serif;white-space:pre-line;overflow-wrap:anywhere;text-align:start}#pv .klp .klj.rzs{font-size:20px;word-break:break-all;user-select:none;-webkit-user-select:none}.klx{color:transparent!important;user-select:none}
+.klp.nh h3{margin-top:22px}.klp.nh .kls{margin-top:auto}.klp.nh .klj{margin-bottom:auto!important}.klp.nh h2{flex:none}
+.klsg{display:flex;align-items:center;gap:10px;margin-top:6px;font:400 24px Main,Amiri,serif}.klsg .alf{flex:none}
+#pv .klp textarea{width:100%;min-height:190px;margin:4px 0;padding:6px 10px;border:0;border-radius:4px;background:repeating-linear-gradient(transparent 0 33px,#2a1e1038 33px 34px) local;color:var(--enc);font:400 18px/34px Main,Amiri,serif;resize:none}#pv .klp textarea::placeholder{color:#6b5433b8}#pv .klp textarea:focus{outline:2px solid #b98f3e}.klfin{margin-top:auto;padding-top:18px;text-align:center;color:var(--pale)}
+/* les animaux de la maison, au bas de leur chapitre */
+#pv .klp .qs{flex:none;width:150px;margin:auto auto 0}#pv .klp .qsj{width:min(240px,74%);mix-blend-mode:multiply}#pv .klp .qsf{width:108px}#pv .klp .qsb{width:142px}.klp:not(.vu) .qs *{animation:none!important}
+/* accueil */
+#pv .klh{display:flex;align-items:center;gap:16px;width:100%;min-height:92px;margin:6px 0 20px;padding:0 2px;border:0;background:none;text-align:start}.klm{flex:none;display:grid;place-items:center;width:62px;height:84px;border-radius:7px 3px 3px 7px;background:radial-gradient(90% 70% at 40% 25%,#2f6552,#12342a 78%);box-shadow:inset -7px 0 8px -4px #0009,inset 0 0 0 4px #17402f,inset 0 0 0 5px #b98f3e,-3px 3px 0 -1px #e6d7b1,-4px 5px 0 -1px #9c8455,0 8px 16px #0007;transform:rotate(-4deg)}#pv .klm b{font:700 19px Amiri,serif;color:#f0cf7c}
