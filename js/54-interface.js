@@ -41,6 +41,7 @@ const AL_GR=[['حياتي',[
 ['g','🎮','الألعاب',D=>{const n=pvgVus().length;return n?alNb(n,'لعبة وحدة','جوج لعبات','لعبات','لعبة'):'نصائح وبيلدات'},'jeux games لعب'],
 ['x','♟','الشطرنج',()=>alElo()||'تدريب، لعب، دروس','echecs chess']]],
 ['Alfred',[
+['qs','🐾','القصر',()=>{const n=drVus().length;return n?alNb(n,'حيوان واحد','جوج حيوانات','حيوانات','حيوان')+'، السميات والحركات':'كلهم مخبيين'},'animaux qasr حيوانات قط كلب بومة صقر عود سنجاب'],
 ['mem','🧠','شنو كيعقل عليك',D=>{const n=((D.oz||{}).mem||[]).length;return n?alNb(n,'معلومة وحدة','جوج معلومات','معلومات','معلومة'):'مازال ما كيعرف عليك والو'},'memoire ذاكرة'],
 ['s','⚙️','الإعدادات',()=>'الكود، النسخة، الذكاء','reglages parametres إعدادات']]]];
 /* ---- كمل منين وقفتي : des cartes à faire défiler. Les propositions du jour (ورد, relance, درس) passent d’abord, puis ce qui est resté ouvert ---- */
