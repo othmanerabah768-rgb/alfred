@@ -37,6 +37,8 @@ R('foot',g('المنتخب','sp','باير ليفركوزن: لا مفر من إ
 R('autres',g('الشرق الأوسط','mo','أندرييفا تهزم سابالينكا وتظفر بنصف مليون دولار','',['رياضة عالمية']));
 R('',g('الجزيرة نت','mo','ارتفاع كبير لأسهم شركات الذكاء الاصطناعي','','','https://www.aljazeera.net/ebusiness/2026/12/27/x'));
 R('te',g('أراجيك','te','Google تضع حواجز أمام Gemini لمنعه من المساعدة في كسر التشفير','','','https://www.arageek.com/tech/x'));
+R('ma',g('هسبريس','ma','الدعاية الرسمية تحبط السياحة المغربية','',['الذكاء الاصطناعي','السياحة']));
+R('',{...g('Rolling Stone','mum','At Least 21 Killed in Deadly Stampede Ahead of Rapper’s Concert in Cameroon'),e:1},{...g('Billboard','mum','21 Killed in Stampede Before Concert in Cameroon'),e:1});
 R('po',g('هسبريس','po','بنكيران يؤكد الالتزام بقرار عيد الأضحى .. وينتقد تعيين سفيرة في إسرائيل'))}
 /* rien de la veille */
 {const M=x=>Date.parse('2026-12-25T'+x+':00Z'),dec=(+new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',hourCycle:'h23'}).format(M('12:00')))-12,H=36e5,z=(j,h)=>Date.parse('2026-12-'+j+'T00:00Z')+(h-dec)*H,x=(s,t,q)=>({...a(s,'ma',t),q}),V=['هسبريس','لكم'],F=[...V.map(s=>x(s,'افتتاح مستشفى جهوي بمدينة الداخلة',z(24,14))),...V.map(s=>x(s,'حريق كبير بغابة إفران',z(24,20))),...V.map(s=>x(s,'إضراب أساتذة التعليم العالي',z(25,6))),x('الصحيفة','افتتاح مستشفى جهوي بمدينة الداخلة',z(25,6))],vu=h=>{const E=J.edition(F.filter(a=>a.q<=z(25,h)),z(25,h));return ['مستشفى','حريق','إضراب'].filter(w=>JSON.stringify(E||'').includes(w)).join()};
