@@ -65,6 +65,8 @@ const b=B(c,'🔄 حفظ دابا',async()=>{b.disabled=true;await pvPush().catc
 {const c=card('🤖 الذكاء ديال Alfred'),cf=iaCfg(),p=iaProv();note(c,p?'✔ واجد: '+[iaKey(cf,'gem')&&'Gemini',iaKey(cf,'groq')&&'Groq'].filter(Boolean).join(' و ')+(cf.srv?' (المفاتيح فالسيرفر)':'')+'. نفس المفاتيح ديال OSS.\nما كيقرا المعلومات ديالك غير بالإذن ديالك (لتحت). اللي كتكتب فالمحادثة كيمشي ليه.':'ما كاين حتى مفتاح فهاد التيليفون: Alfred ما يقدرش يهضر دابا. الباقي خدام.').style.whiteSpace='pre-wrap';
 if(!p&&sess())B(c,'🔑 جيب المفاتيح من OSS',()=>pvSheet('المفاتيح ديال OSS',q=>{const i=pvIn(q,'« كود المفاتيح » ديالك (OSS → Paramètres → Cloud)','','','password');return ()=>i.value},v=>{alKeys(v).then(ok=>{toast(ok?'جبنا المفاتيح ✅':'الكود ماشي صحيح');re()},e=>info(e&&e.msg||'ماقدرتش نجيبهم (الإنترنت؟).'))}));
 B(c,'✏️ مفاتيح Gemini / Groq',()=>pvSheet('مفاتيح IA',q=>{const a=pvIn(q,'Gemini',cf.gemk||'','AIza…','password'),b=pvIn(q,'Groq',cf.groqk||'','gsk_…','password');q.appendChild(el('p','pvp','نفس المفاتيح كيخدمو لـ OSS فهاد التيليفون.'));return ()=>[a.value.trim(),b.value.trim()]},v=>{const x=iaCfg();x.gemk=v[0];x.groqk=v[1];iaSv(x);re()}));tvRegle(c,B,note,re)}
+/* vérification */
+fzCarte(card,note,B,re);
 /* permissions de l’agent */
 agSet(card,note,re);
 /* verrou */
