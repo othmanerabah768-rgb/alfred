@@ -24,7 +24,10 @@ async function phone(br,o){o=o||{};const c=await br.newContext({serviceWorkers:'
  await c.route(/\/jarida\/jour\.json/,r=>o.jarida?r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(o.jarida())}):r.fulfill({status:404,body:''}));
  if(o.groq)await c.addInitScript(()=>localStorage.setItem('oss-ia',JSON.stringify({p:'gem',gemk:'k',groqk:'g',groqm:'llama-3.3-70b-versatile'})));
  await c.addInitScript(([t,s])=>{if(s&&!localStorage.getItem('oss-sess')&&!localStorage.getItem('nosess'))localStorage.setItem('oss-sess',JSON.stringify({at:t,rt:'r',exp:Date.now()+1e9,em:'t@t'}));if(!localStorage.getItem('oss-ia'))localStorage.setItem('oss-ia',JSON.stringify({p:'gem',gemk:'k'}))},[TOK,o.sess!==false]);
- const p=await c.newPage();p.errs=[];p.on('pageerror',e=>{p.errs.push(e.message);console.log('pageerror',e.message)});return p}
+ const p=await c.newPage();p.errs=[];p.on('pageerror',e=>{p.errs.push(e.message);console.log('pageerror',e.message)});
+ /* les sections arrivent juste après l’écran du code (alReste, js/13) : les essais les attendent, sauf o.vite */
+ if(!o.vite)for(const k of ['goto','reload']){const f=p[k].bind(p);p[k]=async(...a)=>{const r=await f(...a);await p.evaluate(()=>typeof alReste==='function'?alReste():0);return r}}
+ return p}
 const A='http://localhost:8766/alfred/',H='http://localhost:8766/hse/index.html',wait=ms=>new Promise(r=>setTimeout(r,ms));
 const shot=async(p,n)=>{if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/'+n+'.png'})};
 const code=async(p,v)=>{await p.waitForSelector('#pv.lk form input');await p.fill('#pv.lk input',v);await p.click('#pv.lk form .pvb');await p.waitForFunction(()=>PV.d&&document.querySelector('.pvn')||(document.querySelector('.pvm2')||{}).textContent&&!document.querySelector('#pv.lk form .pvb').disabled,null,{timeout:20000});return p.evaluate(()=>!!PV.d)};

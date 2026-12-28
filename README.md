@@ -3,6 +3,7 @@
 Assistant personnel (application web installable). Les données sont chiffrées avec le code de l’utilisateur ; ce dépôt ne contient que le programme.
 
 - Pas de construction : `index.html` charge `base.css`, `app.css`, `icones.css`, `design.css`, `interface.css`, `journal.css`, `coran.css`, `academie.css`, `jarida.css`, `ramz.css`, `taqwim.css`, `qasr.css` et `js/01…60` (`13-demarrage.js` en dernier).
+- Ouverture rapide (`alReste`, js/13) : `index.html` ne lit d’abord que l’écran du code (12 fichiers) ; les sections, marquées `type="suite"` (ou `rel="suite"` pour un style), arrivent dans l’ordre pendant qu’on tape le code, et rien ne s’ouvre avant qu’elles soient toutes là. Un nouveau fichier `js/NN` s’ajoute avec `type="suite"` : `tools/version.mjs` le refuse sinon. Un des 12 premiers fichiers ne doit rien prendre d’une section au chargement (`(b,r)=>pvChess(b,r)`, pas `pvChess`). Vérifié par `tests/ouverture.test.cjs`.
 - Après toute modification : `node tools/version.mjs` (met à jour la version dans `sw.js`), puis `node tests/run.mjs`.
 - Mise à jour (`sw.js`) : chaque fichier a son empreinte (`H`, écrite par `tools/version.mjs`). Un fichier inchangé est repris de la version installée, un téléchargement coupé reprend où il s’est arrêté, un fichier d’une autre version est refusé. Vérifié par `tests/miseajour.test.cjs`.
 - `node tools/icons.cjs` redessine les icônes à partir de `js/09-visage.js`. Chrome garde pour toujours une icône à la même adresse : un nouveau dessin demande de nouveaux noms (`icon-v3-…`), sinon le téléphone montre l’ancien.
