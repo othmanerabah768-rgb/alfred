@@ -163,7 +163,7 @@ const L=J.filter(x=>x.d.slice(0,7)===mo).sort((a,b)=>a.d<b.d?1:-1),l=el('div','j
 L.forEach(e=>{const b=el('button'),x=el('span','jrtx',String(e.t||'').replace(/🌙\s*/g,'').split('\n').filter(Boolean)[0]||(e.s||e.c?'رسم':'…'));x.dir='auto';b.append(el('b',null,+e.d.slice(8)),x);b.onclick=()=>jrVa(re,e.d,1);l.appendChild(b)});pg.append(l,qsCheval())}
 function pvJr(bd,re){PV.d.jr=PV.d.jr||[];jrEcran();jrRec=null;const t=today(),tb=!!PV.jv,d=PV.jd||t,L=jrPages(),i=L.indexOf(d),bk=el('div','jrbk'+rzCarnet()),pg=el('div','jrpg'+(tb?' tb':''));bk.innerHTML=JR_DEFS;bk.append(el('i','jrru'),pg);bd.appendChild(bk);rzRuban(bk,re);
 const o=el('div','jrto'),B=(l,s,fn)=>{const b=el('button',null,s);b.type='button';if(l)b.setAttribute('aria-label',l);b.onclick=fn;o.appendChild(b);return b};bd.appendChild(o);
-if(tb){jrTable(pg,re);B('','رجع للصفحة',()=>jrVa(re,d,1));klTable(bd);return}
+if(tb){jrTable(pg,re);B('','رجع للصفحة',()=>jrVa(re,d,1));snTable(bd,re);klTable(bd);return}
 let P=null,b1,b2;const av=()=>{if(!P.va(-1)&&i>0)jrVa(re,L[i-1],-1,1e9)},ap=()=>{if(!P.va(1)&&i<L.length-1)jrVa(re,L[i+1],1,0)},maj=()=>{if(P){b1.disabled=i<1&&P.bord(-1);b2.disabled=i>=L.length-1&&P.bord(1)}};
 b1=B('الصفحة اللي قبل','‹',av);B('','الرسوم',()=>P.choix());B('','الفهرس',()=>jrTourne(re,-1,()=>{PV.jv=1;PV.jm=null}));b2=B('الصفحة الجاية','›',ap);
 P=jrPage(pg,re,maj);P.ouvre();const F=document.fonts;if(F&&F.load)Promise.all([F.load('14.5px Main','aé'),F.load('14.5px Main','ا')]).then(()=>{if(jrRec&&pg.isConnected)jrRec()},()=>{});
