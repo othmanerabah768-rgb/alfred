@@ -8,8 +8,9 @@ const iaKey=(c,p)=>c.srv&&c[p+'s']?'@srv':(c[p+'k']||'');
 /* serveur « ia » injoignable : on réessaie, puis on cherche où ça coupe vraiment, au lieu d’accuser la connexion :
    off = rien ne répond ; bloc = un autre site répond, mais ni celui d’Alfred ni supabase.co (DNS, bloqueur, forfait limité) ; net = Internet marche, pas supabase.co ; fn = supabase.co répond, pas sa partie IA ; sess = il répond, mais la session n’a pas pu être renouvelée.
    d : trace courte montrée sous le message (g site, s serveur, a session, w un autre site ; 1 = répond, 0 = refusé tout de suite, t = pas de réponse en 6 s), sans rien de personnel */
-async function iaOu(e,t0,ou){const T=(u,o)=>iaFetch(u,Object.assign({cache:'no-store',_to:6000},o)).then(()=>1,e=>e&&e.name==='AbortError'?'t':0),n={mode:'no-cors'};
-const [g,s,a,w]=await Promise.all([T('manifest.webmanifest?h='+Date.brut(),{method:'HEAD'}),T(SB.url+'/auth/v1/health',n),T(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key}}),T('https://ddragon.leagueoflegends.com/api/versions.json')]);
+async function iaSonde(){const T=(u,o)=>iaFetch(u,Object.assign({cache:'no-store',_to:6000},o)).then(()=>1,e=>e&&e.name==='AbortError'?'t':0),n={mode:'no-cors'};
+const [g,s,a,w]=await Promise.all([T('manifest.webmanifest?h='+Date.brut(),{method:'HEAD'}),T(SB.url+'/auth/v1/health',n),T(SB.url+'/auth/v1/settings',{headers:{apikey:SB.key}}),T('https://ddragon.leagueoflegends.com/api/versions.json')]);return {g,s,a,w}}
+async function iaOu(e,t0,ou){const {g,s,a,w}=await iaSonde();
 return {status:'oss',oss:s===1?ou==='tok'?'sess':'fn':g===1?'net':w===1?'bloc':'off',d:[ou,'g'+g+' s'+s+' a'+a+' w'+w,((e&&(e.txt||e.name))||'?').slice(0,40),((Date.brut()-t0)/1000).toFixed(1)+'s'].join(' · ')}}
 async function iaSrv(init){const go=()=>iaFetch(SB.url+'/functions/v1/ia',init),t0=Date.brut();let e1;try{return await go()}catch(e){if(e&&e.name==='AbortError')throw e;e1=e}
 /* l’appel suivant du même message (autre IA, même serveur) n’attend pas une deuxième fois */if(iaSrv.er&&Date.brut()-(iaSrv.ko||0)<3000)throw iaSrv.er;
@@ -51,6 +52,39 @@ async function iaRL(r){let t='';try{const j=await r.clone().json();t=JSON.string
  const w=iaWaitS(t),day=/per day|TPD|RPD|daily/i.test(t);return {t,w,day}}
 const iaMdl=init=>{try{return JSON.parse(init.body).model}catch(_){return null}};
 const iaSwap=(init,m)=>{return Object.assign({},init,{body:JSON.stringify(iaBody(JSON.parse(init.body),m))})};
+/* ---- modèle retiré : Alfred en choisit un autre tout seul ----
+   Sous toutes les autres couches, donc valable partout, même pour les appels qui n’essaient qu’un modèle (_seul). La liste du service donne les candidats, mais elle ne suffit pas :
+   Google y laisse des modèles qui répondent 404. Le remplaçant est donc celui qui répond vraiment à la demande en cours (image, recherche web ou texte : cap), puis il est gardé 7 jours.
+   Après 7 jours l’ancien nom est réessayé : un retrait annoncé par erreur se répare donc aussi. */
+const IA_RMK='alf-ia-rm',IA_RMJ=7*864e5,iaRm=()=>{try{const o=JSON.parse(localStorage.getItem(IA_RMK)||'{}'),n=Date.now();Object.keys(o).forEach(k=>{if(!o[k]||!o[k].to||n-o[k].t>IA_RMJ)delete o[k]});return o}catch(_){return {}}};
+const iaRmSet=(k,to)=>{try{const o=iaRm();if(to)o[k]={to,t:Date.now()};else delete o[k];localStorage.setItem(IA_RMK,JSON.stringify(o))}catch(_){}};
+const iaNomM=(p,path,init)=>p==='gem'?(path.match(/^\/models\/([^:]+):/)||[])[1]:init&&init.body&&path==='/chat/completions'?iaMdl(init):null;
+/* « "type":"…" » non échappé : jamais dans un texte écrit par lui */
+const iaCap=init=>{const b=String(init&&init.body||'');return /"type":"image_url"|"inline_data":\{/.test(b)?'v':/"type":"browser_search"/.test(b)?'s':/"google_search":\{/.test(b)?'g':''};
+/* le même appel pour un autre modèle ; l’effort de réflexion ne s’écrit pas pareil partout */
+function iaPose(p,path,init,m){if(p==='gem')return ['/models/'+m+':generateContent',init];const b=JSON.parse(init.body);b.model=m;if(/^qwen/.test(m))b.reasoning_effort='none';else if(!/gpt-oss/.test(m)||b.reasoning_effort==='none')delete b.reasoning_effort;return [path,Object.assign({},init,{body:JSON.stringify(b)})]}
+/* modèles ouverts chez le service, gardés 10 min ; f(p,path,init,key) = appel direct */
+const IA_LI={};
+function iaListe(p,key,f){const c=IA_LI[p];if(c&&Date.now()-c.t<6e5)return c.p;const x=IA_LI[p]={t:Date.now()};
+x.p=(async()=>{const r=await f(p,p==='gem'?'/models?pageSize=200':'/models',{_to:8000,headers:p==='gem'?{'x-goog-api-key':key}:{Authorization:'Bearer '+key}},key);if(!r.ok)throw {status:r.status};const j=await r.json();
+return p==='gem'?(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>({id:String(m.name).replace(/^models\//,''),c:0})):(j.data||[]).filter(m=>m.active!==false).map(m=>({id:String(m.id),c:+m.created||0}))})();
+x.p.catch(()=>{if(IA_LI[p]===x)delete IA_LI[p]});return x.p}
+/* candidats, du plus proche au plus lointain. Gemini : même gamme (Flash ou Flash-Lite), version la plus récente, stables d’abord ; pas de Pro (pas de quota gratuit), rien avant la version 3 (réflexion réglée autrement). Groq : même famille, puis ceux qu’Alfred connaît, puis les plus récents. */
+function iaCand(p,m,L){const connu=IA_ALT[p];let C;
+if(p==='gem'){const lite=/-lite/.test(m),I=id=>{const x=id.match(/^gemini-(\d+(?:\.\d+)?)-flash(-lite)?(-preview[\w-]*|-\d+)?$/);return x&&+x[1]>=3?{id,v:+x[1],l:!!x[2],b:x[3]?1:0}:null};
+C=[...new Set(L.map(x=>x.id).concat(L.length?[]:connu))].map(I).filter(Boolean).sort((a,b)=>(a.l===lite?0:1)-(b.l===lite?0:1)||a.b-b.b||b.v-a.v).map(x=>x.id);C.splice(3,0,lite?'gemini-flash-lite-latest':'gemini-flash-latest')}
+else{const fam=x=>/gpt-oss/.test(x)?'gpt-oss':x.split('/').pop().split(/[-\d]/)[0],r=x=>fam(x.id)===fam(m)?0:connu.includes(x.id)?1:2;
+C=(L.length?L:connu.map(id=>({id,c:0}))).filter(x=>!/whisper|orpheus|tts|guard|compound|embed|allam/i.test(x.id)).sort((a,b)=>r(a)-r(b)||b.c-a.c).map(x=>x.id)}
+return C.filter(x=>x!==m)}
+const IA_KO={};
+async function iaRepare(p,path,init,key,m,non,f){const k=p+':'+m+':'+iaCap(init);if(Date.now()-(IA_KO[k]||0)<6e5)return null;
+const L=await iaListe(p,key,f).catch(()=>[]),ex=iaEx();let att=0;
+for(const c of iaCand(p,m,L).filter(x=>!non.includes(x)&&!ex[x]).slice(0,5)){let r;try{r=await f(p,...iaPose(p,path,init,c),key)}catch(e){if(e&&e.status==='oss')return null;att=1;continue}
+if(r.ok){iaRmSet(k,c);try{console.log('[ia] '+m+' retiré → '+c);if(PV.d&&!$('.fzl'))toast('🔧 موديل ديال الذكاء تحيد، وبدلتو بواحد خدام')}catch(_){}return r}
+if(r.status===429||IA_BUSY.includes(r.status))att=1}
+/* rien ne convient : pas de nouvelle recherche avant 10 min ; si un candidat était seulement saturé, on réessaiera au prochain appel */if(!att)IA_KO[k]=Date.now();return null}
+iaUp=(f=>async function(p,path,init,key){const m=iaNomM(p,path,init);if(!m)return f(p,path,init,key);const k=p+':'+m+':'+iaCap(init),x=iaRm()[k],r=await(x?f(p,...iaPose(p,path,init,x.to),key):f(p,path,init,key));
+if(r.ok||!await iaGone(r))return r;if(x)iaRmSet(k);return await iaRepare(p,path,init,key,m,x?[x.to]:[],f)||r})(iaUp);
 iaUp=(function(old0){const old=async(...a)=>{try{return await old0(...a)}catch(e){if(e&&e.name==='AbortError')return {ok:false,status:504,_ab:e};throw e}};return async function(p,path,init,key){
  const EX=iaEx(),hasB=init&&init.body;
  if(p==='groq'&&hasB&&!init._seul){const m0=iaMdl(init);if(m0&&EX[m0]){const f=IA_ALT.groq.find(x=>x!==m0&&!EX[x]);if(f)init=iaSwap(init,f)}}
