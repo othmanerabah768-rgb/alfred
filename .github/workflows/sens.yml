@@ -1,0 +1,19 @@
+# Recherche par le sens : le modèle est-il toujours chez Hugging Face, à la même empreinte, et marche-t-il dans Chromium ?
+name: Sens
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['js/64-sens.js', 'sens/**', 'tests/sens-reel.cjs', '.github/workflows/sens.yml']
+permissions:
+  contents: read
+jobs:
+  sens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: node tests/sens-reel.cjs
