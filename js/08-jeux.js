@@ -137,7 +137,7 @@ function pvgChampGrid(bd,g,re){const G=pvgD(),fav=G.fav[g.kind]=G.fav[g.kind]||[
   grid.appendChild(el('div','pvmeta pvgct',L.length+' champions'+(g.kind==='wr'?' فـ Wild Rift':' فـ LoL PC')))};
  s.oninput=()=>{PV.gq=s.value;drG()};s.onkeydown=e=>{if(e.key==='Enter'&&s.value.trim()&&(!C||!C.ch||!grid.querySelector('.pvgc'))){PV.gv={k:g.k,ch:s.value.trim(),cn:s.value.trim()};re()}};
  drT();drG();pvgChamps(g.kind).then(x=>{C=x||{};if(grid.isConnected)drG()})}
-function pvgChampPage(bd,g,re){const v=PV.gv,G=pvgD(),fav=G.fav[g.kind]=G.fav[g.kind]||[],wr=g.kind==='wr';
+function pvgChampPage(bd,g,re){qsVol(g.k+'|'+PV.gv.ch);const v=PV.gv,G=pvgD(),fav=G.fav[g.kind]=G.fav[g.kind]||[],wr=g.kind==='wr';
  const top=el('div','pvgtop'),bk=el('button','pvi','‹ '+g.n);bk.onclick=()=>{PV.gv={k:g.k};re()};const st=el('button','pvi'+(fav.includes(v.ch)?' on':''),fav.includes(v.ch)?'⭐':'☆');st.title='Champion ديالي';
  st.onclick=()=>{const i=fav.indexOf(v.ch);if(i>=0)fav.splice(i,1);else fav.unshift(v.ch);pvSv();re()};top.append(bk,st);bd.appendChild(top);
  const hd=el('div','pvcard pvghero');const C=G.lol,src=v.img||(C&&C.v?PVO_DD+'/cdn/'+C.v+'/img/champion/'+v.ch+'.png':'');if(src){const im=el('img');im.alt='';hd.appendChild(im);pvgPic(im,src,v.cn||v.ch,g.kind)}
@@ -166,7 +166,7 @@ function pvGames(bd,re){const G=pvgD(),v=PV.gv;
  if(v&&v.au){pvgAutres(bd,re);return}
  const go=n=>{const g=pvgAdd(n);if(g){PV.gv={k:g.k};PV.gq='';re()}},sug=PVG_SUG.filter(n=>!G.L.some(x=>x.kind===pvgKind(n)));
  if(sug.length){const card=el('div','pvcard'),sg=el('div','pvch');card.append(el('div','pvl','🎮 كل champion مع build ديالو'),sg);sug.forEach(n=>{const b=el('button',null,'＋ '+n);b.type='button';b.onclick=()=>go(n);sg.appendChild(b)});bd.appendChild(card)}
- pvgListe(bd,G.L.filter(pvgVis),re);
+ qsVol('');if(G.L.some(pvgVis))qsPerche(bd);pvgListe(bd,G.L.filter(pvgVis),re);
  const n=G.L.filter(g=>!pvgVis(g)).length,w=el('div','alli pvgau');w.appendChild(alLigne('🎮','ألعاب أخرى',n?alNb(n,'لعبة وحدة','جوج لعبات','لعبات','لعبة')+' · كلشي ديالهم محفوظ':'زيد لعبة خرى',{fn:()=>{PV.gv={au:1};re()}}));bd.appendChild(w)}
 /* les jeux cachés, et l’ajout d’un jeu */
 function pvgAutres(bd,re){const top=el('div','pvgtop'),bk=el('button','pvi','‹ الألعاب'),L=pvgD().L.filter(g=>!pvgVis(g));bk.onclick=()=>{PV.gv=null;re()};top.appendChild(bk);bd.append(top,el('h2','pvgh','🎮 ألعاب أخرى'));

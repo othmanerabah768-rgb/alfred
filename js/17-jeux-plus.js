@@ -25,7 +25,7 @@ function pvgCounter(bd,g,re){const v=PV.gv||{},cs=v.vs||null,card=el('div','pvca
  if(cs)card.appendChild(Object.assign(el('button','pvi pvgx','✕ مسح'),{onclick:()=>{delete PV.gv.vs;re()}}));
  bd.appendChild(card);
  const run=async()=>{const x=await pvgFind(g.kind,i.value);if(!x)return;PV.gv=Object.assign({},PV.gv,{vs:{e:x.n,r:role}});re()};go.onclick=run;i.onkeydown=e=>{if(e.key==='Enter')run()};
- if(!cs)return;const fav=pvgFavN(g.kind),wr=g.kind==='wr',rl=cs.r?' فـ '+cs.r:'';
+ if(!cs)return;qsVol(g.k+'|contre|'+cs.e);const fav=pvgFavN(g.kind),wr=g.kind==='wr',rl=cs.r?' فـ '+cs.r:'';
  pvgBlock(bd,g.kind+'|counter|'+pvgCk(cs.e)+'|'+(cs.r||'*'),'⚔️ ضد '+cs.e+rl,
   'قلب على آخر المعلومات (patch الحالي ديال '+(wr?'Wild Rift':'LoL PC')+'، مواقع counters و matchups). اللعبة: '+pvgGameTxt(g.kind)+'.\nالعدو اللي قدامي فـ lane'+rl+': '+cs.e+'.\n'+
   '## أحسن 4 counters: مرتبين من الأقوى، لكل واحد علاش كيغلب '+cs.e+' فجملة ولا جوج (win rate تقريبي إلا كان معروف، مع (؟) إلا ماشي مؤكد). غير champions اللي كاينين فـ '+(wr?'Wild Rift':'LoL PC')+(cs.r?' وكيتلعبو فـ '+cs.r:'')+'.\n'+

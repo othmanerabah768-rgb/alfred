@@ -51,7 +51,7 @@ const D=PV.d;D.tx=D.tx||[];D.lim=D.lim||{};if(D.start==null)D.start=0;pvFxApply(
 const now=today().slice(0,7),mo=PV.bm||(PV.bm=now),S=(a,t)=>a.filter(x=>x.t===t).reduce((s,x)=>s+x.a,0),[y,m]=mo.split('-').map(Number),mn=pvMn[m-1];
 const cur=D.tx.filter(x=>x.d.slice(0,7)===mo),mi=S(cur,'in'),mout=S(cur,'out'),bal=D.start+S(D.tx,'in')-S(D.tx,'out');
 /* solde */
-const hero=el('div','pvhero'),st=el('button','alst0','الرصيد ديال البداية: '+pvMoney(D.start)+' · بدل');hero.append(el('div','pvl','الرصيد دابا'),alGros(bal),st);
+const hero=el('div','pvhero'),st=el('button','alst0','الرصيد ديال البداية: '+pvMoney(D.start)+' · بدل');hero.append(el('div','pvl','الرصيد دابا'),alGros(bal),st,qsEcureuil());
 st.onclick=()=>pvSheet('الرصيد ديال البداية',p=>{p.appendChild(el('p','pvp','شحال كان عندك قبل ما تبدا تسجل؟ الرصيد كيتحسب من هاد الرقم.'));const a=pvIn(p,'شحال (درهم)',D.start,'0','num');return ()=>pvNum(a.value)},v=>{if(isNaN(v)){info('الرقم ماشي صحيح.');return false}D.start=v;pvSv();re()});bd.appendChild(hero);
 /* six mois : toucher un mois l’ouvre, les flèches vont plus loin */
 const fin=PV.bf&&PV.bf>=mo&&pvMk(...PV.bf.split('-').map(Number),-5)<=mo?PV.bf:mo>now?mo:pvMk(...now.split('-').map(Number),-5)<=mo?now:mo;PV.bf=fin;const [fy,fm]=fin.split('-').map(Number),ms=[5,4,3,2,1,0].map(k=>pvMk(fy,fm,-k)),vals=ms.map(k=>{const a=D.tx.filter(x=>x.d.slice(0,7)===k);return [S(a,'in'),S(a,'out')]}),mx=Math.max(1,...vals.flat());
@@ -104,10 +104,10 @@ if(don.length){alTitre(bd,'تسالاو');bl=el('div','alli fait');don.forEach(r
 /* ---- épargne ---- */
 function pvGoalForm(g,re){const D=PV.d;
 pvSheet(g?'بدل الهدف':'🎯 هدف جديد',p=>{const n=pvIn(p,'الهدف',g&&g.n,'مثلا: تيليفون جديد');const a=pvIn(p,'شحال خاصو (درهم)',g&&g.target,'0','num');const by=pvIn(p,'آخر أجل (إلا بغيتي)',g&&g.by,'','date');const dp=pvIn(p,g?'زيد دابا (ناقص إلا بغيتي تنقص)':'اللي مجموع دابا (درهم)','','0','num');return ()=>({n:n.value.trim(),target:pvNum(a.value),by:by.value,dp:pvNum(dp.value)})},
-v=>{if(!v.n||!(v.target>0)){info('خاص السمية والمبلغ.');return false}const dp=v.dp;delete v.dp;let o=g;if(g)Object.assign(g,v);else{o=Object.assign({id:pvId(),dep:[]},v);D.goals.push(o)}if(dp&&!isNaN(dp))o.dep.push({d:today(),a:dp});pvSv();const sv=o.dep.reduce((s,x)=>s+x.a,0);if(sv>=o.target){try{confetti()}catch(_){}toast('وصلتي للهدف 🎉')}re()},
+v=>{if(!v.n||!(v.target>0)){info('خاص السمية والمبلغ.');return false}const dp=v.dp;delete v.dp;let o=g;if(g)Object.assign(g,v);else{o=Object.assign({id:pvId(),dep:[]},v);D.goals.push(o)}if(dp&&!isNaN(dp))o.dep.push({d:today(),a:dp});pvSv();const sv=o.dep.reduce((s,x)=>s+x.a,0);if(sv>=o.target){try{confetti()}catch(_){}toast('وصلتي للهدف 🎉')}re();if(dp>0)qsCache()},
 g?()=>{D.goals=D.goals.filter(x=>x!==g);pvSv();re()}:null)}
 function pvEpa(bd,re){const D=PV.d;D.goals=D.goals||[];
-const ad=el('button','pvb','➕ هدف جديد');ad.onclick=()=>pvGoalForm(null,re);bd.appendChild(ad);
+const ad=el('button','pvb','➕ هدف جديد');ad.onclick=()=>pvGoalForm(null,re);bd.appendChild(qsEcureuil('ep'));bd.appendChild(ad);
 if(!D.goals.length)bd.appendChild(el('div','pvmeta','زيد هدف: تيليفون، سفر، فلوس الطوارئ…'));
 D.goals.forEach(g=>{const sv=g.dep.reduce((s,x)=>s+x.a,0),pc=Math.max(0,Math.min(100,sv/g.target*100)),left=Math.max(0,g.target-sv);const c=el('div','pvcard');c.style.cursor='pointer';const h=el('div','pvcrh');h.append(el('b',null,'🎯 '+g.n),el('b',pc>=100?'pvc_in':null,Math.round(pc)+' %'));const bar=el('div','pvbar'),i=el('i');i.style.width=pc+'%';bar.appendChild(i);
 let tx=pvMoney(sv)+' / '+pvMoney(g.target);if(left>0&&g.by){const days=Math.round((new Date(g.by)-new Date(today()))/864e5);if(days<=0)tx+=' · فات الأجل، باقي '+pvMoney(left);else{const mo=Math.max(1,Math.ceil(days/30.4));tx+=' · '+pvMoney(left/mo)+' فالشهر، لمدة '+mo+' شهر'}}else if(left<=0)tx+=' · وصلتي ✅';
