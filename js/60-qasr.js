@@ -1,4 +1,4 @@
-/* القصر : les animaux de la maison (demande d’Othman, 28/12/2026). Pour l’instant deux : la chouette de l’Académie et le chat du journal.
+/* القصر : les animaux de la maison (demande d’Othman, 28/12/2026). La chouette de l’Académie, le chat du journal, le cheval du carnet, le faucon des jeux, le chien de la khazna et l’écureuil de l’argent.
    - Pièces peintes poil par poil par tools/betes.cjs (qasr/*.webp), articulées ici en SVG, animées par qasr.css. Rien n’est enregistré, rien ne part du téléphone.
    - Ils ne bougent que s’ils sont à l’écran (classe « vu ») ; sous une fenêtre ouverte, ils s’arrêtent (qasr.css).
    - Ils ne reprochent jamais rien : ni une absence, ni une mauvaise réponse. */
@@ -13,7 +13,7 @@ b.onclick=e=>{e.stopPropagation();b.classList.toggle('nuit',qsNuit());touche(b)}
 addEventListener('pointermove',e=>document.querySelectorAll('.qs.vu').forEach(b=>{const r=b.getBoundingClientRect(),x=e.clientX-r.left-r.width*(b._ox||.5),y=e.clientY-r.top-r.height*.35,d=Math.hypot(x,y)||1,k=Math.min(1,d/70);b.style.setProperty('--qx',(x/d*k*4).toFixed(1)+'px');b.style.setProperty('--qy',(y/d*k*3).toFixed(1)+'px')}),{passive:true});
 
 /* pièces peintes par tools/betes.cjs, chacune à sa place dans le dessin */
-const QS_P={'chat-corps':[0,40,232,104],'chat-pied':[40,108,82,34],'chat-poitrail':[150,56,76,86],'chat-patte':[156,106,86,38],'chat-queue':[-4,104,66,88],'chat-oreille':[-50,-58,56,52],'chat-tete':[-54,-44,108,88],'chat-nez':[-10,4,20,18],'chat-oeil':[-16,-16,32,30],'bouma-corps':[24,84,152,134],'bouma-aile':[20,102,56,112],'bouma-serre':[-20,-28,40,40],'bouma-tete':[20,6,160,130],'bouma-visage':[28,22,144,112],'bouma-bec':[88,78,24,32],'bouma-iris':[-23,-23,46,46],'bouma-pupille':[-14,-14,28,28],'bouma-paupiere':[-25,-25,50,50],noeud:[68,114,64,34],grelot:[160,108,74,44]};
+const QS_P={'chat-nez':[-10,4,20,18],'chat-oeil':[-16,-16,32,30],'bouma-bec':[88,78,24,32],'bouma-iris':[-23,-23,46,46],'bouma-pupille':[-14,-14,28,28],noeud:[68,114,64,34],grelot:[160,108,74,44],'chien-nez':[-13,2,26,18],'chien-oeil':[-11,-11,22,22],'chien-gueule':[-22,14,44,44],'chien-collier':[60,96,80,46],coffre:[0,0,132,104],gland:[-14,-17,28,34],souche:[50,178,122,52],perchoir:[0,0,120,26],'chat-corps':[0,40,232,104],'chat-pied':[40,108,82,34],'chat-poitrail':[150,56,76,86],'chat-patte':[156,106,86,38],'chat-queue':[-4,104,66,88],'chat-oreille':[-50,-58,56,52],'chat-tete':[-54,-44,108,88],'bouma-corps':[24,84,152,134],'bouma-aile':[20,102,56,112],'bouma-serre':[-20,-28,40,40],'bouma-tete':[20,6,160,130],'bouma-visage':[28,22,144,112],'bouma-paupiere':[-25,-25,50,50],'chien-queue':[150,96,58,108],'chien-corps':[22,92,156,140],'chien-pattes':[66,146,68,84],'chien-tete':[-56,-50,112,104],'chien-oreille':[-54,-46,44,78],'ecureuil-queue':[-8,4,116,186],'ecureuil-corps':[62,92,92,102],'ecureuil-pied':[80,164,74,28],'ecureuil-tete':[-42,-36,92,72],'ecureuil-oreille':[-32,-62,34,44],'ecureuil-bras':[100,104,56,38],'faucon-corps':[28,54,104,174],'faucon-aile':[22,70,52,140],'faucon-tete':[-34,-36,84,76],'faucon-serre':[-16,-14,32,30],'vol-corps':[0,40,270,90],'vol-aile':[40,-20,150,110],'cheval-corps':[80,60,176,160],'cheval-tete':[20,8,134,136],'cheval-queue':[214,74,52,128]};
 const qsSrc=k=>'qasr/'+k+'.webp',qsI=(k,t)=>{const [x,y,w,h]=QS_P[k];return '<image href="'+qsSrc(k)+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"'+(t?' transform="'+t+'"':'')+'/>'};
 
 /* ---------- la chouette ---------- */
@@ -48,3 +48,40 @@ return '<svg viewBox="0 0 270 192" aria-hidden="true"><defs><radialGradient id="
 const QS_CG=[['leve',5200],['baille',5200],['patte',5200],['ronron',5600]];
 /* il dort sur le journal ; on le touche, il se réveille un moment puis se rendort. La nuit, il n’ouvre qu’un œil. */
 function qsChat(){let n=0;const b=qsBete('qsc','قط الجريدة',qsChatSvg(),b=>qsNuit()?b._fait('oeil',2600):b._fait(...QS_CG[n++%QS_CG.length]));b._ox=.73;return b}
+
+/* paupière dessinée par-dessus un œil peint : fermée la nuit, et pour cligner */
+const qsPau=(x,y,rx,ry,c)=>'<g class="qpa"><ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'"/><path d="M'+(x-rx*.85)+' '+(y+1)+'q'+rx*.85+' '+ry*.7+' '+rx*1.7+' 0" fill="none" stroke="#1d0e05" stroke-width="1.900" stroke-linecap="round"/></g>';
+const qsTour=(L,n)=>b=>b._fait(...L[(b._n=(b._n||0)+1,b._n-1)%n]);
+
+/* ---------- le chien de garde (aïdi de l’Atlas) ---------- */
+const qsGueule='<g class="qgu">'+qsI('chien-gueule')+'</g>';
+const qsChienTete='<g class="qdt"><g transform="translate(100 74)">'+qsI('chien-tete')+qsI('chien-oeil','translate(-17 -4)')+qsI('chien-oeil','translate(17 -4)')+[-17,17].map(x=>'<g class="qpu"><circle cx="'+(x-2)+'" cy="-6.500" r="2" fill="#fff"/><circle cx="'+(x+2.500)+'" cy="-1.500" r=".9" fill="#fff" opacity=".7"/></g>').join('')+qsPau(-17,-4,9,8.500,'#d8a368')+qsPau(17,-4,9,8.500,'#d8a368')+'<path class="qmo" d="M0 17v5M-11 23Q-5 28 0 22Q5 28 11 23" fill="none" stroke="#3a2212" stroke-width="1.900" stroke-linecap="round"/>'+qsGueule+qsI('chien-nez')+'<g class="qoc g">'+qsI('chien-oreille')+'</g><g class="qoc d">'+qsI('chien-oreille','scale(-1 1)')+'</g></g></g>';
+const qsChienSvg=()=>'<svg viewBox="20 24 190 206" aria-hidden="true"><g class="qdq">'+qsI('chien-queue')+'</g><g class="qco">'+qsI('chien-corps')+qsI('chien-pattes')+'</g><g>'+qsI('chien-collier','translate(0 8)')+'</g>'+qsChienTete+'</svg>';
+const QS_DG=[['penche',1700],['queue',1900],['aboie',1500]];
+/* au-dessus des quatre khaznat, à côté du coffre */
+function qsGarde(p){const d=el('div','qsg');d.innerHTML='<img class="qsk" src="'+qsSrc('coffre')+'" alt="">';d.append(qsBete('qsd','كلب الخزنة',qsChienSvg(),qsTour(QS_DG,3)));p.appendChild(d)}
+/* mauvais code à l’entrée : il sort la tête derrière le champ et aboie, sans bruit ; il ne sait rien du code */
+function qsAboie(f){f.querySelectorAll('.qsv').forEach(x=>x.remove());const d=el('div','qsv');d.setAttribute('aria-hidden','true');d.innerHTML='<div class="qs qsd vu" data-g="aboie"><svg viewBox="38 24 124 98">'+qsChienTete+'</svg></div>';f.prepend(d);setTimeout(()=>d.remove(),2600)}
+
+/* ---------- l’écureuil ---------- */
+const qsEcuSvg=()=>'<svg viewBox="-2 2 180 226" aria-hidden="true"><g class="qeq">'+qsI('ecureuil-queue')+'</g>'+qsI('souche')+'<g class="qco">'+qsI('ecureuil-corps')+qsI('ecureuil-pied')+'<g class="qet"><g transform="translate(124 84)"><g class="qeo">'+qsI('ecureuil-oreille')+'</g>'+qsI('ecureuil-tete')+qsPau(8,-6,8.500,8.500,'#dc8d50')+'</g></g><g class="qgl"><g transform="translate(147 118)">'+qsI('gland')+'</g></g><g class="qeb">'+qsI('ecureuil-bras')+'</g></g></svg>';
+const QS_EG=[['grignote',1900],['guette',2000],['cache',2600]];
+const qsEcureuil=cl=>qsBete('qse '+(cl||''),'سنجاب الفلوس',qsEcuSvg(),qsTour(QS_EG,3));
+/* il a mis de l’argent de côté : l’écureuil cache un gland dans la souche */
+const qsCache=()=>document.querySelectorAll('#pv .pvc .qse').forEach(b=>b._fait('cache',2600));
+
+/* ---------- le faucon ---------- */
+const qsFauSvg=()=>'<svg viewBox="16 8 128 224" aria-hidden="true"><g class="qtt"><g class="qco">'+qsI('faucon-corps')+'<g class="qag">'+qsI('faucon-aile','translate(3 0)')+'</g><g class="qad">'+qsI('faucon-aile','matrix(-1 0 0 1 157 0)')+'</g></g><g class="qft"><g transform="translate(80 54)">'+qsI('faucon-tete')+qsPau(10,-7,8.500,8,'#3a4c5e')+'</g></g></g>'+qsI('perchoir','translate(20 190)')+qsI('faucon-serre','translate(68 192)')+qsI('faucon-serre','translate(92 192)')+'</svg>';
+const QS_FG=[['regarde',2200],['ailes',1700],['penche',1500]];
+function qsPerche(p){const d=el('div','qsh');d.append(qsBete('qsf','صقر الألعاب',qsFauSvg(),qsTour(QS_FG,3)));p.appendChild(d)}
+/* il traverse l’écran quand on ouvre un build ou un counter ; un redessin de la même page ne le relance pas */
+let _qsV='';
+function qsVol(k){if(k===_qsV)return;_qsV=k;if(!k||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const o=$('#pv');o.querySelectorAll('.qsw').forEach(x=>x.remove());const d=el('div','qsw');d.setAttribute('aria-hidden','true');d.innerHTML='<div><svg viewBox="-4 -24 280 200"><g class="qwl">'+qsI('vol-aile','translate(10 -3)')+'</g>'+qsI('vol-corps')+'<g class="qwp">'+qsI('vol-aile')+'</g></svg></div>';o.appendChild(d);setTimeout(()=>d.remove(),2300)}
+
+/* ---------- le cheval, au crayon dans le carnet ---------- */
+const qsChevSvg=v=>'<svg viewBox="'+v+'" aria-hidden="true"><g class="qhq">'+qsI('cheval-queue')+'</g>'+qsI('cheval-corps')+'<g class="qht">'+qsI('cheval-tete')+'</g></svg>';
+const QS_HG=[['hoche',1700],['secoue',1300],['queue',1700]];
+const qsCheval=petit=>qsBete('qsj '+(petit?'pt':''),'حصان اليوميات',petit?'<svg viewBox="22 6 118 92" aria-hidden="true"><g class="qht">'+qsI('cheval-tete')+'</g></svg>':qsChevSvg('18 4 250 218'),qsTour(QS_HG,petit?2:3));
+/* il dresse la tête quand on commence à écrire */
+let _qsE=0;
+document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('jrta')||Date.now()-_qsE<15000)return;_qsE=Date.now();const b=$('#pv .jrh .qsj');if(b)b._fait('hoche',1700)});

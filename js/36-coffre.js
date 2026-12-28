@@ -6,7 +6,7 @@ const cfDocs=k=>((PV.d&&PV.d.docs)||[]).filter(m=>(m.type===CF_T)===(k==='pdf'))
 const cfP=(p,t,c)=>{const e=el('p','pvp '+(c||''),t);e.dir='rtl';p.appendChild(e);return e};
 const cfB=(p,l,f,c)=>{const b=el('button','pvb '+(c||''),l);b.dir='rtl';b.onclick=f;p.appendChild(b);return b};
 function cfPage(bd,re){const k=CF_V[PV.cv]?PV.cv:null,go=v=>{PV.cv=v;re();bd.scrollTop=0};
-if(!k){Object.entries(CF_V).forEach(([v,[ic,t,s]])=>{const b=el('button','pvcard cfv'),x=el('div');b.dir='rtl';b.dataset.v=v;x.append(el('b',null,t),el('small',null,s));b.append(el('span','almd',ic),x,el('em',null,String(cfN(v))));b.onclick=()=>go(v);bd.appendChild(b)});
+if(!k){qsGarde(bd);Object.entries(CF_V).forEach(([v,[ic,t,s]])=>{const b=el('button','pvcard cfv'),x=el('div');b.dir='rtl';b.dataset.v=v;x.append(el('b',null,t),el('small',null,s));b.append(el('span','almd',ic),x,el('em',null,String(cfN(v))));b.onclick=()=>go(v);bd.appendChild(b)});
 cfP(bd,'كلشي هنا مشفر بالكود ديالك. إلا كنتي داخل للحساب، كتبقى نسخة مشفرة فالـ cloud، وما كتقراش بلا الكود.');return}
 const h=el('div','cfh',CF_V[k][1]);h.dir='rtl';bd.appendChild(h);/* retour : la flèche du haut (alBack) */
 (k==='cpt'?cfComptes:k==='tel'?tlPage/* js/38 */:cfFichiers)(bd,re,k)}

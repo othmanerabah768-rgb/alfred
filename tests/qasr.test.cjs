@@ -1,4 +1,4 @@
-// القصر : la chouette de l’Académie et le chat du journal.
+// القصر : les six animaux (chouette, chat, cheval, faucon, chien, écureuil).
 const {chromium,assert,phone,A,wait,shot}=require('./outils.cjs');
 const JOUR=()=>({v:1,at:new Date().toISOString(),une:{t:'خبر اليوم الأول فالجريدة',d:'',s:'هسبريس',q:new Date().toISOString(),l:'https://ex.ma/1',n:3,r:'ma'},s:[{k:'ma',a:[{t:'خبر من المغرب',d:'ملخص',s:'لكم',q:new Date().toISOString(),l:'https://ex.ma/2',n:2}]}]});
 const heure=(p,h)=>p.evaluate(h=>{window.qsNuit=undefined;Date.prototype.getHours=function(){return h}},h);
@@ -28,6 +28,17 @@ await p.evaluate(()=>acQuiz(acStd('45')));const rep=bon=>p.evaluate(b=>{const x=
 await rep(true);assert(await geste('.acph .qsb')==='content','bonne réponse : elle fête');await wait(250);await shot(p,'qasr-5-bravo');await p.evaluate(()=>document.querySelector('.acp .gmnx').click());await rep(false);assert(await geste('.acph .qsb')==='penche','mauvaise réponse : elle penche la tête');await p.evaluate(()=>alBack());
 /* la question du jour, sur la page elle-même */
 await p.evaluate(()=>{acEt().t='j';PV.rr()});await p.locator('.acd .gmo').first().click();assert(['content','penche'].includes(await geste('.qsr .qsb')),'question du jour : elle réagit');
+/* ---- les quatre autres : là où ils vivent, chaque toucher donne un autre geste, et rien ne les cache ---- */
+await p.evaluate(()=>{const D=PV.d;D.gm={L:[{k:'lol',n:'League of Legends',kind:'lol'}],c:{},fav:{}};D.jr=[{id:'b',d:today(),m:'😄',t:'نهار زوين'}];D.goals=[{id:'g',n:'سفر',target:5000,by:'',dep:[{d:today(),a:1500}]}]});
+const va=async(k,o,s,n,img)=>{await p.evaluate(([k,o])=>{PV.go(k);if(o){Object.assign(PV,o);PV.rr()}},[k,o]);await p.locator(s).scrollIntoViewIfNeeded();await wait(700);await shot(p,img);const G=[];for(let i=0;i<n;i++){await p.locator(s).click();G.push(await geste(s))}assert(new Set(G).size===n&&!G.includes(''),s+' : '+G);assert(await joue()>0,s+' bouge à l’écran');assert(await p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.left>=0&&r.right<=innerWidth},s),s+' tient dans l’écran')};
+await va('c',null,'.qsg .qsd',3,'qasr-6-chien');await va('g',null,'.qsh .qsf',3,'qasr-7-faucon');await va('j',null,'.jrh .qsj',2,'qasr-8-cheval');await va('j',{jv:1},'.jrpg.tb>.qsj',3,'qasr-9-cheval-table');await va('m',{sub:'ap'},'.pvhero .qse',3,'qasr-10-ecureuil');await va('m',{sub:'ep'},'.qse.ep',3,'qasr-11-ecureuil-epargne');
+/* l’argent mis de côté : il cache un gland, au moment de l’enregistrement seulement */
+await p.evaluate(()=>{PV.rr()});assert(await geste('.qse.ep')==='','un redessin ne lance rien');await p.evaluate(()=>{pvGoalForm(PV.d.goals[0],()=>PV.rr());const I=document.querySelectorAll('#pv .pvs input');I[I.length-1].value='200';document.querySelector('#pv .pvs .pvf .pvb').click()});assert(await geste('.qse.ep')==='cache','mis de côté : il cache un gland');
+/* le faucon vole une fois par build ouvert, sans gêner le doigt */
+await p.evaluate(()=>PV.go('g'));await p.evaluate(()=>{PV.gv={k:'lol',ch:'Zed',cn:'Zed'};PV.rr()});assert(await p.evaluate(()=>{const v=document.querySelector('.qsw'),r=v.getBoundingClientRect();return r.height===innerHeight&&getComputedStyle(v).pointerEvents==='none'}),'il traverse tout l’écran');
+await wait(2600);assert(!await p.locator('.qsw').count(),'puis il disparaît');await p.evaluate(()=>PV.rr());assert(!await p.locator('.qsw').count(),'même page redessinée : il ne revole pas');
 /* ---- pas d’animal au Coran ---- */
 await p.evaluate(()=>PV.go('q'));await wait(400);assert(!await p.locator('.qs').count(),'aucun animal dans la section Coran');
+/* mauvais code à l’entrée : le chien aboie, puis s’en va */
+await p.evaluate(()=>alGate(document.getElementById('pv')));await p.waitForSelector('.algb input');await p.fill('.algb input','mauvais');await p.press('.algb input','Enter');await p.waitForSelector('.qsv [data-g=aboie]',{timeout:20000});await wait(600);await shot(p,'qasr-12-mauvais-code');await wait(2600);assert(!await p.locator('.qsv').count(),'il repart tout seul');
 assert(!p.errs.length,'aucune erreur '+p.errs);await br.close()})().catch(e=>{console.log('ERR',e);process.exit(1)});

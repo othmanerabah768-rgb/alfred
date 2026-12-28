@@ -86,7 +86,7 @@
 #pv .pvc>.pvl{justify-content:flex-start;gap:9px}#pv .pvc>.pvl .em{width:22px;height:22px;color:var(--g1)}
 #pv .pvgi{border:0;background:linear-gradient(155deg,hsl(var(--hu,260) 40% 34%),hsl(calc(var(--hu,260) + 40) 36% 14%) 82%)}
 #pv .chlr.chc,#pv .pvch .chlr{border:0;background:var(--s1)}#pv .chlr.chc.on{background:#2a3d36;color:var(--clair)}
-#pv .cfv{margin:0;border-radius:0}#pv .cfv:first-child{border-radius:22px 22px 0 0}#pv .cfv+.cfv{border-top:1px solid var(--trait)}#pv .cfv:has(+:not(.cfv)){border-radius:0 0 22px 22px;margin-bottom:14px}
+#pv .cfv{margin:0;border-radius:0}#pv :is(.cfv:first-child,.qsg+.cfv){border-radius:22px 22px 0 0}#pv .cfv+.cfv{border-top:1px solid var(--trait)}#pv .cfv:has(+:not(.cfv)){border-radius:0 0 22px 22px;margin-bottom:14px}
 #pv[data-s=h] .pvt{transition:opacity .2s}#pv[data-s=h].bas .pvt{opacity:0}#pv[data-s=h].bas .pvt .pvi{pointer-events:none}
 #pv :is(input,textarea)[dir=auto]:placeholder-shown{direction:rtl;text-align:right}
 #pv .chr .pvb{min-width:64px}
