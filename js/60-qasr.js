@@ -1,5 +1,5 @@
 /* القصر : les animaux de la maison (demande d’Othman, 28/12/2026). La chouette de l’Académie, le chat du journal, le cheval du carnet, le faucon des jeux, le chien de la khazna et l’écureuil de l’argent.
-   - Pièces peintes poil par poil par tools/betes.cjs (qasr/*.webp), articulées ici en SVG, animées par qasr.css. Rien n’est enregistré, rien ne part du téléphone.
+   - Pièces peintes poil par poil par tools/betes.cjs (qasr/*.webp), articulées ici en SVG, animées par qasr.css. Rien ne part du téléphone. Leurs noms, leurs gestes gagnés et leur page : js/62-dar.js.
    - Ils ne bougent que s’ils sont à l’écran (classe « vu ») ; sous une fenêtre ouverte, ils s’arrêtent (qasr.css).
    - Ils ne reprochent jamais rien : ni une absence, ni une mauvaise réponse. */
 let _qsN=0;
@@ -8,7 +8,7 @@ const qsNuit=()=>alMoment(new Date().getHours())==='nuit';
 /* un animal : un bouton qui contient le dessin ; b._fait(geste, durée) joue un geste puis revient au repos */
 function qsBete(cl,nom,svg,touche){const b=el('button','qs '+cl);b.type='button';b.setAttribute('aria-label',nom);b.innerHTML=svg;let t=0;
 b._fait=(g,ms)=>{clearTimeout(t);delete b.dataset.g;void b.offsetWidth;/* rejoue le même geste */b.dataset.g=g;t=setTimeout(()=>{delete b.dataset.g},ms)};
-b.onclick=e=>{e.stopPropagation();b.classList.toggle('nuit',qsNuit());touche(b)};b.classList.toggle('nuit',qsNuit());QS_OBS.observe(b);return b}
+b.onclick=e=>{e.stopPropagation();b.classList.toggle('nuit',qsNuit());if(!drTouche(b)&&!drGeste(b))touche(b)};b.classList.toggle('nuit',qsNuit());QS_OBS.observe(b);return b}
 /* ses yeux suivent le doigt */
 addEventListener('pointermove',e=>document.querySelectorAll('.qs.vu').forEach(b=>{const r=b.getBoundingClientRect(),x=e.clientX-r.left-r.width*(b._ox||.5),y=e.clientY-r.top-r.height*.35,d=Math.hypot(x,y)||1,k=Math.min(1,d/70);b.style.setProperty('--qx',(x/d*k*4).toFixed(1)+'px');b.style.setProperty('--qy',(y/d*k*3).toFixed(1)+'px')}),{passive:true});
 
