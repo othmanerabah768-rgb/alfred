@@ -22,7 +22,7 @@ assert(e.n>45&&e.n<62&&e.b<42&&e.q&&e.t&&e.d,'notes raisonnables, transpositions
 // recherche
 const ch=async t=>{await p.fill('.cxb input',t);return txt(p)};
 assert(/Najdorf Variation/.test(await ch('najdorf')),'recherche en anglais');assert(/الدفاع الصقلي/.test(await ch('الصقلي')),'recherche en arabe');assert(/B90/.test(await ch('B90')),'recherche par code');assert(/ما لقيتش/.test(await ch('zzzz')),'rien trouvé : dit clairement');assert(/Réti/.test(await ch('reti')),'accents ignorés');
-await ch('');await btn(p,'كيختارها الأسود');assert(await p.evaluate(()=>!/King's Pawn/.test(document.querySelector('.cxbl').textContent)&&/Sicilian/.test(document.querySelector('.cxbl').textContent)),'filtre par camp');
+await ch('');await btn(p,'كيختارها الأسود');assert(await p.evaluate(()=>{const t=[...document.querySelectorAll('.cxbl')].pop().textContent;return !/King's Pawn/.test(t)&&/Sicilian/.test(t)}),'filtre par camp');
 // famille -> variante
 await btn(p,'Sicilian Defense');assert(/التفريعات \(\d{3}\)/.test(await txt(p)),'page de famille');await shot(p,'41-famille');await btn(p,'^Najdorf Variation');await wait(150);await p.evaluate(()=>[...document.querySelectorAll('.cxbr')].find(b=>/^Najdorf/.test(b.textContent)).scrollIntoView());await shot(p,'42-sous-variantes');
 assert(await p.evaluate(()=>document.querySelectorAll('.cxbs .cxbr').length)>10,'sous-variantes dépliées');await p.evaluate(()=>document.querySelector('.cxbs .cxbr').click());
