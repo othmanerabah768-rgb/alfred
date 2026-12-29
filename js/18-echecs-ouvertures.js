@@ -57,7 +57,7 @@ bad.push({q,dw:v.dw,ok:r.filter(x=>x.pv[0]!==q.u&&w-cxWp(x.cp)<=3).map(x=>x.pv[0
 if(!alive())return null;let n=0;bad.sort((a,b)=>b.dw*b.q.n-a.dw*a.q.n).slice(0,12).forEach(b=>{const o=X.my.find(m=>m.f.split(' ').slice(0,4).join()===b.q.f.split(' ').slice(0,4).join());if(o){o.op=o.op||b.q.op||'?';o.k=(o.k||0)+b.q.n;return}
 X.my.unshift({f:b.q.f,ok:b.ok,pm:b.q.u,due:cxDay(),iv:0,d:cxDay(),op:b.q.op||'?',k:b.q.n});n++});X.my=X.my.slice(0,90);G.forEach(g=>g.z=1);pvSv();return {n,g:G.length}}
 /* ---- écrans ---- */
-function cxOpHome(w,re){const X=cxOp(),due=cxLnDue(X),nx=cxLnNext(X),go=m=>()=>{PV.cxm=m;re()},kn=Object.keys(X.ln).length;
+function cxOpHome(w,re){const X=cxOp(),due=cxLnDue(X),nx=cxLnNext(X),go=m=>()=>{PV.cxm=m;re()},kn=CXOL.filter(l=>X.ln[l.id]).length;
 const row=(l,v,f,to)=>{const a=el('button','pvcard chlr');a.type='button';a.append(el('span',null,l),el('em',null,v+' ‹'));a.onclick=f;(to||w).appendChild(a)};
 w.appendChild(el('h3','chh','📖 مدرب الافتتاحات'));
 const c=el('div','pvcard');w.appendChild(c);
@@ -68,12 +68,12 @@ c.appendChild(el('div','chml','تعلمتي '+kn+' من '+CXOL.length+' خط'));
 /* ses parties */
 const g=el('div','pvcard');w.appendChild(g);g.appendChild(el('div','chst','♟ الافتتاحات فاللعبات ديالك'));
 if(!X.opg.length){g.appendChild(el('div','chml','جيب اللعبات ديالك من Chess.com باش نشوف شنو كتلعب وفين كتغلط.'));const b=el('button','pvb','♟ جيب اللعبات');b.onclick=()=>{PV.cxm=null;PV.cxv=null;PV.cxs='rev';re()};g.appendChild(b)}
-else{[['اللي كتختارها نتا',1],['اللي كيلعبوها ضدك',-1]].forEach(([t,k])=>{const L=[1,-1].flatMap(me=>cxOpStats(X,me,me*k).map(a=>[me,a]));if(!L.length)return;g.appendChild(el('div','cxoh',t));L.forEach(([me,a])=>{const r=el('div','cxor'),p=Math.round(a.s/a.k*100);r.append(el('span',null,(me===1?'⚪ ':'⚫ ')+cxI(a.n)),el('b',p<45?'lo':p>55?'hi':'',p+'%'),el('small',null,cxNb(a.k)));g.appendChild(r)})});g.appendChild(el('div','chml','⚪ ⚫ = اللون باش لعبتي نتا. النسبة = النقط لي ربحتي (التعادل كيتحسب نص).'));
+else{[['اللي كتختارها نتا',1],['اللي كيلعبوها ضدك',-1]].forEach(([t,k])=>{const L=[1,-1].flatMap(me=>cxOpStats(X,me,me*k).map(a=>[me,a]));if(!L.length)return;g.appendChild(el('div','cxoh',t));L.forEach(([me,a])=>{const r=el('button','cxor'),p=Math.round(a.s/a.k*100);r.append(el('span',null,(me===1?'⚪ ':'⚫ ')+cxI(a.n)),el('b',p<45?'lo':p>55?'hi':'',p+'%'),el('small',null,cxNb(a.k)));r.type='button';r.onclick=()=>cxbOuvre(a.n,re);g.appendChild(r)})});g.appendChild(el('div','chml','⚪ ⚫ = اللون باش لعبتي نتا. النسبة = النقط لي ربحتي (التعادل كيتحسب نص).'));
 const td=X.opg.filter(x=>!x.z).length,bd=cxDue().filter(m=>m.op);
 if(bd.length){const b=el('button','pvb cxgo','🎯 صحح أغلاط الافتتاح ('+bd.length+')');b.onclick=go({m:'my',op:1});g.appendChild(b)}
 if(td){const b=el('button','pvb'+(bd.length?' g':''),'🔍 شوف فين كنغلط فـ '+cxNb(Math.min(30,td)));b.onclick=async()=>{b.disabled=true;try{const r=await cxOpScan(p=>{b.textContent='⏳ Stockfish كيقرا الافتتاحات… '+p+'%'},()=>b.isConnected&&!!PV.d);if(r&&b.isConnected){re();toast(r.n?r.n+' أغلاط ولاو تمارين 🎯':'مزيان، ما لقيتش أغلاط كبار جداد')}}catch(_){if(b.isConnected){b.disabled=false;b.textContent='المحرك ما تحملش. تأكد من الإنترنت وعاود.'}}};g.appendChild(b)}
 else if(!bd.length)g.appendChild(el('div','chml',X.my.some(m=>m.op&&m.iv<4)?'الأغلاط ديالك غادي يرجعو فالوقت ديالهم.':'ما كاين حتى غلطة كبيرة فالافتتاح دابا.'))}
-if(PV.cxola){CXOL.forEach(l=>{const t=X.ln[l.id];row((t?t.iv>=4?'🏆 ':'✅ ':'▫️ ')+l.n,l.me===1?'⚪':'⚫',go({m:'ln',id:l.id}))})}else row('📚 كاع الخطوط',kn+'/'+CXOL.length,()=>{PV.cxola=1;re()})}
+if(PV.cxola){CXOL.forEach(l=>{const t=X.ln[l.id];row((t?t.iv>=4?'🏆 ':'✅ ':'▫️ ')+l.n,l.me===1?'⚪':'⚫',go({m:'ln',id:l.id}))})}else row('📖 كاع الخطوط',kn+'/'+CXOL.length,()=>{PV.cxola=1;re()});row('📚 جميع الافتتاحات والتفريعات','',()=>{PV.cxs='ouv';PV.cxm=null;PV.cxb=null;re()})}
 function cxLnPlay(w,re,l,direct){const X=cxOp(),go=m=>()=>{PV.cxm=m;re()},host=el('div'),ft=el('div');w.append(el('h3','chh',l.n+' · '+cxCol(l.me)),host,ft);
 const quiz=()=>{ft.innerHTML='';const s=cxNew();cxSolve(host,l.me===1?{s,sol:l.mv,book:1}:{s,pre:l.mv[0],sol:l.mv.slice(1),book:1},ok=>{const t=X.ln[l.id]=X.ln[l.id]||{iv:0,due:cxDay()};const early=t.due>cxDay();if(!ok||!early)cxMyDone(t,ok)},
 ()=>{const t=X.ln[l.id],c=el('div','pvcard'),n=cxLnDue(X)[0]||cxLnNext(X);c.append(el('div','chp','💡 '+l.i),el('div','chml',t.iv>=4?'🏆 هاد الخط صافي محفوظ.':'📅 المراجعة الجاية: '+(t.iv?cxI(t.due.slice(8)+'/'+t.due.slice(5,7)):'غدا')));
