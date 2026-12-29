@@ -101,7 +101,13 @@ const pvFich=D=>((D&&D.docs)||[]).concat(((D&&D.jr)||[]).filter(e=>e.p&&e.p.id).
 const pvDocPath=async id=>'photos/'+(await sbUid())+'/alf/'+encodeURIComponent(id);
 async function pvStor(method,path,body,ct){const tk=await sbTok(),h={apikey:SB.key,Authorization:'Bearer '+tk};if(ct)h['Content-Type']=ct;return fetch(SB.url+'/storage/v1/object/'+path,{method,headers:h,body})}
 async function pvDocKeys(){const d=await pvIdb();return new Promise(ok=>{const q=d.transaction('k').objectStore('k').getAllKeys();q.onsuccess=()=>ok((q.result||[]).filter(k=>typeof k==='string'&&k.startsWith('doc:')).map(k=>k.slice(4)));q.onerror=()=>ok([])})}
-async function pvDocsUp(){const sy=await pvSyGet(),done=new Set(sy.du||[]),ids=(await pvDocKeys()).filter(id=>!done.has(id));let er=null;
+/* un seul envoi ou effacement de fichier à la fois : sinon un fichier effacé pendant son envoi resterait dans le cloud */
+let pvFiQ=Promise.resolve();const pvFiFile=f=>pvFiQ=pvFiQ.catch(()=>{}).then(f);
+/* function, pas const : android/pont.js la remplace */
+function pvDocsUp(){return pvFiFile(async()=>{let er=null;await pvDocsUp1().catch(e=>{er=e});await pvDocsDel();if(er)throw er})}
+/* dx = fichiers à effacer du cloud ; gardés dans la liste tant que ce n’est pas fait (hors ligne…). Un fichier revenu d’une sauvegarde n’est plus à effacer */
+async function pvDocsDel(){for(const id of (await pvSyGet()).dx||[]){if(!pvCanCloud())return;let ok=!!(await pvGet('doc:'+id));if(!ok)try{const r=await pvStor('DELETE',await pvDocPath(id));ok=r.ok||r.status===404||/not.?found/i.test(await r.text().catch(()=>''))}catch(_){}if(ok)await pvSyMaj(y=>({dx:(y.dx||[]).filter(x=>x!==id)}))}}
+async function pvDocsUp1(){const sy=await pvSyGet(),done=new Set(sy.du||[]),ids=(await pvDocKeys()).filter(id=>!done.has(id));let er=null;
 for(const id of ids){const x=await pvGet('doc:'+id);if(!x)continue;const r=await pvStor('POST',await pvDocPath(id),new Blob([x.iv,x.ct]),'application/octet-stream');
 if(!r.ok){const t=await r.text().catch(()=>'');if(!(r.status===409||/Duplicate|already exists/i.test(t))){er=er||{code:r.status,txt:'coffre : '+t.slice(0,60)};continue}}/* un document refusé ne bloque pas les autres */
 done.add(id);await pvSySet({du:[...done]})}if(er)throw er}
@@ -110,6 +116,6 @@ const u=new Uint8Array(await r.arrayBuffer());if(u.length<13)return null;const x
 const sy=await pvSyGet();await pvSySet({du:[...new Set((sy.du||[]).concat(m.id))]});return x}
 /* fichiers d’Alfred dans le cloud dont le nom commence par p */
 async function pvCloudList(p){const L=[];for(let i=0;;i+=1000){const r=await pvStor('POST','list/photos',JSON.stringify({prefix:await sbUid()+'/alf/',limit:1000,offset:i,sortBy:{column:'name',order:'asc'}}),'application/json');if(!r.ok)throw {code:r.status,txt:(await r.text().catch(()=>'')).slice(0,80)};const a=await r.json();L.push(...a);if(a.length<1000)break}return L.filter(x=>x.name&&x.name.startsWith(p||''))}
-function pvDocCloudDel(id){if(!pvCanCloud())return;pvDocPath(id).then(p=>pvStor('DELETE',p)).catch(()=>{});pvSyGet().then(sy=>pvSySet({du:(sy.du||[]).filter(x=>x!==id)})).catch(()=>{})}
+function pvDocCloudDel(id){return pvSyMaj(y=>({dx:[...new Set((y.dx||[]).concat(id))]})).then(()=>pvFiFile(async()=>{await pvSyMaj(y=>({du:(y.du||[]).filter(x=>x!==id)}));await pvDocsDel()})).catch(()=>{})}
 async function pvCloudWipe(ids){clearTimeout(PV.pt);if(!(await pvCloudHas()))return;try{await sbFetch('ws_state?ws=eq.'+PVW+'&select=ws',{method:'DELETE',headers:{Prefer:'return=representation'}});for(const id of ids.concat((await pvCloudList('sv-')).map(x=>x.name)))await pvStor('DELETE',await pvDocPath(id)).catch(()=>{})}catch(_){toast('⚠️ النسخة ديال cloud ما تمسحاتش (الإنترنت)')}}
 window.addEventListener('online',()=>{pvSyGet().then(sy=>{if((sy.lv||0)>(sy.pv||0))pvPushSoon(0)}).catch(()=>{})});
