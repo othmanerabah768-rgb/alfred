@@ -1,6 +1,6 @@
-/* الأذكار، السبحة والسنة النبوية : trois autres endroits de la section القرآن.
+/* الأذكار، السبحة والسنة النبوية : trois autres endroits de la section القرآن (le cinquième, الفرائض, est dans js/64).
    RÈGLE : aucun texte religieux n’est écrit ici, ni par une IA. حصن المسلم vient de coran/adhkar.json (tools/adhkar.py) ; les hadiths, tels quels, de coran/sunna.json et coran/charh.json (tools/sunna.py, HadeethEnc.com).
-   PV.qm : endroit (q, a, t, s) ; PV.ad : chapitre ouvert ; PV.sc : catégorie ; PV.sh : hadith ouvert.
+   PV.qm : endroit (q, a, t, s, f) ; PV.ad : chapitre ouvert ; PV.sc : catégorie ; PV.sh : hadith ouvert.
    q.dk={d:jour,c:{chapitre:{texte:nombre}}} ; q.dm=1 dès qu’il utilise الصباح ou المساء ; q.tb={d:jour,k:{texte:nombre},i:choisi,b:but,n:tour en cours,s:étape après la prière} ; q.sn=[{id,h:hadith}] */
 const adTout=()=>qrUne('ad',async()=>{const [a]=await Promise.all([qrJson('adhkar.json'),qrTexte()]);QR.ad=a;QR.ae={};a.forEach(c=>c.d.forEach(e=>QR.ae[e.i]=e))});
 const snTout=()=>qrUne('sn',async()=>{const [s]=await Promise.all([qrJson('sunna.json'),qrNaskh()]);s.par={};s.c.forEach(c=>s.par[c[0]]=c);s.rg={};s.h.forEach((h,i)=>s.rg[h[0]]=i);QR.sn=s});
@@ -14,14 +14,14 @@ s:DI_S('<path d="M12 2.500v2M12 4.500c4 2.200 5.500 4 5.500 6.500h-11c0-2.500 1.
 31:DI_S('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500zM16 4h4l-4 4h4"/>')};DI_IC[27]=DI_IC.s;
 const DI_L=[['q','القرآن'],['a','الأذكار'],['t','السبحة'],['s','السنة']];
 function diPage(bd,re){if(PV.qh||PV.qp)return qrPage(bd,re);const m=PV.qm||'q',n=el('div','dinav');n.dir='rtl';n.setAttribute('role','tablist');
-DI_L.forEach(([k,l])=>{const b=el('button',k===m?'on':'');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',k===m);b.innerHTML=DI_IC[k];b.appendChild(el('span',null,l));b.onclick=()=>{const w=k===m;PV.qm=k;PV.ad=PV.sc=PV.sh=PV.sq=null;if(!w||k!=='q')PV.rr();diHaut()};n.appendChild(b)});
-if(!PV.ad&&PV.sh==null&&!PV.sc)bd.appendChild(n);if(m==='q')return qrPage(bd,re);
-const f=m==='s'?snTout:adTout;if(m==='s'?!QR.sn:!QR.ad||!QR.t){const w=alVide('📖','كنوجد ليك '+(m==='s'?'الأحاديث':'الأذكار')+'…');w.dir='rtl';bd.appendChild(w);
+DI_L.forEach(([k,l])=>{const b=el('button',k===m?'on':'');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',k===m);b.innerHTML=DI_IC[k];b.appendChild(el('span',null,l));b.onclick=()=>{const w=k===m;PV.qm=k;PV.ad=PV.sc=PV.sh=PV.sq=PV.fq=PV.fb=null;if(!w||k!=='q')PV.rr();diHaut()};n.appendChild(b)});
+if(!PV.ad&&PV.sh==null&&!PV.sc&&!PV.fq)bd.appendChild(n);if(m==='q')return qrPage(bd,re);
+const f=m==='f'?fqTout:m==='s'?snTout:adTout;if(m==='f'?!QR.fq:m==='s'?!QR.sn:!QR.ad||!QR.t){const w=alVide('📖','كنوجد ليك '+(m==='f'?'الفرائض':m==='s'?'الأحاديث':'الأذكار')+'…');w.dir='rtl';bd.appendChild(w);
 f().then(()=>{if(PV.d&&PV.tab==='q'&&w.isConnected&&PV.rr)PV.rr()}).catch(e=>{if(!w.isConnected)return;w.lastChild.textContent=/empreinte/.test(e.message)?'الملف وصل ناقص ولا مبدل، وما بغيتش نوريه ليك حتى يكون صحيح. عاود من بعد.':'المرة الأولى خاصها الإنترنت باش يتحملو النصوص. من بعد كيخدمو بلا إنترنت.';const b=el('button','pvb','عاود');b.onclick=re;w.appendChild(b)});return}
-const p=el('div','di');p.dir='rtl';p.lang='ar';bd.appendChild(p);(m==='a'?adPage:m==='t'?tbPage:snPage)(p,re)}
+const p=el('div','di');p.dir='rtl';p.lang='ar';bd.appendChild(p);(m==='a'?adPage:m==='t'?tbPage:m==='f'?fqPage:snPage)(p,re)}
 const diHaut=()=>{const b=$('#pv .pvc');if(b)b.scrollTop=0};
 /* retour : du plus profond vers l’accueil de l’endroit */
-function diRetour(){if(PV.sh!=null){PV.sh=null;PV.rr();const y=PV.sy;PV.sy=0;const b=$('#pv .pvc');if(b)b.scrollTop=y||0;return true}if(PV.sc){const c=QR.sn&&QR.sn.par[PV.sc];PV.sc=c&&c[1]||null;PV.rr();diHaut();return true}if(PV.ad){PV.ad=null;PV.rr();diHaut();return true}return false}
+function diRetour(){if(fqRetour())return true;if(PV.sh!=null){PV.sh=null;PV.rr();const y=PV.sy;PV.sy=0;const b=$('#pv .pvc');if(b)b.scrollTop=y||0;return true}if(PV.sc){const c=QR.sn&&QR.sn.par[PV.sc];PV.sc=c&&c[1]||null;PV.rr();diHaut();return true}if(PV.ad){PV.ad=null;PV.rr();diHaut();return true}return false}
 const diVib=m=>{try{navigator.vibrate&&navigator.vibrate(m)}catch(_){}};
 let _di=0;const diSv=()=>{clearTimeout(_di);_di=setTimeout(()=>{if(PV.d)pvSv()},900)};/* un appui par seconde ne doit pas tout rechiffrer à chaque fois */
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&_di&&PV.d){clearTimeout(_di);_di=0;pvSv()}});
