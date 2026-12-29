@@ -43,7 +43,7 @@ function pvM3(k,x,y,z){if(pvEg(x,y))return x;if(pvEg(x,z))return y;if(pvEg(y,z))
 if(k==='ac'&&pvObj(x)&&pvObj(y)&&[x,y].some(v=>v.isor||v.gm||v.acs))return acUnir(JSON.parse(JSON.stringify(x)),y);if(k==='tv'&&pvObj(x)&&pvObj(y))return (y.m||0)>(x.m||0)?y:x;
 if(Array.isArray(x)&&Array.isArray(y)){const Z=Array.isArray(z)?z:[],f=pvListKey(k,x.concat(y,Z));
 if(!f){if(!x.concat(y,Z).every(pvObj))return x;/* paiements, versements : sans identifiant, comptés */const J=JSON.stringify,moins=(A,B)=>{const r=B.map(v=>J(v));return A.filter(v=>{const i=r.indexOf(J(v));if(i<0)return true;r.splice(i,1);return false})};return moins(x,moins(Z,y)).concat(moins(y,Z))}
-const M=L=>new Map(L.map(v=>[f(v),v])),X=M(x),Y=M(y),B=M(Z),R=[];for(const q of new Set([...Y.keys(),...X.keys()])){const p=X.get(q),r=Y.get(q),b=B.get(q);const v=p&&r&&!pvEg(p,r)&&!pvEg(p,b)&&!pvEg(r,b)?k==='jr'?pvPage(p,r,0):k==='ap'?apUnir(p,r):(k==='mdp'||k==='tel')?(r.m||0)>(p.m||0)?r:p:pvM3('',p,r,b):pvM3('',p,r,b);if(v!=null)R.push(v)}
+const M=L=>new Map(L.map(v=>[f(v),v])),X=M(x),Y=M(y),B=M(Z),R=[];for(const q of new Set([...Y.keys(),...X.keys()])){const p=X.get(q),r=Y.get(q),b=B.get(q);const v=p&&r&&!pvEg(p,r)&&!pvEg(p,b)&&!pvEg(r,b)?k==='jr'?pvPage(p,r,0):k==='ap'?apUnir(p,r):(k==='mdp'||k==='tel'||k==='wr')?(r.m||0)>(p.m||0)?r:p:pvM3('',p,r,b):pvM3('',p,r,b);if(v!=null)R.push(v)}
 if(k==='h'&&R.every(v=>typeof v.d==='number'))R.sort((p,q)=>p.d-q.d);return R}
 if(pvObj(x)&&pvObj(y)){const o={},Z=pvObj(z)?z:{};for(const q of new Set([...Object.keys(x),...Object.keys(y)])){const v=pvM3(q,x[q],y[q],Z[q]);if(v!==undefined)o[q]=v}return o}return x}
 /* o devient égal à n sans changer d’objet : un formulaire ouvert pendant une réception écrit toujours au bon endroit */
@@ -58,7 +58,7 @@ if((y.s||[]).length)o.s=!(x.s||[]).length?y.s:md===2?x.s:y.s.concat(x.s.filter(a
 function pvMerge(a,b,md){const o=Object.assign({},b,a);for(const k of Object.keys(b)){const x=a[k],y=b[k];if(x==null){o[k]=y;continue}if(y==null)continue;
 if(k==='ac'&&pvObj(x)&&pvObj(y)&&[x,y].some(v=>v.isor||v.gm||v.acs)){o[k]=acUnir(JSON.parse(JSON.stringify(x)),y);continue}/* الأكاديمية : les progrès s’additionnent */
 if(Array.isArray(x)&&Array.isArray(y)){const f=pvListKey(k,x.concat(y));if(!f){if(!x.length||md===1&&y.length)o[k]=y;continue}
-const m=new Map();y.forEach(v=>m.set(f(v),v));x.forEach(v=>{const q=f(v);m.set(q,k==='jr'&&m.has(q)?pvPage(v,m.get(q),md):k==='ap'&&m.has(q)?apUnir(v,m.get(q)):(k==='mdp'||k==='tel')&&md!==2&&m.has(q)&&(m.get(q).m||0)>(v.m||0)?m.get(q)/* comptes et numéros : le dernier changé gagne */:v)});o[k]=[...m.values()];if(k==='h'&&o[k].every(v=>typeof v.d==='number'))o[k].sort((p,q)=>p.d-q.d);continue}
+const m=new Map();y.forEach(v=>m.set(f(v),v));x.forEach(v=>{const q=f(v);m.set(q,k==='jr'&&m.has(q)?pvPage(v,m.get(q),md):k==='ap'&&m.has(q)?apUnir(v,m.get(q)):(k==='mdp'||k==='tel'||k==='wr')&&md!==2&&m.has(q)&&(m.get(q).m||0)>(v.m||0)?m.get(q)/* comptes, numéros et papiers : le dernier changé gagne */:v)});o[k]=[...m.values()];if(k==='h'&&o[k].every(v=>typeof v.d==='number'))o[k].sort((p,q)=>p.d-q.d);continue}
 if(k==='tv'&&pvObj(x)&&pvObj(y)){o[k]=(y.m||0)>(x.m||0)?y:x;continue}/* clé Tavily : la dernière changée gagne */
 if(pvObj(x)&&pvObj(y))o[k]=pvMerge(x,y,md);else if(md===1)o[k]=y}return o}
 /* deux coffres réunis : les documents de l’un sont rechiffrés avec la clé de l’autre (sinon ils deviennent illisibles). Un document déjà converti est laissé tel quel. */
