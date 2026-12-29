@@ -3,26 +3,26 @@
 .qs svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
 .qs g,.qs path{transition:transform .38s cubic-bezier(.3,1.3,.5,1),opacity .2s}
 .qpu{transform:translate(var(--qx,0),var(--qy,0))}
-/* ---- la chouette ---- */
-.qte{transform-origin:100px 118px}.qco,.qtt{transform-origin:100px 212px}.qag{transform-origin:52px 116px}.qad{transform-origin:148px 116px}
-.qli{transform:translateY(-40px)}.nuit .qli{transform:translateY(-48px)}.qjo{opacity:0}.qlu{opacity:0;transform:translateY(-44px)}
-.lit .qlu{opacity:1;transform:none}.lit .qli{transform:translateY(-39px)}
-.qsb.vu .qco{animation:qsouf 3.8s ease-in-out infinite}.qsb.vu .qte{animation:qtete 9s ease-in-out infinite}.qsb.vu .qli{animation:qclig 5.2s infinite}.qsb.nuit.vu .qli{animation-name:qclin}
+/* ---- la chouette : ailes pliées (.qpg .qpd) ou levées (.qag .qad), un visage par humeur posé sur la tête ---- */
+.qte{transform-origin:73px 80px}.qsb :is(.qco,.qtt){transform-origin:77px 211px}.qag{transform-origin:22px 92px}.qad{transform-origin:125px 92px}
+.qsb :is(.qag,.qad),.qli,.qjo,.qlu,.qnu{opacity:0}.qsb .qag{transform:rotate(-74deg)}.qsb .qad{transform:rotate(74deg)}.qsb :is(.qli,.qjo,.qag,.qad,.qpg,.qpd){transition:opacity .1s,transform .3s cubic-bezier(.3,1.300,.5,1)}.lit .qlu{opacity:1;transition:opacity .5s}.qsb .qpu{transform:translate(calc(var(--qx,0px)*.75),calc(var(--qy,0px)*.75))}
+.qsb.vu .qco{animation:qsouf 3.8s ease-in-out infinite}.qsb.vu .qte{animation:qtete 9s ease-in-out infinite}.qsb.vu .qli{animation:qclig 5.2s infinite}
 .qsb.lit.vu .qte{animation:qlire 7s ease-in-out infinite}
-@keyframes qsouf{50%{transform:scale(1.025,1.015)}}
-@keyframes qtete{0%,30%,64%,100%{transform:none}36%,46%{transform:rotate(-9deg)}70%,84%{transform:rotate(7deg)}}
-@keyframes qclig{0%,93%,100%{transform:translateY(-40px)}96%{transform:none}}@keyframes qclin{0%,95%,100%{transform:translateY(-48px)}97.5%{transform:none}}
-@keyframes qlire{0%,100%{transform:translate(-3px,3px) rotate(-3deg)}50%{transform:translate(3px,3px) rotate(3deg)}}
-.qsb[data-g=tour] .qvi{animation:qtour 1.6s ease-in-out}@keyframes qtour{0%{transform:none}42%,49.9%{transform:translateX(135px)}50%,56%{transform:translateX(-135px)}100%{transform:none}}
-.qsb[data-g=gonfle] .qco{animation:qgonf 1.2s ease-in-out}.qsb[data-g=gonfle] .qtt{animation:qtremb .16s linear 6}.qsb[data-g=gonfle] :is(.qag){transform:rotate(9deg)}.qsb[data-g=gonfle] .qad{transform:rotate(-9deg)}
-@keyframes qgonf{30%,75%{transform:scale(1.14,1.05)}}@keyframes qtremb{25%{transform:translateX(-1.8px)}75%{transform:translateX(1.8px)}}
-.qsb[data-g=penche] .qte{animation:none;transform:rotate(24deg)}
-.qsb[data-g=content] .qtt{animation:qsaut .55s ease-out 3}.qsb[data-g=content] .qag{animation:qbatg .275s ease-in-out 6}.qsb[data-g=content] .qad{animation:qbatd .275s ease-in-out 6}.qsb[data-g=content] .qli{animation:none;transform:none}.qsb[data-g=content] .qjo{opacity:1}
-@keyframes qsaut{0%,100%{transform:scale(1.04,.96)}45%{transform:translateY(-15px)}}@keyframes qbatg{50%{transform:rotate(62deg)}}@keyframes qbatd{50%{transform:rotate(-62deg)}}
+@keyframes qsouf{50%{transform:scale(1.018,1.010)}}
+@keyframes qtete{0%,30%,64%,100%{transform:none}36%,46%{transform:rotate(-6deg)}70%,84%{transform:rotate(5deg)}}
+@keyframes qclig{0%,94.500%,99%,100%{opacity:0}96%,97.800%{opacity:1}}
+@keyframes qlire{0%,100%{transform:translate(-1.500px,2px) rotate(-2.500deg)}50%{transform:translate(1.500px,2px) rotate(2.500deg)}}
+.qsb[data-g=tour] .qvi{animation:qtour 1.6s ease-in-out}.qsb[data-g=tour] .qnu{opacity:1}@keyframes qtour{0%{transform:none}42%,49.9%{transform:translateX(124px)}50%,56%{transform:translateX(-124px)}100%{transform:none}}
+.qsb[data-g=gonfle] .qco{animation:qgonf 1.2s ease-in-out}.qsb[data-g=gonfle] .qtt{animation:qtremb .16s linear 6}
+@keyframes qgonf{30%,75%{transform:scale(1.12,1.03)}}@keyframes qtremb{25%{transform:translateX(-1.8px)}75%{transform:translateX(1.8px)}}
+.qsb[data-g=penche] .qte{animation:none;transform:rotate(14deg)}
+.qsb:is([data-g=content],[data-g=danse]) :is(.qpg,.qpd),.qsb[data-g=salue] .qpd{opacity:0}.qsb:is([data-g=content],[data-g=danse]) :is(.qag,.qad),.qsb[data-g=salue] .qad{opacity:1;transform:none}.qsb:is([data-g=content],[data-g=danse],[data-g=salue]) .qjo{opacity:1}.qsb:is([data-g=content],[data-g=danse],[data-g=salue]) .qlu{opacity:0;transition:opacity .1s}
+.qsb[data-g=content] .qtt{animation:qsaut .55s ease-out 3}.qsb[data-g=content] .qag{animation:qbatg .275s ease-in-out 6}.qsb[data-g=content] .qad{animation:qbatd .275s ease-in-out 6}
+@keyframes qsaut{0%,100%{transform:scale(1.04,.96)}45%{transform:translateY(-15px)}}@keyframes qbatg{50%{transform:rotate(-34deg)}}@keyframes qbatd{50%{transform:rotate(34deg)}}
 /* parmi les livres, posée sur la carte du jour */
-.qsr{position:relative;height:118px;margin:10px 0 -13px;pointer-events:none}#pv .qsr .qsb{position:absolute;inset-inline-end:26px;bottom:24px;width:88px;pointer-events:auto}.qsp{position:absolute;inset-inline-end:12px;bottom:0;width:116px}.qsl{position:absolute;inset-inline-start:22px;bottom:0;width:min(134px,40%)}
+.qsr{position:relative;height:118px;margin:10px 0 -13px;pointer-events:none}#pv .qsr .qsb{position:absolute;inset-inline-end:26px;bottom:24px;width:78px;pointer-events:auto}.qsp{position:absolute;inset-inline-end:12px;bottom:0;width:116px}.qsl{position:absolute;inset-inline-start:22px;bottom:0;width:min(134px,40%)}
 /* dans l’en-tête d’une page */
-#pv .acph{overflow:visible}.qsb.pt{flex:none;width:58px;margin:-2px 0 -8px;z-index:2}
+#pv .acph{overflow:visible}.qsb.pt{flex:none;width:54px;margin-inline-end:8px;margin:-2px 0 -8px;z-index:2}
 /* ---- le chat : trois images superposées. Endormi, .qso couvre tout ; un geste (sauf « oeil ») le réveille ---- */
 .qtr{transform-origin:79px 100px}.o0{transform-origin:45px 38px}.o1{transform-origin:118px 38px}.qod{transform-origin:30px 118px}.qbr{transform-origin:51px 160px}.qgr{transform-origin:72px 110px}.qqu{transform-origin:236px 180px}.qdo{transform-origin:136px 197px}.qtc{transform-origin:73px 77px}
 .qsc .qpu{transform:translate(calc(var(--qx,0px)*.8),calc(var(--qy,0px)*.7))}.qpp,.qri,.qon,.qsc :is(.qbr,.qpb,.qtc),.qzz text{opacity:0}
@@ -85,7 +85,7 @@
 @keyframes dsau{0%,100%{transform:none}10%{transform:scale(1.04,.94)}50%{transform:translateY(-13%)}88%{transform:scale(1.04,.95)}}.qs svg{transform-origin:50% 100%}
 .qsc[data-g=chasse] .qpu{animation:dyeu 1.7s .4s ease-in-out 2}.qsc[data-g=chasse] .qtr{animation:dsui 1.7s .4s ease-in-out 2}.qsc[data-g=chasse] .qqu{animation:qque 1s ease-in-out 4}@keyframes dyeu{0%,100%{transform:none}25%{transform:translate(-3.500px,1px)}70%{transform:translate(3.500px,-1px)}}@keyframes dsui{0%,100%{transform:none}25%{transform:rotate(-6deg)}70%{transform:rotate(6deg)}}
 .qsc[data-g=fete] svg{animation:dsau .62s .4s ease-out 4}.qsc[data-g=fete] .qri{opacity:1;transition:opacity .12s .3s}.qsc[data-g=fete] .qbr{animation:qpat .62s .7s ease-in-out 4}
-.qsb[data-g=salue] .qad{animation:dsal 2.1s ease-in-out}.qsb[data-g=salue] .qte{animation:none;transform:rotate(-13deg)}.qsb[data-g=salue] .qli{animation:none;transform:none}.qsb[data-g=salue] .qjo{opacity:1}@keyframes dsal{0%,100%{transform:none}18%,46%,74%{transform:rotate(-128deg)}32%,60%{transform:rotate(-92deg)}}
+.qsb[data-g=salue] .qad{animation:dsal 2.1s ease-in-out}.qsb[data-g=salue] .qte{animation:none;transform:rotate(-8deg)}@keyframes dsal{0%,100%{transform:rotate(60deg)}18%,46%,74%{transform:rotate(-8deg)}32%,60%{transform:rotate(22deg)}}
 .qsb[data-g=danse] .qtt{animation:ddan .6s ease-in-out 4}.qsb[data-g=danse] .qag{animation:qbatg .6s ease-in-out 4}.qsb[data-g=danse] .qad{animation:qbatd .6s .3s ease-in-out 4}@keyframes ddan{25%{transform:rotate(-8deg) translateY(-5px)}75%{transform:rotate(8deg) translateY(-5px)}}
 .qsd[data-g=saute] svg{animation:dsau .58s ease-out 3}.qsd[data-g=saute] .qdq{animation:qremv .26s ease-in-out 7}.qsd[data-g=saute] .qgu{opacity:1}.qsd[data-g=saute] .qoc.g{animation:qabo .58s 3}.qsd[data-g=saute] .qoc.d{animation:qabp .58s 3}
 .qsd[data-g=chante] .qdt{animation:dcha 2.6s ease-in-out}.qsd[data-g=chante] .qgu{animation:dchg 2.6s ease-in-out}.qsd[data-g=chante] .qdp{animation:none;opacity:1}@keyframes dcha{15%,85%{transform:translateY(-4px) rotate(-8deg)}35%,65%{transform:translateY(-5px) rotate(-4deg)}50%{transform:translateY(-4px) rotate(-10deg)}}@keyframes dchg{0%,8%,92%,100%{opacity:0}14%,46%,56%,86%{opacity:1}51%{opacity:.3}}
@@ -103,7 +103,7 @@ html[data-qsx~=chat] #pv .qsc,html[data-qsx~=bouma] #pv :is(.qsr,.qsb),html[data
 .drc{inset:10% 25% 25%;background:linear-gradient(#57aede,#a9dcea 45%,#fbe3b4 70%)}.drs.nuit .drc{background:radial-gradient(circle at 62% 14%,#fff 0 1px,#0000 1.5px),radial-gradient(circle at 76% 34%,#fff 0 1px,#0000 1.5px),radial-gradient(circle at 48% 44%,#fff 0 1px,#0000 1.5px),radial-gradient(circle at 24% 50%,#fff 0 1px,#0000 1.5px),linear-gradient(#2a4690,#5a6cb8 60%,#8d86b8)}
 .drn{inset:0;opacity:0;background:radial-gradient(70% 50% at 50% 80%,#2a1a3a66,#0a0c26b3);mix-blend-mode:multiply}.drs.nuit .drn{opacity:1}.drs.nuit:after{content:"";position:absolute;left:38%;top:24%;width:17px;height:17px;border-radius:50%;background:#fdf3cf;box-shadow:0 0 14px 5px #fdf3cf66;pointer-events:none}.drs.nuit .qs{filter:brightness(.84) saturate(.9)}
 .drl{width:11.5%;left:86%;bottom:62.7%}.drh{left:43.3%;top:12%;width:13.4%;height:26%;background:linear-gradient(to top right,#0000 49.200%,#d8ae5a 49.400%,#d8ae5a 50.600%,#0000 50.800%) 0 0/50% 100% no-repeat,linear-gradient(to top left,#0000 49.200%,#d8ae5a 49.400%,#d8ae5a 50.600%,#0000 50.800%) 100% 0/50% 100% no-repeat}
-#pv .drs .qs{position:absolute;margin:0}#pv .drs .dr-faucon{width:15%;left:42.5%;top:19.500%}#pv .drs .dr-bouma{width:17.500%;left:70.500%;bottom:61.800%}#pv .drs .dr-cheval{width:18.200%;left:7.300%;top:17.200%;mix-blend-mode:multiply}#pv .drs .dr-ecureuil{width:21%;left:15%;bottom:15%}#pv .drs .dr-chien{width:26%;left:70%;bottom:12%}#pv .drs .dr-chat{width:41%;left:30%;bottom:1.500%}
+#pv .drs .qs{position:absolute;margin:0}#pv .drs .dr-faucon{width:15%;left:42.5%;top:19.500%}#pv .drs .dr-bouma{width:16%;left:71%;bottom:61.900%}#pv .drs .dr-cheval{width:18.200%;left:7.300%;top:17.200%;mix-blend-mode:multiply}#pv .drs .dr-ecureuil{width:21%;left:15%;bottom:15%}#pv .drs .dr-chien{width:26%;left:70%;bottom:12%}#pv .drs .dr-chat{width:41%;left:30%;bottom:1.500%}
 .drs :is(.dr-chat,.dr-chien,.dr-ecureuil):before{content:"";position:absolute;left:4%;right:6%;bottom:-3%;height:13%;border-radius:50%;background:radial-gradient(closest-side,#1c0a0499,#0000)}.drs .dr-chat:before{bottom:1%}.drs .qs svg{position:relative}
 .drt{z-index:5;padding:2px 11px;border-radius:99px;background:#0d1714e6;color:#fff;font-size:14px;line-height:1.7;white-space:nowrap;transform:translate(-50%,6px);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}.drt.on{opacity:1;transform:translate(-50%,0)}.t-faucon{left:50%;top:13%}.t-bouma{left:80%;top:15%}.t-cheval{left:16.500%;top:33%}.t-ecureuil{left:25%;top:58%}.t-chien{left:83%;top:55%}.t-chat{left:52%;top:68%}
 #pv .drp{margin:12px 2px 14px;color:var(--doux);line-height:1.6}
