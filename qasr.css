@@ -56,7 +56,7 @@
 .qsd[data-g=aboie] .qdt{animation:qabt .5s ease-out 3}.qsd[data-g=aboie] .qgu{animation:qabg .5s ease-out 3}.qsd[data-g=aboie] .qoc.g{animation:qabo .5s ease-out 3}.qsd[data-g=aboie] .qoc.d{animation:qabp .5s ease-out 3}
 @keyframes qabt{0%,100%{transform:none}25%{transform:translateY(-7px) rotate(-5deg)}45%{transform:translateY(-5px)}}@keyframes qabg{0%,72%,100%{opacity:0}14%,58%{opacity:1}}@keyframes qabo{30%{transform:rotate(15deg)}}@keyframes qabp{30%{transform:rotate(-15deg)}}
 .qsg{position:relative;height:146px;margin:2px 0 -2px;pointer-events:none}#pv .qsg .qsd{position:absolute;inset-inline-end:14px;bottom:-2px;width:102px;pointer-events:auto}.qsk{position:absolute;inset-inline-end:146px;bottom:0;width:104px}
-#pv.lk .algb form{position:relative}.qsv{position:absolute;left:16px;bottom:100%;width:86px;height:70px;overflow:hidden;pointer-events:none}.qsv .qsd{animation:qsort 2.6s ease-in-out both}@keyframes qsort{0%,100%{transform:translateY(105%)}12%,86%{transform:translateY(4px)}}
+#pv.lk .algb form{position:relative}.qsv{position:absolute;left:16px;bottom:calc(100% - 5px);width:86px;height:70px;overflow:hidden;pointer-events:none}.qsv .qsd{animation:qsort 2.6s ease-in-out both}@keyframes qsort{0%,100%{transform:translateY(105%)}12%,86%{transform:translateY(4px)}}
 /* ---- l’écureuil ---- */
 .qse .qco{transform-origin:108px 184px}.qeq{transform-origin:86px 178px}.qet{transform-origin:112px 106px}.qeo{transform-origin:-14px -24px}.qeb{transform-origin:112px 124px}.qgl{transform-origin:112px 124px}
 .qse.vu .qco{animation:qsouf 2.6s ease-in-out infinite}.qse.vu .qeq{animation:qeqq 4.6s ease-in-out infinite}.qse.vu:not([data-g],.nuit) .qet{animation:qegu 7s ease-in-out infinite}.qse.vu:not(.nuit) .qeo{animation:qore 4.2s infinite}
