@@ -14,9 +14,11 @@ const tape=async()=>{const r=await p.locator('.qsc').boundingBox();await p.touch
 const V=[];for(let i=0;i<4;i++){await tape();V.push(await geste('.qsc'));if(!i){await wait(1300);await shot(p,'qasr-2-chat-reveille')}}
 assert(new Set(V).size===4&&!V.includes(''),'quatre réveils différents : '+V);assert(!await p.locator('.jarida').count(),'toucher le chat n’ouvre pas le journal');
 await p.waitForFunction(()=>!document.querySelector('.qsc').dataset.g,null,{timeout:9000});assert(true,'il se rendort');
+await wait(900);assert(await p.evaluate(()=>{const o=c=>+getComputedStyle(document.querySelector('.qsc '+c)).opacity;return o('.qso')===1&&o('.qtc')===0&&o('.qpb')===0&&o('.qbr')===0}),'endormi : une seule tête, pas de patte en trop');
+await p.evaluate(()=>document.querySelector('.qsc')._fait('baille',9000));await wait(1700);assert(await p.evaluate(()=>{const o=c=>+getComputedStyle(document.querySelector('.qsc '+c)).opacity;return o('.qso')===0&&o('.qtc')===1&&o('.qri')===1&&o('.qbr')===1&&o('.qpb')===0}),'il bâille, patte levée, sans double');await shot(p,'qasr-2b-chat-baille');
 await heure(p,23);await tape();assert(await geste('.qsc')==='oeil','la nuit : un œil');await heure(p,14);
-/* la queue ne cache ni le titre ni la date, et le journal s’ouvre toujours */
-assert(await p.evaluate(()=>{const q=document.querySelector('.qsc .qqu').getBoundingClientRect();return [...document.querySelectorAll('.jaf .jamast,.jaf .jadt span')].every(e=>{const g=document.createRange();g.selectNodeContents(e);const r=g.getBoundingClientRect();return r.left>=q.right-6||r.right<=q.left||r.top>=q.bottom||r.bottom<=q.top})}),'la queue ne cache pas le texte');
+/* (l’encre du titre commence à 12 % de sa ligne) la queue ne cache ni le titre ni la date, et le journal s’ouvre toujours */
+assert(await p.evaluate(()=>{const q=document.querySelector('.qsc .qqu').getBoundingClientRect();return [...document.querySelectorAll('.jaf .jamast,.jaf .jadt span')].every(e=>{const g=document.createRange();g.selectNodeContents(e);const r=g.getBoundingClientRect();return r.left>=q.right-6||r.right<=q.left||r.top+r.height*.12>=q.bottom||r.bottom<=q.top})}),'la queue ne cache pas le texte');
 {const r=await p.locator('.jaf').boundingBox();await p.touchscreen.tap(r.x+30,r.y+16);await p.waitForSelector('.jarida')}await wait(300);assert(await joue()===0,'journal ouvert : le chat ne bouge plus');await p.evaluate(()=>alBack());
 await p.evaluate(()=>{window._c=document.querySelector('.qsc');document.querySelector('.jah')._dr()});assert(await p.evaluate(()=>document.querySelector('.qsc')===_c&&document.querySelectorAll('.qsc').length===1),'une nouvelle édition garde le même chat');
 /* ---- la chouette ---- */
