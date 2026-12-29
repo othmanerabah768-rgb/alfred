@@ -53,6 +53,7 @@ const cur=D.tx.filter(x=>x.d.slice(0,7)===mo),mi=S(cur,'in'),mout=S(cur,'out'),b
 /* solde */
 const hero=el('div','pvhero'),st=el('button','alst0','الرصيد ديال البداية: '+pvMoney(D.start)+' · بدل');hero.append(el('div','pvl','الرصيد دابا'),alGros(bal),st,qsEcureuil());
 st.onclick=()=>pvSheet('الرصيد ديال البداية',p=>{p.appendChild(el('p','pvp','شحال كان عندك قبل ما تبدا تسجل؟ الرصيد كيتحسب من هاد الرقم.'));const a=pvIn(p,'شحال (درهم)',D.start,'0','num');return ()=>pvNum(a.value)},v=>{if(isNaN(v)){info('الرقم ماشي صحيح.');return false}D.start=v;pvSv();re()});bd.appendChild(hero);
+fmCarte(bd);
 /* six mois : toucher un mois l’ouvre, les flèches vont plus loin */
 const fin=PV.bf&&PV.bf>=mo&&pvMk(...PV.bf.split('-').map(Number),-5)<=mo?PV.bf:mo>now?mo:pvMk(...now.split('-').map(Number),-5)<=mo?now:mo;PV.bf=fin;const [fy,fm]=fin.split('-').map(Number),ms=[5,4,3,2,1,0].map(k=>pvMk(fy,fm,-k)),vals=ms.map(k=>{const a=D.tx.filter(x=>x.d.slice(0,7)===k);return [S(a,'in'),S(a,'out')]}),mx=Math.max(1,...vals.flat());
 const go=k=>{PV.bm=k;PV.bc='';re()},nav=el('div','pvmn'),pv_=el('button','pvi','‹'),nx=el('button','pvi','›');pv_.setAttribute('aria-label','الشهر اللي قبل');nx.setAttribute('aria-label','الشهر اللي بعد');pv_.onclick=()=>go(pvMk(y,m,-1));nx.onclick=()=>go(pvMk(y,m,1));nav.append(pv_,el('b',null,mn+' '+y),nx);
@@ -127,9 +128,11 @@ function pvMon(bd,re){
 const subs=[['ap','الحساب',pvBud],['dt','الديون',pvDet],['ep','الأهداف',(b,r)=>{alTitre(b,'التوفير');pvEpa(b,r);alTitre(b,'حوايج بغيتهم');pvEnv(b,r)}]];if(!subs.some(s=>s[0]===PV.sub))PV.sub='ap';
 const sg=el('div','pvseg');subs.forEach(([k,l])=>{const b=el('button',k===PV.sub?'on':'',l);b.onclick=()=>{PV.sub=k;re()};sg.appendChild(b)});bd.appendChild(sg);
 const c=el('div');bd.appendChild(c);subs.find(s=>s[0]===PV.sub)[2](c,re)}
+/* fixes du mois dont le jour n’est pas encore arrivé */
+const pvFxReste=D=>{const t=today(),cm=t.slice(0,7);return (D.fx||[]).filter(f=>f.last!==cm&&f.from<=cm&&f.day>+t.slice(8))};
 function pvCanBuy(D){const t=today(),cm=t.slice(0,7),td=+t.slice(8),dim=new Date(+t.slice(0,4),+t.slice(5,7),0).getDate(),left=dim-td+1;
 const S=(a,k)=>a.filter(x=>x.t===k).reduce((s,x)=>s+x.a,0),cur=D.tx.filter(x=>x.d.slice(0,7)===cm),mi=S(cur,'in'),mo=S(cur,'out'),bal=D.start+S(D.tx,'in')-S(D.tx,'out');
-let pend=0;(D.fx||[]).forEach(f=>{if(f.last!==cm&&f.from<=cm&&f.day>td)pend+=f.t==='out'?f.a:-f.a});
+let pend=0;pvFxReste(D).forEach(f=>{pend+=f.t==='out'?f.a:-f.a});
 const d30=new Date();d30.setDate(d30.getDate()-30);const k30=d30.getFullYear()+'-'+pvPad(d30.getMonth()+1)+'-'+pvPad(d30.getDate());const avg=D.tx.filter(x=>x.t==='out'&&x.d>=k30).reduce((s,x)=>s+x.a,0)/30;
 return {bal,mi,net:mi-mo-pend,left,avg}}
 function pvBuyCard(bd,re,D){const c=el('div','pvcard');c.appendChild(el('div','pvl','واش نشري؟'));const pr=pvIn(c,'','','ثمن الحاجة اللي بغيتي (درهم)','num');pr.parentNode.querySelector('label').remove();const out=el('div','pvmeta');out.style.cssText='font-size:14px;line-height:1.5;margin-top:6px';c.appendChild(out);
