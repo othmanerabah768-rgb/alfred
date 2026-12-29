@@ -5,7 +5,7 @@ const DR_L=[
 ['chat','🐈','القط','qsc','الصفحة الأولى، فوق الجريدة','h',[['chasse',3600],['fete',3400]],['كيتبع شي حاجة بعينيه','كينقز من الفرحة']],
 ['bouma','🦉','البومة','qsb','الأكاديمية، وسط الكتوبة','ac',[['salue',2200],['danse',2400]],['كتسلم بجناحها','كتشطح']],
 ['chien','🐕','الكلب','qsd','الخزنة، كيعس عليها','c',[['saute',1800],['chante',2600]],['كينقز','كيغني']],
-['ecureuil','🐿','السنجاب','qse','الفلوس، حدا البلوط ديالو','m',[['jongle',2400],['saute',1700]],['كيلعب بالبلوطة','كينقز فوق الجذع']],
+['ecureuil','🐿','السنجاب','qse','الفلوس، حدا البلوط ديالو','m',[['jongle',2400],['saute',1700]],['كيلعب بالبلوطة','كينقز من الفرحة']],
 ['faucon','🦅','الصقر','qsf','الألعاب، كيراقب من الفوق','g',[['salue',1900],['tourne',1500]],['كيحيي بحال الفرسان','كيدور فالهوا']],
 ['cheval','🐎','العود','qsj','اليوميات، مرسوم بقلم الرصاص','j',[['trotte',2400],['cabre',2200]],['كيخب','كيوقف على رجليه اللوران']]];
 const DR_J=[3,10],drD=()=>(PV.d&&PV.d.qs)||{},drA=k=>DR_L.find(a=>a[0]===k),drNom=k=>(drD().n||{})[k]||drA(k)[2],drCache=k=>!!(drD().x||{})[k],drJours=k=>((drD().j||{})[k]||{}).n||0,drGagnes=k=>DR_J.filter(n=>drJours(k)>=n).length;
@@ -17,7 +17,7 @@ function drTouche(b){const a=DR_L.find(a=>b.classList.contains(a[3]));if(!a||!PV
 /* un toucher sur trois montre un geste gagné, s’il y en a */
 function drGeste(b){const a=DR_L.find(a=>b.classList.contains(a[3])),n=a&&PV.d&&!b.classList.contains('pt')?drGagnes(a[0]):0;b._t=(b._t||0)+1;if(!n||b._t%3)return 0;b._fait(...a[6][(b._t/3-1)%n]);return 1}
 /* le portrait d’une ligne : le même dessin, cadré sur la tête, immobile */
-const DR_TT={chat:[()=>qsChatSvg(),'136 40 122 112'],bouma:[()=>qsBoumaSvg(),'18 6 164 150'],chien:[qsChienSvg,'38 22 124 114'],ecureuil:[qsEcuSvg,'70 26 112 103'],faucon:[qsFauSvg,'32 8 98 90'],cheval:[()=>qsChevSvg(''),'18 2 124 114']},drTete=k=>DR_TT[k][0]().replace(/viewBox="[^"]*"/,'viewBox="'+DR_TT[k][1]+'"');
+const DR_TT={chat:[()=>'<svg viewBox="">'+qsChatTete()+'</svg>','22 0 112 112'],bouma:[()=>'<svg viewBox="">'+qsBoumaTete()+'</svg>','12 -8 124 112'],chien:[()=>'<svg viewBox="">'+qsChienTete+'</svg>','4 -6 104 96'],ecureuil:[()=>'<svg viewBox="">'+qsEcuTete+'</svg>','90 -4 106 106'],faucon:[()=>'<svg viewBox="">'+qsFauTete()+'</svg>','108 -8 98 78'],cheval:[()=>'<svg viewBox="">'+qsI('cheval-corps')+qsChevTete+'</svg>','2 -6 92 92']},drTete=k=>DR_TT[k][0]().replace(/viewBox="[^"]*"/,'viewBox="'+DR_TT[k][1]+'"');
 /* ---- la pièce ---- */
 function drPiece(bd){const S=el('div','drs');S.classList.toggle('nuit',qsNuit());S.innerHTML='<i class="drc"></i><img class="drf" src="'+qsSrc('dar')+'" alt=""><i class="drn"></i><img class="drl" src="'+qsSrc('livres')+'" alt=""><i class="drh"></i>';
 const F={chat:qsChat,bouma:()=>qsBouma(),chien:()=>qsBete('qsd','',qsChienSvg(),qsTour(QS_DG,3)),ecureuil:()=>qsEcureuil(),faucon:()=>qsBete('qsf','',qsFauSvg(),qsTour(QS_FG,3)),cheval:()=>qsCheval()};
