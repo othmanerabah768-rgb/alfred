@@ -113,7 +113,9 @@ function cxRun(box,re,o){const X=cxTr(),w=el('div','pvch cxt th-'+((PV.d.chess||
 const day=o.m==='day'?X.day:null;
 const head=()=>{inf.textContent=day?'تدريب اليوم '+Math.min(day.i+1,day.q.length)+'/'+day.q.length:o.m==='my'?(o.op?'أغلاط الافتتاح: ':'أغلاطي: ')+cxDue(o.op).length:(o.th?CXTH[o.th][0]+' · ':'')+'Elo '+X.pr};
 const next=async()=>{if(!w.isConnected)return;ft.innerHTML='';head();let p=null,m=null;
-if(day){if(day.i>=day.q.length){cxDayEnd(w,re);return}const id=day.q[day.i];if(id.startsWith('m:'))m=X.my.find(x=>x.f===id.slice(2));}
+if(day){if(day.i>=day.q.length){cxDayEnd(w,re);return}const id=day.q[day.i];if(id.startsWith('m:'))m=X.my.find(x=>x.f===id.slice(2));
+/* une ligne de « الافتتاحات ديالي » (js/65) ; rien à montrer : un problème à la place */
+if(id.startsWith('r:')){const i=day.i,ok=await cxrJour(host,ft,id.slice(2),l=>{day.q[i]='r:'+l;pvSv()},ok=>{day.i++;if(ok)day.ok++;pvSv()},()=>{const nx=el('button','pvb cxgo',day.i>=day.q.length?'🏁 النتيجة':'الموالي ◀');nx.onclick=()=>{host.innerHTML='';next()};ft.appendChild(nx)});if(ok||!w.isConnected)return;day.q[i]='p:';pvSv()}}
 else if(o.m==='my'){m=cxDue(o.op)[0];if(!m){PV.cxm=o.op?{m:'op'}:null;re();return}}
 if(!m){let B;try{B=await cxBank()}catch(_){host.innerHTML='';host.appendChild(el('div','chp','خاصك الإنترنت أول مرة باش يتحملو التمارين. من بعد كيخدمو بلا إنترنت.'));return}
 if(!w.isConnected)return;const id=day?day.q[day.i].slice(2):null;p=(id&&B.find(x=>x.id===id))||cxPick(B,X,o.th||(day&&day.i%2?cxWeak(X):null),got);if(day){day.q[day.i]='p:'+p.id;pvSv()}got.push(p.id)}
@@ -125,7 +127,7 @@ if(day){day.i++;if(ok)day.ok++;pvSv()}},
 const nx=el('button','pvb cxgo',day&&day.i>=day.q.length?'🏁 النتيجة':'الموالي ◀');nx.onclick=next;ft.innerHTML='';ft.append(nx,c);
 const e=z.err||{s:z.pre?cxMake(z.s,cxParse(z.s,z.pre)):z.s,pm:'',bm:z.sol[0]};cxProf(ft,m&&!e.pm?Object.assign({},e,{pm:m.pm}):e)})};next()}
 /* ---- séance du jour ---- */
-function cxDayMake(X){const my=cxDue().slice(0,3).map(m=>'m:'+m.f),q=my.slice();while(q.length<8)q.push('p:');X.day={d:cxDay(),q,i:0,ok:0,r0:X.pr}}
+function cxDayMake(X){const my=cxDue().slice(0,3).map(m=>'m:'+m.f),q=my.slice();if(cxrUn())q.unshift(...cxbDue().slice(0,2).map(k=>'r:'+k),'r:');while(q.length<8)q.push('p:');X.day={d:cxDay(),q,i:0,ok:0,r0:X.pr}}
 function cxDayEnd(w,re){const X=cxTr(),D=X.day,t=cxDay();if(!D.end){D.end=1;X.st={d:t,n:X.st.d===t?X.st.n:X.st.d===cxDay(-1)?X.st.n+1:1};pvSv();try{confetti()}catch(_){}}
 w.innerHTML='';const c=el('div','pvcard cxc');c.append(el('div','chacc',D.ok+'/'+D.q.length),el('div','chst','كملتي تدريب اليوم 🔥 '+X.st.n),el('div','chml','Elo التمارين: '+cxI(D.r0+' → '+X.pr)));const k=cxWeak(X);if(k)c.appendChild(el('div','chp','🎯 خدم أكثر على: '+CXTH[k][0]+'. '+CXTH[k][1]));
 const a=el('button','pvb cxgo','♟ دابا لعب لعبة'),b=el('button','pvb g','→ الرجوع');a.onclick=()=>{PV.cxm=null;PV.cxs='play';re()};b.onclick=()=>{PV.cxm=null;re()};c.append(a,b);w.appendChild(c)}

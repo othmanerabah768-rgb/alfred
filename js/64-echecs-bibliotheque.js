@@ -122,9 +122,12 @@ function cxbVa(U){let i=0;for(const u of U){const c=CXBD.L[i].ch.find(c=>c[0]===
 /* ce qu’un coup fait perdre, en % de chances de gain, pour le camp qui joue */
 function cxbPerte(i,j){const L=CXBD.L,s=L[i].k%2?-1:1,b=L[i].ch.find(c=>c[0]===L[i].bm),m=Math.max(L[i].cp*s,b?L[b[1]].cp*s:-1e5);return L[i].bm&&L[i].bm===(L[i].ch.find(c=>c[1]===j)||[])[0]?0:Math.max(0,cxWp(m)-cxWp(L[j].cp*s))}
 const cxbTag=d=>d>=15?[cxI('??')+' غلطة كبيرة','x']:d>=10?[cxI('?')+' ضعيفة','x']:d>=5?[cxI('?!')+' ماشي الأحسن','m']:null;
-/* suite d’une ligne : le coup le plus joué parmi les bons, sinon celui de Stockfish. Au moins 10 demi-coups, et toujours un coup du joueur à la fin */
-function cxbSuite(U,me){const V=U.slice(),fin=()=>(V.length%2===1)===(me===1);let i=cxbVa(V);
-while(i>=0&&V.length<40&&(V.length<10||!fin())){const x=CXBD.L[i],c=x.ch.filter(c=>c[2]>=20&&cxbPerte(i,c[1])<4)[0]||x.ch.find(c=>c[0]===x.bm)||x.ch.find(c=>cxbPerte(i,c[1])<4);if(c){V.push(c[0]);i=c[1]}else{V.push(...x.pv.slice(0,V.length<10?Math.max(1,11-V.length):1));i=-1}}
+/* coup à jouer dans une position : préféré (f, systèmes) s’il est bon, sinon le plus joué parmi les bons, sinon celui de Stockfish */
+function cxbCoup(i,me,f){const x=CXBD.L[i],bon=c=>cxbPerte(i,c[1])<4,mien=(x.k%2===0)===(me===1);if(f&&mien)for(const u of f){const c=x.ch.find(c=>c[0]===u);if(c&&bon(c))return u}
+const c=x.ch.find(c=>c[2]>=20&&bon(c))||x.ch.find(c=>c[0]===x.bm)||x.ch.find(bon);return c?c[0]:''}
+/* suite d’une ligne : au moins 10 demi-coups, et toujours un coup du joueur à la fin. R : coups déjà choisis (répertoire) */
+function cxbSuite(U,me,f,R){const V=U.slice(),fin=()=>(V.length%2===1)===(me===1);let i=cxbVa(V);
+while(i>=0&&V.length<40&&(V.length<10||!fin())){const x=CXBD.L[i],u=R&&(x.k%2===0)===(me===1)&&R.get(i)||cxbCoup(i,me,f),c=u&&x.ch.find(c=>c[0]===u);if(c){V.push(c[0]);i=c[1]}else{V.push(...x.pv.slice(0,V.length<10?Math.max(1,11-V.length):1));i=-1}}
 while(V.length>1&&!fin())V.pop();return V}
 const cxbId=(me,U)=>'b'+me+' '+U.join(' ');
 const cxbLn=()=>Object.keys(cxOp().ln).filter(k=>/^b-?1 /.test(k));
@@ -143,7 +146,7 @@ function cxbOuvre(nom,re){PV.cxs='ouv';PV.cxm=null;PV.cxb=[{v:'h',q:nom.replace(
 function pvCxOuv(box,re){const w=el('div','pvch cxt cxb th-'+((PV.d.chess||{}).th||'vert'));w.dir='rtl';box.appendChild(w);
 if(!CXBD.L){w.appendChild(el('div','chst','⏳ كنوجد الافتتاحات…'));cxbCharge().then(()=>{if(w.isConnected)re()},()=>{if(!w.isConnected)return;w.innerHTML='';const b=el('button','pvb','🔄 عاود جرب');b.onclick=re;w.append(el('div','chp','خاصك الإنترنت أول مرة باش يتحملو الافتتاحات. من بعد كيخدمو بلا إنترنت.'),b)});return}
 const S=cxbP(),v=S[S.length-1];if(S.length>1){const bk=el('button','pvb g','→ الرجوع');bk.onclick=()=>cxbRetour();w.appendChild(bk)}
-({h:cxbHome,f:cxbFamille,l:cxbLigne,q:cxbQuiz,x:cxbExplore})[v.v](w,re,v)}
+({h:cxbHome,f:cxbFamille,l:cxbLigne,q:cxbQuiz,x:cxbExplore,rp:cxrPage,rc:cxrChoix,dv:cxrDev})[v.v](w,re,v)}
 /* une ligne de liste : titre, sous-titre, valeur */
 function cxbRow(to,t,s,val,f,lat){const b=el('button','cxbr'),d=el('span'),n=el('b',null,t);b.type='button';if(lat)n.dir='ltr';d.appendChild(n);if(s){const m=el('small',null,s);m.dir='auto';d.appendChild(m)}b.append(d,el('em',null,val||''));b.onclick=f;to.appendChild(b);return b}
 /* liste montrée par morceaux */
@@ -152,7 +155,7 @@ const cxbNb=n=>alNb(n,'تفريعة وحدة','جوج تفريعات','تفري�
 function cxbHome(w,re,v){const {F,N}=CXBD,due=cxbDue(),kn=cxbLn().length,c=el('div','pvcard');
 c.append(el('div','chst','📚 جميع الافتتاحات'),el('div','chml',F.length+' افتتاح و '+N.size+' تفريعة بالسمية ديالها'+(kn?' · تعلمتي '+kn:'')));
 if(due.length){const b=el('button','pvb cxgo','🔁 راجع ('+due.length+')');b.onclick=()=>cxbGo({v:'q',id:due[0],rv:1},re);c.appendChild(b)}
-const x=el('button','pvb'+(due.length?' g':' cxgo'),'🗺 استكشف حركة بحركة');x.onclick=()=>cxbGo({v:'x',p:[]},re);c.appendChild(x);w.appendChild(c);
+const x=el('button','pvb'+(due.length?' g':' cxgo'),'🗺 استكشف حركة بحركة');x.onclick=()=>cxbGo({v:'x',p:[]},re);c.appendChild(x);w.appendChild(c);cxrCarte(w,re);
 const i=el('input');i.type='search';i.dir='auto';i.placeholder='قلب: الصقلي، Najdorf، B90…';i.setAttribute('aria-label','قلب على افتتاح');i.value=v.q||'';w.appendChild(i);
 const ch=el('div','chr'),L=el('div');[['','الكل'],['1','⚪ كيختارها الأبيض'],['-1','⚫ كيختارها الأسود'],['a','✅ تعلمتهم']].forEach(([k,l])=>{if(k==='a'&&!kn)return;const b=el('button','chc'+((v.c||'')===k?' on':''),l);b.type='button';b.onclick=()=>{v.c=k;[...ch.children].forEach(z=>z.classList.toggle('on',z===b));dr()};ch.appendChild(b)});w.append(ch,L);
 const fam=(to,f)=>cxbRow(to,cxbAr(f.k)||f.k,cxbAr(f.k)?f.k:cxbTexte(cxbCoups(f.r)),String(f.L.length),()=>cxbGo({v:'f',k:f.k},re),!cxbAr(f.k));
@@ -170,7 +173,7 @@ function cxbVar(to,nom,t,re){const x=CXBD.L[CXBD.N.get(nom)[0]],s=cxbSu(nom);ret
 function cxbFamille(w,re,v){const f=CXBD.F.find(f=>f.k===v.k);if(!f){PV.cxb=null;re();return}const r=CXBD.L[f.r],U=cxbCoups(f.r),c=el('div','pvcard'),bh=el('div','chbw'),id=(CXBI[f.k]||[])[1];
 if(cxbAr(f.k))c.appendChild(el('h3','chh',cxbAr(f.k)));const en=el('div','cxben',f.k);en.dir='ltr';c.append(en,bh,el('div','chml',cxbTexte(U)));let s=cxNew(),lm=null;U.forEach(u=>{lm=cxParse(s,u);s=cxMake(s,lm)});bh.appendChild(cxBoard(s,{flip:f.me===-1,lm}));
 if(id)c.appendChild(el('div','chp','💡 \u200F'+id));c.appendChild(el('div','chml cxbe',cxbEtat(r.cp)+(r.n>=20?'\n'+cxbRes(r):'')));
-const a=el('button','pvb cxgo','▶ تعلم الخط الأساسي'),x=el('button','pvb g','🗺 استكشف من هنا');a.onclick=()=>cxbGo({v:'l',p:U,n:r.nom},re);x.onclick=()=>cxbGo({v:'x',p:U,me:f.me},re);c.append(a,x);w.appendChild(c);
+const a=el('button','pvb cxgo','▶ تعلم الخط الأساسي'),x=el('button','pvb g','🗺 استكشف من هنا');a.onclick=()=>cxbGo({v:'l',p:U,n:r.nom},re);x.onclick=()=>cxbGo({v:'x',p:U,me:f.me},re);c.append(a,x);cxrBouton(c,re,f.me,r.nom,U);w.appendChild(c);
 /* « Famille: Variante, Sous-variante » : une entrée par variante, qui s’ouvre sur ses sous-variantes */
 const G=new Map();f.L.forEach(n=>{if(n===r.nom)return;const t=n.slice(f.k.length).replace(/^[:,]\s*/,''),g=t.split(', ')[0]||n;if(!G.has(g))G.set(g,[]);G.get(g).push([n,t])});if(!G.size)return;
 w.appendChild(el('h3','chh','التفريعات ('+[...G.values()].reduce((a,g)=>a+g.length,0)+')'));v.o=v.o||{};
@@ -183,7 +186,7 @@ function cxbPas(host,U,me,k,suite){const H=[cxNew()],M=U.map(u=>{const m=cxParse
 const dr=()=>{const s=H[k];bh.innerHTML='';bh.appendChild(cxBoard(s,{flip:me===-1,lm:k?M[k-1]:null,ck:cxIn(s)?s.b.indexOf(6*s.t):-1}));B.forEach(([b,,f])=>b.disabled=f());suite(k)};
 const B=[['⏮',()=>{k=0},()=>k===0],['◀',()=>{k--},()=>k===0],['▶',()=>{k++},()=>k===U.length],['⏭',()=>{k=U.length},()=>k===U.length]].map(([t,f,d])=>{const b=el('button','chc big',t);b.type='button';b.setAttribute('aria-label',{'⏮':'البداية','◀':'الحركة لي قبل','▶':'الحركة الجاية','⏭':'الآخر'}[t]);b.onclick=()=>{if(d())return;f();dr()};ct.appendChild(b);return [b,f,d]});ct.style.direction='ltr';
 return {va(n){k=n;dr()},dr,H,M}}
-function cxbLigne(w,re,v){const X=cxOp(),i=cxbVa(v.p),x=i>=0?CXBD.L[i]:null,nom=v.n||(x&&x.nom)||'',fk=cxbFam(nom);const U=v.p,mat=x&&!x.bm;v.me=mat?(U.length%2?1:-1):v.me||cxOpBy(nom);const V=cxbSuite(U,v.me),t=X.ln[cxbId(v.me,U)],c=el('div','pvcard');w.appendChild(c);
+function cxbLigne(w,re,v){const X=cxOp(),i=cxbVa(v.p),x=i>=0?CXBD.L[i]:null,nom=v.n||(x&&x.nom)||'',fk=cxbFam(nom);const U=v.p,mat=x&&!x.bm;v.me=mat?(U.length%2?1:-1):v.me||cxOpBy(nom);const t=X.ln[cxbId(v.me,U)],V=v.me===(v.Vm=v.Vm||v.me)&&v.V||t&&t.v||cxbSuite(U,v.me),c=el('div','pvcard');w.appendChild(c);
 if(cxbAr(fk))c.appendChild(el('div','cxoh',cxbAr(fk)));const en=el('div','cxben',nom);en.dir='ltr';c.appendChild(en);
 const sd=el('div','chr');if(!mat)[[1,'⚪ كنلعب بالأبيض'],[-1,'⚫ كنلعب بالأسود']].forEach(([m,l])=>{const b=el('button','chc'+(v.me===m?' on':''),l);b.type='button';b.onclick=()=>{if(v.me===m)return;v.me=m;re()};sd.appendChild(b)});c.appendChild(sd);
 const h=el('div'),mv=el('div','cxbm'),tx=el('div','chml'),sn=cxbSan(V);mv.dir='ltr';c.append(h,mv,tx);
@@ -193,21 +196,24 @@ V.forEach((u,j)=>{if(j%2===0)mv.appendChild(el('i',null,(j/2+1)+'.'));const b=el
 P.dr();const id=cxbIdee(nom);if(id)c.appendChild(el('div','chp','💡 \u200F'+id));
 if(V.length>U.length)c.appendChild(el('div','chml','الحركات الباهتين زدتهم أنا: الأكثر لعبا من بين المزيانين، ولا اختيار Stockfish.'));
 const last=x&&x.p>=0?cxbPerte(cxbVa(U.slice(0,-1)),i):0,tg=cxbTag(last);if(tg)c.appendChild(el('div','chp','⚠ الحركة الأخيرة ديال هاد التفريعة ('+cxI(sn[U.length-1])+') عند Stockfish: '+tg[0]+'. مزيان تعرفها باش تعرف ترد عليها.'));
-const b=el('button','pvb cxgo','🧠 دابا من راسي');b.onclick=()=>cxbGo({v:'q',id:cxbId(v.me,U),n:nom},re);w.appendChild(b);
+const b=el('button','pvb cxgo','🧠 دابا من راسي');b.onclick=()=>cxbGo({v:'q',id:cxbId(v.me,U),n:nom,V},re);w.appendChild(b);
 if(t)w.appendChild(el('div','chml',t.iv>=4?'🏆 هاد الخط صافي محفوظ.':'📅 المراجعة الجاية: '+(t.due<=cxDay()?'دابا':cxI(t.due.slice(8)+'/'+t.due.slice(5,7)))));
-const g=el('button','pvb g','🗺 كمل من هنا حركة بحركة');g.onclick=()=>cxbGo({v:'x',p:U,me:v.me},re);w.appendChild(g);
+const g=el('button','pvb g','🗺 كمل من هنا حركة بحركة');g.onclick=()=>cxbGo({v:'x',p:U,me:v.me},re);w.appendChild(g);cxrStock(w,V,v.me,nom,re);cxrBouton(w,re,v.me,nom,U);
 if(U.length){const s=P.H[U.length-1];cxProf(w,{s,pm:'',bm:U[U.length-1]})}
 const al=(CXBD.N.get(nom)||[]).filter(j=>j!==i);if(al.length){w.appendChild(el('h3','chh','طرق خرين بنفس السمية'));cxbListe(w,al,8,(to,j)=>cxbRow(to,cxbTexte(cxbCoups(j)),'',CXBD.L[j].eco,()=>{const S=cxbP();S[S.length-1]={v:'l',p:cxbCoups(j),n:nom,me:v.me};re()},true))}}
 /* rejouer de tête ; v.rv = on enchaîne les révisions */
-function cxbQuiz(w,re,v){const X=cxOp(),me=v.id[1]==='-'?-1:1,U=v.id.replace(/^b-?1 /,'').split(' '),i=cxbVa(U),nom=v.n||(X.ln[v.id]||{}).n||(i>=0?CXBD.L[i].nom:''),V=cxbSuite(U,me),host=el('div'),ft=el('div'),en=el('div','cxben',nom);en.dir='ltr';w.append(en,host,ft);
-const jeu=()=>{ft.innerHTML='';const s=cxNew();cxSolve(host,me===1?{s,sol:V,book:1}:{s,pre:V[0],sol:V.slice(1),book:1},ok=>{const t=X.ln[v.id]=X.ln[v.id]||{iv:0,due:cxDay(),n:nom};if(!ok||t.due<=cxDay())cxMyDone(t,ok)},()=>{const t=X.ln[v.id],c=el('div','pvcard'),id=cxbIdee(nom),d=v.rv?cxbDue()[0]:null;
-if(id)c.appendChild(el('div','chp','💡 \u200F'+id));c.appendChild(el('div','chml',t.iv>=4?'🏆 هاد الخط صافي محفوظ.':'📅 المراجعة الجاية: '+(t.iv?cxI(t.due.slice(8)+'/'+t.due.slice(5,7)):'غدا')));
-/* la suite : la révision d’après, sinon la variante la plus jouée de la même famille pas encore apprise */
-const f=CXBD.F.find(f=>f.k===cxbFam(nom)),nx=!d&&!v.rv&&f?f.L.find(n=>n!==nom&&!cxbSu(n)):null,b=el('button','pvb cxgo',d?'🔁 الموالي':nx?'التفريعة الجاية ◀':'→ الافتتاحات');
-b.onclick=()=>{const S=cxbP();if(d){S.pop();cxbGo({v:'q',id:d,rv:1},re)}else if(nx){S.pop();if(S[S.length-1].v==='l')S.pop();cxbGo({v:'l',p:cxbCoups(CXBD.N.get(nx)[0]),n:nx},re)}else{PV.cxb=null;re()}};
-const a=el('button','pvb g','🔁 عاودو');a.onclick=jeu;ft.innerHTML='';ft.append(b);if(nx){const z=el('div','chml',cxI(nx));ft.append(z)}ft.append(a,c)})};jeu()}
+function cxbQuiz(w,re,v){const X=cxOp(),me=v.id[1]==='-'?-1:1,U=v.id.replace(/^b-?1 /,'').split(' '),i=cxbVa(U),nom=v.n||(X.ln[v.id]||{}).n||(i>=0?CXBD.L[i].nom:''),V=v.V||(X.ln[v.id]||{}).v||cxbSuite(U,me),host=el('div'),ft=el('div'),en=el('div','cxben',nom);en.dir='ltr';w.append(en,host,ft);
+const jeu=()=>{ft.innerHTML='';cxbJeu(host,v.id,V,nom,null,()=>{const t=X.ln[v.id],c=el('div','pvcard'),id=cxbIdee(nom),d=v.rv?cxbDue()[0]:null;
+if(id)c.appendChild(el('div','chp','💡 \u200F'+id));c.appendChild(el('div','chml',cxbQuand(t)));
+/* la suite : la ligne suivante du répertoire, la révision d’après, sinon la variante la plus jouée de la même famille pas encore apprise */
+const f=CXBD.F.find(f=>f.k===cxbFam(nom)),rl=!d&&!v.rv&&cxrLigne(v.id)?cxrPlan(cxrSlot(me,U)).L.find(l=>!X.ln[l.id]):null,nx=rl?rl.n:!d&&!v.rv&&f?f.L.find(n=>n!==nom&&!cxbSu(n)):null,b=el('button','pvb cxgo',d?'🔁 الموالي':nx?'التفريعة الجاية ◀':'→ الافتتاحات');
+b.onclick=()=>{const S=cxbP();if(d){S.pop();cxbGo({v:'q',id:d,rv:1},re)}else if(nx){S.pop();if(S[S.length-1].v==='l')S.pop();if(rl)cxrVa(rl,re);else cxbGo({v:'l',p:cxbCoups(CXBD.N.get(nx)[0]),n:nx},re)}else{PV.cxb=null;re()}};
+const a=el('button','pvb g','🔁 عاودو');a.onclick=jeu;ft.innerHTML='';ft.append(b);if(nx){const z=el('div','chml',cxI(nx));ft.append(z)}ft.append(a);cxrStock(ft,V,me,nom,re);ft.append(c)})};jeu()}
+/* rejouer une ligne et noter la révision ; les coups sont gardés (v) pour que la révision redemande les mêmes */
+function cxbJeu(host,id,V,nom,fait,fin){const X=cxOp(),s=cxNew(),me=id[1]==='-'?-1:1;cxSolve(host,me===1?{s,sol:V,book:1}:{s,pre:V[0],sol:V.slice(1),book:1},ok=>{const t=X.ln[id]=X.ln[id]||{iv:0,due:cxDay(),n:nom};t.v=V;if(!ok||t.due<=cxDay())cxMyDone(t,ok);if(fait)fait(ok)},fin)}
+const cxbQuand=t=>t.iv>=4?'🏆 هاد الخط صافي محفوظ.':'📅 المراجعة الجاية: '+(t.iv?cxI(t.due.slice(8)+'/'+t.due.slice(5,7)):'غدا');
 /* explorer : jouer sur l’échiquier ou choisir un coup dans la liste */
-function cxbExplore(w,re,v){const c=el('div','pvcard'),en=el('div','cxben'),bh=el('div','chbw'),ct=el('div','chr cxctl'),mt=el('div','chml'),inf=el('div','chml cxbe'),L=el('div'),bs=el('div');let sel=-1,promo=null;en.dir='ltr';ct.style.direction='ltr';c.append(en,bh,ct,mt,inf);w.append(c,L,bs);v.me=v.me||1;v.r=v.r||[];
+function cxbExplore(w,re,v){const c=el('div','pvcard'),en=el('div','cxben'),bh=el('div','chbw'),ct=el('div','chr cxctl'),mt=el('div','chml'),inf=el('div','chml cxbe'),L=el('div'),bs=el('div');let sel=-1,promo=null;en.dir='ltr';ct.style.direction='ltr';if(v.note)w.appendChild(el('div','pvcard cxbn','\u200F'+v.note));c.append(en,bh,ct,mt,inf);w.append(c,L,bs);v.me=v.me||1;v.r=v.r||[];
 const joue=u=>{if(v.r[0]===u)v.r=v.r.slice(1);else v.r=[];v.p=v.p.concat(u);sel=-1;promo=null;dr()};
 const dr=()=>{let s=cxNew(),lm=null;const S=[s];v.p.forEach(u=>{lm=cxParse(s,u);s=cxMake(s,lm);S.push(s)});const i=cxbVa(v.p),x=i>=0?CXBD.L[i]:null;
 /* dernier nom rencontré sur ce chemin */
@@ -225,4 +231,4 @@ cxbListe(L,x.ch,8,(to,ch)=>{const y=CXBD.L[ch[1]],bm=ch[0]===x.bm,g=bm?['★ ا�
 if(x&&x.bm&&!x.ch.some(c=>c[0]===x.bm)){const b=el('button','pvb g','★ الأحسن عند Stockfish: '+cxI(cxSan(s,cxParse(s,x.bm))));b.type='button';b.onclick=()=>joue(x.bm);L.appendChild(b)}
 if(!x){const b=el('button','pvb g','🔍 شنو كيقول Stockfish؟'),p=v.p.join();L.appendChild(el('div','chp','خرجتي من الافتتاحات المعروفة. من هنا كيبدا اللعب ديالك.'));b.type='button';b.onclick=async()=>{b.disabled=true;b.textContent='⏳ Stockfish كيحسب…';let r=null;try{r=(await cxGo(cxToFen(s),{d:15,mt:2500}))[0]}catch(_){}if(!b.isConnected||v.p.join()!==p)return;
 if(!r||!r.pv[0]){b.disabled=false;b.textContent='المحرك ما تحملش. عاود جرب.';return}inf.textContent=cxbEtat(r.cp*s.t);b.disabled=false;b.textContent='★ الأحسن: '+cxI(cxSan(s,cxParse(s,r.pv[0])));b.onclick=()=>joue(r.pv[0])};if(cxLegal(s).length)L.appendChild(b)}
-if(v.p.length>1){const n=x&&x.nom||nom,b=el('button','pvb','🧠 تعلم هاد الخط');b.type='button';b.onclick=()=>cxbGo({v:'l',p:v.p.slice(),n,me:v.me},re);bs.appendChild(b)}};dr()}
+if(v.p.length>1){const n=x&&x.nom||nom,b=el('button','pvb','🧠 تعلم هاد الخط');b.type='button';b.onclick=()=>cxbGo({v:'l',p:v.p.slice(),n,me:v.me},re);bs.appendChild(b);cxrStock(bs,v.p,v.me,n,re)}};dr()}
