@@ -38,7 +38,7 @@ await va('c',null,'.qsg .qsd',3,'qasr-6-chien');await va('g',null,'.qsh .qsf',3,
 await p.evaluate(()=>{PV.rr()});assert(await geste('.qse.ep')==='','un redessin ne lance rien');await p.evaluate(()=>{pvGoalForm(PV.d.goals[0],()=>PV.rr());const I=document.querySelectorAll('#pv .pvs input');I[I.length-1].value='200';document.querySelector('#pv .pvs .pvf .pvb').click()});assert(await geste('.qse.ep')==='cache','mis de côté : il cache un gland');
 /* le faucon vole une fois par build ouvert, sans gêner le doigt */
 await p.evaluate(()=>PV.go('g'));await p.evaluate(()=>{PV.gv={k:'lol',ch:'Zed',cn:'Zed'};PV.rr()});assert(await p.evaluate(()=>{const v=document.querySelector('.qsw'),r=v.getBoundingClientRect();return r.height===innerHeight&&getComputedStyle(v).pointerEvents==='none'}),'il traverse tout l’écran');
-await wait(2600);assert(!await p.locator('.qsw').count(),'puis il disparaît');await p.evaluate(()=>PV.rr());assert(!await p.locator('.qsw').count(),'même page redessinée : il ne revole pas');
+await wait(700);await shot(p,'qasr-13-vol');await wait(1900);assert(!await p.locator('.qsw').count(),'puis il disparaît');await p.evaluate(()=>PV.rr());assert(!await p.locator('.qsw').count(),'même page redessinée : il ne revole pas');
 /* ---- pas d’animal au Coran ---- */
 await p.evaluate(()=>PV.go('q'));await wait(400);assert(!await p.locator('.qs').count(),'aucun animal dans la section Coran');
 /* mauvais code à l’entrée : le chien aboie, puis s’en va */
