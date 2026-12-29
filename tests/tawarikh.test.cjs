@@ -1,0 +1,40 @@
+// التواريخ ديالك : anniversaires, rendez-vous et souvenirs dans le calendrier, grégorien et hégirien.
+const {chromium,assert,phone,A,wait,shot}=require('./outils.cjs');
+(async()=>{const br=await chromium.launch();for(const w of [390,320]){const env=[],p=await phone(br,{sess:false,vp:{width:w,height:844},ai:()=>'مزيان'});
+await p.route(/hijri\.json/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"v":1,"m":{}}'}));await p.route(/manifest\.webmanifest\?h=/,r=>r.abort());
+await p.clock.setFixedTime(new Date('2026-12-29T11:30:00Z'));await p.goto(A);await p.waitForSelector('.algb .pvb.g');await p.evaluate(async()=>{await pvCreate('code-mw-1',true);alEnter(document.getElementById('pv'))});await wait(500);
+const d=(f,x)=>p.evaluate(f,x),va=(e,s)=>d(([e,s])=>{const n=mwVa(e,tqN(s));return n==null?null:tqI(n)},[e,s]),age=(e,s)=>d(([e,s])=>mwAge(e,tqN(s)),[e,s]),txt=s=>p.textContent(s);
+const deb=()=>d(()=>[...document.querySelectorAll('.pvc *,.pvsp *')].some(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)}));
+if(w===390){const a=(c,d,k)=>({k:k||'a',c,d,n:'x'});
+for(const [e,s,r] of [[a('g','1995-03-12'),'2026-12-29','2027-03-12'],[a('g','1995-03-12'),'2027-03-12','2027-03-12'],[a('g','1995-03-12'),'2027-03-13','2028-03-12'],[a('g','1996-02-29'),'2026-12-29','2027-02-28'],[a('g','1996-02-29'),'2027-12-29','2028-02-29'],[a('g','2027-01-05','m'),'2026-12-29','2027-01-05'],[a('g','2027-01-05','m'),'2027-01-06',null],
+[a('h','0000-07-18'),'2026-12-29','2027-12-17'],[a('h','0000-09-01'),'2026-12-29','2027-02-08'],[a('h','1448-10-01','m'),'2026-12-29','2027-03-10'],[a('h','1448-10-01','m'),'2027-03-11',null],[a('h','1420-06-30'),'2026-12-01','2026-12-10']])assert(await va(e,s)===r,e.c+' '+e.d+' depuis '+s+' : '+r+' / '+await va(e,s));
+assert(await d(()=>{for(let n=tqN('2026-01-01');n<tqN('2030-01-01');n++){const h=tqH(n),v=mwVa({k:'x',c:'h',d:'0000-'+pvPad(h.M.m)+'-'+pvPad(h.j)},n);if(v!==n)return false}return true}),'quatre ans : chaque jour hégirien retombe sur lui-même');
+assert(await age(a('g','1995-03-12'),'2027-03-12')==='32 عام'&&await age(a('g','2024-03-12'),'2027-03-12')==='3 سنين'&&await age(a('h','1420-09-01'),'2027-02-08')==='28 عام هجرية'&&!await age(a('g','0000-03-12'),'2027-03-12'),'âge : seulement si l’année est connue');
+assert(await d(()=>{const a={mw:[{id:'1',n:'a',d:'x'}]},b={mw:[{id:'2',n:'b',d:'y'}]};return pvMerge(a,b,0).mw.length===2&&pvM3('',a,b,{mw:[]}).mw.length===2}),'deux téléphones : les dates se réunissent')}
+/* anniversaire grégorien, depuis un jour touché */
+await p.click('.tqh');await d(()=>{PV.tq.j=tqN('2026-12-31');PV.rr()});await p.click('.mwp');assert(!await deb(),w+' px : le formulaire ne dépasse pas');
+const ok=()=>p.click('.mwf>.pvf .pvb >> nth=0'),dlg=async()=>{const t=await d(()=>{const e=document.querySelector('[role=alertdialog],[role=dialog]');if(!e)return '';const t=e.textContent;[...e.querySelectorAll('button')].pop().click();return t});await wait(60);return t};
+await ok();assert(/السمية/.test(await dlg())&&await d(()=>!mwL().length),'sans nom : rien n’est enregistré');
+assert(await d(()=>[...document.querySelectorAll('.mwd select')].map(x=>x.value).join())==='31,12','le jour touché est déjà rempli');
+await p.fill('#mwn','ماما');await p.selectOption('.mwd select >> nth=1','2');await ok();assert(/ما كاينش/.test(await dlg()),'31 février refusé');
+await p.selectOption('.mwd select >> nth=0','3');await p.selectOption('.mwd select >> nth=1','1');await p.fill('.mwd input','2030');await ok();assert(/العام/.test(await dlg()),'né dans le futur : refusé');
+await p.fill('.mwd input','١٩٧٠');await shot(p,'mw-form-'+w);await ok();await wait(80);
+assert(await d(()=>mwL().length===1&&mwL()[0].d==='1970-01-03'&&!document.querySelector('.mwf')),'anniversaire enregistré');assert(await d(()=>tqI(PV.tq.j)==='2027-01-03')&&/عيد ميلاد ماما/.test(await txt('.tqc'))&&/57 عام/.test(await txt('.tqc')),'le calendrier s’ouvre dessus, avec l’âge');
+assert(await d(()=>document.querySelectorAll('.tqg u.emw').length===1&&/عيد ميلاد ماما/.test(document.querySelector('.tqg .on').getAttribute('aria-label'))),'marqué dans la grille');
+/* rendez-vous grégorien avec heure */
+await p.click('.mwp');await p.click('.mwf .pvseg >> nth=0 >> button >> nth=1');assert(await d(()=>document.querySelector('.mwd input[type=date]').value)==='2027-01-03','rendez-vous : le jour touché, avec son année');await p.fill('#mwn','طبيب السنان');await p.fill('.mwd input','2026-12-30');await p.fill('.mwf input[type=time]','15:30');await ok();await wait(80);
+/* souvenir hégirien : 1 ramadan, encore attendu */
+await d(()=>{PV.tq.j=PV.tq.n=tqN('2027-02-08');PV.rr()});await p.click('.mwp');await p.click('.mwf .pvseg >> nth=0 >> button >> nth=2');await p.click('.mwf .pvseg >> nth=1 >> button >> nth=1');assert(await d(()=>[...document.querySelectorAll('.mwd select')].map(x=>x.value).join())==='1,9','le même jour en hégirien');assert(!await deb(),w+' px : formulaire hégirien');await p.fill('#mwn','ختمة القرآن');await shot(p,'mw-hijri-'+w);await ok();await wait(80);
+assert(await d(()=>mwL()[2].c==='h'&&mwL()[2].d==='0000-09-01'&&tqI(PV.tq.j)==='2027-02-08')&&/متوقع/.test(await txt('.tqc')),'souvenir hégirien : « متوقع » tant que le mois n’est pas annoncé');
+/* rendez-vous hégirien : suit le mois corrigé */
+await d(()=>{PV.d.mw.push({id:'hh',k:'m',c:'h',n:'سفر',d:'1448-08-05',h:'',no:''});PV.rr()});const v1=await d(()=>tqI(mwVa(mwL()[3],tqN(today()))));await d(()=>{PV.d.tq={'1448-8':'2027-01-09'}});const v2=await d(()=>tqI(mwVa(mwL()[3],tqN(today()))));assert(v1==='2027-01-14'&&v2==='2027-01-13','la date suit le communiqué : '+v1+' → '+v2);await d(()=>{delete PV.d.tq;PV.d.mw.pop();PV.tq=null;PV.rr()});
+assert(await d(()=>{const t=document.querySelector('.pvc').textContent,i=t.indexOf('طبيب السنان'),j=t.indexOf('عيد ميلاد ماما');return i>0&&j>i}),'liste : la plus proche d’abord');assert(!await deb(),w+' px : le calendrier ne dépasse pas');await shot(p,'mw-mois-'+w);
+if(process.env.SHOT){await d(()=>[...document.querySelectorAll('.pvc>.alli')].find(e=>/طبيب/.test(e.textContent)).previousElementSibling.scrollIntoView({block:'start'}));await wait(150);await shot(p,'mw-liste-'+w)}
+/* accueil et recherche */
+await d(()=>PV.go('h'));assert(/طبيب السنانغدا 15:30/.test(await txt('.tqh'))&&await d(()=>document.querySelectorAll('.tqw u.emw').length===2),'accueil : le prochain, et les deux de la semaine');assert(await d(()=>[...document.querySelectorAll('.tqh *')].every(e=>{const r=e.getBoundingClientRect(),c=document.querySelector('.tqh').getBoundingClientRect();return r.right<=c.right+1&&r.left>=c.left-1})),w+' px : la carte ne dépasse pas');if(process.env.SHOT){await p.locator('.tqh').evaluate(e=>e.scrollIntoView({block:'center'}));await wait(200);await shot(p,'mw-accueil-'+w)}
+if(w===390){assert(await d(()=>{const W=hlSrc().find(x=>/ماما/.test(x.t));return W&&W.go==='ta'&&W.d==='2027-01-03'}),'trouvé par la recherche');assert(await d(async()=>!/ميلاد ماما|طبيب السنان|ختمة القرآن|1970-01-03/.test(pvoSys())),'rien n’est envoyé à l’IA');
+/* modifier, passé, effacer */
+await d(()=>{PV.go('ta')});await p.click('.pvc .allg:has-text("طبيب السنان")');assert(await d(()=>document.querySelector('.mwf input[type=time]').value)==='15:30','modifier : tout est repris');await p.fill('.mwd input','2026-12-20');await ok();await wait(80);assert(/شوف اللي فاتو \(1\)/.test(await txt('.pvc')),'passé : rangé à part');await p.click('.pvc .pvb:has-text("اللي فاتو")');await p.click('.pvc .allg:has-text("طبيب السنان")');await p.click('.mwf>.pvf .pvb.r');await p.click('.pvs.rzn .pvb.r');await wait(80);assert(await d(()=>mwL().length===2&&!document.querySelector('.mwf')),'effacé');
+await p.click('.pvc .pvb:has-text("تاريخ جديد")');await p.fill('#mwn','x');await ok();await wait(80);await p.click('#toast button');await wait(80);assert(await d(()=>mwL().length===2),'رجعها : annulé')}
+assert(!p.errs.length,'aucune erreur '+p.errs);await p.context().close()}
+await br.close()})().catch(e=>{console.log('FAIL',e);process.exit(1)});

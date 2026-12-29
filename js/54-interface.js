@@ -56,7 +56,7 @@ if(e||(D.cxt||{}).pr)C('♟','الشطرنج',e||'كمل التدريب','x');
 if(!w.children.length){w.remove();h.remove()}}
 /* ---- la barre de l’accueil : cherche partout, enregistre « صرفت 50 », ou passe la phrase à Alfred ---- */
 function alCherche(re){const W=el('div','pvs'),p=el('div','pvsp alch'),lb=el('label','alchi'),i=el('input'),L=el('div','alli'),fin=()=>W.remove();lb.append(el('span',null,'🔎'),i);i.type='search';i.autocomplete='off';i.enterKeyHint='go';i.dir='auto';i.placeholder='مثلا: القرآن، صرفت 50 قهوة';i.setAttribute('aria-label','قلب ولا قول لـ Alfred');p.append(lb,L);W.appendChild(p);W.onclick=e=>{if(e.target===W)fin()};
-const S=hlSrc().filter(x=>x.i!=='💬'),GO={jr:'j',rem:'r',cand:'cd',money:'m',games:'g'},IC={'🤝':'m','🎯':'m','❤️':'m','➕':'m','➖':'m','🔔':'r','📓':'j','💼':'cd','🎮':'g','🧠':'mem','📅':'mem'};let un=null;
+const S=hlSrc().filter(x=>x.i!=='💬'),GO={jr:'j',rem:'r',cand:'cd',money:'m',games:'g',ta:'ta'},IC={'📌':'ta','🤝':'m','🎯':'m','❤️':'m','➕':'m','➖':'m','🔔':'r','📓':'j','💼':'cd','🎮':'g','🧠':'mem','📅':'mem'};let un=null;
 const parle=t=>{fin();pvoChat(t,1)},note=o=>{fin();const D=PV.d,x={id:pvId(),t:o.t,a:o.a,c:o.c,n:o.n,d:o.d};D.tx=D.tx||[];D.tx.push(x);pvSv();re();toast('تسجلات: '+pvMoney(o.a),()=>{D.tx=D.tx.filter(y=>y!==x);pvSv();PV.rr()});alReagit(o.t==='in'?'fete':'fier',o.t==='in'?'مبروك! نخليوها ترتاح شوية قبل ما تخرج؟':'تسجلات. الحساب مضبوط، والباقي قرارك.')};
 const dr=()=>{const t=i.value.trim(),n=hlN(t),o=t?hlTx(t):null;L.innerHTML='';un=null;const add=b=>{L.appendChild(b)};
 if(o){un=()=>note(o);add(alLigne(o.t==='in'?'➕':'➖',(o.t==='in'?'سجل مدخول: ':'سجل مصروف: ')+pvMoney(o.a),pvCnT(o.c)+(o.n?' · '+o.n:'')+' · '+alJour(o.d),{s:'m',fn:un}))}

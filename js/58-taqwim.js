@@ -48,9 +48,9 @@ function tqIA(){const t=tqN(today()),h=tqH(t);if(!h)return '';const d=(m,j)=>{co
 /* ---------- carte de l’accueil ---------- */
 function tqHome(bd){const t=tqN(today()),h=tqH(t);tqLire();if(!h)return;const b=el('button','tqh'),d=el('div','tqd'),w=el('div','tqw'),D=(x,n,m,y)=>{const e=el('span',x);e.append(el('b',null,String(n)),el('i',null,m),el('small',null,String(y)));return e},s=tqI(t);b.type='button';b.dataset.s='ta';
 d.append(D('hj',h.j,TQ_M[h.M.m-1],h.M.y+' هـ'),el('em',null,TQ_J[tqW(t)]),D('gr',+s.slice(8),pvMn[s.slice(5,7)-1],s.slice(0,4)+' م'));
-for(let i=0;i<7;i++){const n=t+i,x=tqH(n),E=tqEv(n),g=tqGenre(n),c=el('span',(i?'':'on ')+(E.some(e=>e.f)?'fr':E.length?'ev':''));if(!x)continue;c.append(el('small',null,TQ_J[tqW(n)]),el('b',null,String(+tqI(n).slice(8))),el('i',null,String(x.j)),el('u',g?'g'+g:''));w.append(c)}
+for(let i=0;i<7;i++){const n=t+i,x=tqH(n),E=tqEv(n),g=tqGenre(n),c=el('span',(i?'':'on ')+(E.some(e=>e.f)?'fr':E.length?'ev':''));if(!x)continue;c.append(el('small',null,TQ_J[tqW(n)]),el('b',null,String(+tqI(n).slice(8))),el('i',null,String(x.j)),el('u',g?'g'+g:''));if(mwJour(n).length){const P=el('em','tqu');P.append(el('u','emw'));if(g)P.append(c.lastChild);else c.lastChild.remove();c.append(P)}w.append(c)}
 const L=el('div','tql'),li=(c,a,z)=>{const e=el('p');e.append(el('u',c),el('span',null,a),el('small',null,z));L.append(e)},ev=tqProch(t,1)[0],f=tqVers(t,n=>'fs'.includes(tqGenre(n)||'-'),40);
-if(ev)li('e'+ev.t,ev.n,tqDans(ev.d,t));if('xa'.includes(tqGenre(t)||'-'))li('gx',TQ_S[tqPts(t)[0]][0],'ما كيتصامش اليوم');
+mwHome(t).forEach(x=>li('emw',...x));if(ev)li('e'+ev.t,ev.n,tqDans(ev.d,t));if('xa'.includes(tqGenre(t)||'-'))li('gx',TQ_S[tqPts(t)[0]][0],'ما كيتصامش اليوم');
 if(f!=null){const k=tqPts(f)[0];li('g'+TQ_S[k][1],'صيام '+(k==='lt'?TQ_J[tqW(f)]:TQ_S[k][0]),tqDans(f,t))}
 if(h.M.s==='p')L.append(el('p','tqp','الهجري: '+tqSur(h.M)));b.append(d,w,L);b.setAttribute('aria-label','حل التقويم. '+TQ_J[tqW(t)]+' '+tqGt(t)+'، '+tqHt(h));b.onclick=()=>PV.go('ta');bd.appendChild(b)}
 /* ---------- la section ---------- */
@@ -65,17 +65,18 @@ const hm=(x,y)=>x.M===y.M?TQ_M[x.M.m-1]+' '+x.M.y:TQ_M[x.M.m-1]+(x.M.y===y.M.y?'
 ti.append(el('b',null,g?gm(a,z):hm(ha,hz)),el('small',null,g?hm(ha,hz):gm(a,z)));nv.append(fl('‹','الشهر اللي فات',a-1,a>A),ti,fl('›','الشهر الجاي',z+1,z<Z));bd.append(nv);
 const G=el('div','tqg');[1,2,3,4,5,6,0].forEach(i=>{const e=el('span','tqj',TQ_J[i].slice(2));G.append(e)});for(let i=(tqW(a)+6)%7;i>0;i--)G.append(el('span'));
 for(let n=a;n<=z;n++){const x=tqH(n),b=el('button',(n===S.j?'on ':'')+(n===t?'auj ':''));b.type='button';const dg=+tqI(n).slice(8);if(!x){b.disabled=true;b.append(el('b',null,String(dg)));G.append(b);continue}
-const E=tqEv(n),k=tqGenre(n),P=el('span','tqu');if(E.some(e=>e.f))b.classList.add('fr');E.forEach(e=>P.append(el('u','e'+e.t)));if(k)P.append(el('u','g'+k));b.append(el('b',null,String(g?dg:x.j)),el('i',null,g?x.j===1?TQ_M[x.M.m-1]:String(x.j):dg===1?pvMn[tqI(n).slice(5,7)-1]:String(dg)),P);
-b.setAttribute('aria-pressed',n===S.j);b.setAttribute('aria-label',TQ_J[tqW(n)]+' '+tqGt(n)+'، '+tqHt(x)+E.map(e=>'، '+e.n).join('')+tqPts(n).slice(0,1).map(k=>'، '+TQ_S[k][0]).join(''));b.onclick=()=>{S.j=n;re()};G.append(b)}bd.append(G);
-const lg=el('div','tqlg');[['er','مناسبة دينية'],['ew','عيد وطني'],['gs','صيام سنة'],['gf','صيام فرض'],['gx','ما كيتصامش']].forEach(([c,l])=>{const e=el('span');e.append(el('u',c),l);lg.append(e)});bd.append(lg);
+const E=tqEv(n),k=tqGenre(n),W=mwJour(n),P=el('span','tqu');if(W.length)P.append(el('u','emw'));if(E.some(e=>e.f))b.classList.add('fr');E.forEach(e=>P.append(el('u','e'+e.t)));if(k)P.append(el('u','g'+k));b.append(el('b',null,String(g?dg:x.j)),el('i',null,g?x.j===1?TQ_M[x.M.m-1]:String(x.j):dg===1?pvMn[tqI(n).slice(5,7)-1]:String(dg)),P);
+b.setAttribute('aria-pressed',n===S.j);b.setAttribute('aria-label',TQ_J[tqW(n)]+' '+tqGt(n)+'، '+tqHt(x)+E.map(e=>'، '+e.n).join('')+W.map(e=>'، '+mwNm(e)).join('')+tqPts(n).slice(0,1).map(k=>'، '+TQ_S[k][0]).join(''));b.onclick=()=>{S.j=n;re()};G.append(b)}bd.append(G);
+const lg=el('div','tqlg');[['emw','التواريخ ديالك'],['er','مناسبة دينية'],['ew','عيد وطني'],['gs','صيام سنة'],['gf','صيام فرض'],['gx','ما كيتصامش']].forEach(([c,l])=>{const e=el('span');e.append(el('u',c),l);lg.append(e)});bd.append(lg);
 if(S.j!==B(t)||t<a||t>z){const b=el('button','pvb g','رجع لليوم');b.type='button';b.onclick=()=>{S.j=S.n=B(t);re()};bd.append(b)}
 /* le jour choisi */
 {const n=S.j,x=tqH(n),c=el('div','pvcard tqc'),K=tqS(n),E=tqEv(n);c.append(el('b','tqt',TQ_J[tqW(n)]+' '+tqGt(n)),el('div','tqt2',tqHt(x)+' هـ'),el('small','tqs '+x.M.s,tqSur(x.M)));if(n>=SL_DEB){const P=slJour(n);c.append(el('small','tqs','الصبح '+slH(P[0])+' · المغرب '+slH(P[4])+' · '+slLieu()))}
-E.forEach(e=>{const r=el('div','tqr'),v=el('div');v.append(el('b',null,e.n+(e.f?' (عطلة)':'')));if(e.no)v.append(el('small',null,e.no));r.append(el('u','e'+e.t),v);if(e.h)r.append(tqBh(e.h));c.append(r)});
+const mi=mwCarte(c,n,re);E.forEach(e=>{const r=el('div','tqr'),v=el('div');v.append(el('b',null,e.n+(e.f?' (عطلة)':'')));if(e.no)v.append(el('small',null,e.no));r.append(el('u','e'+e.t),v);if(e.h)r.append(tqBh(e.h));c.append(r)});
 K.forEach(k=>{const [l,q,id,no]=TQ_S[k],r=el('div','tqr'),v=el('div');v.append(el('b',null,(q==='f'?'الصيام فرض: ':q==='s'?'الصيام سنة: ':q==='x'?'ما كيتصامش: ':'ما كيستحبش: ')+(k==='lt'?'نهار '+TQ_J[tqW(n)]:l)));if(no&&k!=='lt')v.append(el('small',null,no));r.append(el('u','g'+q),v,tqBh(id));c.append(r)});
-if(!E.length&&!K.length)c.append(el('div','pvmeta','ما كاين لا مناسبة لا صيام خاص فهاد النهار.'));bd.append(c)}
+if(!E.length&&!K.length&&!mi)c.append(el('div','pvmeta','ما كاين لا مناسبة لا صيام خاص فهاد النهار.'));c.append(mwBtn(n,re));bd.append(c)}
 /* le croissant du mois qui arrive */
 tqHilal(bd,re,t);
+mwListe(bd,re,t);
 const li=(u,l,sm,fin,fn)=>{const e=alLigne('📅',l,sm,{fin:el('em',null,fin),fn});const k=e.querySelector('.almd');k.textContent='';k.append(el('u',u));return e},va=n=>()=>{S.j=S.n=n;re();const p=$('#pv .pvc');if(p)p.scrollTop=0};
 if(t>=A&&t<=Z){alTitre(bd,'المناسبات الجاية');const b=el('div','alli');tqProch(t,10).forEach(e=>b.append(li('e'+e.t,e.n,TQ_J[tqW(e.d)]+' '+tqGt(e.d)+(e.p?e.l?' · '+tqMarge(e):' · متوقع':''),tqDans(e.d,t),va(e.d))));bd.append(b)}
 alTitre(bd,'أيام الصيام');const f=el('div','alli');['rm','ar','ta','as','dh','bd','lt','sh','mh','cb','id','tc','av','vn'].forEach(k=>{const [l,q,id,no]=TQ_S[k],n=t<A||t>Z?null:k==='vn'?tqVers(t,n=>tqW(n)===5):tqVers(t,n=>tqS(n).includes(k)),M=n!=null&&tqH(n).M,r=el('div','tqr'),v=el('div');v.append(el('b',null,l));
@@ -90,4 +91,4 @@ const D=[];for(let n=p.lo+29;n<=p.hi+30;n++)D.push(n);c.append(el('div','pvmeta'
 if(t>=D[0]-1){const f=el('div','pvf');D.forEach(n=>{const b=el('button','pvb g',TQ_J[tqW(n)]+' '+tqG(n));b.type='button';b.onclick=()=>{(PV.d.tq=PV.d.tq||{})[x.c]=tqI(n);pvSv();re();toast('تسجلات: فاتح '+nm+' هو '+TQ_J[tqW(n)],()=>{delete PV.d.tq[x.c];pvSv();PV.rr()})};f.append(b)});c.append(f)}bd.append(c)}
 AL_V.ta=['التقويم',(b,r)=>tqPage(b,r)];
 AL_HD.ta=()=>{const h=tqH(tqN(today()));return h?tqHt(h)+' هـ':''};
-AL_GR.find(g=>g[0]==='ديني وعلمي')[1].splice(1,0,['ta','📅','التقويم',()=>{const t=tqN(today()),h=tqH(t),e=h&&tqProch(t,1)[0];return h?tqHt(h)+(e?' · '+e.n+' '+tqDans(e.d,t):''):'ميلادي وهجري'},'calendrier hijri هجري ميلادي تقويم عيد أعياد مناسبات عطلة عطل صيام رمضان البيض ferie jeune taqwim']);
+AL_GR.find(g=>g[0]==='ديني وعلمي')[1].splice(1,0,['ta','📅','التقويم',()=>{const t=tqN(today()),h=tqH(t),e=h&&tqProch(t,1)[0];return h?tqHt(h)+(e?' · '+e.n+' '+tqDans(e.d,t):''):'ميلادي وهجري'},'calendrier hijri هجري ميلادي تقويم عيد أعياد مناسبات عطلة عطل صيام رمضان البيض ferie jeune taqwim مواعيد موعد عيد ميلاد ذكرى تواريخ anniversaire rendez-vous rdv']);
