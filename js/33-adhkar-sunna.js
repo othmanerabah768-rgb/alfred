@@ -14,7 +14,7 @@ s:DI_S('<path d="M12 2.500v2M12 4.500c4 2.200 5.500 4 5.500 6.500h-11c0-2.500 1.
 31:DI_S('<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500zM16 4h4l-4 4h4"/>')};DI_IC[27]=DI_IC.s;
 const DI_L=[['q','القرآن'],['a','الأذكار'],['t','السبحة'],['s','السنة']];
 function diPage(bd,re){if(PV.qh||PV.qp)return qrPage(bd,re);const m=PV.qm||'q',n=el('div','dinav');n.dir='rtl';n.setAttribute('role','tablist');
-DI_L.forEach(([k,l])=>{const b=el('button',k===m?'on':'');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',k===m);b.innerHTML=DI_IC[k];b.appendChild(el('span',null,l));b.onclick=()=>{const w=k===m;PV.qm=k;PV.ad=PV.sc=PV.sh=PV.sq=PV.fq=PV.fb=null;if(!w||k!=='q')PV.rr();diHaut()};n.appendChild(b)});
+DI_L.forEach(([k,l])=>{const b=el('button',k===m?'on':'');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',k===m);b.innerHTML=DI_IC[k];b.appendChild(el('span',null,l));b.onclick=()=>{const w=k===m;PV.qm=k;PV.ad=PV.sc=PV.sh=PV.sq=PV.fq=PV.fb=PV.fk=null;if(!w||k!=='q')PV.rr();diHaut()};n.appendChild(b)});
 if(!PV.ad&&PV.sh==null&&!PV.sc&&!PV.fq)bd.appendChild(n);if(m==='q')return qrPage(bd,re);
 const f=m==='f'?fqTout:m==='s'?snTout:adTout;if(m==='f'?!QR.fq:m==='s'?!QR.sn:!QR.ad||!QR.t){const w=alVide('📖','كنوجد ليك '+(m==='f'?'الفرائض':m==='s'?'الأحاديث':'الأذكار')+'…');w.dir='rtl';bd.appendChild(w);
 f().then(()=>{if(PV.d&&PV.tab==='q'&&w.isConnected&&PV.rr)PV.rr()}).catch(e=>{if(!w.isConnected)return;w.lastChild.textContent=/empreinte/.test(e.message)?'الملف وصل ناقص ولا مبدل، وما بغيتش نوريه ليك حتى يكون صحيح. عاود من بعد.':'المرة الأولى خاصها الإنترنت باش يتحملو النصوص. من بعد كيخدمو بلا إنترنت.';const b=el('button','pvb','عاود');b.onclick=re;w.appendChild(b)});return}
