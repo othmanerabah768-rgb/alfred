@@ -80,7 +80,7 @@ try{if(code){k=await pvKeyOf(code,rec.salt);cd=await pvDec(k,rec)}else if(PV.key
 catch(_){await pvSySet({err:'code'});if(sy.err!=='code'&&PV.d&&PV.rr)PV.rr();return 'code'}
 if(PV.d!==D0)return;sy=await pvSyGet();
 const dirty=(sy.lv||0)>(sy.pv||0)||!sy.up||JSON.stringify(PV.d)!==j0;/* ou modifié pendant le téléchargement */
-if(dirty){const vu=new Set((cd.docs||[]).map(m=>m.id));await pvReDk((PV.d.docs||[]).filter(m=>!vu.has(m.id)),PV.d.dk,cd.dk);if(PV.d!==D0)return;
+if(dirty){const vu=new Set(pvFich(cd).map(m=>m.id));await pvReDk(pvFich(PV.d).filter(m=>!vu.has(m.id)),PV.d.dk,cd.dk);if(PV.d!==D0)return;
 const R=[PV.d.rk,cd.rk].filter(Boolean).sort((a,b)=>b.at-a.at)[0],rk=R&&(k?await rkWrap(R.r,code,R.at):R);
 const B=await pvBaseLit(sy.up,[[PV.salt,PV.key],[rec.salt,k||PV.key]]);if(PV.d!==D0)return;pvDans(PV.d,B?pvM3('',PV.d,cd,B):pvMerge(PV.d,cd,sy.up?0:1));if(cd.dk)PV.d.dk=cd.dk;if(rk)PV.d.rk=rk}
 else pvDans(PV.d,Object.assign(pvEmpty(),cd));if(k){PV.key=k;PV.salt=rec.salt}
@@ -96,7 +96,8 @@ PV.d=Object.assign(pvEmpty(),d);PV.key=k;PV.salt=rec.salt;PV.enc=1;PV.hash=null;
 const sy=await pvSyGet(),loc=await pvGet();/* ce que ce téléphone n’avait pas encore envoyé est mis de côté, pas perdu */
 if(loc&&loc.enc&&(!sy.up||(sy.lv||0)>(sy.pv||0)))await svAvant(loc,1);
 await pvPut(rec);await pvBase(c.updated_at,rec);await pvSySet({up:c.updated_at,pv:sy.lv||0,at:Date.now(),err:''});return true}
-/* documents du coffre */
+/* documents du coffre, et croquis du journal (jr[].p, js/66) : tous les fichiers « doc:<id> » qu’un coffre D cite */
+const pvFich=D=>((D&&D.docs)||[]).concat(((D&&D.jr)||[]).filter(e=>e.p&&e.p.id).map(e=>({id:e.p.id,type:e.p.type,n:'رسمة '+e.d})));
 const pvDocPath=async id=>'photos/'+(await sbUid())+'/alf/'+encodeURIComponent(id);
 async function pvStor(method,path,body,ct){const tk=await sbTok(),h={apikey:SB.key,Authorization:'Bearer '+tk};if(ct)h['Content-Type']=ct;return fetch(SB.url+'/storage/v1/object/'+path,{method,headers:h,body})}
 async function pvDocKeys(){const d=await pvIdb();return new Promise(ok=>{const q=d.transaction('k').objectStore('k').getAllKeys();q.onsuccess=()=>ok((q.result||[]).filter(k=>typeof k==='string'&&k.startsWith('doc:')).map(k=>k.slice(4)));q.onerror=()=>ok([])})}
