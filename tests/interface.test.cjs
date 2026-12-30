@@ -21,7 +21,7 @@ await d(()=>PV.go('h'));await p.click('.alask');await p.fill('.alch input','عط
 // humeur
 await p.locator('.alhum input').scrollIntoViewIfNeeded();await p.fill('.alhum input','4');await wait(100);assert(await d(()=>PV.d.jr.length===1&&PV.d.jr[0].m==='😄'),'humeur enregistrée');
 // sections
-await d(()=>PV.go('p'));assert(await p.locator('.alh').count()===5&&await p.locator('.altile').count()===20,'20 sections en 5 groupes');await p.fill('.alchi input','خزنة');assert(await p.locator('.altile').count()===1,'recherche de section');
+await d(()=>PV.go('p'));assert(await p.locator('.alh').count()===5&&await p.locator('.altile').count()===21,'21 sections en 5 groupes');await p.fill('.alchi input','خزنة');assert(await p.locator('.altile').count()===1,'recherche de section');
 // argent
 await d(()=>PV.go('m'));const t=await p.textContent('.pvc');assert(/الماكلة/.test(t)&&!/Alimentation|Transport|Salaire|DH/.test(t),'catégories et monnaie en darija');
 await p.click('.alfl button:has-text("النقل")');assert(await p.locator('.pvgrp .pvtx').count()===1,'filtre par catégorie');await p.click('button.pvcr');await p.fill('.pvsp input','100');await p.click('.pvsp .pvb:text-is("سجل")');assert(await d(()=>PV.d.lim['🚌 Transport']===100)&&await p.locator('button.pvcr .pvc_out').count()===1,'plafond dépassé signalé');await shot(p,'interface-argent');
