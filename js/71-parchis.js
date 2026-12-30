@@ -10,6 +10,13 @@ function plDe(n,c){const d=el('span','plde'+(c?' '+c:''));d.setAttribute('aria-l
 function plDeMet(d,n){d.innerHTML='';d.dataset.n=n||'';if(n)d.setAttribute('aria-label','الزهر '+n);for(let i=0;i<9;i++)d.append(el('i',(PL_PT[n]||[]).includes(i)?'on':''))}
 /* le dé tourne puis montre n (tiré avant l’animation) */
 async function plRoule(D,N,ms){D.forEach(d=>d.classList.add('roule'));const t=Date.now();while(Date.now()-t<ms){D.forEach(d=>plDeMet(d,Math.floor(Math.random()*6)+1));await new Promise(r=>setTimeout(r,70))}D.forEach((d,i)=>{d.classList.remove('roule');plDeMet(d,N[i])})}
+/* le téléphone réfléchit à part (Worker = le fichier des règles), pour ne pas figer l’écran ; sans travailleur, ou s’il se tait, ici(S) réfléchit sur place.
+   m : ce qu’il retient d’un calcul à l’autre (مونوبولي). Rend null si la partie a changé pendant ce temps : il faut alors relire S */
+const plTete={n:0};
+function plPense(f,S,ici){const T=plTete[f]||(plTete[f]={at:{}}),av=JSON.stringify(S),fin=x=>{if(JSON.stringify(S)!==av)return null;if(!x)return ici(S);if(x.m)Object.assign(S,x.m);return x.r},casse=()=>{const A=Object.values(T.at);T.at={};if(T.w)T.w.terminate();T.w=null;A.forEach(g=>g(null))};
+if(!T.w&&!T.non)try{T.w=new Worker(f);T.w.onmessage=e=>{const g=T.at[e.data.id];delete T.at[e.data.id];if(g)g(e.data)};T.w.onerror=()=>{T.non=1;casse()}}catch(_){T.non=1}
+if(!T.w)return new Promise(r=>setTimeout(()=>r(fin(null)),30));
+const id=++plTete.n;return new Promise(r=>{const t=setTimeout(casse,9000);T.at[id]=x=>{clearTimeout(t);r(fin(x))};T.w.postMessage({id,S:JSON.parse(av)})})}
 const plMs=ms=>new Promise(r=>setTimeout(r,ms*([1.7,1,.45][plD().vit])*(matchMedia('(prefers-reduced-motion: reduce)').matches?.12:1)));
 /* choix en segments */
 function plSeg(bd,t,O,cur,f,re){bd.append(el('div','pvl',t));const w=el('div','pvseg');O.forEach(([k,l])=>{const b=el('button',k===cur?'on':'',l);b.type='button';b.setAttribute('aria-pressed',k===cur);b.onclick=()=>{f(k);pvSv();if(re)re();else[...w.children].forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})};w.append(b)});bd.append(w)}
@@ -18,7 +25,7 @@ function plPlaces(bd,G,coul,re){alTitre(bd,'شكون غادي يلعب؟');const
 if(i){const s=el('select');s.setAttribute('aria-label','البلاصة '+(i+1));[['b','التيليفون'],['h','واحد معايا'],['x','خاوية']].forEach(([k,l])=>{const o=el('option',null,l);o.value=k;o.selected=k===t;s.append(o)});s.onchange=()=>{G.s[i]=s.value;pvSv();re()};r.append(s)}else r.append(el('small','pvmeta','هاد التيليفون'));L.append(r)});bd.append(L)}
 const plNom=(s,i)=>i===0?'أنا':s[i]==='b'?PL_NM[s.slice(1,i).filter(x=>x==='b').length]:s[i]==='h'?'لاعب '+(s.slice(0,i+1).filter(x=>x==='h').length):'بلاصة خاوية';
 const plJoueurs=(G)=>G.s.map((t,i)=>({t,i,n:plNom(G.s,i),v:G.niv})).filter(x=>x.t!=='x');
-function plEnCours(bd,k,t,go,re){const e=plLit(k);if(!e)return;const c=el('div','pvcard ygsu'),f=el('div','pvf');c.append(el('b',null,'عندك طرح ما سالاش'),el('small','pvmeta',t(e.S)));f.append(plBtn('كمل اللعب','',()=>go(e.S)),plBtn('نساه','g',()=>ask('نمسحو هاد الطرح؟',()=>{localStorage.removeItem(k);re()})));c.append(f);bd.append(c)}
+function plEnCours(bd,k,t,go,re){const e=plLit(k);if(!e)return;/* partie gardée illisible : oubliée, au lieu de bloquer la page du jeu */let d;try{d=t(e.S)}catch(_){localStorage.removeItem(k);return}const c=el('div','pvcard ygsu'),f=el('div','pvf');c.append(el('b',null,'عندك طرح ما سالاش'),el('small','pvmeta',d));f.append(plBtn('كمل اللعب','',()=>go(e.S)),plBtn('نساه','g',()=>ask('نمسحو هاد الطرح؟',()=>{localStorage.removeItem(k);re()})));c.append(f);bd.append(c)}
 /* une seule personne contre le téléphone : le résultat compte */
 const plSeul=S=>S.j.filter(x=>x.t==='h').length===1&&S.j.some(x=>x.t==='b');
 /* k = clé de la section ; la partie va dans سجل الألعاب (js/74), G.st garde celles d’avant */
@@ -75,7 +82,7 @@ svg.onclick=e=>{const R=svg.getBoundingClientRect(),q=1108/R.width,x=(e.clientX-
 /* deux pièces sur la même case : même coup */
 const unique=C=>new Set(C.map(c=>c.t||S.p[S.q][c.i]+'+'+c.n)).size===1;
 async function tourne(){place();joueurs();if(S.q<0){dit('كل واحد كيرمي، والكبير كيبدا');await plMs(700);let L=S.j.map((_,j)=>j);while(L.length>1){const R=[];for(const j of L){const n=pcDe();R.push(n);await plRoule([de],[n],200);dit(nm(j)+': '+n);await plMs(600);if(!ok())return}const m=Math.max(...R);L=L.filter((_,i)=>R[i]===m)}S.q=L[0];plGarde('alf-pc',S);dit(moi(S.q)?'نتا اللي كتبدا':nm(S.q)+' كيبدا');joueurs();await plMs(900)}
-while(ok()){if(S.ph==='fin'||S.cl.length&&!S.suite)return fin();const J=S.j[S.q];joueurs();let ev;if(S.ph==='lance'){if(J.t==='h')await lancer();else{dit('دور '+J.n);await plMs(350)}if(!ok())return;ev=pcLance(S)}else{const C=pcCoups(S);let c;if(unique(C)){c=C[0];await plMs(S.ph==='compte'?450:150)}else if(J.t==='h')c=await choix(C);else{await plMs(350);c=pcIA(S)}if(!ok())return;ev=pcJoue(S,c)}
+while(ok()){if(S.ph==='fin'||S.cl.length&&!S.suite)return fin();const J=S.j[S.q];joueurs();let ev;if(S.ph==='lance'){if(J.t==='h')await lancer();else{dit('دور '+J.n);await plMs(350)}if(!ok())return;ev=pcLance(S)}else{const C=pcCoups(S);let c;if(unique(C)){c=C[0];await plMs(S.ph==='compte'?450:150)}else if(J.t==='h')c=await choix(C);else{await plMs(350);if(!ok())return;c=await plPense('js/70-parchis-regles.js',S,pcIA)}if(!ok())return;if(!c)continue;ev=pcJoue(S,c)}
 if(S.ph!=='fin')plGarde('alf-pc',S);await montre(ev)}}
 function fin(){const g=S.cl[0];vide();joueurs();if(!S.vu){S.vu=1;plScore(G,S,g,'pc')}if(S.ph==='fin')localStorage.removeItem('alf-pc');else plGarde('alf-pc',S);const h=S.j[g].t==='h',B=[plBtn('عاود طرح جديد','',()=>{localStorage.removeItem('alf-pc');w.remove();pcJeu(pcNeuf(S.j,S.rg,-1))})];if(S.ph!=='fin')B.push(plBtn('كمل على المراكز','g',()=>{w.querySelector('.ygfin').remove();S.suite=1;tourne()}));B.push(plBtn('خرج','g',()=>{localStorage.removeItem('alf-pc');w._sort()}));
 plFin(w,h,g===0&&h?'ربحتي! 🏆':nm(g)+' ربح',S.ph==='fin'&&S.j.length>2?S.cl.map((j,i)=>(i+1)+'. '+nm(j)):['وصل 4 حجرات هو اللول'],B)}

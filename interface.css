@@ -93,3 +93,7 @@
 .alht small{text-align:right;direction:rtl}
 .mzc{margin-bottom:14px}.mzh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.mzh>div{flex:1;min-width:0}.mzh b,.mzh small{display:block;line-height:1.6}.mzh b{font-size:18px}.mzc .pvcrh{padding:5px 0}.mzc>small{display:block;margin-top:10px;line-height:1.6}
 .pvgau{margin-top:18px}.pvgvu{width:100%;margin:10px 0 0}
+/* الأقسام : les jeux en petites cases, par genre */
+.aljt{margin:14px 4px 8px;font:500 14px/1.4 var(--tx);color:var(--doux)}.aljx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 6px}.aljx+.alli{margin-top:16px}
+#pv .aljc{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:88px;margin:0;padding:11px 3px 9px;border:0;border-radius:18px;background:var(--s1);color:var(--clair);text-align:center}#pv .aljc:active{background:var(--s2)}
+#pv .aljc b{margin:0;max-width:100%;font:500 13px/1.35 var(--tx);color:var(--clair);overflow-wrap:break-word}#pv .aljc small{font-size:11.5px;line-height:1.2;color:var(--or)}#pv .aljc.att{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--or) 55%,transparent)}
