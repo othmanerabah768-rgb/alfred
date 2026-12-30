@@ -35,4 +35,23 @@ for(let g=1;g<=10;g++){const q=whMaitre(g),n=q.filter(c=>WH_S[c.e].el.includes(W
 for(const M of MM)for(const o of M.o)if(o.qu&&!WH_R[M.g-1].f.includes(WH_S[o.qu].f))assert(0,'demande '+M.id);
 {const T=[];for(let n=1;n<=100;n++)T.push(whEtage(n));assert(new Set(T.map(t=>t.q.map(c=>c.e).sort().join())).size===100&&T.every((t,i)=>!i||t.l>=T[i-1].l)&&T[99].l===100,'100 étages, 100 équipes, de plus en plus haut')}
 {const r=whHas(3),M=whCarte('r9'),n=k=>{let s=0;for(let i=0;i<4000;i++)s+=WH_S[whRencontre(M,r,k).e].el.includes('D');return s};assert(n(1)>n(0)*1.04,'l’ombre sort la nuit')}
+/* القدرة الخاصة et objets portés */
+assert(WH_AB.length===WH_FAM.length&&new Set(WH_AB.map(a=>a[0])).size===32&&new Set(WH_AB.map(a=>a[1])).size===32,'une قدرة différente par famille');
+{const id=k=>WH_FAM[WH_AB.findIndex(a=>a[0]===k)].deb,T=(ka,m,kb,o)=>{o=o||{};const a=C(id(ka),30,[m]),b=C(kb==null?13:id(kb),30,['trk']);a.h=o.ha;b.h=o.hb;const B=whCombat([a],[b],{g:'t'});B.c.forEach(c=>c.z[0].en=8);if(o.av)o.av(B,a,b);const e=whTour(B,[{t:'m',m},o.passe===0?{t:'m',m:'trk'}:null],o.R||H(.5));return{B,a,b,e,d:(e.find(x=>x.k==='deg')||{}).n||0}},ref=(ka,m,kb,o)=>{const i=WH_AB.findIndex(a=>a[0]===kb),v=WH_AB[i][0];WH_AB[i][0]='-';const r=T0(ka,m,i,o);WH_AB[i][0]=v;return r},T0=(ka,m,i,o)=>{const a=C(id(ka),30,[m]),b=C(WH_FAM[i].deb,30,['trk']),B=whCombat([a],[b],{g:'t'});B.c.forEach(c=>c.z[0].en=8);return(whTour(B,[{t:'m',m},null],H(.5)).find(x=>x.k==='deg')||{}).n};
+assert(whCombat([C(id('en0'),30)],[C(13,30)],{g:'t'}).c[0].z[0].en===6&&whCombat([Object.assign(C(13,30),{h:'he'})],[C(13,30)],{g:'t'}).c[0].z[0].en===6,'souffle de départ');
+assert(T('pre','hbb','sol',{R:H(.999)}).e.every(e=>e.k!=='rate'),'عين الصقر : jamais raté');
+{const q=(k,m)=>T('pre',m,k).d/ref('pre',m,k);assert(Math.abs(q('roc','dfa')-.8)<.09&&Math.abs(q('pln','dfa')-.6)<.09,'défenses : un cinquième, 40 %')}
+assert(['abE:lsb','abW:rsh','abN:dfa'].every(x=>{const[k,m]=x.split(':');return T('pre',m,k).d===0}),'éléments absorbés');
+{const r=T('pre','rsh','abW',{av:(B,a,b)=>b.pv=10});assert(r.b.pv>10,'كيشرب الما : soigne')}
+for(const[k,o]of[['ten',{}],['reg',{hb:'hk'}]]){const f=()=>T('pre','dfa',k,{...o,av:(B)=>{B.c[1].z[0].s[2]=1}});assert(f().b.pv>=1,'plein de vie : survit à un coup ('+k+')')}
+{const r=T('pre','dfa','cen',{av:(B,a,b)=>b.pv=1});assert(r.b.pv>1&&!r.B.fin&&r.B.c[1].z[0].u===1,'من الرماد : une fois');r.b.pv=1;r.B.c[0].z[0].en=8;whTour(r.B,[{t:'m',m:'dfa'},null],H(.5));assert(r.B.fin==='g','… pas deux')}
+{const r=T('pre','dfa','ret');assert(r.a.pv<whMax(r.a),'شوك : renvoie')}
+{const r=T('pre','dfa','epk',{R:H(.1)});assert(r.a.st==='k','جلد مكهرب')}
+{const B=whCombat([C(id('ena'),30)],[C(13,30),C(16,30)],{g:'t'});assert(B.c[1].z[0].md[0]===-1&&B.ev0.length===2,'هيبة à l’entrée');const F=whCombat([C(id('ena'),30)],[C(id('fix'),30)],{g:'t'});assert(F.c[1].z[0].md[0]===0,'كل طرف فبلاصتو : rien ne baisse');const e=[];whChange(B,0,0,e);assert(e.length===1&&B.c[1].z[0].md[0]===-1,'une seule fois par combat')}
+{const e=[],B=whCombat([C(id('pur'),30)],[Object.assign(C(13,30),{h:'hs'})],{g:'t'});assert(!whEtat(B,0,'p',e)&&whEtat(B,1,'p',e)&&!B.c[1].q[0].st&&B.c[1].z[0].hu===1&&whEtat(B,1,'b',e)&&B.c[1].q[0].st==='b','immunité ; ربطة نعناع une fois')}
+{const p=(h,m)=>T('pre',m,'reg',{ha:h}).d;assert(p('xV','hbb')>p(null,'hbb')*1.12&&p('xV','dfa')===p(null,'dfa')&&p('hf','dfa')>p(null,'dfa')*1.15,'objets d’attaque')}
+{const r=T('pre','dfa','sol',{hb:'hb',av:(B,a,b)=>b.pv=Math.floor(whMax(b)/2)+1});assert(r.e.some(e=>e.k==='tn'&&e.h==='hb')&&r.B.c[1].z[0].vh===1,'تمرة معسلة à la moitié')}
+{/* même graine, objet caché différent : même décision */let n=0;for(let i=0;i<40;i++){const f=h=>{const r=whHas(i),B=whCombat([Object.assign(whCre(2+i,40,r,{bons:1}),{h})],[whCre(60-i,40,r,{bons:1}),whCre(20,40,r,{bons:1})],{g:'t',niv:2});return JSON.stringify(whPense(B,whHas(i)))};if(f('hd')===f('hk')&&f(null)===f('xF'))n++}assert(n===40,'objet du joueur inconnu de l’adversaire')}
+assert(whMaitre(1).every(c=>!c.h)&&whMaitre(3).filter(c=>c.h).length===3&&whMaitre(8).every(c=>c.h)&&[0,1,2,3,4].every(i=>{const q=whChampion(i,1).map(c=>c.h);return new Set(q).size===5&&q.every(h=>WH_TN.includes(h))}),'objets des maîtres et des champions');
+{const r=whHas(5),M=whCarte('r3');let a=0,b=0;for(let i=0;i<24000;i++){if(whRencontre(M,r,0).ra)a++;if(whRencontre(M,r,0,3).ra)b++}assert(a>140&&a<270&&b>a*2,'couleur rare : 1 sur 120, خميسة الزهر trois fois plus')}}
 `,c);
