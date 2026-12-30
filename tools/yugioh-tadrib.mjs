@@ -1,0 +1,10 @@
+/* Contrôle de l’entraînement (js/76) : node tools/yugioh-tadrib.mjs [fichier combos.json]
+   Chaque combo est joué par la classe Entraine de yugioh/moteur.js, 1. en suivant le modèle : aucune faute, et la fin promise ; 2. en se trompant exprès : chaque faute est signalée ou acceptée parce qu’elle mène à la même fin, et le combo se termine toujours. */
+import fs from 'node:fs';import {Y,V} from './yugioh-essai.mjs';
+const F=JSON.parse(fs.readFileSync(process.argv[2]||new URL('../yugioh/combos.json',import.meta.url),'utf8'));let n=0,bad=0,faux=0,autre=0,ref=0,qs=0,mx=0;
+for(const d of V.dk){const L=(F[d.k]||{L:[]}).L;for(let i=0;i<L.length;i++)for(const mode of [0,1,2,3]){const c=L[i];n++;let s=i*31+mode*77+5;const r=()=>{s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0;return(s>>>0)/2**32};let m=null,fin=null;
+try{if(!c.j)throw new Error('sans réponses');const P=new Y.Entraine({deck:d,d:c.d,g:c.g,x:c.x,j:c.j},x=>{if(x.q)m=x;if('reussi'in x)fin=x});P.avance();const but=JSON.stringify(P.but);for(let k=0;!fin;k++){if(k>300)throw new Error('sans fin');const q=P.D.q,x=m;m=null;if(!x.bon||!x.pas)throw new Error('sans aide');qs++;
+const b=q.type===11?null:P.prevu(q,P.L)[1];let a=q.type===11?bon(q,P.P[0].a):b;if(mode&&!x.faux&&!x.refus&&r()<.6)a=Y.hasard(q,r,0,1);const t=Date.now();P.repond(a);mx=Math.max(mx,Date.now()-t);if(m&&m.faux){faux++;if(!mode)throw new Error('faute sur le modèle '+JSON.stringify([m.faux,m.bon]))}if(m&&m.refus)ref++}
+if(!fin.reussi)throw new Error('fin manquée '+P.manque(P.fin(P.D)));if(!mode){const M=P.manque(P.fin(P.D));if(M.length)throw new Error('il manque '+M)}P.ferme()}catch(e){bad++;console.log(d.n,i+1,'mode '+mode,String(e.stack).slice(0,260))}}}
+function bon(q,a){const L=q[['summons','special_summons','pos_changes','monster_sets','spell_sets','activates'][a.a]],k=L.findIndex(c=>c.code===a.c&&(c.location&127)===a.l&&(a.a!==5||String(c.description)===a.d));return[a.a,k]}
+console.log(n+' parties, '+qs+' questions, '+faux+' fautes, '+ref+' refus, plus long '+mx+' ms, '+bad+' erreurs');process.exit(bad?1:0);
