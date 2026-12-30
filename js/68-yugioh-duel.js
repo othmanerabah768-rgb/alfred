@@ -121,7 +121,7 @@ case 'cible':e.L.forEach(x=>eclat(zc(x),'cib',900));return 450;
 case 'dit':{const t=e.c?ygN(e.c):ygDit(e.d);if(t)nt(t);return 0}
 case 'choisit':{const t=e.t===8?ygN(e.v):e.t===6?ygRa(e.v):e.t===7?YG_AT[e.v]:e.t===9?String(e.v):ygDit(e.v);if(!t)return 0;nt('الخصم ختار: '+ygI(t));dis('الخصم ختار: '+ygI(t));return 1000}
 case 'rate':nt(ygN(e.c)+' فاتها الوقت (missed the timing)');return 0}return 0}
-/* entraînement d’un combo (js/76) : mêmes gestes, autre en-tête */
+/* entraînement d’un combo (js/79) : mêmes gestes, autre en-tête */
 const vitesse=p=>{const x=el('div','pvseg');[[0,'بشوية'],[1,'عادي'],[2,'سريع']].forEach(([k,l])=>{const b=el('button',k===(G.vit==null?1:G.vit)?'on':'',l);b.type='button';b.onclick=()=>{G.vit=k;pvSv();[...x.children].forEach(y=>y.classList.toggle('on',y===b))};x.append(b)});p.append(x)};
 const TR=X.tr&&ygTad(S,{tete:h,boutons:bh,menu:me,fiche,vitesse,sort:()=>sort(),ferme:()=>fini(),panne:m=>panne(m),zone:b=>b.l===2?ma.children[S.T.j[0].h.findIndex((c,i)=>c===b.c&&S.act.has(ygK(0,2,i)))]:b.l===4||b.l===8?[...S.act.keys()].filter(k=>k.startsWith('0,'+b.l+',')&&S.act.get(k).some(a=>a.c===b.c)).map(k=>Z[k])[0]:Z['0,'+b.l+',0']});
 async function deroule(){if(S.run)return;S.run=1;while(S.L.length&&w.isConnected){const m=S.L.shift();for(const e of m.L||[]){const t=montre(e);if(t)await dodo(t);if(!w.isConnected)return;if(e.T)dessine(e.T)}

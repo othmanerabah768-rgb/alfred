@@ -1,7 +1,7 @@
 /* Combos des decks prêts : node tools/yugioh-combos.mjs [secondes par deck] [n° du processus] [nombre de processus]
    Rien n’est écrit à la main ni par une IA : pour chaque deck, le vrai moteur joue un premier tour, essaie des milliers de suites depuis une main donnée
    (une carte de départ, puis deux, le reste ne sert à rien) et on garde la meilleure table. Chaque étape montrée a donc été jouée et acceptée par les règles.
-   Sortie : yugioh/combos.json {clé du deck:{h:empreinte du deck, L:[{d:[cartes de départ], s:[étapes], t:{m,s,h}, g:graine, x:carte morte, j:réponses données au moteur}]}} ; g, x et j servent à l’entraînement (js/76). La carte 0 est « n’importe quelle carte de la main ». Un deck inchangé, dont les combos se rejouent pareil, n’est pas refait.
+   Sortie : yugioh/combos.json {clé du deck:{h:empreinte du deck, L:[{d:[cartes de départ], s:[étapes], t:{m,s,h}, g:graine, x:carte morte, j:réponses données au moteur}]}} ; g, x et j servent à l’entraînement (js/79). La carte 0 est « n’importe quelle carte de la main ». Un deck inchangé, dont les combos se rejouent pareil, n’est pas refait.
    En plusieurs processus, chacun écrit combos.json.N ; « node tools/yugioh-combos.mjs fin » les réunit et remet yugioh/index.json à jour. */
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {fileURLToPath} from 'node:url';
 import {Y,V} from './yugioh-essai.mjs';

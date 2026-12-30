@@ -2,7 +2,7 @@
    - Force des decks : yugioh/forces.json, mesurée en faisant jouer les decks les uns contre les autres (tools/yugioh-forces.mjs). Un deck nouveau reçoit la force moyenne de son groupe.
    - Dans le coffre : PV.d.yg.bt = {id, moi:{k,n,m,e,f}, L:[16 decks, moi = ''], r:tour, g:graine du duel, v:deuxième chance restante, R:[vainqueurs de chaque tour], s:'c' en cours | 'g' gagné | 'p' perdu} ; PV.d.yg.bh = {n, g, L:[…]} pour les tournois finis.
    - Les duels se jouent et se comptent comme les autres (js/68) ; la graine dit lequel appartient au tournoi. Les autres matchs sont tirés au sort selon la force. */
-const YG_BT=[['دور الـ 16',0],['ربع النهائي',1],['نصف النهائي',2],['النهائي',2]],ygBtD=k=>YG.v.dk.find(d=>d.k===k);
+const YG_BT=[['دور الـ 16',1],['ربع النهائي',1],['نصف النهائي',2],['النهائي',2]],ygBtD=k=>YG.v.dk.find(d=>d.k===k);
 const ygForce=d=>{const F=YG.fo||{},x=F[d.k];if(x!=null)return x;const L=YG.v.dk.filter(y=>!!y.q===!!d.q&&F[y.k]!=null).map(y=>F[y.k]);return L.length?L.reduce((a,b)=>a+b,0)/L.length:d.q?70:45};
 /* decks du plus faible au plus fort, en quatre groupes : l’adversaire de chaque tour vient du sien */
 function ygBtNeuf(my){const r=Math.random,T=YG.v.dk.filter(d=>d.k!==ygGk(my)&&!ygRegle(d).length).sort((a,b)=>ygForce(a)-ygForce(b)),n=T.length,Q=[0,1,2,3].map(i=>T.slice(Math.floor(i*n/4),Math.floor((i+1)*n/4)).sort(()=>r()-.5)),av=((ygD().bt||{}).L||[]);

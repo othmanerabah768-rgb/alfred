@@ -202,7 +202,7 @@ repond(r){const q=this.D.q;if(q.type===PLACE||q.type===DISFIELD)r=r.map(([p,l,s]
 ferme(){this.D.ferme()}}
 /* main d’un combo (tools/yugioh-combos.mjs, entraînement) : les cartes de départ, complétées par une carte morte ; le reste du deck mélangé par la graine. L’autre deck ne joue pas */
 function pose(d,dep,g,mort){const r=alea(g),L=d.m.slice();for(const x of dep)L.splice(L.indexOf(x),1);return{graine:g,mort,j:[{m:[...melange(L,r),...Array(5-dep.length).fill(mort),...dep],e:d.e,fixe:1},{m:Array(40).fill(mort),e:[]}]}}
-/* ---- entraînement : refaire un combo à la main (js/76). Le combo est d’abord rejoué tel que tools/yugioh-combos.mjs l’a trouvé, et chaque réponse est notée par son sens (action, carte, lieu), pas par son numéro.
+/* ---- entraînement : refaire un combo à la main (js/79). Le combo est d’abord rejoué tel que tools/yugioh-combos.mjs l’a trouvé, et chaque réponse est notée par son sens (action, carte, lieu), pas par son numéro.
    Une réponse différente n’est pas fausse d’office : le moteur la joue, suit le reste du plan, et regarde si les cartes de la fin y sont toutes. Sinon il revient en arrière et dit lesquelles manqueraient. ---- */
 const LI=['summons','special_summons','pos_changes','monster_sets','spell_sets','activates'],car=c=>({c:c.code,l:c.location&127,p:c.controller}),mm=(a,b)=>a.c===b.c&&a.l===b.l&&a.p===b.p;
 const choisis=q=>q.type===UNSELECT?[...q.select_cards,...q.unselect_cards]:q.selects;

@@ -1,4 +1,4 @@
-/* Force des decks prêts, pour le tournoi (js/77) : node tools/yugioh-forces.mjs [duels par deck] [ms par choix] [n° du processus] [nombre] ; puis « node tools/yugioh-forces.mjs fin ».
+/* Force des decks prêts, pour le tournoi (js/80) : node tools/yugioh-forces.mjs [duels par deck] [ms par choix] [n° du processus] [nombre] ; puis « node tools/yugioh-forces.mjs fin ».
    Chaque deck joue contre d’autres decks, les deux côtés tenus par l’adversaire de yugioh/moteur.js. Les résultats (yugioh/forces.duels.N) donnent une note par le modèle de Bradley-Terry, ramenée entre 0 et 100, dans yugioh/forces.json {clé : note}.
    À relancer à la main quand beaucoup de decks changent ; d’ici là un deck nouveau reçoit la moyenne de son groupe. */
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {fileURLToPath} from 'node:url';import {Y,V} from './yugioh-essai.mjs';

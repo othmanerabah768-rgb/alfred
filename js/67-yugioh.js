@@ -1,10 +1,10 @@
 /* يو غي يو (demande d’Othman, 30/12/2026) : duels contre le téléphone, avec toutes les cartes officielles et les vraies règles.
-   - Règles et effets : le moteur d’EDOPro (yugioh/ocgcore.*) et le script de chaque carte (ProjectIgnis), jamais l’IA. L’écran du duel : js/68. Comment jouer chaque deck : js/69 ; refaire un combo à la main : js/76 ; tournoi : js/77. Le moteur et l’adversaire : yugioh/moteur.js, dans un Worker.
+   - Règles et effets : le moteur d’EDOPro (yugioh/ocgcore.*) et le script de chaque carte (ProjectIgnis), jamais l’IA. L’écran du duel : js/68. Comment jouer chaque deck : js/69 ; refaire un combo à la main : js/79 ; tournoi : js/80. Le moteur et l’adversaire : yugioh/moteur.js, dans un Worker.
    - Données : yugioh/index.json donne l’empreinte de chaque fichier ; .github/workflows/yugioh.yml les refait chaque semaine et le téléphone ne prend que ce qui a changé (ygCharge).
    - Images : YGOPRODeck, montrées par carte à la demande et gardées par le navigateur. Sans image, la carte est dessinée ici (ygVue).
    - Dans le coffre : PV.d.yg = {dk:[{id,n,m,e}], st:{w,l,d}, my, lui, niv, qui, tr}. Le duel en cours reste sur ce téléphone (localStorage alf-yg). */
 /* empreintes écrites par tools/version.mjs */
-const YG_SHA={'ocgcore.js':'7e7e17bc936a6b13db461e527731c9ac231f4857e47b81569b4b9de2f9a24f9c','moteur.js':'2aa5febe59933298cf74f230d4375de6f2263265fe91ea83ed10790b5ba9cb75','ocgcore.wasm':'bb866e4a06c5607f0bb297df66c1500783e0e1469e8834d97f58e7a2505eda6c'};
+const YG_SHA={'ocgcore.js':'7e7e17bc936a6b13db461e527731c9ac231f4857e47b81569b4b9de2f9a24f9c','moteur.js':'a06778616d07d324931b05ffdb3554ba31a664ff5e367df9a676bca54e2053da','ocgcore.wasm':'bb866e4a06c5607f0bb297df66c1500783e0e1469e8834d97f58e7a2505eda6c'};
 const YG={c:null,t:null,v:null,ix:null,p:null,onglet:'jeu'};
 const ygD=()=>{const D=PV.d;D.yg=D.yg||{};const G=D.yg;G.dk=G.dk||[];G.st=G.st||{w:0,l:0,d:0};if(G.niv==null)G.niv=1;return G};
 const YG_CH='yugioh-alfred',ygHex=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');

@@ -1,4 +1,4 @@
-/* Contrôle de l’entraînement (js/76) : node tools/yugioh-tadrib.mjs [fichier combos.json]
+/* Contrôle de l’entraînement (js/79) : node tools/yugioh-tadrib.mjs [fichier combos.json]
    Chaque combo est joué par la classe Entraine de yugioh/moteur.js, 1. en suivant le modèle : aucune faute, et la fin promise ; 2. en se trompant exprès : chaque faute est signalée ou acceptée parce qu’elle mène à la même fin, et le combo se termine toujours. */
 import fs from 'node:fs';import {Y,V} from './yugioh-essai.mjs';
 const F=JSON.parse(fs.readFileSync(process.argv[2]||new URL('../yugioh/combos.json',import.meta.url),'utf8'));let n=0,bad=0,faux=0,autre=0,ref=0,qs=0,mx=0;
