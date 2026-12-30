@@ -4,6 +4,8 @@
    - Les duels se jouent et se comptent comme les autres (js/68) ; la graine dit lequel appartient au tournoi. Les autres matchs sont tirés au sort selon la force. */
 const YG_BT=[['دور الـ 16',1],['ربع النهائي',1],['نصف النهائي',2],['النهائي',2]],ygBtD=k=>YG.v.dk.find(d=>d.k===k);
 const ygForce=d=>{const F=YG.fo||{},x=F[d.k];if(x!=null)return x;const L=YG.v.dk.filter(y=>!!y.q===!!d.q&&F[y.k]!=null).map(y=>F[y.k]);return L.length?L.reduce((a,b)=>a+b,0)/L.length:d.q?70:45};
+/* deck de l’adversaire « بالقرعة » : au hasard parmi ceux dont la force va avec le niveau, comptée depuis le deck du joueur. 12 points d’écart = environ trois chances contre une ; « صعيب » reste donc gagnable */
+function ygTirage(my,niv){const f=ygForce({k:ygGk(my),q:my.q})+[-15,0,10][niv],L=YG.v.dk.filter(d=>!ygRegle(d).length).map(d=>[Math.abs(ygForce(d)-f),d]).sort((a,b)=>a[0]-b[0]),P=L.filter((x,i)=>i<6||x[0]<=8);return P[Math.floor(Math.random()*P.length)][1]}
 /* decks du plus faible au plus fort, en quatre groupes : l’adversaire de chaque tour vient du sien */
 function ygBtNeuf(my){const r=Math.random,T=YG.v.dk.filter(d=>d.k!==ygGk(my)&&!ygRegle(d).length).sort((a,b)=>ygForce(a)-ygForce(b)),n=T.length,Q=[0,1,2,3].map(i=>T.slice(Math.floor(i*n/4),Math.floor((i+1)*n/4)).sort(()=>r()-.5)),av=((ygD().bt||{}).L||[]);
 /* pas les mêmes adversaires deux fois de suite, si possible */Q.forEach(q=>q.sort((a,b)=>av.includes(a.k)-av.includes(b.k)));

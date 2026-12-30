@@ -128,12 +128,12 @@ function pvCxPlay(bd,re,D){let G=D.chess;if(!G||!G.mv)G=D.chess={mode:'ai',lvl:0
 let hist,legal,sel=-1,flip=false,busy=0,promo=null,opt=0;
 const top=()=>hist[hist.length-1],sync=()=>{hist=[cxNew()];G.mv.forEach(m=>hist.push(cxMake(top(),m)));legal=cxLegal(top())},stat=()=>cxStatus(top(),legal)||(cxRep3(hist)?'rep':'');
 const X=cxTr();if(!X.mig){X.mig=1;G.lvl=0}/* v250 : une fois, passage au niveau adapté */
-const lvElo=()=>CXLV[G.lvl]||Math.max(500,Math.round(X.gr/50)*50);if(!G.elo||!G.mv.length)G.elo=lvElo();
+const lvElo=()=>cxNiv(G.lvl);if(!G.elo||!G.mv.length)G.elo=lvElo();
 const arch=res=>{if(G.arch||G.mv.length<4)return;G.arch=1;const A=D.cxg=D.cxg||[];A.unshift({d:today(),mode:G.mode,lvl:G.lvl,elo:G.elo,an:G.an,me:G.me,mv:G.mv.slice(),res});A.length=Math.min(A.length,12);pvSv()};
 const fin=()=>{const st=stat();if(!st)return;let res='draw';if(st==='mate'){const win=-top().t;res=G.mode==='ai'?(win===G.me?'win':'loss'):(win===1?'w':'b')}
 if(G.mode==='ai'){if(!G.sid)G.sid=sjNote('x',{win:'w',loss:'l'}[res]||'d',{e:G.elo});/* une partie reprise après la fin ne compte pas deux fois */if(!G.und&&!G.ouv&&!G.rtd){G.rtd=1;G.dl=cxRateGame(G.elo,res)}}arch(res)};
 const play=m=>{G.mv.push({f:m.f,t:m.t,p:m.p});G.an=null;hist.push(cxMake(top(),m));legal=cxLegal(top());sel=-1;promo=null;pvSv();fin();draw();maybeAI()};
-const maybeAI=()=>{const s=top();if(G.mode!=='ai'||s.t===G.me||!legal.length||stat())return;busy=1;draw();const n=G.mv.length,t0=Date.now();cxReply(s,G.elo).then(m=>setTimeout(()=>{if(!bd.isConnected||PV.d!==D||G.mv.length!==n)return;busy=0;if(m)play(m);else draw()},Math.max(0,450-(Date.now()-t0))))};
+const maybeAI=()=>{const s=top();if(G.mode!=='ai'||s.t===G.me||!legal.length||stat())return;busy=1;draw();const n=G.mv.length,t0=Date.now();cxReply(s,G.elo,hist).then(m=>setTimeout(()=>{if(!bd.isConnected||PV.d!==D||G.mv.length!==n)return;busy=0;if(m)play(m);else draw()},Math.max(0,450-(Date.now()-t0))))};
 const start=()=>{sync();sel=-1;promo=null;flip=G.mode==='ai'&&G.me===-1;draw();maybeAI()};
 const newg=()=>{if(G.mv.length>=8&&!stat())arch('abd');G.mv=[];G.arch=0;G.an=null;G.und=G.rtd=G.ouv=G.sid=0;G.dl=null;G.elo=lvElo();pvSv();start()};
 const chg=(k,v)=>{if(G[k]===v||busy)return;const ap=()=>{if(G.mv.length>=8&&!stat())arch('abd');G[k]=v;G.mv=[];G.arch=0;G.an=null;G.und=G.rtd=G.ouv=G.sid=0;G.dl=null;G.elo=lvElo();pvSv();start()};G.mv.length?ask('إلا بدلتي هادشي غادي تبدا لعبة جديدة. نكملو؟',ap,'آه، كمل'):ap()};
@@ -157,7 +157,7 @@ nw.onclick=()=>{if(busy)return;G.mv.length&&!stat()?ask('نخليو هاد ال�
 fl.onclick=()=>{flip=!flip;draw()};op.onclick=()=>{opt=!opt;draw()};r3.append(un,nw,fl,op);w.appendChild(r3);
 if(G.mv.length>=4){const an=el('button','pvb','🎓 حلل هاد اللعبة مع الأستاذ');an.onclick=()=>{PV.cxs='rev';PV.cxv=G;re()};w.appendChild(an)}
 if(opt){const o=el('div','pvcard'),r1=el('div','chr');r1.append(chip('🤖 ضد الكمبيوتر',ai,()=>chg('mode','ai')),chip('👥 جوج لاعبين',!ai,()=>chg('mode','two')));o.appendChild(r1);
-if(ai){const r2=el('div','chr');r2.append(chip('🎯 المستوى ديالي',!G.lvl,()=>chg('lvl',0)),chip('ساهل 800',G.lvl===1,()=>chg('lvl',1)),chip('متوسط 1300',G.lvl===2,()=>chg('lvl',2)),chip('صعيب 1900',G.lvl===3,()=>chg('lvl',3)),chip('⚪ البيضين',G.me===1,()=>chg('me',1)),chip('⚫ الكحلين',G.me===-1,()=>chg('me',-1)));o.appendChild(r2)}
+if(ai){const r2=el('div','chr');r2.append(chip('🎯 المستوى ديالي',!G.lvl,()=>chg('lvl',0)),chip('ساهل 1000',G.lvl===1,()=>chg('lvl',1)),chip('متوسط 1500',G.lvl===2,()=>chg('lvl',2)),chip('صعيب 2100',G.lvl===3,()=>chg('lvl',3)),chip('⚪ البيضين',G.me===1,()=>chg('me',1)),chip('⚫ الكحلين',G.me===-1,()=>chg('me',-1)));o.appendChild(r2)}
 const r4=el('div','chr');r4.appendChild(el('span','chl','اللوحة:'));[['vert','خضر'],['bois','خشب'],['bleu','زرق'],['or','ذهبي']].forEach(([k,l])=>r4.appendChild(chip(l,G.th===k,()=>{G.th=k;pvSv();draw()})));o.appendChild(r4);w.appendChild(o)}
-if(ai)w.appendChild(el('div','chml','الكمبيوتر: Elo '+G.elo+' تقريبا'+(G.lvl?'':' (على قد مستواك)')+(G.ouv?' · بديتيها من افتتاح: ما كتحسبش فـ Elo':G.und?' · رجعتي نقلة: ما كتحسبش فـ Elo':'')+' · '+sjTxt(sjTot('x'))))}
+if(ai)w.appendChild(el('div','chml','الكمبيوتر: Elo '+G.elo+' تقريبا'+(G.lvl?'':' (شوية فوق مستواك)')+(G.ouv?' · بديتيها من افتتاح: ما كتحسبش فـ Elo':G.und?' · رجعتي نقلة: ما كتحسبش فـ Elo':'')+' · '+sjTxt(sjTot('x'))))}
 start()}
