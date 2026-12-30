@@ -65,6 +65,12 @@ class Pont {
         }
     }
 
+    /** Nom de la radio écoutée ; vide : arrêtée. */
+    @JavascriptInterface
+    public void radio(String nom) {
+        app.getMainExecutor().execute(() -> Radio.regler(app, nom));
+    }
+
     @JavascriptInterface
     public String copieEtat() {
         return Copie.etat(app);
