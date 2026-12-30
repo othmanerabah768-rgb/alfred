@@ -6,6 +6,7 @@ const coup=()=>{const S=YG.S;if(S.fini)return{fin:1};if(!S.q||S.run&&S.L.length)
 if(q.type===11||q.type===10){const K=[...S.act.entries()].filter(([,L])=>L.some(a=>a.a[0]!==2));if(K.length&&(S.nb=(S.nb||0)+1)%9){const k=R(K)[0].split(',').map(Number);if(k[1]===2)w.querySelectorAll('.ygma .ygb')[k[2]].click();else for(const e of w.querySelectorAll('.ygz.peut')){e.click();const f=sf();if(!f)continue;if(f.querySelector('.ygac'))break;const b=f.querySelector('.ygb.peut');if(b){b.click();break}f.remove()}
 const b=sf()&&sf().querySelectorAll('.ygac .pvb');if(b&&b.length)R([...b]).click();else o.rate='action '+k}else{const b=[...w.querySelectorAll('.ygbt .pvb')].find(b=>!b.disabled);b?b.click():o.rate='phase'}return o}
 if(q.type===18||q.type===24){const z=w.querySelector('.ygz.vise:not(.pris)');z?z.click():o.rate='zone';return o}
+/* la liste des noms arrive du Worker */if(q.type===142&&!w.querySelector('.ygq .allg'))return{};
 const Q=w.querySelector('.ygq'),c=[...Q.querySelectorAll('.ygsi:not(.ok) .ygb,.ygop,.ygpob,.allg,.pvch button:not(.on)')],f=[...Q.querySelectorAll('.pvf .pvb')].filter(b=>!b.disabled);
 if(q.type===12||q.type===13){f[0].click();return o}if(q.type===22){[...Q.querySelectorAll('.pvb:not(.g)')].forEach(b=>b.click());return o}
 if([15,20,23].includes(q.type)&&f[0]&&!/^(رجع|حتى وحدة)$/.test(f[0].textContent)){f[0].click();return o}if(c.length)R(c).click();else if(f.length)f[0].click();else o.rate='sans bouton';return o};
