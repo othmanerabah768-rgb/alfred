@@ -23,7 +23,9 @@ jobs:
           mkdir "$RUNNER_TEMP/src"
           for r in BabelCDB CardScripts LFLists Distribution WindBot-Ignite; do git clone --quiet --depth 1 "https://github.com/ProjectIgnis/$r" "$RUNNER_TEMP/src/$r"; done
           curl -sf --retry 3 -o "$RUNNER_TEMP/fr.json" 'https://db.ygoprodeck.com/api/v7/cardinfo.php?language=fr' || echo "textes français : on garde les anciens"
-      - run: node --no-warnings tools/yugioh.mjs "$RUNNER_TEMP/src" "$RUNNER_TEMP/fr.json"
+          curl -sf --retry 3 -o "$RUNNER_TEMP/en.json" 'https://db.ygoprodeck.com/api/v7/cardinfo.php' || echo "cartes anglaises : non lues"
+          node tools/yugioh-decks.mjs "$RUNNER_TEMP/decks.json" || echo "decks de tournoi : on garde les anciens"
+      - run: node --no-warnings tools/yugioh.mjs "$RUNNER_TEMP/src" "$RUNNER_TEMP/fr.json" "$RUNNER_TEMP/en.json" "$RUNNER_TEMP/decks.json"
       - id: neuf
         run: test -n "$(git status --porcelain yugioh)" && echo "oui=1" >> "$GITHUB_OUTPUT" || echo "rien de nouveau"
       - if: steps.neuf.outputs.oui

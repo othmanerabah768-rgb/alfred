@@ -98,6 +98,7 @@ const vide=!B.some(x=>!x.cache),oa=vide?1700:B.reduce((m,x)=>x.cache?m:Math.max(
 for(const x of A){v+=350+(x.t&spe?250:0)+(x.t&0x20&&!x.neg?90:0)+x.m*60;if(x.p&1){v+=x.a;if(x.a<oa)v-=vide?(oa-x.a)*.25+40:Math.min(900,(oa-x.a)*.55+150)}else v+=x.d*.45+x.a*.35+(x.cache?60:0)}
 for(const x of B){if(x.cache){v-=1150;continue}v-=350+(x.t&spe?250:0)+(x.t&0x20&&!x.neg?90:0)+x.m*60+(x.p&1?x.a:x.d*.5+x.a*.4)}
 for(const c of D.cartes(p,S,1|2|8))if(c)v+=c.position&10?(c.type&4?430:310):380;for(const c of D.cartes(o,S,1|2|8))if(c)v-=360;
+/* ne pas vider son propre deck : on perd en piochant */const dk=D.nb(p,DECK),dl=D.nb(o,DECK);if(dk<9)v-=(9-dk)**2*110+(dk?0:3e4);if(!dl)v+=5000;
 v+=D.nb(p,HAND)*350-D.nb(o,HAND)*320+Math.min(15,D.nb(p,GY))*22-Math.min(15,D.nb(o,GY))*8;
 v+=lp[p]*.13-Math.max(0,2500-lp[p])*.35-lp[o]*.27+Math.max(0,2500-lp[o])*.3;return v}
 /* gain approché des attaques du tour, pour savoir si un monstre prêt à attaquer vaut son prix */

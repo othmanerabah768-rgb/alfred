@@ -1,4 +1,4 @@
-/* Données de la section « يو غي يو » (js/67-yugioh.js) : node tools/yugioh.mjs <dossier> [textes français]
+/* Données de la section « يو غي يو » (js/67-yugioh.js) : node tools/yugioh.mjs <dossier> [textes français] [cartes anglaises] [decks de tournoi]
    <dossier> contient trois clones de ProjectIgnis : BabelCDB (cartes), CardScripts (règles de chaque carte, en Lua), LFLists (cartes interdites),
    plus Distribution (phrases du moteur) et WindBot-Ignite (decks). Rien n’est écrit à la main : une carte entre avec son texte et son script, ou n’entre pas. */
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {DatabaseSync} from 'node:sqlite';
@@ -43,6 +43,14 @@ if(M.length<40||M.length>60)continue;const O1=M.map(x=>C.get(x)).filter(c=>c[3]&
 /* la carte montrée : la plus connue du deck = le monstre dont le nom ressemble au deck, sinon le plus fort */
 const w=n.toLowerCase().split(/[^a-z]+/).filter(x=>x.length>3),V=[...E.map(x=>C.get(x)),...O1],fig=V.filter(c=>w.some(y=>c[10].toLowerCase().includes(y))).sort((a,b)=>b[5]-a[5])[0]||O1[0];
 dk.push({k,n,m:M,e:E,f:fig?fig[0]:M[0],x:chg})}
+/* ---- cartes annoncées : leur numéro provisoire (100 millions et plus) -> le vrai, par le nom exact. Sert aux images, aux fichiers .ydk, et aux decks gardés quand le vrai numéro remplace l’autre ---- */
+const lu=i=>{try{return JSON.parse(lit(process.argv[i]))}catch(_){return null}},vieux=(()=>{try{return JSON.parse(lit(O+'/divers.json'))}catch(_){return {}}})();
+const im={...(vieux.im||{})},cle=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),PN=new Map(),VN=new Map();for(const x of (lu(4)||{}).data||[])VN.set(cle(x.name),x.id);
+for(const c of C.values())if(c[0]>=1e8){const v=VN.get(cle(c[10]));if(v&&v<1e8&&!C.has(v))im[c[0]]=v}for(const [a,b] of Object.entries(im))if(C.has(+a)&&!PN.has(b))PN.set(b,+a);
+/* ---- decks de tournoi (tools/yugioh-decks.mjs) : la première liste entièrement connue et permise ; sans nouvelles, ceux d’avant restent ---- */
+const vrai=i=>C.has(i)?i:PN.get(i)||(C.has(im[i])?im[i]:0),permis=l=>{const nb={};for(const [L,ex] of [[l.m,false],[l.e,true]])for(const i of L){const c=C.get(i);if(!c||c[3]&0x4000||!!(c[3]&XT)!==ex)return false;const a=nom(c);if((nb[a]=(nb[a]||0)+1)>max(a))return false}return l.m.length>=40&&l.m.length<=60&&l.e.length<=15};
+let mt=[];for(const x of lu(5)||[]){for(const l0 of x.L){const l={...l0,m:l0.m.map(vrai),e:l0.e.map(vrai)};if(!permis(l))continue;const w=cle(x.n).split(' ').filter(y=>y.length>3),V=[...l.e,...l.m].map(i=>C.get(i)).filter(c=>c[3]&1),fig=V.filter(c=>w.some(y=>cle(c[10]).includes(y))).sort((a,b)=>b[5]-a[5])[0]||V[0];mt.push({k:'M '+x.n,n:x.n,m:l.m,e:l.e,f:fig?fig[0]:l.m[0],q:x.q,ev:l.ev,pl:l.pl});break}}
+if(mt.length<5){mt=(vieux.dk||[]).filter(d=>d.q).map(d=>({...d,m:d.m.map(vrai),e:d.e.map(vrai),f:vrai(d.f)})).filter(permis);console.log('decks de tournoi gardés : '+mt.length)}dk.unshift(...mt);
 /* ---- écriture ---- */
 fs.rmSync(O+'/scripts',{recursive:true,force:true});fs.mkdirSync(O+'/scripts',{recursive:true});const F={},ecrit=(n,b)=>{b=Buffer.from(b);F[n]=crypto.createHash('sha256').update(b).digest('hex');fs.writeFileSync(path.join(O,n),b)};
 let av=null;try{av=JSON.parse(lit(O+'/index.json'))}catch(_){}let anciennes=null;try{anciennes=new Set(JSON.parse(lit(O+'/cartes.json')).map(c=>c[0]))}catch(_){}
@@ -54,7 +62,7 @@ ecrit('cartes.json','['+tri.map(c=>JSON.stringify(c)).join(',\n')+']');ecrit('te
 /* ---- textes français (YGOPRODeck, second paramètre : la réponse de cardinfo.php?language=fr) ; sans elle, les anciens restent ---- */
 {const O2={};let L=[];try{L=JSON.parse(lit(process.argv[3])).data||[]}catch(_){}for(const c of L)if(C.has(c.id)&&c.desc&&c.name)O2[c.id]=[c.name,String(c.desc).replace(/\r/g,'').replace(/\[ Pendulum Effect \]/,'[ Effet Pendule ]').replace(/\[ Monster Effect \]/,'[ Effet de Monstre ]').trim()];
 let v=null;try{v=lit(O+'/fr.json')}catch(_){}const n=Object.keys(O2).length;if(v&&n<Object.keys(JSON.parse(v)).length*.98){console.log('textes français gardés');ecrit('fr.json',v)}else ecrit('fr.json','{'+Object.keys(O2).map(k=>JSON.stringify(k)+':'+JSON.stringify(O2[k])).join(',\n')+'}')}
-ecrit('divers.json',JSON.stringify({ban,bann,sys,set:en.setname,cnt:en.counter,vic:Object.fromEntries(Object.keys(en.victory).map(k=>[k,fr.victory[k]||en.victory[k]])),dk}));
+ecrit('divers.json',JSON.stringify({ban,bann,sys,set:en.setname,cnt:en.counter,vic:Object.fromEntries(Object.keys(en.victory).map(k=>[k,fr.victory[k]||en.victory[k]])),im,dk}));
 ecrit('scripts/base.txt',paquet(base));P.forEach((L,i)=>ecrit('scripts/'+String(i).padStart(3,'0')+'.txt',paquet(L.sort((a,b)=>a[0]<b[0]?-1:1))));
 const v=crypto.createHash('sha256').update(JSON.stringify(F)).digest('hex').slice(0,12),n=tri.filter(c=>!(c[3]&0x4000)&&!(c[1]&&(Math.abs(c[1]-c[0])<10||C.has(c[1])&&C.get(c[1])[10]===c[10]))).length;
 if(av&&av.v===v&&av.n===n)console.log('rien de nouveau');else fs.writeFileSync(O+'/index.json',JSON.stringify({v,d:jour,n,nv,f:F}));

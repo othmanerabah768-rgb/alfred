@@ -4,7 +4,7 @@
    - Images : YGOPRODeck, montrées par carte à la demande et gardées par le navigateur. Sans image, la carte est dessinée ici (ygVue).
    - Dans le coffre : PV.d.yg = {dk:[{id,n,m,e}], st:{w,l,d}, my, lui, niv, qui, tr}. Le duel en cours reste sur ce téléphone (localStorage alf-yg). */
 /* empreintes écrites par tools/version.mjs */
-const YG_SHA={'ocgcore.js':'7e7e17bc936a6b13db461e527731c9ac231f4857e47b81569b4b9de2f9a24f9c','moteur.js':'7629cb9f9ef9ee81f3444deb11cd8153bc0b48cdb21ad74e5a0ec485b435fc65','ocgcore.wasm':'bb866e4a06c5607f0bb297df66c1500783e0e1469e8834d97f58e7a2505eda6c'};
+const YG_SHA={'ocgcore.js':'7e7e17bc936a6b13db461e527731c9ac231f4857e47b81569b4b9de2f9a24f9c','moteur.js':'b7e9927a22816588911a50a2041a733ec72e4ed2d5b7d869398ca55fb8925aab','ocgcore.wasm':'bb866e4a06c5607f0bb297df66c1500783e0e1469e8834d97f58e7a2505eda6c'};
 const YG={c:null,t:null,v:null,ix:null,p:null,onglet:'jeu'};
 const ygD=()=>{const D=PV.d;D.yg=D.yg||{};const G=D.yg;G.dk=G.dk||[];G.st=G.st||{w:0,l:0,d:0};if(G.niv==null)G.niv=1;return G};
 const YG_CH='yugioh-alfred',ygHex=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -19,9 +19,12 @@ async function ygIndex(){const c=await caches.open(YG_CH).catch(()=>null),v=c&&a
 async function ygCharge(dit){const {n,v}=await ygIndex();if(!n&&!v)throw new Error('الإنترنت');let ix=n||v;
 const prend=async x=>{const M=await ygManque(x);let k=0;const L=M.slice();if(dit&&M.length)dit(0,M.length);await Promise.all(Array.from({length:6},async()=>{while(L.length){const [f,h]=L.shift();await ygLit(f,h);if(dit)dit(++k,M.length)}}));return M.length};
 let neuf=0;try{neuf=await prend(ix)}catch(e){if(!v||ix===v||(await ygManque(v)).length)throw e;ix=v}
-const J=async f=>JSON.parse(new TextDecoder().decode(await ygLit(f,ix.f[f])));const [c,t,d,f]=await Promise.all([J('cartes.json'),J('textes.json'),J('divers.json'),J('fr.json')]);YG.fr=f;
-YG.brut=c;YG.c=new Map(c.map(x=>[x[0],ygFait(x)]));/* autre dessin de la même carte */for(const x of YG.c.values()){const o=x.al&&YG.c.get(x.al);if(o&&o.n===x.n)x.art=true}YG.t=t;YG.v=d;YG.ix=ix;YG.liste=null;YG.neuf=new Set(Object.values(ix.nv||{}).flat());
+const J=async f=>JSON.parse(new TextDecoder().decode(await ygLit(f,ix.f[f])));const [c,t,d,f]=await Promise.all([J('cartes.json'),J('textes.json'),J('divers.json'),J('fr.json')]);YG.fr=f;YG.ri=new Map(Object.entries(d.im).map(([a,b])=>[b,+a]));
+YG.brut=c;YG.c=new Map(c.map(x=>[x[0],ygFait(x)]));/* autre dessin de la même carte */for(const x of YG.c.values()){const o=x.al&&YG.c.get(x.al);if(o&&o.n===x.n)x.art=true}YG.t=t;YG.v=d;YG.ix=ix;ygNumeros();YG.liste=null;YG.neuf=new Set(Object.values(ix.nv||{}).flat());
 if(ix===n){const c=await caches.open(YG_CH).catch(()=>null);if(c){await c.put('yugioh/index.json',new Response(JSON.stringify(ix)));const G=new Set(ygTous(ix).map(([f,h])=>f+'?'+h.slice(0,12)));for(const k of await c.keys()){const u=new URL(k.url),f=u.pathname.split('/yugioh/')[1]+u.search;if(f!=='index.json'&&!G.has(f))await c.delete(k)}}}return neuf}
+/* une carte annoncée reçoit son vrai numéro à la sortie : les decks gardés suivent */
+const ygVrai=i=>YG.c.has(i)?i:YG.ri.has(i)&&YG.c.has(YG.ri.get(i))?YG.ri.get(i):YG.c.has(YG.v.im[i])?YG.v.im[i]:i;
+function ygNumeros(){if(!PV.d)return;let n=0;for(const d of ygD().dk)for(const k of ['m','e'])d[k]=d[k].map(i=>{const v=ygVrai(i);if(v!==i)n++;return v});if(n)pvSv()}
 const YT={M:1,S:2,T:4,N:16,E:32,F:64,R:128,TU:4096,SY:8192,TK:16384,QP:65536,CO:131072,EQ:262144,FI:524288,CT:1048576,X:8388608,P:16777216,L:67108864},YG_EX=YT.F|YT.SY|YT.X|YT.L;
 const ygFait=([id,al,sc,ty,lv,a,d,ra,at,ot,n])=>({id,al,sc,ty,l:lv&255,ls:lv>>>24&255,rs:lv>>>16&255,a,d,ra,at,ot,n,art:!!al&&Math.abs(al-id)<10});
 const ygC=id=>YG.c&&YG.c.get(id),ygNm=id=>{const c=ygC(id);return c?c.n:'؟'};
@@ -42,7 +45,7 @@ const YG_IM='https://images.ygoprodeck.com/images/cards_small/';
 /* le site ne permet pas de lire l’image (pas de CORS) : c’est le navigateur qui la montre et la garde un mois ; on retient ici ce qui manque */
 const YG_IN=new Set();
 const YG_OB=typeof IntersectionObserver==='function'?new IntersectionObserver(L=>L.forEach(e=>{if(!e.isIntersecting)return;YG_OB.unobserve(e.target);ygPose(e.target)}),{rootMargin:'250px'}):null;
-function ygPose(b){const id=+b.dataset.c;if(id>=1e8)return;/* carte annoncée : pas encore d’image officielle */if(YG_IN.has(id))return;const i=new Image();i.alt='';i.decoding='async';i.referrerPolicy='no-referrer';i.onload=()=>{if(+b.dataset.c===id){b.appendChild(i);b.classList.add('im')}};i.onerror=()=>{if(navigator.onLine)YG_IN.add(id)};i.src=YG_IM+id+'.jpg'}
+function ygPose(b){const id=+b.dataset.c;const vr=id>=1e8?YG.v.im[id]:id;if(!vr||YG_IN.has(id))return;const i=new Image();i.alt='';i.decoding='async';i.referrerPolicy='no-referrer';i.onload=()=>{if(+b.dataset.c===id){b.appendChild(i);b.classList.add('im')}};i.onerror=()=>{if(navigator.onLine)YG_IN.add(id)};i.src=YG_IM+vr+'.jpg'}
 function ygVue(id,cls){const c=id?ygC(id):null,b=el('span','ygc '+(id?ygCl(c):'dos')+(cls?' '+cls:''));if(!c)return b;b.dataset.c=id;b.append(el('b',null,c.n));if(c.ty&YT.M)b.append(el('i',null,ygV(c.a)+(c.ty&YT.L?'':'/'+ygV(c.d))));b.dir='ltr';YG_OB?YG_OB.observe(b):ygPose(b);return b}
 /* ---- fiche d’une carte : image, chiffres, texte officiel, traduction sur demande ---- */
 function ygFiche(p,id,x){const c=ygC(id);if(!c)return;const h=el('div','ygfh'),t=el('div','ygft'),tx=YG.t[id]||[''];const G=ygD(),fr=YG.fr[id]||c.art&&YG.fr[c.al],n=el('b',null,c.n);n.dir='ltr';t.append(n);if(fr&&fr[0]!==c.n){const m=el('small',null,fr[0]);m.dir='ltr';t.append(m)}
@@ -57,11 +60,13 @@ function ygFig(d){if(d.f)return d.f;const L=[...d.e,...d.m].map(ygC).filter(c=>c
 /* ce qui empêche un deck de jouer, avec la liste officielle du moment */
 function ygRegle(d){const o=[],nb={};if(d.m.length<40)o.push('خاص '+(40-d.m.length)+' ورقة باش توصل لـ 40');if(d.m.length>60)o.push('الـ Main Deck فايت 60 ورقة');if(d.e.length>15)o.push('الـ Extra Deck فايت 15 ورقة');
 [...d.m,...d.e].forEach(i=>{const k=ygNom(i);nb[k]=(nb[k]||0)+1});Object.entries(nb).forEach(([k,n])=>{const x=ygMax(+k);if(!ygC(+k))o.push('ورقة ما معروفاش: '+k);else if(n>x)o.push(ygNm(+k)+(x?': مسموح '+x+' فقط، عندك '+n:': ممنوعة'))});return o}
-const ygOcg=d=>[...new Set([...d.m,...d.e])].filter(i=>{const c=ygC(i);return c&&!(c.ot&2)});
+/* jouée en tournoi TCG = sortie, même si la base ne l’a pas encore noté */
+const ygTcg=c=>c.ot&2||YG.v.dk.some(d=>d.q&&(d.m.includes(c.id)||d.e.includes(c.id)));
+const ygOcg=d=>[...new Set([...d.m,...d.e])].filter(i=>{const c=ygC(i);return c&&!ygTcg(c)});
 function ygAjoute(d,id,n){const c=ygC(id),L=c.ty&YG_EX?d.e:d.m,k=ygNom(id);if(n>0){const x=[...d.m,...d.e].filter(i=>ygNom(i)===k).length,mx=ygMax(id);if(x>=mx){toast(mx?'هاد الورقة مسموح منها '+mx+' فقط':'هاد الورقة ممنوعة دابا');return false}if(L.length>=(L===d.e?15:60)){toast('عامر');return false}L.push(id)}else{const i=L.lastIndexOf(id);if(i<0)return false;L.splice(i,1)}d.f=0;pvSv();return true}
 const ygOrd=c=>(c.ty&YT.M?0:c.ty&YT.S?1:2)*1e4+(c.ty&YT.M?100-c.l:0),ygTri=L=>L.map(ygC).filter(Boolean).sort((a,b)=>ygOrd(a)-ygOrd(b)||a.n.localeCompare(b.n)).map(c=>c.id);
 const ygYdk=d=>'#created by Alfred\n#main\n'+d.m.join('\n')+'\n#extra\n'+d.e.join('\n')+'\n!side\n';
-function ygLitYdk(t){const m=[],e=[],nul=[];for(const l of String(t).split(/\r?\n/)){if(/^!side/.test(l))break;const x=/^\s*(\d{3,10})\b/.exec(l);if(!x)continue;const c=ygC(+x[1]);if(!c||c.ty&YT.TK)nul.push(x[1]);else(c.ty&YG_EX?e:m).push(c.id)}return{m,e,nul}}
+function ygLitYdk(t){const m=[],e=[],nul=[];for(const l of String(t).split(/\r?\n/)){if(/^!side/.test(l))break;const x=/^\s*(\d{3,10})\b/.exec(l);if(!x)continue;const c=ygC(ygVrai(+x[1]));if(!c||c.ty&YT.TK)nul.push(x[1]);else(c.ty&YG_EX?e:m).push(c.id)}return{m,e,nul}}
 
 /* ---- la section ---- */
 function ygPage(bd,re){if(!YG.c)return ygEntree(bd,re);const G=ygD(),s=YG.onglet;
@@ -86,15 +91,18 @@ const b=el('button','pvb yggo','⚔ بدا المبارزة');b.disabled=!!er.le
 const s=G.st;if(s.w+s.l+s.d)bd.append(el('div','pvmeta ygst','ربحتي '+s.w+' · خسرتي '+s.l+(s.d?' · تعادل '+s.d:'')));
 bd.append(el('div','pvmeta ygpied',YG.ix.n.toLocaleString('fr-FR')+' ورقة · آخر تحديث '+YG.ix.d.split('-').reverse().join('/')+' · لائحة الممنوع '+YG.v.bann));
 const cr=el('button','ygcr','على اللعبة والحقوق');cr.onclick=()=>pvPanel('على اللعبة',p=>{['القوانين وتأثير كل ورقة جايين من محرك EDOPro ومن السكريبتات ديال Project Ignis (AGPL 3)، ماشي من الذكاء الاصطناعي. القانون: Master Rule 2020، 8000 LP، ولائحة الممنوع ديال TCG.','السكريبتات كيكتبوهم متطوعين. إلا لقيتي ورقة خدامة غالطة، التصليح كيوصل مع التحديث ديال كل سيمانة.','التصاور والنصوص الفرنسية من YGOPRODeck. التصاور كيبانو ملي تكون الإنترنت، وبلا بيها كيبان رسم بسيط فيه السمية والأرقام. Yu-Gi-Oh! والأوراق ديالها ملك Konami وShueisha. Alfred ماشي تابع ليهم، وهادشي للاستعمال الشخصي.'].forEach(t=>{const x=el('p','pvp',t);x.dir='rtl';p.append(x)})});bd.append(cr)}
+/* deck de tournoi : combien de fois classé, et d’où vient la liste */
+const ygTop=d=>d.q?'🏆 طلع '+d.q+' مرة فالبطولات':'';
 function ygChoix(t,moi,fn){const w=el('div','pvs'),p=el('div','pvsp ygch'),g=el('div','alli');p.append(el('h2',null,t),g);const add=(d,s)=>{const b=el('button','allg ygl'),x=el('span','allt'),n=el('b',null,d?d.n:'بالقرعة');n.dir='auto';x.append(n);if(s)x.append(el('small',null,s));b.type='button';b.append(d?ygVue(ygFig(d),'pt'):el('span','almd','🎲'),x);b.onclick=()=>{w.remove();fn(d)};g.append(b)};
-if(moi)ygD().dk.forEach(d=>add(d,ygRegle(d).length?'خاصو يتقاد':'ديالك'));else add(null,'كل مرة ديك مختلف');YG.v.dk.forEach(d=>add(d,moi?'ديك واجد':''));const f=el('button','pvb g','سد');f.onclick=()=>w.remove();p.append(f);w.append(p);w.onclick=e=>{if(e.target===w)w.remove()};$('#pv').append(w)}
+if(moi)ygD().dk.forEach(d=>add(d,ygRegle(d).length?'خاصو يتقاد':'ديالك'));else add(null,'كل مرة ديك مختلف');YG.v.dk.forEach(d=>add(d,ygTop(d)||(moi?'ديك واجد':'')));const f=el('button','pvb g','سد');f.onclick=()=>w.remove();p.append(f);w.append(p);w.onclick=e=>{if(e.target===w)w.remove()};$('#pv').append(w)}
 const ygCopie=(d,n)=>({id:pvId(),n:n||d.n,m:d.m.slice(),e:d.e.slice(),f:d.f||0});
 function ygPageDecks(bd,re){const G=ygD(),f=el('div','pvf'),a=el('button','pvb','➕ ديك جديد'),i=el('button','pvb g','📥 دخل ديك (.ydk)');a.onclick=()=>pvPanel('ديك جديد',(p,cl)=>{const v=el('button','pvb g','ديك خاوي');v.onclick=()=>{const d={id:pvId(),n:'ديك '+(G.dk.length+1),m:[],e:[]};G.dk.push(d);pvSv();cl();PV.yg=d.id;re()};const c=el('button','pvb','ابدا من ديك واجد وبدل فيه');c.onclick=()=>{cl();ygChoix('أي ديك نسخ؟',1,d=>{const x=ygCopie(d,d.n+' 2');G.dk.push(x);pvSv();PV.yg=x.id;re()})};p.append(c,v)});
 i.onclick=()=>pvPanel('دخل ديك',(p,cl)=>{p.append(el('p','pvp','ختار ملف .ydk، ولا لصق النص ديالو هنا.'));const fi=el('input'),t=el('textarea'),b=el('button','pvb','دخلو');fi.type='file';fi.accept='.ydk,text/plain,application/octet-stream';t.rows=5;t.dir='ltr';let nm='ديك مدخل';fi.onchange=async()=>{const x=fi.files[0];if(x&&x.size<1e5){t.value=await x.text();nm=x.name.replace(/\.ydk$/i,'')}};b.onclick=()=>{const r=ygLitYdk(t.value);if(!r.m.length&&!r.e.length)return toast('ما لقيت حتى ورقة فهاد النص');const d={id:pvId(),n:nm,m:r.m.slice(0,60),e:r.e.slice(0,15)};G.dk.push(d);pvSv();cl();if(r.nul.length)toast(r.nul.length+' ورقات ما عرفتهمش');PV.yg=d.id;re()};p.append(fi,t,b)});
 f.append(a,i);bd.append(f);const li=(t,L,s)=>{if(!L.length)return;alTitre(bd,t);const g=el('div','alli');L.forEach(d=>{const b=el('button','allg ygl'),x=el('span','allt'),n=el('b',null,d.n);n.dir='auto';b.type='button';x.append(n,el('small',null,s(d)));b.append(ygVue(ygFig(d),'pt'),x);b.insertAdjacentHTML('beforeend',AL_CHV);b.onclick=()=>{PV.yg=ygCle(d);re()};g.append(b)});bd.append(g)};
-li('الديكات ديالي',G.dk,d=>{const r=ygRegle(d);return r.length?r[0]:d.m.length+' + '+d.e.length+' ورقة · واجد للعب'});li('ديكات واجدين',YG.v.dk,d=>d.m.length+' + '+d.e.length+' ورقة')}
+li('الديكات ديالي',G.dk,d=>{const r=ygRegle(d);return r.length?r[0]:d.m.length+' + '+d.e.length+' ورقة · واجد للعب'});li('الأكثر لعبا فالبطولات',YG.v.dk.filter(d=>d.q),ygTop);li('ديكات واجدين',YG.v.dk.filter(d=>!d.q),d=>d.m.length+' + '+d.e.length+' ورقة')}
 function ygPageDeck(bd,re,d){const moi=!!d.id,G=ygD();if(PV.ygz)return ygPageCartes(bd,re,d);
 const h=el('div','pvcard ygdh'),x=el('div','allt'),n=el('b',null,d.n);n.dir='auto';x.append(n,el('small',null,'Main '+d.m.length+' · Extra '+d.e.length));h.append(ygVue(ygFig(d),'md'),x);bd.append(h);
+if(d.q){const t=el('div','pvmeta',ygTop(d)+' · هاد اللائحة: ');t.append(Object.assign(el('bdi',null,d.pl+', '+d.ev),{dir:'ltr'}));bd.append(t)}
 const r=ygRegle(d);if(moi){if(r.length){const w=el('div','pvcard ygre');r.slice(0,8).forEach(t=>{const p=el('p','pvc_out',t);p.dir='auto';w.append(p)});bd.append(w)}else bd.append(el('div','pvmeta ygok','✅ الديك مطابق للقوانين ديال '+YG.v.bann))}
 const o=ygOcg(d);if(o.length){const t=el('div','pvmeta',o.length+' ورقات فهاد الديك مازال ما خرجوش رسميا بالإنجليزية، ولكن خدامين هنا.');bd.append(t)}
 const f=el('div','pvf'),B=(l,c,fn)=>{const b=el('button','pvb '+c,l);b.onclick=fn;f.append(b)};
@@ -102,7 +110,7 @@ if(moi){B('➕ زيد ورقة','',()=>{PV.ygz=1;re()});B('✏ السمية','g'
 else{B('⚔ لعب بيه','',()=>{G.my=d.k;pvSv();PV.yg=null;YG.onglet='jeu';re()});B('✏ نسخ وبدل فيه','g',()=>{const y=ygCopie(d,d.n+' 2');G.dk.push(y);pvSv();PV.yg=y.id;re()})}bd.append(f);
 [['Main Deck',d.m],['Extra Deck',d.e]].forEach(([t,L])=>{if(!L.length)return;alTitre(bd,t,String(L.length));const g=el('div','yggr'),nb=new Map();ygTri(L).forEach(i=>nb.set(i,(nb.get(i)||0)+1));nb.forEach((k,i)=>{const b=el('button','ygb');b.type='button';b.setAttribute('aria-label',ygNm(i)+' ×'+k);b.append(ygVue(i));if(k>1)b.append(el('em','ygn','×'+k));b.onclick=()=>ygCarteFen(i,moi?d:null,re);g.append(b)});bd.append(g)})}
 /* une carte en fenêtre ; dans un deck à lui : − et + */
-function ygCarteFen(id,d,re){const w=el('div','pvs'),p=el('div','pvsp ygfe');const c=ygC(id),mx=ygMax(id),note=[];if(mx<3)note.push(mx?'مسموح '+mx+' فالديك':'🚫 ممنوعة دابا');if(!(c.ot&2))note.push('مازال ما خرجاتش بالإنجليزية');if(YG.neuf.has(id))note.push('جديدة');ygFiche(p,id,{note});let ch=0;const fin=()=>{w.remove();if(ch&&re)re()};
+function ygCarteFen(id,d,re){const w=el('div','pvs'),p=el('div','pvsp ygfe');const c=ygC(id),mx=ygMax(id),note=[];if(mx<3)note.push(mx?'مسموح '+mx+' فالديك':'🚫 ممنوعة دابا');if(!ygTcg(c))note.push('مازال ما خرجاتش بالإنجليزية');if(YG.neuf.has(id))note.push('جديدة');ygFiche(p,id,{note});let ch=0;const fin=()=>{w.remove();if(ch&&re)re()};
 if(d){const s=el('div','ygpm'),a=el('button','pvb g','−'),n=el('b'),b=el('button','pvb','+'),v=()=>{n.textContent='×'+[...d.m,...d.e].filter(i=>i===id).length};a.setAttribute('aria-label','نقص');b.setAttribute('aria-label','زيد');a.onclick=()=>{if(ygAjoute(d,id,-1)){ch=1;v()}};b.onclick=()=>{if(ygAjoute(d,id,1)){ch=1;v()}};v();s.append(a,n,b);p.append(s)}
 const f=el('button','pvb g','سد');f.onclick=fin;p.append(f);w._close=fin;w.onclick=e=>{if(e.target===w)fin()};w.append(p);$('#pv').append(w)}
 /* recherche : nom d’abord, puis texte */
