@@ -1,0 +1,31 @@
+// الراديو : faux annuaire et son fabriqué ici ; aucune vraie radio n’est appelée.
+const {chromium,assert,phone,A,wait,shot}=require('./outils.cjs');
+const wav=s=>{const n=8000*s,b=Buffer.alloc(44+n,128);b.write('RIFF',0);b.writeUInt32LE(36+n,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(8000,28);b.writeUInt16LE(1,32);b.writeUInt16LE(8,34);b.write('data',36);b.writeUInt32LE(n,40);return b};
+const S=(i,n,u,o)=>Object.assign({stationuuid:'00000000-0000-4000-8000-00000000000'+i,name:n,url_resolved:u,bitrate:128,lastcheckok:1,state:'',countrycode:'MA'},o);
+const MA=[S(1,' Radio Essai A ','https://son.test/lourd',{state:'Casablanca'}),S(2,'Essai A 64k','https://son.test/leger',{bitrate:64}),S(3,'Radio http','http://son.test/x'),S(4,'إذاعة التجربة','https://son.test/deux',{bitrate:0}),S(5,'Radio morte','https://son.test/morte'),S(6,'<b>Radio au nom vraiment très très long pour un petit écran</b>','https://son.test/deux')];
+(async()=>{const br=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),p=await phone(br,{sess:false}),d=(f,x)=>p.evaluate(f,x);const Q=[],SON=[];let panne=0;
+await p.context().route(/radio-browser\.info/,r=>{const u=new URL(r.request().url());Q.push(u.host+u.pathname+u.search);if(panne||u.host.startsWith('de1'))return r.abort();const n=u.searchParams.get('name');return r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(u.pathname.includes('/url/')?{ok:true}:n==='rien'?[]:n?[S(7,'Radio du monde','https://son.test/deux',{countrycode:'FR'})]:u.searchParams.get('tag')?[S(8,'إذاعة القرآن','https://son.test/deux')]:MA)})});
+await p.context().route(/son\.test/,r=>{const k=new URL(r.request().url()).pathname;SON.push(k);return k==='/morte'?r.abort():r.fulfill({status:200,contentType:'audio/wav',body:wav(120)})});
+await p.goto(A);await p.waitForSelector('.algb .pvb.g');await d(async()=>{await pvCreate('code-radio-1',true);alEnter(document.getElementById('pv'))});await wait(300);
+await d(()=>PV.go('p'));await p.click('.altile:has-text("الراديو")');await p.waitForSelector('.rdl');
+assert(Q[0].startsWith('de1')&&Q[1].startsWith('fi1')&&/countrycode=MA/.test(Q[1])&&/hidebroken=true/.test(Q[1]),'serveur en panne : le suivant répond');
+assert(await p.locator('.rdl').count()===4,'http caché, doublon réuni');assert(!/Radio http/.test(await p.textContent('.pvc'))&&await p.locator('.rdl b b').count()===0,'nom affiché comme du texte');
+await shot(p,'rd-liste');await p.click('.rdl:has-text("Essai A") .allg');await p.waitForSelector('.rdb.joue');assert(SON[0]==='/leger','la qualité légère d’abord');await wait(400);assert(await d(()=>RD.a.currentTime>0&&!RD.a.paused),'le son avance');await shot(p,'rd-joue');
+await d(()=>PV.go('h'));await wait(150);assert(await p.locator('.rdb.joue').count()===1&&await d(()=>!RD.a.paused),'continue dans une autre section');await shot(p,'rd-accueil');
+for(const x of [320,390]){await p.setViewportSize({width:x,height:x===320?568:844});await d(()=>PV.go('rd'));await wait(150);assert(await d(()=>{const w=document.querySelector('.pvc'),b=document.querySelector('.rdb').getBoundingClientRect(),n=document.querySelector('.pvn').getBoundingClientRect();return w.scrollWidth<=w.clientWidth&&b.left>=0&&b.right<=innerWidth&&b.bottom<=n.top+1}),x+' px : rien ne dépasse')}
+await d(()=>alLock());await wait(400);assert(await d(()=>!PV.d&&!RD.a.paused&&!document.querySelector('.rdb')),'verrouillé : le son continue, sans barre');
+await p.fill('#pv.lk input','code-radio-1');await p.keyboard.press('Enter');await p.waitForSelector('.rdb.joue',{timeout:15000});assert(true,'rouvert : la barre revient');
+await d(()=>PV.go('rd'));await p.waitForSelector('.rdl');await p.click('.rdl:has-text("Essai A") .rdf');assert(await d(()=>PV.d.rd.length===1&&PV.d.rd[0].u.length===2),'favori gardé avec ses adresses');
+await d(()=>{PV.rdk=null;PV.go('h');PV.go('rd')});await wait(150);assert(await p.locator('.rdl').count()===1&&(await p.textContent('.rdsg .on'))==='المفضلة','les favoris d’abord');await shot(p,'rd-favoris');
+await p.click('.rdsg button:has-text("القرآن")');await p.waitForSelector('.rdl:has-text("القرآن")');assert(/tag=quran/.test(Q[Q.length-1]),'القرآن');
+await p.fill('.alchi input','monde');await p.waitForSelector('.rdl:has-text("Radio du monde")');assert(/name=monde/.test(Q[Q.length-1]),'recherche');await p.fill('.alchi input','rien');await p.waitForSelector('text=ما لقيت حتى إذاعة');
+await p.click('.rdb .rdp');await wait(100);assert(await d(()=>RD.a.paused&&!RD.a.getAttribute('src')&&RD.e==='pause'),'arrêt : le flux est coupé');await p.click('.rdb .rdp');await p.waitForSelector('.rdb.joue');
+/* une radio muette le dit */
+await p.click('.rdsg button:has-text("المغرب")');await p.waitForSelector('.rdl:has-text("morte")');await p.click('.rdl:has-text("morte") .allg');await p.waitForFunction(()=>RD.e==='panne',null,{timeout:12000});assert(/ما جاوباتش/.test(await p.textContent('.rdb')),'radio en panne : il le dit');await shot(p,'rd-panne');
+await p.click('.rdb .pvi');await wait(80);assert(await p.locator('.rdb').count()===0&&await d(()=>!RD.s),'✕ ferme');
+/* annuaire injoignable */
+panne=1;await d(()=>{localStorage.removeItem('alf-rd-qr');RD.L={}});await p.click('.rdsg button:has-text("القرآن")');await p.waitForSelector('text=ما قدرتش نجيب اللائحة');panne=0;await p.click('text=عاود جرب');await p.waitForSelector('.rdl');assert(true,'annuaire injoignable, puis nouvel essai');
+panne=1;await d(()=>{RD.L={};const g=JSON.parse(localStorage.getItem('alf-rd-ma'));g.d='2020-01-01';localStorage.setItem('alf-rd-ma',JSON.stringify(g))});await p.click('.rdsg button:has-text("المغرب")');await p.waitForSelector('.rdl');assert(await p.locator('.rdl').count()===4,'sans annuaire : la dernière liste');
+/* application Android : le service suit l’écoute */
+await d(()=>{window.AlfredAndroid={radio:n=>(window.nat=window.nat||[]).push(n)};rdMet(PV.d.rd[0])});await p.waitForSelector('.rdb.joue');await d(()=>rdStop());assert(await d(()=>nat.length===2&&/Essai A/.test(nat[0])&&nat[1]===''),'le téléphone est prévenu du début et de la fin');
+assert(!p.errs.length,'aucune erreur '+p.errs.join());await br.close()})().catch(e=>{console.log('ERR',e);process.exit(1)});
