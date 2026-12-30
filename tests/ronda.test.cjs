@@ -12,8 +12,8 @@ const joue=async(ms,stop)=>{const t=Date.now();while(Date.now()-t<ms){if(stop&&a
 await p.click('.yggo');await p.waitForSelector('.rnma.peut .rnc',{timeout:20000});await wait(150);await shot(p,'rn-jeu');
 for(const [x,y] of [[360,640],[390,844]]){await p.setViewportSize({width:x,height:y});await wait(120);await shot(p,'rn-'+x);assert(await d(()=>{const w=document.querySelector('.plrn'),b=w.querySelector('.rnma').getBoundingClientRect();return b.bottom<=innerHeight+1&&w.scrollWidth<=innerWidth&&w.scrollHeight<=innerHeight+1}),x+'×'+y+' : tout est visible')}
 assert(await d(()=>![...document.querySelectorAll('.rnad .rnc')].some(x=>x.getAttribute('aria-label'))),'les cartes de l’adversaire ne sont pas dans la page');
-await joue(15000,()=>window.nbC>6);await d(()=>document.querySelector('.plrn')._sort());await wait(200);const g=await d(()=>localStorage.getItem('alf-rn'));await p.click('text=كمل اللعب');await wait(80);
-assert(await d(g=>{const S=document.querySelector('.plrn')._S,o=JSON.parse(g).S;return S.man===o.man&&S.dn>=o.dn&&S.pt.join()===o.pt.join()||S.dn>o.dn},g),'reprise de la partie');
+await joue(15000,()=>window.nbC>6);await d(()=>document.querySelector('.plrn')._sort());await wait(200);/* comparé dans le même instant : l’adversaire n’a pas encore joué */
+assert(await d(()=>{const a=JSON.stringify(plLit('alf-rn').S);[...document.querySelectorAll('.ygsu .pvb')].find(b=>/كمل/.test(b.textContent)).click();const w=document.querySelector('.plrn'),S=w._S;return JSON.stringify(S)===a&&w.querySelectorAll('.rnta .rnc').length===S.t.length+(S.ch?S.ch.l.length:0)}),'reprise de la partie, telle quelle');
 let r=await joue(60000,()=>document.querySelector('.rnbi'));if(r==='stop'){await wait(60);await shot(p,'rn-manche')}r=await joue(90000);assert(r==='fin','partie jouée jusqu’au bout '+r);await wait(80);await shot(p,'rn-fin');
 assert(await d(()=>{const s=sjTot('rn');return s.w+s.l===1&&!localStorage.getItem('alf-rn')}),'résultat compté une fois, partie finie oubliée');assert(await d(()=>window.nbM>0),'le compte de chaque manche est montré');
 /* l’écran dit la même chose que les règles, après chaque événement */
