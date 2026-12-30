@@ -26,6 +26,7 @@ adb shell input text salam;sleep 1;adb shell input keyevent ENTER;sleep 6;cap 6-
 adb shell input keyevent BACK;sleep 2;haut | grep -q Fenetre && { adb shell input keyevent BACK;sleep 2; };haut;haut | grep -q -i dialer;dit $? "retour ramène à l’application d’avant";cap 7-apres
 adb shell input tap $bx $by;sleep 3;haut | grep -q Fenetre;dit $? "la bulle rouvre la fenêtre";cap 8-rouverte
 adb shell input tap $((W/2)) $((H/12));sleep 2;haut | grep -q -i dialer;dit $? "toucher à côté ferme"
+sleep 3 # la bulle revient après la fermeture ; un émulateur lent la montre en retard
 adb shell input swipe $bx $by 200 $((H/2)) 600;sleep 2;cap 9-deplacee
 adb shell dumpsys activity services $P | grep -q "ServiceRecord.*Bulle";dit $? "la bulle est encore là"
 adb shell input swipe $((32*D/160)) $((H/2)) $((W/2)) $((H-104*D/160)) 900;sleep 2
@@ -38,16 +39,16 @@ adb shell am start -W -n $P/.Principal;sleep 3;adb shell input tap $((W/2)) $((H
 R=$(centre SAVE);[ -n "$R" ] || R=$(centre Save);adb shell input tap $R;sleep 6;cap 16-copie-faite;adb logcat -d | grep "ESSAI copie"
 adb shell cat /sdcard/Download/alfred-copie.json | python3 -c "import sys,json;o=json.load(sys.stdin);assert o['alfred']==1 and o['ct'] and o['docs']=={}";dit $? "copie de sauvegarde écrite dans le fichier choisi"
 adb logcat -d | grep "ESSAI copie" | grep -q '"relu":true';dit $? "copie relue identique"
+# relancé à neuf : la page vient maintenant du service worker (version du site)
+for i in 1 2 3 4 5 6;do adb logcat -d | grep -q "ESSAI sw=pret" && break;sleep 5;done
+adb shell am force-stop $P;adb shell am start -W -n $P/.Principal;sleep 10;cap 12-relance;adb shell input text essai-123;adb shell input keyevent ENTER;sleep 6;cap 13-relance-ouvert
 # radio : le son avance encore 90 s après l’écran éteint, avec le service qui la garde
-adb shell am start -W -n $P/.Principal;sleep 3;adb shell input text radio;sleep 1;adb shell input keyevent ENTER;sleep 6;cap 17-radio
+adb shell input tap $((W/2)) $((H*9/10));sleep 3;adb shell input text radio;sleep 1;adb shell input keyevent ENTER;sleep 6;cap 17-radio
 adb shell dumpsys activity services $P | grep -q "ServiceRecord.*Radio";dit $? "le service de la radio tourne pendant l’écoute"
 adb shell input keyevent HOME;sleep 2;adb shell input keyevent SLEEP;sleep 90
 R1=$(adb logcat -d | grep -oE "ESSAI radio=[0-9]+" | tail -1 | grep -oE "[0-9]+$");sleep 15;R2=$(adb logcat -d | grep -oE "ESSAI radio=[0-9]+" | tail -1 | grep -oE "[0-9]+$");echo "radio : $R1 puis $R2 s"
 [ "${R1:-0}" -ge 80 ] && [ "${R2:-0}" -gt "${R1:-0}" ];dit $? "la radio continue, écran éteint"
 adb shell input keyevent WAKEUP;adb shell wm dismiss-keyguard;sleep 2;adb shell am start -W -n $P/.Principal;sleep 3;cap 18-radio-retour
-# relancé à neuf : la page vient maintenant du service worker (version du site)
-for i in 1 2 3 4 5 6;do adb logcat -d | grep -q "ESSAI sw=pret" && break;sleep 5;done
-adb shell am force-stop $P;adb shell am start -W -n $P/.Principal;sleep 10;cap 12-relance;adb shell input text essai-123;adb shell input keyevent ENTER;sleep 6;cap 13-relance-ouvert
 adb shell am start -W -a android.intent.action.DIAL;sleep 3;cap 14-bulle
 adb logcat -d | grep -E 'Alfred|AndroidRuntime: |ActivityTaskManager.*dev.alfred|Background activity' | tail -80 >sortie/journal.txt;cat sortie/journal.txt
 for k in lecon=200 sw=pret mode=plein;do grep -q "ESSAI $k" sortie/journal.txt;dit $? "$k";done
