@@ -1,0 +1,13 @@
+/* الراديو */
+[data-s=rd],#pv [data-s=rd]{--g1:#f3b98a!important;--g2:#c9672f!important}
+.rdsg{margin:12px 0}
+.rdl{display:flex;align-items:center;position:relative}.rdl+.rdl:before{content:"";position:absolute;z-index:1;top:0;inset-inline:74px 0;height:1px;background:var(--trait)}
+#pv .rdl .allg{flex:1;min-width:0}#pv .rdl .allt b{overflow:hidden;text-overflow:ellipsis;text-align:right!important}.rdl.on .allt b{color:var(--g1)}
+#pv .rdf{flex:none;width:48px;height:48px;font-size:22px;color:var(--doux);background:none}#pv .rdf.on{color:var(--or)}
+.rdo{display:none;flex:none;align-items:flex-end;gap:3px;height:18px;width:21px}.rdo i{width:3px;height:30%;border-radius:2px;background:var(--g1)}.rdl.on .rdo,.rdb .rdo{display:flex}
+.joue .rdo i{height:100%;transform-origin:bottom;animation:rdo .9s ease-in-out infinite alternate}.joue .rdo i:nth-child(2){animation-delay:-.5s}.joue .rdo i:nth-child(3){animation-delay:-.25s}.joue .rdo i:nth-child(4){animation-delay:-.7s}@keyframes rdo{from{transform:scaleY(.25)}}
+#pv .rdb{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(116px + env(safe-area-inset-bottom,0px));width:auto;max-width:560px;margin-inline:auto;display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:18px;background:color-mix(in srgb,var(--g2) 20%,#16231e);border:1px solid color-mix(in srgb,var(--g1) 30%,transparent);box-shadow:0 8px 24px #0009}
+.rdn{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:12px;padding:0 8px;border:0;background:none;color:var(--clair);font:inherit;text-align:start}.rdn>span:last-child{min-width:0}.rdn b,.rdn small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rdn b{font-size:15px;font-weight:600;text-align:right}.rdn small{font-size:12.5px;color:#c4d2cb}
+.rdp{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:var(--or);color:#1b1406;display:grid;place-items:center}.rdp svg{width:24px;height:24px;fill:currentColor}#pv .rdb .pvi{flex:none;width:44px;height:48px}
+#pv.rdon .pvc{padding-bottom:calc(210px + env(safe-area-inset-bottom,0px))}#pv.rdon~#toast,.rdon #toast{bottom:calc(192px + env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion:reduce){.joue .rdo i{animation:none;height:70%}.joue .rdo i:nth-child(2){height:100%}}
