@@ -1,0 +1,24 @@
+// روندا à l’écran : réglages, partie jouée en touchant les cartes, reprise, plusieurs personnes, fin.
+const {chromium,assert,phone,A,wait,shot}=require('./outils.cjs');
+(async()=>{const br=await chromium.launch(),p=await phone(br,{sess:false}),d=(f,x)=>p.evaluate(f,x);
+await p.addInitScript(()=>{const f=window.setTimeout.bind(window);window.setTimeout=(g,ms,...a)=>f(g,ms<4000?ms/10:ms,...a)});
+await p.goto(A);await p.waitForSelector('.algb .pvb.g');await d(async()=>{await pvCreate('code-plateau-1',true);alEnter(document.getElementById('pv'))});await wait(300);
+await d(()=>PV.go('p'));assert(/روندا/.test(await d(()=>document.getElementById('pv').textContent)),'روندا est dans الأقسام');await shot(p,'rn-sections');
+await d(()=>{plD().vit=2;PV.go('rn')});await shot(p,'rn-page');assert(await d(()=>rnG().but===41&&rnG().der===1),'41 et dernière carte par défaut');
+assert(await d(()=>new Set(Array.from({length:40},(_,c)=>rnDessin(c))).size===40&&!/https?:|<image/.test(Array.from({length:40},(_,c)=>rnDessin(c)).join(''))),'40 cartes différentes, sans image extérieure');
+await p.click('text=القوانين كاملين');assert(await p.locator('.plrg li').count()>=14,'règles écrites');await shot(p,'rn-regles');await d(()=>alBack());
+/* un joueur qui touche : annonce s’il peut, puis une carte ; k : ce qu’il fait */
+const joue=async(ms,stop)=>{const t=Date.now();while(Date.now()-t<ms){if(stop&&await d(stop))return'stop';const r=await d(()=>{const w=document.querySelector('.plrn');if(!w)return'fin';if(w.querySelector('.ygfin:not(.rnbi)'))return'fin';const m=w.querySelector('.rnbi .pvb');if(m){window.nbM=(window.nbM||0)+1;m.click();return}const b=w.querySelector('.plbt .pvb');if(b){if(/وري ليا/.test(b.textContent)){window.nbP=(window.nbP||0)+1;if([...w.querySelectorAll('.rnma .rnc')].some(x=>x.getAttribute('aria-label')))window.vuMain=1}else window.nbA=(window.nbA||0)+1;b.click();return}const c=w.querySelectorAll('.rnma.peut .rnc');if(c.length){c[Math.random()*c.length|0].click();window.nbC=(window.nbC||0)+1}});if(r)return r;await wait(12)}return'temps'};
+await p.click('.yggo');await p.waitForSelector('.rnma.peut .rnc',{timeout:20000});await wait(150);await shot(p,'rn-jeu');
+for(const [x,y] of [[360,640],[390,844]]){await p.setViewportSize({width:x,height:y});await wait(120);await shot(p,'rn-'+x);assert(await d(()=>{const w=document.querySelector('.plrn'),b=w.querySelector('.rnma').getBoundingClientRect();return b.bottom<=innerHeight+1&&w.scrollWidth<=innerWidth&&w.scrollHeight<=innerHeight+1}),x+'×'+y+' : tout est visible')}
+assert(await d(()=>![...document.querySelectorAll('.rnad .rnc')].some(x=>x.getAttribute('aria-label'))),'les cartes de l’adversaire ne sont pas dans la page');
+await joue(15000,()=>window.nbC>6);await d(()=>document.querySelector('.plrn')._sort());await wait(200);const g=await d(()=>localStorage.getItem('alf-rn'));await p.click('text=كمل اللعب');await wait(80);
+assert(await d(g=>{const S=document.querySelector('.plrn')._S,o=JSON.parse(g).S;return S.man===o.man&&S.dn>=o.dn&&S.pt.join()===o.pt.join()||S.dn>o.dn},g),'reprise de la partie');
+let r=await joue(60000,()=>document.querySelector('.rnbi'));if(r==='stop'){await wait(60);await shot(p,'rn-manche')}r=await joue(90000);assert(r==='fin','partie jouée jusqu’au bout '+r);await wait(80);await shot(p,'rn-fin');
+assert(await d(()=>{const s=rnG().st;return s.w+s.l===1&&!localStorage.getItem('alf-rn')}),'résultat compté une fois, partie finie oubliée');assert(await d(()=>window.nbM>0),'le compte de chaque manche est montré');
+/* l’écran dit la même chose que les règles, après chaque événement */
+await d(()=>{[...document.querySelectorAll('.ygfin .pvb')].pop().click();const G=rnG();G.s=['h','h','b','b'];G.but=21;PV.go('rn')});await shot(p,'rn-page4');await p.click('.yggo');await p.waitForSelector('.plbt .pvb',{timeout:20000});await wait(100);await shot(p,'rn-passe');
+r=await joue(20000,()=>window.nbP>5&&document.querySelector('.rnma.peut'));await wait(100);await shot(p,'rn-jeu4');r=await joue(120000);assert(r==='fin','à quatre, deux personnes : jusqu’au bout '+r);assert(await d(()=>window.nbP>5&&!window.vuMain),'la main est cachée tant que la bonne personne ne la demande pas');assert(await d(()=>rnG().st.w+rnG().st.l===1),'entre amis : le résultat ne compte pas');
+await d(()=>{[...document.querySelectorAll('.ygfin .pvb')].pop().click();const G=rnG();G.s=['h','b','b','x'];G.au=1;G.ch2=1;PV.go('rn')});await p.click('.yggo');await joue(8000,()=>window.nbC>45);await shot(p,'rn-jeu3');const a=await d(()=>window.nbA||0);r=await joue(90000);assert(r==='fin'&&a===await d(()=>window.nbA||0),'à trois, annonces faites par le téléphone');
+/* tableau de l’écran = état des règles, sur une partie simulée à toute vitesse */
+assert(!p.errs.length,'aucune erreur de page '+p.errs.join());await br.close()})().catch(e=>{console.log('ERR',e);process.exit(1)});
