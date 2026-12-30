@@ -10,12 +10,12 @@ const whBio=id=>id==='p'?'lumiere':id==='v0'?'plaine':WH_R[id.slice(1)-1].bio;
 /* style d’une route : largeur, hauteur, rayon des clairières, chemin large, étangs, rochers, mer */
 const WH_ST={plaine:[19,36,4,2,1,0,0],foret:[19,40,3,1,0,0,0],cote:[21,38,4,2,0,1,1],medina:[19,40,3,2,0,0,0],oasis:[21,40,4,2,3,1,0],mont:[21,42,3,1,1,5,0],neige:[21,42,4,2,1,3,0],desert:[23,44,6,2,0,7,0],ombre:[21,44,3,1,2,2,0],lumiere:[21,44,4,2,1,2,0]};
 const WH_CAR={};
-function whCarte(id){if(WH_CAR[id])return WH_CAR[id];const f={r:whRoute,d:whDonjon,v:whVillage,p:whPalais}[id[0]];for(let e=0;e<400;e++){const M=f(+id.slice(1)||0,whHas(whSeed(id.charCodeAt(0),+id.slice(1)||0,e)),id);if(M&&whVerif(M)){M.essai=e;return WH_CAR[id]=M}}throw new Error('carte '+id)}
+function whCarte(id){if(WH_CAR[id])return WH_CAR[id];const f={r:whRoute,d:whDonjon,v:whVillage,p:whPalais}[id[0]];for(let e=0;e<400;e++){const M=f(+id.slice(1)||0,whHas(whSeed(id.charCodeAt(0),+id.slice(1)||0,e)),id);if(M&&whVerif(M)){M.essai=e;/* un baril flotte dans l’eau des routes : seulement à la nage */if(M.k==='r'){const E=[];M.t.forEach((c,i)=>{const x=i%M.w,y=Math.floor(i/M.w);if(c===4&&x>0&&y>2&&y<M.h-3&&[0,1,2,3].filter(d=>whT(M,x+WH_DX[d],y+WH_DY[d])===4).length>1)E.push(i)});if(E.length){const i=E[M.g*13%E.length];M.o.push({id:'bid',t:'bid',x:i%M.w,y:Math.floor(i/M.w),c:['tm3','','hs','','tm1','he','hc','','tm0','hl'][M.g-1]||'hya'})}}return WH_CAR[id]=M}}throw new Error('carte '+id)}
 const whVide=(id,g,w,h,c)=>({id,g,k:id[0],bio:whBio(id),n:whNomL(id),w,h,t:new Uint8Array(w*h).fill(c),o:[]});
 const whT=(M,x,y)=>x<0||y<0||x>=M.w||y>=M.h?3:M.t[y*M.w+x];
 /* ce qui bloque : cases pleines, maisons, personnages. F = ce qui est déjà fait (coffre ouvert : il reste ; gangs battus : partis) */
 const whLa=(o,F)=>!(F&&(o.t==='gang'||o.t==='riv'||o.t==='garde'||o.t==='leg')&&F(o));
-function whBloc(M,x,y,F,ouv){const t=whT(M,x,y);if(!WH_SOL[t]&&!(t===11&&ouv&&ouv(y*M.w+x)))return true;return M.o.some(o=>o.t==='mais'?x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h:o.x===x&&o.y===y&&whLa(o,F))}
+function whBloc(M,x,y,F,ouv){const t=whT(M,x,y);if(!WH_SOL[t]&&!(t===11&&ouv&&ouv(y*M.w+x))&&!(t===4&&M.nag))return true;return M.o.some(o=>o.t==='mais'?x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h:o.x===x&&o.y===y&&whLa(o,F))}
 /* un pas dans la direction d ; sur la glace on glisse, un cercle transporte. Rend la case d’arrivée, ou -1, et remplit T des cases traversées */
 function whPas(M,x,y,d,F,ouv,T){let a=x+WH_DX[d],b=y+WH_DY[d];if(a<0||b<0||a>=M.w||b>=M.h||whBloc(M,a,b,F,ouv))return-1;if(T)T.push([a,b]);let n=0;while(whT(M,a,b)===8&&n++<60){const p=a+WH_DX[d],q=b+WH_DY[d];if(p<0||q<0||p>=M.w||q>=M.h||whBloc(M,p,q,F,ouv))break;a=p;b=q;if(T)T.push([a,b])}
 if(whT(M,a,b)===13){const p=M.por.find(p=>p.includes(b*M.w+a)),z=p[0]===b*M.w+a?p[1]:p[0];if(T)T.tp=1;return z}return b*M.w+a}
@@ -83,7 +83,7 @@ const lg=WH_LG.find(x=>x[0]===g);if(lg){const c=lib2(bout[0]);if(!c)return null;
 for(const n of bout){if(nc>=(g<3?3:4))break;const c=lib2(n);if(c)M.o.push({id:'c'+nc,t:'cof',x:c[0],y:c[1],c:cof[nc++]})}if(nc<3)return null;
 let nd=0;for(const n of whMele(route.slice(1),r)){if(nd>=4)break;const c=lib2(n);if(!c)continue;const o={id:'t'+nd,t:'dr',x:c[0],y:c[1],d:whPick([0,1,2,3],r),vue:3};whDresse(M,o,nd++);M.o.push(o)}if(nd<4)return null;return M}
 /* village : guérisseur, boutique, maison du maître, habitants. Le nord s’ouvre avec le sceau */
-const WH_MAI={soin:'دار الحكيم',souk:'الحانوت',maitre:'دار المعلم',dar:'دار'};
+const WH_MAI={soin:'دار الحكيم',souk:'الحانوت',maitre:'دار المعلم',dar:'دار البيض'};
 function whVillage(g,r,id){const w=17,h=g?20:18,M=whVide(id,g,w,h,1),set=(x,y,c)=>{if(x>=0&&y>=0&&x<w&&y<h)M.t[y*w+x]=c},ar=g&&WH_R[g-1].bio==='medina'?5:3,ri=(a,b)=>a+Math.floor(r()*(b-a+1));
 for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(x===0||x===w-1||y<2||y>h-3||r()<.05&&(x===1||x===w-2))set(x,y,ar);for(let y=0;y<h;y++)set(8,y,0);
 const mil=g?ri(9,10):8;for(let x=2;x<w-2;x++){set(x,mil+(g?0:1),0);set(x,h-4,0)}
