@@ -27,6 +27,11 @@ function mpNonVendre(S,p,c){const C=MP_C[c],A=mpA(S,c);if(A.o!==p||!A.h)return'�
 const mpNonHyp=(S,p,c)=>{const A=mpA(S,c);return A.o!==p?'ماشي ديالك':A.m?'مرهونة':mpBati(S,MP_C[c].g)?'بيع البني ديال هاد اللون هو اللول':null};
 const mpNonLever=(S,p,c)=>{const A=mpA(S,c);return A.o!==p||!A.m?'ماشي مرهونة':S.j[p].c<mpLever(c)?'الفلوس ما كافيينش':null};
 function mpMaison(S,c,h){const A=S.a[c],a=A.h||0;if(a<5)S.ma+=a;else S.ho++;if(h<5)S.ma-=h;else S.ho--;A.h=h}
+/* ---- bâtiments qui manquent : si plusieurs joueurs en veulent plus que la banque n’en a, chacun est vendu aux enchères (k : 'd' maison, 'h' hôtel).
+   Celui qui demande a offert le prix marqué ; un autre doit monter, jamais sous le prix marqué de ce qu’il construirait. ---- */
+const mpSites=(S,p,k)=>mpDe(S,p).filter(c=>(S.a[c].h===4?'h':'d')===k&&!mpNonBatir(S,p,c)),mpMin=(S,p,k)=>Math.min(...mpSites(S,p,k).map(c=>MP_C[c].b));
+/* combien il en voudrait : le téléphone garde sa réserve, une personne est toujours invitée si elle peut (sauf si elle vient de refuser ce tour-ci) */
+function mpEnvie(S,p,k,max){const J=S.j[p];if(J.t==='h'&&S.non&&S.non.n===S.n&&S.non.l.includes(p))return 0;const T=JSON.parse(JSON.stringify({...S,ev:[]})),R=J.t==='h'?0:mpReserve(S,p);let n=0;while(n<max){const L=mpSites(T,p,k).filter(c=>T.j[p].c-MP_C[c].b>=R);if(!L.length)break;const c=L[0];T.j[p].c-=MP_C[c].b;mpMaison(T,c,T.a[c].h+1);n++}return n}
 /* ---- échange : {de,a,d:{c,p,l},v:{c,p,l}} (argent, cases, cartes de prison) ; null si permis ---- */
 function mpNonEch(S,E){if(E.de===E.a||S.j[E.de].x||S.j[E.a].x)return'لا';let n=0;for(const [p,X] of [[E.de,E.d],[E.a,E.v]]){if(!(X.c>=0)||X.c%1||X.c>S.j[p].c)return'الفلوس ما كافيينش';if((X.l||0)>S.j[p].cl.length)return'ما عندوش الورقة';for(const c of X.p){if(mpA(S,c).o!==p)return'ماشي ديالو';if(mpBati(S,MP_C[c].g))return'اللون فيه البني: خاصو يتباع قبل'}n+=X.p.length+(X.l||0)}return n?null:'خاص شي ملك فالتبادل'}
 function mpEchange(S,E,sans){for(const [p,q,X] of [[E.de,E.a,E.d],[E.a,E.de,E.v]]){S.j[p].c-=X.c;S.j[q].c+=X.c;X.p.forEach(c=>{S.a[c].o=q});for(let k=X.l||0;k--;)S.j[q].cl.push(S.j[p].cl.shift())}
@@ -58,11 +63,13 @@ if(t.t==='arrive'){S.f.shift();mpArrive(S,t.de,t.o);continue}
 if(t.t==='enc'){if(!t.l){const o=[];for(let i=0,q=S.q;i<S.j.length;i++,q=(q+1)%S.j.length)if(!S.j[q].x)o.push(q);t.l=o;t.i=0;t.b=0;t.g=null}
 if(!t.l.length||t.l.length===1&&t.g===t.l[0]){S.f.shift();if(t.g!=null){S.j[t.g].c-=t.b;S.a[t.c]={o:t.g,h:0};mpDit(S,'adjuge',{j:t.g,c:t.c,m:t.b})}else mpDit(S,'sans',{c:t.c});continue}
 t.i%=t.l.length;S.ph='enchere';S.qui=t.l[t.i];return}
+if(t.t==='encb'){if(t.l.length===1&&t.g===t.l[0]){S.f.shift();const g=t.g,L=mpSites(S,g,t.k);S.j[g].c-=t.b;mpDit(S,'adjb',{j:g,h:t.k,m:t.b});const c=g===t.p?t.c:L.length===1?L[0]:null;if(c==null)S.f.unshift({t:'place',de:g,k:t.k,L});else mpPlace(S,g,c);continue}t.i%=t.l.length;S.ph='encb';S.qui=t.l[t.i];return}
 S.ph=t.t;S.qui=t.de;return}}
+const mpPlace=(S,p,c)=>{mpMaison(S,c,S.a[c].h+1);mpDit(S,'batir',{j:p,c,h:S.a[c].h})};
 /* une action de S.qui (ou de a.p, qui gère ses biens avant un lancer). false = refusée */
 function mpJoue(S,a){const p=a.p!=null?a.p:S.qui,J=S.j[p],t=S.f[0],calme=['lance','prison','fin'].includes(S.ph),gere=J&&!J.x&&(calme||S.ph==='dette'&&p===S.qui);if(!J||J.x)return false;
 switch(a.t){
-case'batir':if(!calme||mpNonBatir(S,p,a.c))return false;J.c-=MP_C[a.c].b;mpMaison(S,a.c,S.a[a.c].h+1);mpDit(S,'batir',{j:p,c:a.c,h:S.a[a.c].h});return true;
+case'batir':if(!calme||mpNonBatir(S,p,a.c))return false;{const k=S.a[a.c].h===4?'h':'d',N=k==='h'?S.ho:S.ma,V=[];let n=1;if(N<12)for(let i=1;i<S.j.length;i++){const q=(p+i)%S.j.length;if(S.j[q].x)continue;const e=mpEnvie(S,q,k,N);if(e){V.push(q);n+=e}}if(V.length&&n>N){S.ret=S.ph;S.f=[{t:'encb',k,c:a.c,p,b:MP_C[a.c].b,g:p,l:[...V,p],i:0}];mpDit(S,'encb',{j:p,h:k});mpSuite(S);return true}}J.c-=MP_C[a.c].b;mpMaison(S,a.c,S.a[a.c].h+1);mpDit(S,'batir',{j:p,c:a.c,h:S.a[a.c].h});return true;
 case'vendre':if(!gere||mpNonVendre(S,p,a.c))return false;J.c+=MP_C[a.c].b/2;mpMaison(S,a.c,S.a[a.c].h-1);mpDit(S,'vendre',{j:p,c:a.c});return true;
 case'raser':{const g=MP_C[a.c].g;if(!gere||mpA(S,a.c).o!==p||!mpBati(S,g))return false;let m=0;MP_GR[g].forEach(c=>{m+=S.a[c].h*MP_C[c].b/2;mpMaison(S,c,0)});J.c+=m;mpDit(S,'vendre',{j:p,c:a.c});return true}
 case'hyp':if(!gere||mpNonHyp(S,p,a.c))return false;S.a[a.c].m=1;J.c+=mpHyp(a.c);mpDit(S,'hyp',{j:p,c:a.c});return true;
@@ -80,6 +87,9 @@ case'achat:achete':if(J.c<MP_C[t.c].p)return false;J.c-=MP_C[t.c].p;S.a[t.c]={o:
 case'achat:refuse':S.f[0]={t:'enc',c:t.c};mpDit(S,'enc',{j:p,c:t.c});break;
 case'enchere:mise':if(!(a.m>t.b)||a.m%1||a.m>J.c)return false;t.b=a.m;t.g=p;t.i++;mpDit(S,'mise',{j:p,m:a.m});break;
 case'enchere:passe':t.l.splice(t.i,1);mpDit(S,'passe',{j:p});break;
+case'encb:mise':if(!(a.m>t.b)||a.m%1||a.m>J.c||a.m<mpMin(S,p,t.k))return false;t.b=a.m;t.g=p;t.i++;mpDit(S,'mise',{j:p,m:a.m});break;
+case'encb:passe':t.l.splice(t.i,1);if(!S.non||S.non.n!==S.n)S.non={n:S.n,l:[]};S.non.l.push(p);mpDit(S,'passe',{j:p});break;
+case'place:place':if(!t.L.includes(a.c))return false;S.f.shift();mpPlace(S,p,a.c);break;
 case'hypo:garde':S.f[0]={t:'dette',de:p,m:mpInt(t.c),r:'10% ديال رهن '+MP_C[t.c].n};break;
 case'hypo:leve':if(J.c<mpLever(t.c))return false;S.f.shift();S.a[t.c].m=0;J.c-=mpLever(t.c);mpDit(S,'lever',{j:p,c:t.c});break;
 case'dette:payer':if(J.c<t.m)return false;break;
@@ -115,5 +125,7 @@ case'lance':return mpGere(S,p)||{t:'lance'};case'fin':return mpGere(S,p)||{t:'fi
 case'prison':{const G=mpGere(S,p);if(G)return G;const libre=MP_C.filter((c,i)=>c.p&&!S.a[i]).length,[,m]=mpDanger(S,p),veut=libre>5||m<150;if(J.pr<3&&veut&&v){if(J.cl.length)return{t:'carte'};if(J.c>50+mpReserve(S,p))return{t:'payer'}}return{t:'lance'}}
 case'achat':{const C=MP_C[t.c];if(J.c<C.p)return{t:'refuse'};if(!v)return{t:J.c-C.p>150&&mpAl(10)<7?'achete':'refuse'};return{t:J.c-C.p>=(v===2?Math.min(60,mpReserve(S,p)):100)||mpPrix(S,p,t.c)>C.p*1.7?'achete':'refuse'}}
 case'enchere':{const mx=Math.min(J.c-(v===2?20:80),Math.round(mpPrix(S,p,t.c)*[.6,.85,1][v]));const pas=t.b<100?10:20,m=t.b?t.b+pas:10;return m<=mx?{t:'mise',m}:{t:'passe'}}
+case'encb':{const k=t.k,L=p===t.p?[t.c]:mpSites(S,p,k),v1=Math.max(...L.map(c=>{const C=MP_C[c],h=S.a[c].h;return C.b+(C.l[h+1]-C.l[h])*.25})),m=Math.max(t.b+10,mpMin(S,p,k));return m<=Math.min(J.c-mpReserve(S,p),v1)?{t:'mise',m}:{t:'passe'}}
+case'place':return{t:'place',c:t.L.slice().sort((a,b)=>(MP_C[b].l[S.a[b].h+1]-MP_C[b].l[S.a[b].h])-(MP_C[a].l[S.a[a].h+1]-MP_C[a].l[S.a[a].h]))[0]};
 case'hypo':return{t:J.c-mpLever(t.c)>mpReserve(S,p)?'leve':'garde'};case'echange':return{t:mpAccepte(S,S.ech)?'oui':'non'};
 case'dette':if(J.c>=t.m)return{t:'payer'};return J.c+mpLiq(S,p)<t.m?{t:'faillite'}:mpTrouve(S,p)}}
