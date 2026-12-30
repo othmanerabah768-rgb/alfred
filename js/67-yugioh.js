@@ -4,7 +4,7 @@
    - Images : YGOPRODeck, montrées par carte à la demande et gardées par le navigateur. Sans image, la carte est dessinée ici (ygVue).
    - Dans le coffre : PV.d.yg = {dk:[{id,n,m,e}], st:{w,l,d}, my, lui, niv, qui, tr}. Le duel en cours reste sur ce téléphone (localStorage alf-yg). */
 /* empreintes écrites par tools/version.mjs */
-const YG_SHA={'ocgcore.js':'7e7e17bc936a6b13db461e527731c9ac231f4857e47b81569b4b9de2f9a24f9c','moteur.js':'64490060115e52f35add64135c3f349aa5ec54ebe7bf9a84bf3737c5c50f9994','ocgcore.wasm':'bb866e4a06c5607f0bb297df66c1500783e0e1469e8834d97f58e7a2505eda6c'};
+const YG_SHA={'ocgcore.js':'7e7e17bc936a6b13db461e527731c9ac231f4857e47b81569b4b9de2f9a24f9c','moteur.js':'2aa5febe59933298cf74f230d4375de6f2263265fe91ea83ed10790b5ba9cb75','ocgcore.wasm':'bb866e4a06c5607f0bb297df66c1500783e0e1469e8834d97f58e7a2505eda6c'};
 const YG={c:null,t:null,v:null,ix:null,p:null,onglet:'jeu'};
 const ygD=()=>{const D=PV.d;D.yg=D.yg||{};const G=D.yg;G.dk=G.dk||[];G.st=G.st||{w:0,l:0,d:0};if(G.niv==null)G.niv=1;return G};
 const YG_CH='yugioh-alfred',ygHex=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -88,7 +88,7 @@ const seg=(t,O,cur,f)=>{bd.append(el('div','pvl',t));const w=el('div','pvseg');O
 seg('قوة الخصم',YG_NV.map((l,i)=>[i,l]),G.niv,k=>G.niv=k);seg('شكون يبدا؟',[['q','القرعة'],['m','أنا'],['l','هو']],G.qui||'q',k=>G.qui=k);
 const er=ygRegle(my);if(er.length){const w=el('div','pvmeta pvc_out',er.slice(0,3).join(' · '));bd.append(w)}
 const b=el('button','pvb yggo','⚔ بدا المبارزة');b.disabled=!!er.length;b.onclick=()=>ygLance(my,lui||YG.v.dk[Math.floor(Math.random()*YG.v.dk.length)]);bd.append(b);
-const s=G.st;if(s.w+s.l+s.d)bd.append(el('div','pvmeta ygst','ربحتي '+s.w+' · خسرتي '+s.l+(s.d?' · تعادل '+s.d:'')));
+const s=sjHd('yg','');if(s)bd.append(el('div','pvmeta ygst',s));
 bd.append(el('div','pvmeta ygpied',YG.ix.n.toLocaleString('fr-FR')+' ورقة · آخر تحديث '+YG.ix.d.split('-').reverse().join('/')+' · لائحة الممنوع '+YG.v.bann));
 const cr=el('button','ygcr','على اللعبة والحقوق');cr.onclick=()=>pvPanel('على اللعبة',p=>{['القوانين وتأثير كل ورقة جايين من محرك EDOPro ومن السكريبتات ديال Project Ignis (AGPL 3)، ماشي من الذكاء الاصطناعي. القانون: Master Rule 2020، 8000 LP، ولائحة الممنوع ديال TCG.','السكريبتات كيكتبوهم متطوعين. إلا لقيتي ورقة خدامة غالطة، التصليح كيوصل مع التحديث ديال كل سيمانة.','التصاور والنصوص الفرنسية من YGOPRODeck. التصاور كيبانو ملي تكون الإنترنت، وبلا بيها كيبان رسم بسيط فيه السمية والأرقام. Yu-Gi-Oh! والأوراق ديالها ملك Konami وShueisha. Alfred ماشي تابع ليهم، وهادشي للاستعمال الشخصي.'].forEach(t=>{const x=el('p','pvp',t);x.dir='rtl';p.append(x)})});bd.append(cr)}
 /* deck de tournoi : combien de fois classé, et d’où vient la liste */
@@ -127,5 +127,5 @@ const nb=el('div','pvmeta'),g=el('div','yggr'),pl=el('button','pvb g','زيد ش
 const suite=()=>{L.slice(k,k+=60).forEach(c=>{const b=el('button','ygb');b.type='button';b.setAttribute('aria-label',c.n);b.append(ygVue(c.id));const mx=ygMax(c.id);if(mx<3)b.append(el('em','ygn'+(mx?'':' no'),mx?String(mx):'🚫'));b.onclick=()=>ygCarteFen(c.id,d,d?()=>YG.cpt():null);g.append(b)});pl.hidden=k>=L.length};pl.onclick=suite;
 const dr=()=>{L=ygCherche(F.q,F);k=0;g.innerHTML='';nb.textContent=L.length?L.length.toLocaleString('fr-FR')+' ورقة':'ما لقيت حتى ورقة';suite()};let t=0;i.oninput=()=>{F.q=i.value;clearTimeout(t);t=setTimeout(()=>{if(g.isConnected)dr()},220)};dr()}
 function ygRetour(){if(PV.ygg&&PV.yg){PV.ygg=0;PV.rr();return true}if(PV.ygz){PV.ygz=0;PV.rr();return true}if(PV.yg){PV.yg=null;PV.rr();return true}return false}
-AL_V.yg=['يو غي يو',(b,r)=>ygPage(b,r)];AL_HD.yg=()=>{const s=((PV.d||{}).yg||{}).st;return s&&s.w+s.l?'ربحتي '+s.w+' · خسرتي '+s.l:'جميع الأوراق، بالقوانين الرسمية'};
+AL_V.yg=['يو غي يو',(b,r)=>ygPage(b,r)];AL_HD.yg=()=>sjHd('yg','جميع الأوراق، بالقوانين الرسمية');
 {const G=AL_GR.find(g=>g[0]==='وقت الراحة')[1];G.push(['yg','🃏','يو غي يو',()=>ygEnCours()?'مبارزة كتسناك':'مبارزات، ديكات، جميع الأوراق','yugioh yu-gi-oh ygo duel cartes يوغي يو غي اوه مبارزة أوراق ديك كارطة'])}

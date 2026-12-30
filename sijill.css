@@ -1,0 +1,6 @@
+/* سجل الألعاب */
+[data-s=sj],#pv [data-s=sj]{--g1:#f3d58c!important;--g2:#c99a3a!important}
+#pv .sjk{display:flex;align-items:center;gap:14px;margin-bottom:12px}.sjk .alf{flex:none}#pv .sjk .pvp{flex:1;margin:0;font-size:16px;line-height:1.7;color:var(--clair)}
+.sjb{display:flex;height:6px;margin:7px 0 3px;border-radius:99px;background:#ffffff1f;overflow:hidden}.sjb i{background:var(--g1)}#pv .sjb :is(i,u){display:block;flex:none;height:100%;border-radius:0}.sjb u{background:#ffffff4d}
+#pv .sjp{font-size:17px;font-weight:600}#pv .allt small.sjo{color:var(--or)}
+#pv .sjr .pvmeta{flex:none;max-width:34%;text-align:end}#pv .sjr.l .almd,#pv .sjr.d .almd{opacity:.55}

@@ -218,6 +218,8 @@ case UNSELECT:{if(!s)return q.can_finish||q.can_cancel?null:undefined;return i(q
 case CHAIN:if(!s)return q.forced?undefined:null;return i(q.selects.map(c=>mm(car(c),s)&&String(c.description)===s.d));
 case EFFECTYN:return q.code===s.c?s.v:undefined;case YESNO:return String(q.description)===s.d?s.v:undefined;case OPTION:return i(q.options.map(d=>String(d)===s.d));case NUMBER:return i(q.options.map(n=>Number(n)===s.n));
 case PLACE:case DISFIELD:{const Z=zones(q).map(String);return s.r.length===q.count&&s.r.every(z=>Z.includes(String(z)))?s.r:undefined}case POSITION:return q.positions&s.r?s.r:undefined;default:return s.r}}
+/* la réponse notée si elle veut encore dire la même chose (deux exemplaires d’une carte), sinon la première qui convient */
+const redit=(q,s,r)=>{try{if(r!==undefined&&rend(q,s)!==undefined&&trie(sens(q,r))===trie(s))return r}catch(_){}return rend(q,s)};
 const cleQ=q=>q.type+':'+(q.phrase||0)+':'+(q.code||q.description||'')+':'+(q.selects||q.select_cards||q.options||[]).map(c=>c&&c.code!==undefined?c.code:c).join();
 const trie=s=>JSON.stringify(Array.isArray(s)?s.map(x=>JSON.stringify(x)).sort():s);
 class Entraine{
@@ -228,23 +230,25 @@ note(P,q,r){if(q.type===IDLECMD&&!q.player)P.push({a:sens(q,r),r,L:[]});else P[P
 fin(D){const g=l=>D.cartes(0,l,1|2).filter(Boolean).map(c=>c.code).filter(c=>c!==this.mort);return{m:g(M),s:g(S),h:g(HAND)}}
 manque(F){const o=[];for(const k of ['m','s','h']){const L=F[k].slice();for(const c of this.but[k]){const i=L.indexOf(c);i<0?o.push(c):L.splice(i,1)}}return o}
 /* réponse prévue : [place dans L, réponse] ; place −1 = rien de prévu, réponse neutre */
-prevu(q,L){const ok=e=>e.p===q.player&&e.t===q.type,k=cleQ(q);for(const f of [e=>ok(e)&&e.k===k,e=>ok(e)&&e.s,ok])for(let i=0;i<L.length;i++)if(f(L[i])){const r=rend(q,L[i].s);if(r!==undefined)return[i,r]}
+prevu(q,L){const ok=e=>e.p===q.player&&e.t===q.type,k=cleQ(q);for(const f of [e=>ok(e)&&e.k===k,e=>ok(e)&&e.s,ok])for(let i=0;i<L.length;i++)if(f(L[i])){const r=redit(q,L[i].s,L[i].r);if(r!==undefined)return[i,r]}
 if(q.type===CHAIN&&!q.forced)return[-1,null];if(q.type===EFFECTYN||q.type===YESNO)return[-1,0];if(q.type===UNSELECT&&q.can_finish)return[-1,null];return[-1,hasard(q,alea(7),0,1)]}
 /* suit le plan jusqu’au bout depuis la question en cours ; rend le plan vraiment joué */
 suit(L,P){const D=this.D,T=[{L:[]}];L=L.slice();P=P.slice();for(let n=0;n<300;n++){D.va();if(D.refus)return null;const q=D.q;if(D.fin||D.tour>1)break;let r;
-if(q.type===IDLECMD&&!q.player){let i=0;for(;i<P.length;i++){r=rend(q,P[i].a);if(r!==undefined)break}if(i>=P.length)break;L=P.splice(i,1)[0].L.slice()}else{const x=this.prevu(q,L);r=x[1];if(x[0]>=0)L.splice(x[0],1)}
+if(q.type===IDLECMD&&!q.player){let i=0;for(;i<P.length;i++){r=redit(q,P[i].a,P[i].r);if(r!==undefined)break}if(i>=P.length)break;L=P.splice(i,1)[0].L.slice()}else{const x=this.prevu(q,L);r=x[1];if(x[0]>=0)L.splice(x[0],1)}
 this.note(T,q,r);D.rep(r)}return{T,manque:this.manque(this.fin(D))}}
 /* le même combo sans les gestes inutiles : chaque geste est retiré à l’essai, et on garde la suite si la fin est encore là. Rend les réponses à donner au moteur (tools/yugioh-combos.mjs) */
 court(){const F=photo(this.D),L=this.L;let P=this.P;for(let i=P.length-1;i>=0;i--){let x=null;try{x=this.suit(L,P.filter((_,j)=>j!==i))}catch(_){}remet(this.D,F);if(x&&!x.manque.length&&x.T.length-1<P.length){P=x.T.slice(1);i=Math.min(i,P.length)}}
 if(P===this.P)return null;return[...L,...P.flatMap(e=>[e,...e.L])].map(e=>e.r)}
+/* même carte, autre exemplaire : le sien s’il mène au bout, sinon celui du plan */
+copie(r,b,m){const F=photo(this.D);let x=null;try{this.D.rep(r);x=this.suit(m.L,m.P)}catch(_){}remet(this.D,F);return x&&!x.manque.length?{L:x.T[0].L,P:x.T.slice(1)}:{...m,r:b}}
 /* la réponse r tient-elle ? */
 juge(q,r){const D=this.D,idle=q.type===IDLECMD;let L=this.L,P=this.P,s=sens(q,r);if(idle&&r[0]>5)return{fin:1,manque:this.manque(this.fin(D))};
-let tard=0;if(idle){const i=P.findIndex(e=>rend(q,e.a)!==undefined&&trie(e.a)===trie(s));if(i===0)return{L:P[0].L,P:P.slice(1)};tard=i>0;L=i>0?P[i].L:[];P=P.filter((_,j)=>j!==i)}
-else{const [i,b]=this.prevu(q,L);if(trie(sens(q,b))===trie(s))return{L:L.filter((_,j)=>j!==i),P};const m=L.findIndex(e=>e.t===q.type&&!e.p&&trie(e.s)===trie(s));L=L.filter((_,j)=>j!==(m>=0?m:i))}
+let tard=0;if(idle){const i=P.findIndex(e=>rend(q,e.a)!==undefined&&trie(e.a)===trie(s));if(i===0){const m={L:P[0].L,P:P.slice(1)},b=redit(q,P[0].a,P[0].r);return String(b)===String(r)?m:this.copie(r,b,m)}tard=i>0;L=i>0?P[i].L:[];P=P.filter((_,j)=>j!==i)}
+else{const [i,b]=this.prevu(q,L);if(trie(sens(q,b))===trie(s)){const m={L:L.filter((_,j)=>j!==i),P};return String(b)===String(r)?m:this.copie(r,b,m)}const m=L.findIndex(e=>e.t===q.type&&!e.p&&trie(e.s)===trie(s));L=L.filter((_,j)=>j!==(m>=0?m:i))}
 const F=photo(D);let x=null;try{D.rep(r);x=this.suit(L,P)}catch(_){}remet(D,F);if(!x)return{refus:1};if(x.manque.length)return{manque:x.manque,tard};return{L:x.T[0].L,P:x.T.slice(1),autre:1}}
 vue(q,r){const s=sens(q,r),z=c=>c===this.mort?0:c;if(!s)return{rien:1};if(Array.isArray(s))return{L:s.map(c=>z(c.c))};return{...s,...(s.c!==undefined&&{c:z(s.c)}),...(s.d&&{d:Number(s.d)})}}
 envoi(x){if(this.lot.length||x)this.dit(Object.assign({t:'suite',L:this.lot},x));this.lot=[]}
-demande(x){const D=this.D,q=D.q,b=q.type===IDLECMD?rend(q,this.P[0].a):this.prevu(q,this.L)[1];this.envoi({q:question(D,0),T:table(D,0),pas:[Math.max(1,this.k+(q.type===IDLECMD?1:0)),this.k+this.P.length],bon:this.vue(q,b),...x})}
+demande(x){const D=this.D,q=D.q,b=q.type===IDLECMD?redit(q,this.P[0].a,this.P[0].r):this.prevu(q,this.L)[1];this.envoi({q:question(D,0),T:table(D,0),pas:[Math.max(1,this.k+(q.type===IDLECMD?1:0)),this.k+this.P.length],bon:this.vue(q,b),...x})}
 avance(){const D=this.D;for(let g=0;g<1e5;g++){let vu=0;for(const m of D.pas()){const e=evenement(D,m,0);if(e){this.lot.push(e);vu=1}}if(vu)this.lot[this.lot.length-1].T=table(D,0);
 if(!D.fin&&!D.attend)continue;const q=D.q;if(D.refus)throw new Error('refus');
 const idle=q.type===IDLECMD&&!q.player;if(D.fin||D.tour>1||idle&&!this.P.length){this.envoi({reussi:1,T:table(D,0)});return}
@@ -253,7 +257,7 @@ const [i,r]=this.prevu(q,this.L),seul=q.type===CHAIN&&(r===null||q.selects.lengt
 if(q.player||seul||[PLACE,DISFIELD,POSITION,SORTCARD,SORTCHAIN,COUNTER,RPS].includes(q.type)){if(i>=0)this.L.splice(i,1);D.rep(r);continue}
 this.demande();return}}
 repond(r){const q=this.D.q,j=this.juge(q,r);if(j.refus){this.demande({refus:1});return}if(!j.L){this.demande({faux:{f:this.vue(q,r),t:q.type,manque:j.manque,tard:j.tard?1:0,fin:j.fin}});return}
-if(q.type===IDLECMD)this.k++;this.L=j.L.slice();this.P=j.P.slice();this.D.rep(r);this.avance()}
+if(q.type===IDLECMD)this.k++;this.L=j.L.slice();this.P=j.P.slice();this.D.rep('r' in j?j.r:r);this.avance()}
 ferme(){this.D.ferme()}}
 return{pose,Entraine,Duel,Partie,Adversaire,hasard,valeur,sommeOk,annonce,question,table,err,C,script,core,photo,remet}};
 
