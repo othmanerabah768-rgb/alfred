@@ -1,0 +1,10 @@
+/* نسور الجو (js/99-nosour.js) ; carte, avions, barre du haut : naqqaz.css ; mots : zellij.css ; grille des étapes : hayya.css */
+[data-s=ns],#pv [data-s=ns]{--g1:#8fd0ff!important;--g2:#2f6fb0!important}
+.nsca canvas{height:230px;object-position:50% 100%}
+.nqh small{unicode-bidi:plaintext}#pv .nqh .nspx{margin-top:3px;color:var(--clair);font-weight:600}#pv .nqh.on .nspx{color:var(--or)}
+.nsar{display:flex;align-items:center;gap:12px;padding:12px 14px}.nsar+.nsar{border-top:1px solid #ffffff14}.nsar>div{flex:1;min-width:0}.nsar b{display:block;font:600 16px/1.5 var(--tx)}.nsar small{display:block;font-size:13.5px;line-height:1.5;color:#c4d2cb;unicode-bidi:plaintext;text-align:right}#pv .nsar .pvb{flex:none;width:auto;min-width:104px;margin:0}
+.nspt{display:flex;gap:4px;margin-top:6px}.nspt i{width:14px;height:5px;border-radius:3px;background:#ffffff26}.nspt i.on{background:var(--g1)}
+#pv .pvs.plns{overflow:hidden;gap:6px;padding-left:0;padding-right:0;padding-bottom:0;background:#0a1114;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;align-items:center}
+.plns .plh{padding:0 8px;align-self:stretch}.nsin{align-self:stretch}.nsco{color:#ff6b6b;font:700 17px/1.4 system-ui;letter-spacing:1px;direction:ltr!important}.nqba.mal{height:9px;border-radius:5px}.nqba.mal i{background:#ff5a3a}
+.nsmi{touch-action:none;overflow:hidden}.plns .zldi{inset:22% 0 auto}
+.nsbo{position:absolute;right:14px;bottom:max(20px,env(safe-area-inset-bottom));width:66px;height:66px;padding:0;border:0;border-radius:50%;background:#0b1210a8;color:var(--or);box-shadow:inset 0 0 0 2px var(--or);touch-action:none}.nsg .nsbo{right:auto;left:14px}.nsbo svg{width:34px;height:34px;fill:currentColor;margin-top:4px}.nsbo b{position:absolute;top:-4px;right:-2px;min-width:24px;height:24px;border-radius:12px;background:var(--or);color:#1b1406;font:700 15px/24px system-ui}.nsbo:active{background:var(--or);color:#1b1406}.nsbo.no{opacity:.4}
