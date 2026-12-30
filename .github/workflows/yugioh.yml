@@ -35,6 +35,7 @@ jobs:
         run: |
           for i in 0 1 2 3; do node tools/yugioh-combos.mjs 75 $i 4 & done; wait
           node tools/yugioh-combos.mjs fin
+          node tools/yugioh-tadrib.mjs
       - if: steps.neuf.outputs.oui
         run: node tools/version.mjs && npm install --no-save --no-audit --no-fund && npx playwright install --with-deps chromium && node tests/run.mjs yugioh
       - name: Enregistrer
