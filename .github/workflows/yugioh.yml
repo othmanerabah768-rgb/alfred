@@ -1,0 +1,44 @@
+name: Cartes Yu-Gi-Oh
+# Chaque lundi : refait yugioh/ depuis Project Ignis (cartes, scripts, liste d’interdits), charge chaque carte dans le moteur, joue des duels, lance les tests, puis enregistre sur main. Un essai rouge ou des cartes disparues : rien ne change.
+# Le moteur (ocgcore.*) n’est jamais remplacé ici : voir tools/yugioh-moteur.mjs.
+on:
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: yugioh
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prendre les données
+        run: |
+          mkdir "$RUNNER_TEMP/src"
+          for r in BabelCDB CardScripts LFLists Distribution WindBot-Ignite; do git clone --quiet --depth 1 "https://github.com/ProjectIgnis/$r" "$RUNNER_TEMP/src/$r"; done
+      - run: node --no-warnings tools/yugioh.mjs "$RUNNER_TEMP/src"
+      - id: neuf
+        run: test -n "$(git status --porcelain yugioh)" && echo "oui=1" >> "$GITHUB_OUTPUT" || echo "rien de nouveau"
+      - if: steps.neuf.outputs.oui
+        run: node tools/yugioh-essai.mjs 200 rapide && node tools/yugioh-essai.mjs 12
+      - if: steps.neuf.outputs.oui
+        run: node tools/version.mjs && npm install --no-save --no-audit --no-fund && npx playwright install --with-deps chromium && node tests/run.mjs yugioh
+      - name: Enregistrer
+        if: steps.neuf.outputs.oui
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add yugioh js sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Cartes Yu-Gi-Oh du $(date +%d/%m/%Y)"
+          git pull --quiet --rebase origin main
+          git push origin HEAD:main
+          # un push fait par ce jeton ne relance pas GitHub Pages tout seul
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
