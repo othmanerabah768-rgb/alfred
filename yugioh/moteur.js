@@ -1,7 +1,7 @@
 /* Duel : le moteur (OCG, yugioh/ocgcore.js) + l’adversaire. Tourne dans un Worker (js/67-yugioh.js) et, pour les essais, dans Node (tools/yugioh-essai.mjs).
    - Les règles viennent toutes du moteur : ici on ne fait que lui poser la question et lui rendre la réponse.
    - Ce que le joueur n’a pas le droit de voir (main, cartes posées, ordre du deck) ne sort jamais du Worker.
-   - L’adversaire cherche en rejouant le duel : le moteur donne toujours le même résultat pour la même graine et les mêmes réponses.
+   - L’adversaire essaie des suites dans le moteur, puis revient en arrière (photo, remet).
      Il ne regarde ni la main ni les cartes posées du joueur, et s’arrête dès qu’une suite lui ferait piocher (il ne connaît donc pas sa pioche). */
 (function(G){
 const RETRY=1,HINT=2,WIN=5,BATTLECMD=10,IDLECMD=11,EFFECTYN=12,YESNO=13,OPTION=14,CARD=15,CHAIN=16,PLACE=18,POSITION=19,TRIBUTE=20,SORTCHAIN=21,COUNTER=22,SUM=23,DISFIELD=24,SORTCARD=25,UNSELECT=26,RACE=140,ATTRIB=141,ACARD=142,NUMBER=143,RPS=132;
@@ -20,6 +20,10 @@ const script=n=>{let t=txt.get(n);if(t===undefined){const x=IX.get(n);t=x?dec.de
 /* une carte dont le script porte l’ancien numéro : le moteur demande c<id>.lua ; le script de l’alias sert alors */
 const lire=n=>{const t=script(n);if(t!=null)return t;const m=/^c(\d+)\.lua$/.exec(n),c=m&&C.get(+m[1]);return c&&c.alias?script('c'+c.alias+'.lua'):null};
 const err=[];
+/* photo du moteur : tout l’état d’un duel tient dans la mémoire du WebAssembly. La recopier revient en arrière dix fois plus vite que rejouer le duel. */
+const mod=core[Symbol.for('OcgCoreInternal')].module,CH=['tour','qui','ph','fin','q','ch','refus','attend','at'];
+function photo(D){const H=mod.HEAPU8,W=new Uint32Array(H.buffer,0,H.length>>2);let n=W.length;while(n&&!W[n-1])n--;const e={};for(const k of CH)e[k]=D[k];return{m:H.slice(0,n*4),e,log:D.log.slice(),vu:[...D.vu],hint:D.hint.slice(),pioche:D.pioche.slice()}}
+function remet(D,P){mod.HEAPU8.set(P.m);Object.assign(D,P.e);D.log=P.log.slice();D.vu=new Map(P.vu);D.hint=P.hint.slice();D.pioche=P.pioche.slice()}
 
 /* ---- un duel : j[0] commence toujours ---- */
 class Duel{
@@ -27,7 +31,7 @@ constructor(o){this.o=o;this.log=[];this.tour=0;this.qui=0;this.ph=0;this.fin=nu
 const r=alea(o.graine),P={drawCountPerTurn:1,startingDrawCount:5,startingLP:o.lp||8000};
 const h=this.h=core.createDuel({flags:OCG.OcgDuelMode.MODE_MR5,seed:[0,1,2,3].map(()=>BigInt(1+Math.floor(r()*2**32))),team1:P,team2:P,cardReader:c=>C.get(c)||null,scriptReader:lire,errorHandler:(t,x)=>{if(err.length<50)err.push(x)}});
 if(!h)throw new Error('duel');for(const n of ['constant.lua','utility.lua'])core.loadScript(h,n,script(n));
-o.j.forEach((d,p)=>{for(const c of melange(d.m,r))core.duelNewCard(h,{team:p,duelist:0,code:c,controller:p,location:DECK,sequence:0,position:8});for(const c of d.e)core.duelNewCard(h,{team:p,duelist:0,code:c,controller:p,location:EX,sequence:0,position:8})});
+o.j.forEach((d,p)=>{/* d.fixe : ordre voulu (tools/yugioh-combos.mjs), la dernière carte est la première piochée */for(const c of d.fixe?d.m:melange(d.m,r))core.duelNewCard(h,{team:p,duelist:0,code:c,controller:p,location:DECK,sequence:0,position:8});for(const c of d.e)core.duelNewCard(h,{team:p,duelist:0,code:c,controller:p,location:EX,sequence:0,position:8})});
 core.startDuel(h)}
 ferme(){if(this.h){core.destroyDuel(this.h);this.h=null}}
 /* un pas ; rend les messages du moteur. this.q = la question posée, this.fin = {p,r} */
@@ -106,11 +110,10 @@ function assaut(D,p){if(D.tour<2)return 0;const A=monstres(D,p,1).filter(x=>x.p=
 for(const x of A.slice().reverse()){const i=B.findIndex(b=>x.a>b.v);if(i>=0){g+=B[i].w*.7;if(!B[i].pos)dg+=x.a-B[i].v;B.splice(i,1)}else if(!B.length)dg+=x.a}
 return g+dg*.3+(dg>=D.lp()[1-p]?2e5:0)}
 
-/* ---- recherche : rejouer le duel, essayer des suites, garder la meilleure ---- */
+/* ---- recherche : repartir de la photo du duel, essayer des suites, garder la meilleure ---- */
 const sig=q=>JSON.stringify(q,(k,v)=>typeof v==='bigint'?Number(v):v);
-function rejoue(D){const E=new Duel(D.o);try{for(const r of D.log){if(!E.va())break;if(E.fin)break;E.rep(r)}E.va();return E}catch(e){E.ferme();throw e}}
 /* une suite jusqu’à un moment calme ; premier = réponse imposée au premier choix */
-function roule(D,ia,r,premier){const E=rejoue(D),L=[],main=D.qui===ia&&(D.ph===4||D.ph===256),t0=D.tour,p0=E.pioche[ia];let stop=0,pari=0,n=0,b=0;
+function roule(D,ph,ia,r,premier){const E=D,L=[],main=D.qui===ia&&(D.ph===4||D.ph===256),t0=D.tour,p0=E.pioche[ia];let stop=0,pari=0,n=0,b=0;
 try{for(;n<160;n++){const q=E.q;if(E.fin||!q)break;
 /* prochain moment calme atteint ? */
 if(n&&!main&&(q.type===IDLECMD||q.type===BATTLECMD))break;
@@ -122,7 +125,7 @@ let fin=0,ok=0;E.rep(a);
 for(let t=0;t<12;t++){E.va((M0)=>{for(const m of M0){if(m.type===41&&main&&(m.phase>=8&&m.phase!==256))fin=1;if(m.type===40)fin=1;if(m.type===90&&m.player===ia)fin=2}return fin});if(fin||!E.refus){ok=1;break}
 a=hasard(q,r,ia,t);if(q.player===ia)L[L.length-1][1]=a;E.log.pop();E.rep(a)}
 if(!ok){L.length=0;break}if(fin){stop=fin;break}}
-let v=valeur(E,ia)+pari-n*3;if(main&&!E.fin)v+=assaut(E,ia)*(D.ph===4?1:.0);return{v,L,E}}finally{E.ferme()}}
+let v=valeur(E,ia)+pari-n*3;if(main&&!E.fin)v+=assaut(E,ia)*(ph.e.ph===4?1:0);return{v,L}}finally{remet(D,ph)}}
 /* premiers choix à essayer tous au moins une fois */
 function premiers(q){switch(q.type){
 case CHAIN:return[null,...q.selects.map((_,i)=>i)].slice(q.forced?1:0,9);case EFFECTYN:case YESNO:return[1,0];case OPTION:return q.options.map((_,i)=>i);
@@ -136,11 +139,11 @@ decide(D){const q=D.q,s=sig(q);
 if(q.type===CHAIN&&!q.selects.length)return null;if(q.type===SORTCARD||q.type===SORTCHAIN)return null;
 if(this.plan.length&&this.plan[0][0]===s)return this.plan.shift()[1];this.plan=[];
 const F=premiers(q);if(F.length===1&&q.type!==IDLECMD&&q.type!==BATTLECMD)return F[0];
-const main=q.type===IDLECMD,ms=[180,900,2600][this.niv]*(main?1:.4),t0=Date.now(),min=this.niv?F.length:Math.min(F.length,3);let best=null,neutre=null,n=0;
+const F0=photo(D),main=q.type===IDLECMD,ms=[180,900,2600][this.niv]*(main?1:.4),t0=Date.now(),min=this.niv?F.length:Math.min(F.length,3);let best=null,neutre=null,n=0;
 /* le plus faible oublie souvent de répondre */
 if(!this.niv&&q.type===CHAIN&&!q.forced&&this.r()<.5)return null;
-for(;n<400;n++){const dt=Date.now()-t0;if(dt>ms&&(n>=min||dt>ms*3))break;const f=n<F.length?F[n]:undefined;if(n>=F.length&&!main&&n>F.length*3+6)break;let R;try{R=roule(D,this.p,this.r,f)}catch(e){continue}
-if(!R.L.length)continue;if(!this.niv)R.v+=(this.r()-.5)*900;if(n===0)neutre=R;if(!best||R.v>best.v)best=R}
+for(;n<4000;n++){const dt=Date.now()-t0;if(dt>ms&&(n>=min||dt>ms*3))break;const f=n<F.length?F[n]:undefined;if(n>=F.length&&!main&&n>F.length*3+6)break;let R;try{R=roule(D,F0,this.p,this.r,f)}catch(e){continue}
+if(!R.L.length)continue;if(!this.niv)R.v+=(this.r()-.5)*1500;if(n===0)neutre=R;if(!best||R.v>best.v)best=R}
 if(!best)return hasard(q,this.r,this.p);
 /* garder une carte vaut mieux qu’un gain minuscule */
 if(neutre&&best!==neutre&&(q.type===CHAIN||q.type===EFFECTYN&&0)&&best.v-neutre.v<140)best=neutre;
@@ -197,7 +200,7 @@ const a=this.auto(q);if(a){D.rep(a[0]);continue}
 this.envoi({q:question(D,this.moi),T:table(D,this.moi),log:D.log});return}}
 repond(r){const q=this.D.q;if(q.type===PLACE||q.type===DISFIELD)r=r.map(([p,l,s])=>[p?1-this.moi:this.moi,l,s]);this.D.rep(r);this.avance()}
 ferme(){this.D.ferme()}}
-return{Duel,Partie,Adversaire,hasard,valeur,sommeOk,annonce,question,table,err,C,script,core}};
+return{Duel,Partie,Adversaire,hasard,valeur,sommeOk,annonce,question,table,err,C,script,core,photo,remet}};
 
 /* ---- côté Worker ---- */
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){let Y=null,P=null;const di=o=>postMessage(o);

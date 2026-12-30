@@ -12,7 +12,7 @@ concurrency: yugioh
 jobs:
   maj:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +30,11 @@ jobs:
         run: test -n "$(git status --porcelain yugioh)" && echo "oui=1" >> "$GITHUB_OUTPUT" || echo "rien de nouveau"
       - if: steps.neuf.outputs.oui
         run: node tools/yugioh-essai.mjs 200 rapide && node tools/yugioh-essai.mjs 12
+      - name: Combos des decks nouveaux ou changés
+        if: steps.neuf.outputs.oui
+        run: |
+          for i in 0 1 2 3; do node tools/yugioh-combos.mjs 75 $i 4 & done; wait
+          node tools/yugioh-combos.mjs fin
       - if: steps.neuf.outputs.oui
         run: node tools/version.mjs && npm install --no-save --no-audit --no-fund && npx playwright install --with-deps chromium && node tests/run.mjs yugioh
       - name: Enregistrer
