@@ -12,7 +12,7 @@ for n in re.findall(r'<node [^>]*>',sys.stdin.read()):
     a=dict(re.findall(r'([\w-]+)=\"([^\"]*)\"',n))
     if sys.argv[1] in (a.get('text',''),a.get('content-desc','')) or sys.argv[1]==a.get('class','') :
         x,y,z,t=map(int,re.findall(r'\d+',a['bounds']));print((x+z)//2,(y+t)//2);break" "$1"; }
-adb install -r "$1";adb shell am start -W -n $P/.Principal;sleep 3 # Android 15 remet le droit à zéro avant la première ouverture
+adb logcat -G 16M;adb install -r "$1";adb shell am start -W -n $P/.Principal;sleep 3 # Android 15 remet le droit à zéro avant la première ouverture
 # selon la vitesse de l’émulateur, cette remise à zéro arrive plus tard : on redonne le droit jusqu’à ce qu’il tienne 5 s
 for i in 1 2 3 4 5 6;do adb shell appops set $P SYSTEM_ALERT_WINDOW allow;sleep 5;adb shell cmd appops get $P SYSTEM_ALERT_WINDOW | grep -q allow && break;done
 adb shell am force-stop $P;adb shell am start -W -n $P/.Principal;sleep 20;cap 1-code
@@ -53,6 +53,7 @@ for i in 1 2 3 4 5 6;do adb logcat -d | grep -q "ESSAI sw=pret" && break;sleep 5
 adb shell am force-stop $P;adb shell am start -W -n $P/.Principal;sleep 10;cap 12-relance;adb shell input text essai-123;adb shell input keyevent ENTER;sleep 6;cap 13-relance-ouvert
 adb shell am start -W -a android.intent.action.DIAL;sleep 3;cap 14-bulle
 adb logcat -d | grep -v 'ESSAI radio' | grep -E 'Alfred|AndroidRuntime: |ActivityTaskManager.*dev.alfred|Background activity' | tail -80 >sortie/journal.txt;cat sortie/journal.txt
+adb logcat -d | grep 'ESSAI ' | grep -v 'ESSAI radio' >>sortie/journal.txt # les premiers messages ne sont plus dans les 80 dernières lignes
 for k in lecon=200 sw=pret mode=plein;do grep -q "ESSAI $k" sortie/journal.txt;dit $? "$k";done
 grep -q "ESSAI origine=https://othmanerabah768-rgb.github.io" sortie/journal.txt;dit $? "même origine que le site"
 ! grep -q "FATAL EXCEPTION" sortie/journal.txt;dit $? "aucun plantage"
