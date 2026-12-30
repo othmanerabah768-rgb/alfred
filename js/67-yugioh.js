@@ -88,7 +88,7 @@ const seg=(t,O,cur,f)=>{bd.append(el('div','pvl',t));const w=el('div','pvseg');O
 seg('قوة الخصم',YG_NV.map((l,i)=>[i,l]),G.niv,k=>G.niv=k);seg('شكون يبدا؟',[['q','القرعة'],['m','أنا'],['l','هو']],G.qui||'q',k=>G.qui=k);
 const er=ygRegle(my);if(er.length){const w=el('div','pvmeta pvc_out',er.slice(0,3).join(' · '));bd.append(w)}
 const b=el('button','pvb yggo','⚔ بدا المبارزة');b.disabled=!!er.length;b.onclick=()=>ygLance(my,lui||YG.v.dk[Math.floor(Math.random()*YG.v.dk.length)]);bd.append(b);
-const s=G.st;if(s.w+s.l+s.d)bd.append(el('div','pvmeta ygst','ربحتي '+s.w+' · خسرتي '+s.l+(s.d?' · تعادل '+s.d:'')));
+const s=sjHd('yg','');if(s)bd.append(el('div','pvmeta ygst',s));
 bd.append(el('div','pvmeta ygpied',YG.ix.n.toLocaleString('fr-FR')+' ورقة · آخر تحديث '+YG.ix.d.split('-').reverse().join('/')+' · لائحة الممنوع '+YG.v.bann));
 const cr=el('button','ygcr','على اللعبة والحقوق');cr.onclick=()=>pvPanel('على اللعبة',p=>{['القوانين وتأثير كل ورقة جايين من محرك EDOPro ومن السكريبتات ديال Project Ignis (AGPL 3)، ماشي من الذكاء الاصطناعي. القانون: Master Rule 2020، 8000 LP، ولائحة الممنوع ديال TCG.','السكريبتات كيكتبوهم متطوعين. إلا لقيتي ورقة خدامة غالطة، التصليح كيوصل مع التحديث ديال كل سيمانة.','التصاور والنصوص الفرنسية من YGOPRODeck. التصاور كيبانو ملي تكون الإنترنت، وبلا بيها كيبان رسم بسيط فيه السمية والأرقام. Yu-Gi-Oh! والأوراق ديالها ملك Konami وShueisha. Alfred ماشي تابع ليهم، وهادشي للاستعمال الشخصي.'].forEach(t=>{const x=el('p','pvp',t);x.dir='rtl';p.append(x)})});bd.append(cr)}
 /* deck de tournoi : combien de fois classé, et d’où vient la liste */
@@ -127,5 +127,5 @@ const nb=el('div','pvmeta'),g=el('div','yggr'),pl=el('button','pvb g','زيد ش
 const suite=()=>{L.slice(k,k+=60).forEach(c=>{const b=el('button','ygb');b.type='button';b.setAttribute('aria-label',c.n);b.append(ygVue(c.id));const mx=ygMax(c.id);if(mx<3)b.append(el('em','ygn'+(mx?'':' no'),mx?String(mx):'🚫'));b.onclick=()=>ygCarteFen(c.id,d,d?()=>YG.cpt():null);g.append(b)});pl.hidden=k>=L.length};pl.onclick=suite;
 const dr=()=>{L=ygCherche(F.q,F);k=0;g.innerHTML='';nb.textContent=L.length?L.length.toLocaleString('fr-FR')+' ورقة':'ما لقيت حتى ورقة';suite()};let t=0;i.oninput=()=>{F.q=i.value;clearTimeout(t);t=setTimeout(()=>{if(g.isConnected)dr()},220)};dr()}
 function ygRetour(){if(PV.ygg&&PV.yg){PV.ygg=0;PV.rr();return true}if(PV.ygz){PV.ygz=0;PV.rr();return true}if(PV.yg){PV.yg=null;PV.rr();return true}return false}
-AL_V.yg=['يو غي يو',(b,r)=>ygPage(b,r)];AL_HD.yg=()=>{const s=((PV.d||{}).yg||{}).st;return s&&s.w+s.l?'ربحتي '+s.w+' · خسرتي '+s.l:'جميع الأوراق، بالقوانين الرسمية'};
+AL_V.yg=['يو غي يو',(b,r)=>ygPage(b,r)];AL_HD.yg=()=>sjHd('yg','جميع الأوراق، بالقوانين الرسمية');
 {const G=AL_GR.find(g=>g[0]==='وقت الراحة')[1];G.push(['yg','🃏','يو غي يو',()=>ygEnCours()?'مبارزة كتسناك':'مبارزات، ديكات، جميع الأوراق','yugioh yu-gi-oh ygo duel cartes يوغي يو غي اوه مبارزة أوراق ديك كارطة'])}
