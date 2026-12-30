@@ -6,11 +6,14 @@
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {fileURLToPath} from 'node:url';
 import {Y,V} from './yugioh-essai.mjs';
 const O=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','yugioh'),SEC=+(process.argv[2]||60),PN=+(process.argv[3]||0),PT=+(process.argv[4]||1),C=Y.C;
-const TX=JSON.parse(fs.readFileSync(O+'/textes.json','utf8')),txt=i=>(TX[i]||[''])[0];
 const NOM=new Map(JSON.parse(fs.readFileSync(O+'/cartes.json','utf8')).map(c=>[c[0],c[10]]));
+const TX=JSON.parse(fs.readFileSync(O+'/textes.json','utf8')),txt=i=>(TX[i]||[''])[0];
 const F=O+'/combos.json',cle=d=>crypto.createHash('sha256').update('1'+d.m.join()+'|'+d.e.join()).digest('hex').slice(0,12);let av={};try{av=JSON.parse(fs.readFileSync(F,'utf8'))}catch(_){}
+/* gardé : au moins trois étapes, ou deux dont la première va chercher la carte de la seconde ; et quelque chose doit venir du deck. a:1 = des cartes tombent du dessus du deck, donc la suite dépend de la chance */
+const utile=l=>l.s.some(e=>e.l===64||e.r.some(r=>(r[2]===1||r[2]===64)&&'imp'.includes(r[0])))&&(l.s.length>2||l.v>1500&&!hasard(l)&&l.s[0].r.some(r=>r[0]==='m'&&r[2]===1)),
+hasard=l=>l.s.some(e=>/top (card|\d+ cards?) of your Deck|from the top of your Deck/i.test(txt(e.c))&&e.r.some(r=>r[2]===1&&'gbcb'.includes(r[0]))||/excavate/i.test(txt(e.c))&&e.r.some(r=>r[2]===1&&r[0]==='m'));
 if(process.argv[2]==='fin'){for(const f of fs.readdirSync(O).filter(f=>/^combos\.json\.\d+$/.test(f)).sort()){Object.assign(av,JSON.parse(fs.readFileSync(O+'/'+f,'utf8')));fs.unlinkSync(O+'/'+f)}
-const o={},non=[];for(const d of V.dk)if(av[d.k]&&av[d.k].h===cle(d))o[d.k]=av[d.k];else non.push(d.n);fs.writeFileSync(F,JSON.stringify(o));
+const o={},non=[];for(const d of V.dk)if(av[d.k]&&av[d.k].h===cle(d)){const L=av[d.k].L.filter(utile);for(const l of L)if(hasard(l))l.a=1;o[d.k]={h:av[d.k].h,L}}else non.push(d.n);fs.writeFileSync(F,JSON.stringify(o));
 const ix=JSON.parse(fs.readFileSync(O+'/index.json','utf8'));for(const f of ['combos.json','guides.json'])ix.f[f]=crypto.createHash('sha256').update(fs.readFileSync(O+'/'+f)).digest('hex');ix.v=crypto.createHash('sha256').update(JSON.stringify(ix.f)).digest('hex').slice(0,12);fs.writeFileSync(O+'/index.json',JSON.stringify(ix));
 console.log(Object.keys(o).length+' decks avec combos'+(non.length?', sans : '+non.join(', '):''));process.exit(0)}
 const EXT=0x40|0x2000|0x800000|0x4000000;
