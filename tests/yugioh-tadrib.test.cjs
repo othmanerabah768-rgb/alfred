@@ -22,6 +22,7 @@ assert(await d(()=>{const E=Object.values(ygD().en||{}),s=sjTot('yg');return E.l
 await p.locator('.ygfin .pvb').last().click();await wait(200);assert(await d(()=>!!document.querySelector('.ygco .ygte')),'les étoiles sont sur le combo');
 /* tournoi */
 await d(()=>{PV.yg=null;PV.ygg=0;ygD().my='BlueEyes';YG.onglet='bt';PV.rr()});await p.click('.yggo');
+assert(await d(()=>{const m=ygDeck('BlueEyes'),f=n=>{let s=0;for(let i=0;i<200;i++)s+=ygForce(ygTirage(m,n));return s/200-ygForce(m)},a=[0,1,2].map(f),n=new Set(Array.from({length:60},()=>ygTirage(m,2).k)).size;return a[0]<a[1]&&a[1]<a[2]&&a[2]>4&&a[2]<20&&n>3}),'deck tiré au sort : plus fort avec le niveau, jamais hors de portée, et jamais toujours le même');
 const T=await d(()=>{const o=[];for(let i=0;i<40;i++){const b=ygBtNeuf(ygDeck('BlueEyes')),F=[0,1,2,3].map(t=>ygForce(ygBtAdv(b,t)));o.push(b.L.length===16&&new Set(b.L).size===16&&!b.L.includes('BlueEyes')&&F.every((f,t)=>!t||f>=F[t-1])&&b.R.map(x=>x.length).join()==='8,4,2,1'&&b.R.every(x=>x[0]===''))}return o.every(Boolean)});assert(T,'tirage : 16 decks différents, adversaires de plus en plus forts');
 assert(await p.locator('.ygbf').count()===31,'l’arbre est complet');await shot(p,'yg-tournoi');
 await p.click('.yggo');await p.waitForFunction(()=>YG.S&&YG.S.q,null,{timeout:60000});assert(await d(()=>{const X=ygEnCours();return !!ygBtDuel(X)&&X.o.niv===1}),'duel du tournoi reconnu, même après une reprise');

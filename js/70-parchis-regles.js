@@ -46,7 +46,19 @@ function pcRisque(S,j,p){if(p<1||p>64||pcSur(S,j,p)||pcQui(S,j,p).length>1)retur
 S.p.forEach((L,a)=>{if(a===j||S.cl.includes(a))return;L.forEach(x=>{const d=x?(c-pcCase(S.j[a].k,x)+PC_N)%PC_N:0;if(!x||!d||x+d>64)return;if(d<7||d===W)r+=1/6;else if(d<13)r+=.06;else if(d===20)r+=.05})});return Math.min(1,r)}
 function pcNote(S,j){let v=0;const moi=S.p[j];moi.forEach(p=>{v+=p===PC_FIN?95:p?12+p:0;if(p>0&&p<65){if(pcSur(S,j,p))v+=5;v-=pcRisque(S,j,p)*(p+14)}else if(p>64&&p<PC_FIN)v+=6});
 if(moi.some((p,i)=>p>0&&p<65&&moi.indexOf(p)!==i&&pcMur(S,j,p)))v+=5;S.p.forEach((L,a)=>{if(a!==j)L.forEach(p=>{v-=(p===PC_FIN?95:p?12+p:0)/(S.j.length-1)*.8})});return v}
-function pcIA(S){const L=pcCoups(S),j=S.q,v=S.j[j].v;if(L.length<2)return L[0];if(v===0&&pcDe()<5)return L[pcDe()*7%L.length];
-let b=L[0],m=-1e9;for(const c of L){const T=JSON.parse(JSON.stringify(S));pcJoue(T,c);let n;if(v<2)n=T.p[j].reduce((a,p)=>a+(p?p+8:0),0)+(T.p.some((X,a)=>a!==j&&X.some((p,i)=>!p&&S.p[a][i]))?40:0)+(c.i!=null&&pcSur(T,j,T.p[j][c.i])?4:0);
-else{/* fort : va au bout des 20 et des 10 avant de noter */for(let g=0;g<4&&T.q===j&&T.ph==='compte';g++){let B=null,M=-1e9;for(const d of pcCoups(T)){const U=JSON.parse(JSON.stringify(T));pcJoue(U,d);const x=pcNote(U,j);if(x>M){M=x;B=d}}pcJoue(T,B)}n=pcNote(T,j)}
-if(n>m){m=n;b=c}}return b}
+/* copie rapide d’une partie, sans l’historique */
+const pcCop=S=>({...S,p:S.p.map(L=>L.slice()),tm:S.tm.map(L=>L.slice()),pr:S.pr.slice(),cp:S.cp.slice(),cl:S.cl.slice()});
+/* niveau fort : la position vue par j, risques et barrages des deux côtés. Poids réglés par des milliers de parties contre l’ancien niveau fort */
+function pcNote2(S,j){if(S.cl.length)return S.cl[0]===j?500:-500;let v=0;const n=S.j.length;for(let a=0;a<n;a++){const L=S.p[a];let x=0;for(let i=0;i<4;i++){const p=L[i];x+=p===PC_FIN?95:p?12+p:0;if(p>0&&p<65){if(pcSur(S,a,p))x+=5;x-=pcRisque(S,a,p)*(p+14)*(a===j?1:.5)}else if(p>64&&p<PC_FIN)x+=6;
+if(i&&p>0&&p<65&&L.indexOf(p)<i&&pcMur(S,a,p)){x+=5;S.p.forEach((M,b)=>{if(b!==a)for(const q of M)if(q>0&&q<65){const d=(pcCase(S.j[a].k,p)-pcCase(S.j[b].k,q)+PC_N)%PC_N;if(d>0&&d<13&&q+d<65)x+=2}})}}
+v+=a===j?x:-x*.8/(n-1)}return v}
+/* joue c, puis les 20 et les 10 au mieux */
+function pcSuiteDe(S,c,j,N){const T=pcCop(S);pcJoue(T,c);while(T.q===j&&T.ph==='compte'){const C=pcCoups(T);let b=C[0],m=-1e9;if(C.length>1)for(const d of C){const U=pcCop(T);pcJoue(U,d);const x=N(U,j);if(x>m){m=x;b=d}}pcJoue(T,b)}return T}
+/* deux pièces sur la même case : un seul coup à étudier */
+const pcDiff=(S,C)=>{const v=new Set();return C.filter(c=>{const k=c.t||S.p[S.q][c.i]+'+'+c.n;return!v.has(k)&&v.add(k)})};
+/* moyenne sur les six faces du dé, chacun jouant ensuite son meilleur coup, pr lancers d’avance : il ne connaît pas le dé qui vient */
+function pcEspere(S,j,pr){if(S.cl.length||!pr)return pcNote2(S,j);let t=0;const q=S.q;for(let n=1;n<7;n++){const T=pcCop(S);pcLance(T,n);if(T.ph!=='joue'||T.q!==q){t+=T.q===q?pcNote2(T,j):pcEspere(T,j,pr-1);continue}
+let m=-1e9,B=null;for(const c of pcDiff(T,pcCoups(T))){const U=pcSuiteDe(T,c,q,pcNote2),x=pcNote2(U,q);if(x>m){m=x;B=U}}t+=B.q===q&&B.ph==='lance'?pcNote2(B,j):pcEspere(B,j,pr-1)}return t/6}
+/* 0 : avance, mange, se met à l’abri ; 1 : pèse aussi les risques ; 2 : regarde en plus les deux lancers suivants */
+function pcIA(S){const L=pcDiff(S,pcCoups(S)),j=S.q,v=S.j[j].v;if(L.length<2)return L[0];let b=L[0],m=-1e9;for(const c of L){let n;if(v<1){const T=pcCop(S);pcJoue(T,c);n=T.p[j].reduce((a,p)=>a+(p?p+8:0),0)+(T.p.some((X,a)=>a!==j&&X.some((p,i)=>!p&&S.p[a][i]))?40:0)+(c.i!=null&&pcSur(T,j,T.p[j][c.i])?4:0)}
+else n=v<2?pcNote(pcSuiteDe(S,c,j,pcNote),j):pcEspere(pcSuiteDe(S,c,j,pcNote2),j,2);if(n>m){m=n;b=c}}return b}

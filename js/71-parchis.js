@@ -1,6 +1,6 @@
 /* بارشيسي : la section et la table de jeu. Les règles sont dans js/70. En tête : ce que les deux jeux de plateau partagent (js/73 s’en sert aussi).
    Réglages et résultats : PV.d.pl = {pc:{rg,s:[places],niv,cl,st}, mp:{s,niv,st}, vit}. La partie en cours reste sur ce téléphone (localStorage alf-pc, alf-mp), gardée après chaque coup : quitter ne permet pas de relancer un dé. */
-const plD=()=>{const D=PV.d;D.pl=D.pl||{};const G=D.pl;G.pc=G.pc||{};G.mp=G.mp||{};for(const k of ['pc','mp']){const x=G[k];x.st=x.st||{w:0,l:0};x.s=x.s||['h','b','x','x'];if(x.niv==null)x.niv=1}G.pc.rg=G.pc.rg||'m';G.pc.cl=G.pc.cl||0;if(G.vit==null)G.vit=1;return G};
+const plD=()=>{const D=PV.d;D.pl=D.pl||{};const G=D.pl;G.pc=G.pc||{};G.mp=G.mp||{};for(const k of ['pc','mp']){const x=G[k];x.st=x.st||{w:0,l:0};x.s=x.s||['h','b','x','x'];/* dur : une fois, tout le monde passe au niveau fort (demande d’Othman, 30/12/2026) ; il peut redescendre */if(!x.dur){x.dur=1;x.niv=2}}G.pc.rg=G.pc.rg||'m';G.pc.cl=G.pc.cl||0;if(G.vit==null)G.vit=1;return G};
 const PL_CO=['#e9b430','#3f8fe0','#df4d42','#35a86c'],PL_CN=['الأصفر','الزرق','الأحمر','الخضر'],PL_NM=['كريم','يوسف','سي حمو'],PL_NV=['ساهل','متوسط','صعيب'];
 const plLit=k=>{try{const x=JSON.parse(localStorage.getItem(k));return x&&x.v===1&&x.S?x:null}catch(_){return null}},plGarde=(k,S)=>{try{localStorage.setItem(k,JSON.stringify({v:1,S}))}catch(_){}};
 const plBtn=(l,c,f)=>{const b=el('button','pvb'+(c?' '+c:''),l);b.type='button';b.onclick=f;return b};

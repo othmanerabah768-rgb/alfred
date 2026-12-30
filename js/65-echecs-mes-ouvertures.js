@@ -72,7 +72,7 @@ const b=el('button','pvb cxgo','🧠 دابا من راسي');b.onclick=quiz;ft.
 /* ---- continuer contre Stockfish ---- */
 function cxrJoue(U,me,nom,re){const D=PV.d,G=D.chess||{},mv=[];let s=cxNew();for(const u of U){const m=cxParse(s,u);if(!m)break;mv.push({f:m.f,t:m.t,p:m.p});s=cxMake(s,m)}
 const ok=()=>{if(G.mv&&G.mv.length>=8&&!G.arch){const A=D.cxg=D.cxg||[];A.unshift({d:today(),mode:G.mode,lvl:G.lvl,elo:G.elo,an:G.an,me:G.me,mv:G.mv.slice(),res:'abd'});A.length=Math.min(A.length,12)}
-const e=CXLV[G.lvl]||Math.max(500,Math.round(cxTr().gr/50)*50);D.chess={mode:'ai',lvl:G.lvl||0,me,mv,st:G.st||{w:0,l:0,d:0},th:G.th||'vert',elo:e,ouv:nom||'افتتاح'};pvSv();PV.cxs='play';PV.cxm=null;re()};
+const e=cxNiv(G.lvl);D.chess={mode:'ai',lvl:G.lvl||0,me,mv,st:G.st||{w:0,l:0,d:0},th:G.th||'vert',elo:e,ouv:nom||'افتتاح'};pvSv();PV.cxs='play';PV.cxm=null;re()};
 G.mv&&G.mv.length&&!G.arch?ask('عندك لعبة ما كملاتش. نخليوها ونبداو من هاد الافتتاح؟',ok,'آه، بدا'):ok()}
 function cxrStock(to,U,me,nom,re){let s=cxNew();for(const u of U){const m=cxParse(s,u);if(!m)return;s=cxMake(s,m)}if(!cxLegal(s).length)return;const b=el('button','pvb g','♟ كمل اللعبة ضد Stockfish');b.type='button';b.onclick=()=>cxrJoue(U,me,nom,re);to.appendChild(b)}
 /* ---- où il est sorti de la ligne ---- */

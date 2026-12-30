@@ -79,7 +79,7 @@ if(S.tir>=0)O.push({n:1});else if(!O.some(o=>o.c<100))O.push({p:1});return O}
 function unSoupcon(S,j){const h=S.defi,V=new Set([...S.m[j],...S.t]);let u=0,U=0;for(let c=0;c<108;c++)if(!V.has(c)){U++;if(unC(c)===h.av)u++}let p=1;for(let i=0;i<h.m.length;i++)p*=Math.max(0,U-u-i)/(U-i);if(h.su)p=Math.max(p,.85);const[g,n]=S.bl[h.j],b=(1+2*g)/(9+2*n);return(1-p)*b/((1-p)*b+p||1)}
 function unIA(S){const j=S.q,v=S.j[j].v;if(S.ph==='defi')return{d:+(v?unSoupcon(S,j)>(v>1?.24:.4):unHasard(10)===0)};
 if(S.ph==='couleur')return v>1?unLoin(S,j,[0,1,2,3].map(t=>({t}))):{t:unTeinte(S,j)};
-const O=unCoups(S,v>1);if(O.length<2)return O[0];if(v>1)return unLoin(S,j,O);const C=O.filter(o=>o.c!=null);if(!C.length)return O[0];if(!v&&unHasard(10)<5)return C[unHasard(C.length)];
+const O=unCoups(S,v>1);if(O.length<2)return O[0];if(v>1)return unLoin(S,j,O);const C=O.filter(o=>o.c!=null);if(!C.length)return O[0];if(!v&&unHasard(10)<2)return C[unHasard(C.length)];
 const n=unCompteC(S.m[j]);let b=C[0],m=-1e9;for(const o of C){const s=unNote(S,j,o.c,n)+(v?0:Math.random()*2);if(s>m){m=s;b=o}}if(b.c>99)b={c:b.c,col:unTeinte(S,j,b.c)};return b}
 /* dit-il « أونو » ? voit-il l’oubli d’un autre ? sur 100, par niveau */
 const UN_DIT=[75,88,96],UN_VOIT=[45,75,95];

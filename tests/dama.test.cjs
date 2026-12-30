@@ -3,7 +3,7 @@ const {chromium,assert,phone,A,wait,shot}=require('./outils.cjs');
 (async()=>{const br=await chromium.launch(),p=await phone(br,{sess:false}),d=(f,x)=>p.evaluate(f,x);
 await p.addInitScript(()=>{const f=window.setTimeout.bind(window);window.setTimeout=(g,ms,...a)=>f(g,ms<4000?ms/10:ms,...a)});
 await p.goto(A);await p.waitForSelector('.algb .pvb.g');await d(async()=>{await pvCreate('code-plateau-1',true);alEnter(document.getElementById('pv'))});await wait(300);
-await d(()=>PV.go('p'));assert(/ضامة/.test(await d(()=>document.getElementById('pv').textContent)),'ضامة est dans الأقسام');await d(()=>{plD().vit=2;PV.go('da')});await shot(p,'da-page');assert(await d(()=>daG().niv===1&&!daG().nf),'niveau moyen, النفخ éteint au départ');
+await d(()=>PV.go('p'));assert(/ضامة/.test(await d(()=>document.getElementById('pv').textContent)),'ضامة est dans الأقسام');await d(()=>{plD().vit=2;PV.go('da')});await shot(p,'da-page');assert(await d(()=>daG().niv===2&&!daG().nf),'niveau fort, النفخ éteint au départ');
 await p.click('text=القوانين كاملين');assert(await p.locator('.plrg li').count()===10,'règles écrites');await shot(p,'da-regles');await d(()=>alBack());
 /* l’écran montre exactement la table des règles */
 const pareil=()=>d(()=>{const w=document.querySelector('.plda'),S=w._S,L=[...w.querySelectorAll('.dap:not(.parti):not(.souffle)')];return L.length===S.b.filter(Boolean).length&&L.every(x=>{const c=parseFloat(x.style.left)/12.5,r=parseFloat(x.style.top)/12.5;return S.b[r*4+(c>>1)]===+x.dataset.v})});

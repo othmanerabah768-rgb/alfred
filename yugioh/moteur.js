@@ -133,17 +133,18 @@ case BATTLECMD:return[q.to_m2?[2,0]:[3,0],...q.attacks.map((_,i)=>[1,i]),...q.ch
 case IDLECMD:return[q.to_bp?[6,0]:[7,0],...q.special_summons.map((_,i)=>[1,i]),...q.activates.map((_,i)=>[5,i]),...q.summons.map((_,i)=>[0,i]),...q.spell_sets.slice(0,2).map((_,i)=>[4,i]),...q.monster_sets.slice(0,3).map((_,i)=>[3,i]),...q.pos_changes.map((_,i)=>[2,i])];
 case CARD:if(q.min===1&&q.max===1)return q.selects.slice(0,14).map((_,i)=>[i]);return[];case UNSELECT:return q.select_cards.slice(0,10).map((_,i)=>i);
 case POSITION:return[1,4,8,2].filter(x=>q.positions&x);default:return[]}}
+/* Essayé le 30/12/2026 par des duels à deck égal (80 à 160 par essai), sans gain : autres poids de valeur(), valeur apprise sur 500 duels, recherche qui repart des meilleures suites. Quatre fois plus d’essais : 56 % de victoires. C’est donc le temps, et surtout le deck (ygTirage, js/80), qui font la difficulté. */
 class Adversaire{
 constructor(p,niv){this.p=p;this.niv=niv;this.plan=[];this.r=alea(0x5eed+p+niv*7)}
 decide(D){const q=D.q,s=sig(q);
 if(q.type===CHAIN&&!q.selects.length)return null;if(q.type===SORTCARD||q.type===SORTCHAIN)return null;
 if(this.plan.length&&this.plan[0][0]===s)return this.plan.shift()[1];this.plan=[];
 const F=premiers(q);if(F.length===1&&q.type!==IDLECMD&&q.type!==BATTLECMD)return F[0];
-const F0=photo(D),main=q.type===IDLECMD,ms=(this.ms||[180,900,2600][this.niv])*(main?1:.4),t0=Date.now(),min=this.niv?F.length:Math.min(F.length,3);let best=null,neutre=null,n=0;
-/* le plus faible oublie souvent de répondre */
-if(!this.niv&&q.type===CHAIN&&!q.forced&&this.r()<.5)return null;
+const F0=photo(D),main=q.type===IDLECMD,ms=(this.ms||[500,1300,3500][this.niv])*(main?1:.4),t0=Date.now(),min=this.niv?F.length:Math.min(F.length,3);let best=null,neutre=null,n=0;
+/* le plus faible oublie parfois de répondre */
+if(!this.niv&&q.type===CHAIN&&!q.forced&&this.r()<.2)return null;
 for(;n<4000;n++){const dt=Date.now()-t0;if(dt>ms&&(n>=min||dt>ms*3))break;const f=n<F.length?F[n]:undefined;if(n>=F.length&&!main&&n>F.length*3+6)break;let R;try{R=roule(D,F0,this.p,this.r,f)}catch(e){continue}
-if(!R.L.length)continue;if(!this.niv)R.v+=(this.r()-.5)*1500;if(n===0)neutre=R;if(!best||R.v>best.v)best=R}
+if(!R.L.length)continue;if(!this.niv)R.v+=(this.r()-.5)*600;if(n===0)neutre=R;if(!best||R.v>best.v)best=R}
 if(!best)return hasard(q,this.r,this.p);
 /* garder une carte vaut mieux qu’un gain minuscule */
 if(neutre&&best!==neutre&&(q.type===CHAIN||q.type===EFFECTYN&&0)&&best.v-neutre.v<140)best=neutre;

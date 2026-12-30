@@ -24,7 +24,7 @@ await mat();assert(await d(()=>sjL().filter(x=>x.k==='x').length===1&&sjTot('x')
 await p.click('text=↩ رجع').catch(()=>d(()=>[...document.querySelectorAll('.pvch .pvb')].find(b=>/رجع/.test(b.textContent)).click()));await wait(100);await mat();assert(await d(()=>sjTot('x').w===3&&PV.d.chess.st.w===2),'la même partie finie deux fois : une seule');
 /* abandon depuis le jeu ; à plusieurs sur le même téléphone, rien n’est noté */
 await d(()=>{PV.go('pc');const G=plD().pc;G.s=['h','b','x','x'];PV.rr();document.querySelector('.yggo').click();document.querySelector('.plpc').querySelector('.plh .pvi:last-child').click()});await d(()=>[...document.querySelectorAll('.pvb.r')].pop().click());await d(()=>[...document.querySelectorAll('.ald .pvb')].find(b=>b.textContent==='آه').click());
-assert(await d(()=>{const x=sjTri('pc').find(x=>x.ab);return!!x&&x.r==='l'&&x.niv===1}),'abandon : une défaite');
+assert(await d(()=>{const x=sjTri('pc').find(x=>x.ab);return!!x&&x.r==='l'&&x.niv===2}),'abandon : une défaite');
 assert(await d(()=>{const n=sjL().length;plScore({},{j:[{t:'h'},{t:'h'}]},0,'pc');return sjL().length===n}),'entre amis : pas noté');
 /* un jeu ajouté plus tard (روندا) n’a rien à déclarer */
 assert(await d(()=>{AL_V.zz=['لعبة جديدة',()=>{}];sjNote('zz','w',{niv:2});const j=sjJeux().find(j=>j.k==='zz');delete AL_V.zz;PV.d.sj.pop();return j.n==='لعبة جديدة'&&j.s.w===1}),'nouveau jeu : visible tout seul');
