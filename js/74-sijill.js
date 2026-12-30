@@ -24,7 +24,7 @@ const sjFois=n=>alNb(n,'مرة وحدة','جوج مرات','مرات','مرة'),
 /* ---- ce qu’en dit Alfred : une série en cours d’abord, sinon une remarque vraie parmi celles qui s’appliquent, qui change à chaque partie. Jamais de reproche pour une défaite ---- */
 function sjKlam(){const J=sjJeux(),T=sjTri(),n=J.reduce((a,j)=>a+sjN(j.s),0),me=pvoMe();if(!n)return['clin','الدفتر واجد والقلم مبري. لعب أول طرح، والباقي عليا.'];
 if(T.length){const g=sjJeu(T[0].k),L=sjTri(g.k),z=sjSerie(L),b=sjBest();
-if(z.n>=3&&z.r==='w')return['fier',sjV(z.n)+' متابعين ف'+sjF(g.n)+'. التيليفون بدا كيشك فراسو، سي '+me+'.'];
+if(z.n>=3&&z.r==='w')return['fier',sjV(z.n)+' متابعين ف'+sjF(g.n)+'. '+(g.k==='so'?'الورق':'التيليفون')+' بدا كيشك فراسو، سي '+me+'.'];
 if(z.n>=3&&z.r==='l')return['coeur',sjD(z.n)+' متابعين ف'+sjF(g.n)+'. كتوقع حتى للكبار. '+(L[0].niv?'نقص المستوى شي طرح، ومن بعد رجع ليه.':g.k==='yg'&&b&&b.c!==L[0].m?'جرب ترجع لـ '+sjI(b.n)+'، هو اللي كيربح ليك.':'كاس ديال أتاي، ومن بعد نعاودو.')]}
 const O=[],F=J.filter(j=>sjN(j.s)>=5).sort((a,b)=>sjForce(b.s)-sjForce(a.s)),b=sjBest();
 if(b)O.push(['content',sjI(b.n)+' هو أحسن ديك عندك: ربحتي بيه '+b.s.w+' من '+sjN(b.s)+'. ما كنبدلوش فرس كيربح.']);
@@ -49,7 +49,7 @@ const T=J.reduce((a,j)=>({w:a.w+j.s.w,l:a.l+j.s.l,d:a.d+j.s.d}),{w:0,l:0,d:0});s
 alTitre(bd,'كل لعبة');const a=el('div','alli');J.forEach(j=>a.append(sjRang(j,{fn:()=>sjFiche(j)})));bd.append(a);
 const D=sjDecks(),b=sjBest();if(D.length){alTitre(bd,'ديكات يو غي يو',D.length>4?'شوف كلشي':'',D.length>4?()=>pvPanel('ديكات يو غي يو',p=>sjPiles(p,D,b)):null);sjPiles(bd,D.slice(0,4),b);if(!b)bd.append(el('p','pvmeta plno','أحسن ديك كيبان ملي تلعب '+SJ_MIN+' مبارزات بنفس الديك وتربح بيه.'))}
 const L=sjTri();if(L.length){alTitre(bd,'آخر النتائج');sjListe(bd,L.slice(0,8),1)}
-bd.append(el('p','pvmeta plno','كيتحسبو غير الطروحة ضد التيليفون. اللعب مع صحابك فنفس التيليفون ما كيدخلش.'))}
+bd.append(el('p','pvmeta plno','كيتحسبو غير الطروحة ضد التيليفون، وسوليتير. اللعب مع صحابك فنفس التيليفون ما كيدخلش.'))}
 function sjPiles(bd,D,b){const a=el('div','alli');D.forEach(d=>{const r=sjRang({k:'yg',ic:d===b||b&&d.c===b.c?'🏆':'🃏',n:sjI(d.n),s:d.s});if(b&&d.c===b.c)r.querySelector('b').after(el('small','sjo','أحسن ديك عندك'));a.append(r)});bd.append(a)}
 function sjFiche(j){pvPanel(j.n,(p,cl)=>{const L=sjTri(j.k),z=sjSerie(L),B=sjBase(j.k),n=sjN(B);let m=0,c=0;[...L].reverse().forEach(x=>{c=x.r==='w'?c+1:0;m=Math.max(m,c)});
 sjTuiles(p,[['ربحتي',j.s.w],['خسرتي',j.s.l],...(j.s.d?[['تعادل',j.s.d]]:[]),['نسبة الربح',sjPc(j.s)+'%']]);
