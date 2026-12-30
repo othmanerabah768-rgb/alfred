@@ -1,4 +1,4 @@
-/* الزليج : la page et l’écran de jeu. Les règles et l’adversaire sont dans js/80 ; fenêtre, choix et fin de partie viennent de js/71, le registre de js/74.
+/* الزليج : la page et l’écran de jeu. Les règles et l’adversaire sont dans js/81 ; fenêtre, choix et fin de partie viennent de js/71, le registre de js/74.
    Réglages : PV.d.pl.zl = {m:'d' duel|'s' seul, niv, nv niveau de départ, v pièces par seconde du joueur, top:[{p,li,nv,d}]}. Partie en cours : localStorage alf-zl. */
 const zlG=()=>{const D=plD();D.zl=D.zl||{};const G=D.zl;G.m=G.m||'d';if(G.niv==null)G.niv=2;G.nv=G.nv||1;G.top=G.top||[];return G};
 const ZL_COU=['','#f0e2bd','#2f6fd6','#eab22f','#17a68c','#a35fcb','#de4b3f','#86bd3d','#66736c'];

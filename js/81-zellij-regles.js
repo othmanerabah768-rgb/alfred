@@ -1,4 +1,4 @@
-/* الزليج : les règles du jeu de blocs qui tombent, sans écran (js/81 le montre). Dessins, nom et couleurs à nous ; rien n’est repris d’un jeu du commerce.
+/* الزليج : les règles du jeu de blocs qui tombent, sans écran (js/82 le montre). Dessins, nom et couleurs à nous ; rien n’est repris d’un jeu du commerce.
    Sources, lues le 30/12/2026 : rotation SRS et ses décalages harddrop.com/wiki/SRS ; points harddrop.com/wiki/Scoring ; lignes envoyées tetris.wiki/Garbage ;
    vitesse (0,8 − (n−1) × 0,007)^(n−1) s par case, 0,5 s avant de se fixer, 15 reprises au plus : gamertagmythras.com, guide « gravity and lock delay ».
    Choix là où les jeux diffèrent : « à la suite » (back-to-back) = +1 ligne ; combo = ZL_CO ; un seul trou par envoi ; au-delà de ZL_PRES, les envois grossissent pour que le duel finisse.

@@ -1,10 +1,10 @@
 /* يو غي يو (demande d’Othman, 30/12/2026) : duels contre le téléphone, avec toutes les cartes officielles et les vraies règles.
-   - Règles et effets : le moteur d’EDOPro (yugioh/ocgcore.*) et le script de chaque carte (ProjectIgnis), jamais l’IA. L’écran du duel : js/68. Comment jouer chaque deck : js/69. Le moteur et l’adversaire : yugioh/moteur.js, dans un Worker.
+   - Règles et effets : le moteur d’EDOPro (yugioh/ocgcore.*) et le script de chaque carte (ProjectIgnis), jamais l’IA. L’écran du duel : js/68. Comment jouer chaque deck : js/69 ; refaire un combo à la main : js/79 ; tournoi : js/80. Le moteur et l’adversaire : yugioh/moteur.js, dans un Worker.
    - Données : yugioh/index.json donne l’empreinte de chaque fichier ; .github/workflows/yugioh.yml les refait chaque semaine et le téléphone ne prend que ce qui a changé (ygCharge).
    - Images : YGOPRODeck, montrées par carte à la demande et gardées par le navigateur. Sans image, la carte est dessinée ici (ygVue).
    - Dans le coffre : PV.d.yg = {dk:[{id,n,m,e}], st:{w,l,d}, my, lui, niv, qui, tr}. Le duel en cours reste sur ce téléphone (localStorage alf-yg). */
 /* empreintes écrites par tools/version.mjs */
-const YG_SHA={'ocgcore.js':'7e7e17bc936a6b13db461e527731c9ac231f4857e47b81569b4b9de2f9a24f9c','moteur.js':'c1b40d59a59c25f20828aea7067664902da93e37dce146b4a662a1023c370c8e','ocgcore.wasm':'bb866e4a06c5607f0bb297df66c1500783e0e1469e8834d97f58e7a2505eda6c'};
+const YG_SHA={'ocgcore.js':'7e7e17bc936a6b13db461e527731c9ac231f4857e47b81569b4b9de2f9a24f9c','moteur.js':'a06778616d07d324931b05ffdb3554ba31a664ff5e367df9a676bca54e2053da','ocgcore.wasm':'bb866e4a06c5607f0bb297df66c1500783e0e1469e8834d97f58e7a2505eda6c'};
 const YG={c:null,t:null,v:null,ix:null,p:null,onglet:'jeu'};
 const ygD=()=>{const D=PV.d;D.yg=D.yg||{};const G=D.yg;G.dk=G.dk||[];G.st=G.st||{w:0,l:0,d:0};if(G.niv==null)G.niv=1;return G};
 const YG_CH='yugioh-alfred',ygHex=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -19,7 +19,7 @@ async function ygIndex(){const c=await caches.open(YG_CH).catch(()=>null),v=c&&a
 async function ygCharge(dit){const {n,v}=await ygIndex();if(!n&&!v)throw new Error('الإنترنت');let ix=n||v;
 const prend=async x=>{const M=await ygManque(x);let k=0;const L=M.slice();if(dit&&M.length)dit(0,M.length);await Promise.all(Array.from({length:6},async()=>{while(L.length){const [f,h]=L.shift();await ygLit(f,h);if(dit)dit(++k,M.length)}}));return M.length};
 let neuf=0;try{neuf=await prend(ix)}catch(e){if(!v||ix===v||(await ygManque(v)).length)throw e;ix=v}
-const J=async f=>JSON.parse(new TextDecoder().decode(await ygLit(f,ix.f[f])));const [c,t,d,f,gd,cb]=await Promise.all([J('cartes.json'),J('textes.json'),J('divers.json'),J('fr.json'),...['guides.json','combos.json'].map(n=>ix.f[n]?J(n):{})]);YG.fr=f;YG.gd=gd;YG.cb=cb;YG.ri=new Map(Object.entries(d.im).map(([a,b])=>[b,+a]));
+const J=async f=>JSON.parse(new TextDecoder().decode(await ygLit(f,ix.f[f])));const [c,t,d,f,gd,cb,fo]=await Promise.all([J('cartes.json'),J('textes.json'),J('divers.json'),J('fr.json'),...['guides.json','combos.json','forces.json'].map(n=>ix.f[n]?J(n):{})]);YG.fr=f;YG.gd=gd;YG.cb=cb;YG.fo=fo;YG.ri=new Map(Object.entries(d.im).map(([a,b])=>[b,+a]));
 YG.brut=c;YG.c=new Map(c.map(x=>[x[0],ygFait(x)]));/* autre dessin de la même carte */for(const x of YG.c.values()){const o=x.al&&YG.c.get(x.al);if(o&&o.n===x.n)x.art=true}YG.t=t;YG.v=d;YG.ix=ix;ygNumeros();YG.liste=null;YG.neuf=new Set(Object.values(ix.nv||{}).flat());
 if(ix===n){const c=await caches.open(YG_CH).catch(()=>null);if(c){await c.put('yugioh/index.json',new Response(JSON.stringify(ix)));const G=new Set(ygTous(ix).map(([f,h])=>f+'?'+h.slice(0,12)));for(const k of await c.keys()){const u=new URL(k.url),f=u.pathname.split('/yugioh/')[1]+u.search;if(f!=='index.json'&&!G.has(f))await c.delete(k)}}}return neuf}
 /* une carte annoncée reçoit son vrai numéro à la sortie : les decks gardés suivent */
@@ -71,8 +71,8 @@ function ygLitYdk(t){const m=[],e=[],nul=[];for(const l of String(t).split(/\r?\
 /* ---- la section ---- */
 function ygPage(bd,re){if(!YG.c)return ygEntree(bd,re);const G=ygD(),s=YG.onglet;
 if(PV.yg){const d=ygDeck(PV.yg);if(d)return ygPageDeck(bd,re,d);PV.yg=null}
-const tb=el('div','chr');[['jeu','⚔ اللعب'],['dk','🗂 الديكات'],['c','🔎 الأوراق']].forEach(([k,l])=>{const b=el('button','chc'+(s===k?' on':''),l);b.type='button';b.onclick=()=>{YG.onglet=k;re()};tb.append(b)});bd.append(tb);
-if(s==='dk')ygPageDecks(bd,re);else if(s==='c')ygPageCartes(bd,re,null);else ygPageJeu(bd,re)}
+const tb=el('div','chr');[['jeu','⚔ اللعب'],['bt','🏆 البطولة'],['dk','🗂 الديكات'],['c','🔎 الأوراق']].forEach(([k,l])=>{const b=el('button','chc'+(s===k?' on':''),l);b.type='button';b.onclick=()=>{YG.onglet=k;re()};tb.append(b)});bd.append(tb);
+if(s==='dk')ygPageDecks(bd,re);else if(s==='c')ygPageCartes(bd,re,null);else if(s==='bt')ygPageBotola(bd,re);else ygPageJeu(bd,re)}
 /* première ouverture : 10 Mo à prendre une fois */
 function ygEntree(bd,re){const c=el('div','pvcard ygin'),t=el('p','pvp','كنشوف الأوراق…');c.append(el('span','almd','🃏'),t);bd.append(c);const br=el('div','pvbar'),i=el('i');br.append(i);
 const go=()=>{t.textContent='كنوجد الأوراق…';if(YG.p==null)YG.p=ygCharge((a,b)=>{if(YG.dit)YG.dit(a,b)}).finally(()=>{YG.p=null});YG.dit=(a,b)=>{if(!br.isConnected)c.append(br);i.style.width=a/b*100+'%';t.textContent='كننزل الأوراق والقوانين… '+Math.round(a/b*100)+'%'};
@@ -83,7 +83,7 @@ function ygPageJeu(bd,re){const G=ygD(),enc=ygEnCours();
 if(enc){const c=el('div','pvcard ygsu');c.append(el('b',null,'عندك مبارزة ما سالاتش'),el('small','pvmeta',enc.a+' ضد '+enc.b));const f=el('div','pvf'),a=el('button','pvb','كمل المبارزة'),b=el('button','pvb g','نساها');a.onclick=()=>ygReprend(enc);b.onclick=()=>ask('نمسحو هاد المبارزة؟',()=>{localStorage.removeItem('alf-yg');re()});f.append(a,b);c.append(f);bd.append(c)}
 const my=ygDeck(G.my)||G.dk.find(d=>!ygRegle(d).length)||YG.v.dk.find(d=>d.k==='BlueEyes')||YG.v.dk[0],lui=G.lui&&YG.v.dk.find(d=>d.k===G.lui);
 const L=el('div','alli');const lg=(t,s,id,fn)=>{const b=el('button','allg ygl');b.type='button';const x=el('span','allt'),n=el('b',null,s);n.dir='auto';x.append(el('small',null,t),n);b.append(id?ygVue(id,'pt'):el('span','almd','🎲'),x);b.insertAdjacentHTML('beforeend',AL_CHV);b.onclick=fn;L.append(b)};
-lg('الديك ديالي',my.n,ygFig(my),()=>ygChoix('بأي ديك غادي تلعب؟',1,d=>{G.my=ygCle(d);pvSv();re()}));lg('الديك ديال الخصم',lui?lui.n:'بالقرعة',lui&&ygFig(lui),()=>ygChoix('ضد أي ديك؟',0,d=>{G.lui=d?d.k:null;pvSv();re()}));bd.append(L);if(ygGuide(my)){const g=el('button','ygcr ygcg','📖 كيفاش تلعب بهاد الديك');g.onclick=()=>{PV.yg=ygCle(my);PV.ygg=1;re()};bd.append(g)}
+lg('الديك ديالي',my.n,ygFig(my),()=>ygChoix('بأي ديك غادي تلعب؟',1,d=>{G.my=ygCle(d);pvSv();re()}));lg('الديك ديال الخصم',lui?lui.n:'بالقرعة',lui&&ygFig(lui),()=>ygChoix('ضد أي ديك؟',0,d=>{G.lui=d?d.k:null;pvSv();re()}));bd.append(L);if(ygGuide(my)){const g=el('button','ygcr ygcg','📖 كيفاش تلعب بهاد الديك');g.onclick=()=>{PV.yg=ygCle(my);PV.ygg=1;re()};bd.append(g);if(ygTadOk(my)&&ygTadOk(my).L.length)g.textContent='📖 كيفاش تلعب بيه، و🎯 تدرب على الـ combos'}
 const seg=(t,O,cur,f)=>{bd.append(el('div','pvl',t));const w=el('div','pvseg');O.forEach(([k,l])=>{const b=el('button',k===cur?'on':'',l);b.type='button';b.setAttribute('aria-pressed',k===cur);b.onclick=()=>{f(k);pvSv();re()};w.append(b)});bd.append(w)};
 seg('قوة الخصم',YG_NV.map((l,i)=>[i,l]),G.niv,k=>G.niv=k);seg('شكون يبدا؟',[['q','القرعة'],['m','أنا'],['l','هو']],G.qui||'q',k=>G.qui=k);
 const er=ygRegle(my);if(er.length){const w=el('div','pvmeta pvc_out',er.slice(0,3).join(' · '));bd.append(w)}

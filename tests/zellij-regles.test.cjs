@@ -1,6 +1,6 @@
 // الزليج : chaque règle une par une, puis des duels entiers à toute vitesse.
 const vm=require('vm'),fs=require('fs'),path=require('path');const assert=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok  ',m)};
-const c=vm.createContext({console,Math});vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/80-zellij-regles.js'),'utf8')+';var Z={ZL_C,ZL_K,ZL_KI,ZL_RY,zlNeuf,zlSac,zlEntre,zlBouge,zlTourne,zlGarde,zlTombe,zlOmbre,zlPas,zlVit,zlT,zlCases,zlPartie,zlRegle,zlNiv,zlRobot,zlPer,zlCerveau,zlHas,zlPose}',c);const Z=c.Z,J=JSON.stringify;
+const c=vm.createContext({console,Math});vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/81-zellij-regles.js'),'utf8')+';var Z={ZL_C,ZL_K,ZL_KI,ZL_RY,zlNeuf,zlSac,zlEntre,zlBouge,zlTourne,zlGarde,zlTombe,zlOmbre,zlPas,zlVit,zlT,zlCases,zlPartie,zlRegle,zlNiv,zlRobot,zlPer,zlCerveau,zlHas,zlPose}',c);const Z=c.Z,J=JSON.stringify;
 /* terrain dessiné de haut en bas ; x = pris */
 const T=(P,L)=>{L.slice().reverse().forEach((l,y)=>[...l].forEach((k,x)=>P.b[y][x]=k==='x'?8:0))},met=(P,t,r,x,y)=>{P.c={t,r,x,y};P.rot=-1;P.nr=P.tl=P.tg=0;P.bas=y};
 const N=()=>Z.zlNeuf(5,1),plein='xxxxxxxxxx',trou=x=>[...plein].map((k,i)=>i===x?'.':k).join('');
