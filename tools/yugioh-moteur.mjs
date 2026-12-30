@@ -1,0 +1,10 @@
+/* Le moteur du jeu : node tools/yugioh-moteur.mjs <dossier du paquet npm ocgcore-wasm décompacté> <esbuild installé : dossier node_modules>
+   ocgcore-wasm (n1xx1, MIT) = le moteur d’EDOPro (edo9300/ygopro-core, AGPL 3) compilé en WebAssembly. On garde seulement la version « sync », en un seul fichier, avec deux corrections de lecture (COR) : le type d’une carte n’était pas lu et décalait tout le reste ; genre et nombre de compteurs étaient inversés.
+   À refaire à la main quand le test de tools/yugioh-essai.mjs dit que les scripts demandent un moteur plus récent. */
+import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';
+const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),P=path.resolve(process.argv[2]),esb=createRequire(path.resolve(process.argv[3])+'/x.js')('esbuild');
+const v=JSON.parse(fs.readFileSync(P+'/package.json')).version;
+const COR=[['t.alias=e.u32()','t.alias=e.u32();else if(s===u.TYPE&&n===4)t.type=e.u32()'],['t.counters[a]=c','t.counters[c]=a']];
+await esb.build({stdin:{contents:"export {default as createCore,OcgDuelMode,cardMatchesOpcode} from './dist/index.js';",resolveDir:P},bundle:true,format:'iife',globalName:'OCG',minify:true,legalComments:'none',outfile:R+'/yugioh/ocgcore.js',banner:{js:'/* ocgcore-wasm '+v+' (MIT, n1xx1) : https://github.com/n1xx1/ocgcore-wasm — moteur : https://github.com/edo9300/ygopro-core (AGPL 3, yugioh/COPYING) */'},external:['module'],
+plugins:[{name:'sync',setup(b){b.onLoad({filter:/dist\/index\.js$/},a=>{let t=fs.readFileSync(a.path,'utf8');for(const [x,y] of COR){if(t.split(x).length!==2)throw new Error('correction à revoir : '+x);t=t.replace(x,y)}return{contents:t,resolveDir:path.dirname(a.path)}});b.onLoad({filter:/ocgcore\.(jspi-.*|sync-QT.*)\.js$/},()=>({contents:'export default null'}));b.onLoad({filter:/ocgcore\.sync-.*\.js$/},a=>fs.statSync(a.path).size>5e5?{contents:'export default null'}:null)}}]});
+fs.copyFileSync(P+'/lib/ocgcore.sync.wasm',R+'/yugioh/ocgcore.wasm');console.log(v,fs.statSync(R+'/yugioh/ocgcore.js').size);
