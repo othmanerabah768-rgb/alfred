@@ -1,6 +1,6 @@
 /* سجل الألعاب : ses victoires et ses défaites dans tous les jeux d’Alfred. Tout est compté sur le téléphone, sans IA.
    Un jeu note sa partie finie par sjNote(clé de sa section, 'w'|'l'|'d', détails) ; le nom et l’icône viennent de AL_V et AL_GR, rien d’autre à déclarer.
-   PV.d.sj = [{id,k,d,t,r, m:clé du deck, mn:son nom, o:adversaire, niv:0..2, e:Elo, n:joueurs, c:« البطولة »…, ab:abandon}] ; un identifiant par partie, donc deux téléphones se réunissent sans perte (js/04).
+   PV.d.sj = [{id,k,d,t,r, m:clé du deck, mn:son nom, o:adversaire, niv:0..2 (0..4 au sudoku), e:Elo, n:joueurs, c:« البطولة »…, ab:abandon}] ; un identifiant par partie, donc deux téléphones se réunissent sans perte (js/04).
    Les anciens compteurs (st:{w,l,d}) ne bougent plus : ce sont les parties d’avant le registre. Seules comptent les parties contre le téléphone. */
 const sjL=()=>(PV.d&&PV.d.sj)||[];
 const sjBase=k=>{const D=PV.d||{},G=k==='x'?D.chess:(D.pl&&D.pl[k])||D[k],s=(G&&G.st)||{};return{w:+s.w||0,l:+s.l||0,d:+s.d||0}};
@@ -29,7 +29,7 @@ if(z.n>=3&&z.r==='l')return['coeur',sjD(z.n)+' متابعين ف'+sjF(g.n)+'. ك
 const O=[],F=J.filter(j=>sjN(j.s)>=5).sort((a,b)=>sjForce(b.s)-sjForce(a.s)),b=sjBest();
 if(b)O.push(['content',sjI(b.n)+' هو أحسن ديك عندك: ربحتي بيه '+b.s.w+' من '+sjN(b.s)+'. ما كنبدلوش فرس كيربح.']);
 if(F.length>1&&F[0].s.w)O.push(['idee','أحسن لعبة عندك هي '+F[0].n+': كتربح '+sjPc(F[0].s)+'% من الطروحة. '+(sjPc(F[0].s)-sjPc(F[F.length-1].s)>15?F[F.length-1].n+' باقي كيعاند.':'والباقي ماشي بعيد عليها.')]);
-for(const j of J){const L=sjTri(j.k).slice(0,5),v=L.length===5&&L[0].niv;if(L.length===5&&v!=null&&v<2&&L.every(x=>x.niv===v)&&L.filter(x=>x.r==='w').length>=4)O.push(['clin','ربحتي '+L.filter(x=>x.r==='w').length+' من آخر 5 ف'+sjF(j.n)+' بالمستوى « '+PL_NV[v]+' ». واش نطلعو لـ « '+PL_NV[v+1]+' »؟'])}
+for(const j of J){const L=sjTri(j.k).slice(0,5),v=L.length===5&&L[0].niv;if(L.length===5&&v!=null&&v<sjNv(j.k).length-1&&L.every(x=>x.niv===v)&&L.filter(x=>x.r==='w').length>=4)O.push(['clin','ربحتي '+L.filter(x=>x.r==='w').length+' من آخر 5 ف'+sjF(j.n)+' بالمستوى « '+sjNv(j.k)[v]+' ». واش نطلعو لـ « '+sjNv(j.k)[v+1]+' »؟'])}
 const w=J.reduce((a,j)=>a+j.s.w,0);if(n>=10)O.push(w*2>=n?['fier','ربحتي '+w+' من '+n+'. حساب نقي، وأنا كنشهد عليه.']:['doux','لعبتي '+n+' وربحتي '+w+'. اللي كيلعب مع القاسحين هو اللي كيتعلم.']);
 return O.length?O[n%O.length]:['calme',sjTr(n)+' فالدفتر. مازال بكري على الحكم، زيد لعب ونهضرو.']}
 /* ف + « الشطرنج » = فالشطرنج ; un nom sans article  : « فـ يو غي يو » */
@@ -37,7 +37,9 @@ const sjF=n=>/^ال/.test(n)?n:'ـ '+n,sjI=s=>'\u2068'+s+'\u2069';
 /* ---- la page ---- */
 const sjBar=s=>{const b=el('span','sjb'),i=el('i'),d=el('u');b.setAttribute('aria-hidden','true');i.style.width=100*s.w/sjN(s)+'%';d.style.width=100*s.d/sjN(s)+'%';b.append(i,d);return b};
 const sjRang=(j,o)=>{const x=alLigne(j.ic,j.n,sjTxt(j.s),Object.assign({s:j.k,fin:el('em','sjp',sjPc(j.s)+'%')},o));x.querySelector('.allt').append(sjBar(j.s));return x};
-const sjQui=x=>(x.c?x.c+' · ':'')+(x.k==='yg'?(x.mn?sjI(sjDk(x)):'')+(x.o?' ضد '+sjI(x.o):''):x.e?'ضد Elo '+x.e:x.niv!=null?'المستوى: '+PL_NV[x.niv]:'ضد التيليفون')+(x.ab?' · استسلمتي':'');
+const sjQui=x=>(x.c?x.c+' · ':'')+(x.k==='yg'?(x.mn?sjI(sjDk(x)):'')+(x.o?' ضد '+sjI(x.o):''):x.e?'ضد Elo '+x.e:x.niv!=null?'المستوى: '+sjNv(x.k)[x.niv]:'ضد التيليفون')+(x.ab?' · استسلمتي':'');
+/* noms des niveaux d’un jeu qui n’a pas les trois habituels : SJ_NV[clé] (sudoku) */
+const SJ_NV={},sjNv=k=>SJ_NV[k]||PL_NV;
 const SJ_R={w:['✅','ربحة'],l:['❌','خسارة'],d:['➖','تعادل']};
 function sjListe(bd,L,nom){const a=el('div','alli');L.forEach(x=>{const r=alLigne(SJ_R[x.r][0],SJ_R[x.r][1]+(nom?' ف'+sjF(sjJeu(x.k).n):''),sjQui(x),{s:x.k,fin:el('small','pvmeta',alJour(x.d))});r.classList.add('sjr',x.r);a.append(r)});bd.append(a)}
 const sjTuiles=(bd,L)=>{const t=el('div','pvtl');t.style.gridTemplateColumns='repeat('+L.length+',1fr)';L.forEach(([k,v])=>{const e=el('div','pvtile');e.append(el('span',null,k),el('b',null,String(v)));t.append(e)});bd.append(t)};
@@ -52,7 +54,7 @@ function sjPiles(bd,D,b){const a=el('div','alli');D.forEach(d=>{const r=sjRang({
 function sjFiche(j){pvPanel(j.n,(p,cl)=>{const L=sjTri(j.k),z=sjSerie(L),B=sjBase(j.k),n=sjN(B);let m=0,c=0;[...L].reverse().forEach(x=>{c=x.r==='w'?c+1:0;m=Math.max(m,c)});
 sjTuiles(p,[['ربحتي',j.s.w],['خسرتي',j.s.l],...(j.s.d?[['تعادل',j.s.d]]:[]),['نسبة الربح',sjPc(j.s)+'%']]);
 if(m>1||z.n>1)p.append(el('p','pvp',(z.n>1?'دابا: '+(z.r==='w'?sjV(z.n):z.r==='l'?sjD(z.n):'تعادل '+sjFois(z.n))+' متابعين. ':'')+(m>1?'أحسن سلسلة: '+sjV(m)+'.':'')));
-const N=[0,1,2].map(v=>[v,L.filter(x=>x.niv===v).reduce(sjPlus,{w:0,l:0,d:0})]).filter(x=>sjN(x[1]));if(N.length){alTitre(p,'حسب المستوى');const a=el('div','alli');N.forEach(([v,s])=>a.append(sjRang({k:j.k,ic:j.ic,n:PL_NV[v],s})));p.append(a)}
+const N=sjNv(j.k).map((_,v)=>[v,L.filter(x=>x.niv===v).reduce(sjPlus,{w:0,l:0,d:0})]).filter(x=>sjN(x[1]));if(N.length){alTitre(p,'حسب المستوى');const a=el('div','alli');N.forEach(([v,s])=>a.append(sjRang({k:j.k,ic:j.ic,n:sjNv(j.k)[v],s})));p.append(a)}
 if(L.length){alTitre(p,'آخر النتائج');sjListe(p,L.slice(0,15))}
 if(n)p.append(el('p','pvmeta plno',sjTr(n)+' من قبل السجل محسوبين فالمجموع، بلا تفاصيل.'));
 const b=el('button','pvb','لعب '+j.n);b.onclick=()=>{cl();PV.go(j.k)};p.append(b)})}
