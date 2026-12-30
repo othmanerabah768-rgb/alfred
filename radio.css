@@ -11,3 +11,4 @@
 .rdp{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:var(--or);color:#1b1406;display:grid;place-items:center}.rdp svg{width:24px;height:24px;fill:currentColor}#pv .rdb .pvi{flex:none;width:44px;height:48px}
 #pv.rdon .pvc{padding-bottom:calc(210px + env(safe-area-inset-bottom,0px))}#pv.rdon~#toast,.rdon #toast{bottom:calc(192px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){.joue .rdo i{animation:none;height:70%}.joue .rdo i:nth-child(2){height:100%}}
+#pv .rdn small{white-space:normal;line-height:1.4;overflow-wrap:anywhere}
