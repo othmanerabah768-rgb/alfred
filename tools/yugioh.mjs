@@ -1,4 +1,4 @@
-/* Données de la section « يو غي يو » (js/67-yugioh.js) : node tools/yugioh.mjs <dossier>
+/* Données de la section « يو غي يو » (js/67-yugioh.js) : node tools/yugioh.mjs <dossier> [textes français]
    <dossier> contient trois clones de ProjectIgnis : BabelCDB (cartes), CardScripts (règles de chaque carte, en Lua), LFLists (cartes interdites),
    plus Distribution (phrases du moteur) et WindBot-Ignite (decks). Rien n’est écrit à la main : une carte entre avec son texte et son script, ou n’entre pas. */
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {DatabaseSync} from 'node:sqlite';
@@ -51,8 +51,11 @@ const jour=new Date().toISOString().slice(0,10),nv={};for(const [d,ids] of Objec
 if(anciennes){const J=[...C.keys()].filter(i=>!anciennes.has(i)&&!(C.get(i)[3]&0x4000));if(J.length)nv[jour]=[...new Set([...(nv[jour]||[]),...J])]}
 const tri=[...C.values()].sort((a,b)=>a[0]-b[0]);
 ecrit('cartes.json','['+tri.map(c=>JSON.stringify(c)).join(',\n')+']');ecrit('textes.json','{'+tri.map(c=>JSON.stringify(String(c[0]))+':'+JSON.stringify(T[c[0]])).join(',\n')+'}');
+/* ---- textes français (YGOPRODeck, second paramètre : la réponse de cardinfo.php?language=fr) ; sans elle, les anciens restent ---- */
+{const O2={};let L=[];try{L=JSON.parse(lit(process.argv[3])).data||[]}catch(_){}for(const c of L)if(C.has(c.id)&&c.desc&&c.name)O2[c.id]=[c.name,String(c.desc).replace(/\r/g,'').replace(/\[ Pendulum Effect \]/,'[ Effet Pendule ]').replace(/\[ Monster Effect \]/,'[ Effet de Monstre ]').trim()];
+let v=null;try{v=lit(O+'/fr.json')}catch(_){}const n=Object.keys(O2).length;if(v&&n<Object.keys(JSON.parse(v)).length*.98){console.log('textes français gardés');ecrit('fr.json',v)}else ecrit('fr.json','{'+Object.keys(O2).map(k=>JSON.stringify(k)+':'+JSON.stringify(O2[k])).join(',\n')+'}')}
 ecrit('divers.json',JSON.stringify({ban,bann,sys,set:en.setname,cnt:en.counter,vic:Object.fromEntries(Object.keys(en.victory).map(k=>[k,fr.victory[k]||en.victory[k]])),dk}));
 ecrit('scripts/base.txt',paquet(base));P.forEach((L,i)=>ecrit('scripts/'+String(i).padStart(3,'0')+'.txt',paquet(L.sort((a,b)=>a[0]<b[0]?-1:1))));
-const v=crypto.createHash('sha256').update(JSON.stringify(F)).digest('hex').slice(0,12),n=tri.filter(c=>!(c[3]&0x4000)&&!(c[1]&&Math.abs(c[1]-c[0])<10)).length;
-if(av&&av.v===v)console.log('rien de nouveau');else fs.writeFileSync(O+'/index.json',JSON.stringify({v,d:jour,n,nv,f:F}));
+const v=crypto.createHash('sha256').update(JSON.stringify(F)).digest('hex').slice(0,12),n=tri.filter(c=>!(c[3]&0x4000)&&!(c[1]&&(Math.abs(c[1]-c[0])<10||C.has(c[1])&&C.get(c[1])[10]===c[10]))).length;
+if(av&&av.v===v&&av.n===n)console.log('rien de nouveau');else fs.writeFileSync(O+'/index.json',JSON.stringify({v,d:jour,n,nv,f:F}));
 console.log(n+' cartes, '+dk.length+' decks, liste '+bann+', sans script : '+(sans.join(' ; ')||'aucune'));
