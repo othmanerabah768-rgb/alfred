@@ -62,3 +62,5 @@ let m=-1e9,B=null;for(const c of pcDiff(T,pcCoups(T))){const U=pcSuiteDe(T,c,q,p
 /* 0 : avance, mange, se met à l’abri ; 1 : pèse aussi les risques ; 2 : regarde en plus les deux lancers suivants */
 function pcIA(S){const L=pcDiff(S,pcCoups(S)),j=S.q,v=S.j[j].v;if(L.length<2)return L[0];let b=L[0],m=-1e9;for(const c of L){let n;if(v<1){const T=pcCop(S);pcJoue(T,c);n=T.p[j].reduce((a,p)=>a+(p?p+8:0),0)+(T.p.some((X,a)=>a!==j&&X.some((p,i)=>!p&&S.p[a][i]))?40:0)+(c.i!=null&&pcSur(T,j,T.p[j][c.i])?4:0)}
 else n=v<2?pcNote(pcSuiteDe(S,c,j,pcNote),j):pcEspere(pcSuiteDe(S,c,j,pcNote2),j,2);if(n>m){m=n;b=c}}return b}
+/* le même fichier sert de travailleur (plPense, js/71) : l’écran reste fluide pendant qu’il réfléchit */
+if(typeof document==='undefined'&&typeof WorkerGlobalScope!=='undefined')onmessage=e=>{const{id,S}=e.data;postMessage({id,r:pcIA(S)})};

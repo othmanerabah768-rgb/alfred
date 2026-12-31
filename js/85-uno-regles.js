@@ -84,3 +84,5 @@ const n=unCompteC(S.m[j]);let b=C[0],m=-1e9;for(const o of C){const s=unNote(S,j
 /* dit-il « أونو » ? voit-il l’oubli d’un autre ? sur 100, par niveau */
 const UN_DIT=[75,88,96],UN_VOIT=[45,75,95];
 const unBotDit=(S,j)=>unHasard(100)<UN_DIT[S.j[j].v],unBotVoit=(S,j)=>unHasard(100)<UN_VOIT[S.j[j].v];
+/* le même fichier sert de travailleur (plPense, js/71) : l’écran reste fluide pendant qu’il réfléchit */
+if(typeof document==='undefined'&&typeof WorkerGlobalScope!=='undefined')onmessage=e=>{const{id,S}=e.data;postMessage({id,r:unIA(S)})};
