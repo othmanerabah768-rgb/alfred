@@ -34,11 +34,11 @@ const vM=()=>{C.innerHTML='';if(!G.length)return ntDit(C,x.r.startsAt&&x.r.start
 const vC=()=>{C.innerHTML='';if(!L.length)return ntDit(C,'مازال ما كاين ترتيب.');C.append(ntTable(tout?L:L.slice(0,20)));if(!tout&&L.length>20)C.append(plus(vC,'الترتيب كامل ('+L.length+')'))};
 const lire=async()=>{try{if(k==='c'){L=await ntLi('broadcast/'+x.id+'/players');if(!ok())return;L=Array.isArray(L)?L.filter(p=>p&&p.name):[];vC()}else{const d=await ntLi('api/broadcast/-/-/'+x.r.id);if(!ok())return;x.r={...x.r,...d.round,ongoing:!!d.round.ongoing};G=ntParties(d.games);vM()}if(x.r.ongoing)ntRelit(B,v,k==='c'?6e4:2e4,lire)}catch(e){if(!ok())return;if(G||L)ntRelit(B,v,6e4,lire);else ntDit(C,ntPanne(e),()=>{ntDit(C,'كنجيب…');lire()})}};
 ntDit(C,'كنجيب…');lire()}
-/* un sport par onglet ; le football a ses deux pages. PV.nto : f | x | b, PV.ntf : m | c */
-const NT_O=[['f','الكرة'],['x','الشطرنج'],['b','الملاكمة']];
+/* un sport par onglet ; le football a ses deux pages. PV.nto : f | x | b | l, PV.ntf : m | c */
+const NT_O=[['f','الكرة'],['x','الشطرنج'],['b','الملاكمة'],['l','LoL']];
 const ntOnglets=(L,k,f)=>{const g=el('div','pvseg');L.forEach(([c,t])=>{const y=el('button',c===k?'on':'',t);y.type='button';y.setAttribute('aria-pressed',c===k);y.onclick=()=>f(c);g.append(y)});return g};
 function ntPage(bd,re){const k=PV.nto||'f',B=el('div','nt');bd.append(ntOnglets(NT_O,k,c=>{PV.nto=c;PV.ntq=null;re()}),B);
-if(k==='x')return PV.ntq?ntTournoi(B,re):ntEchecs(B,re);if(k==='b')return bkPage(B,re);if(!bzCle())return bzForm(B,re);
+if(k==='x')return PV.ntq?ntTournoi(B,re):ntEchecs(B,re);if(k==='b')return bkPage(B,re);if(k==='l')return loPage(B,re);if(!bzCle())return bzForm(B,re);
 const f=PV.ntf||'m',C=el('div');B.append(ntOnglets([['m','المباريات'],['c','الترتيب']],f,c=>{PV.ntf=c;re()}),C);f==='c'?bzClassement(C,re):bzMatchs(C,re)}
 AL_V.nt=['النتائج',(b,r)=>ntPage(b,r)];AL_HD.nt=()=>'المباريات والترتيب ديال داكشي اللي كتبع';
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['nt','🏆','النتائج',()=>'الكرة، الشطرنج، الملاكمة','score resultat boxe ملاكمة بوكس classement match foot botola raja نتائج نتيجة ماتش مباراة ترتيب مباشر البطولة الرجاء الشطرنج echecs']);
+AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['nt','🏆','النتائج',()=>'الكرة، الشطرنج، الملاكمة، LoL','score resultat lol league of legends lck msi worlds boxe ملاكمة بوكس classement match foot botola raja نتائج نتيجة ماتش مباراة ترتيب مباشر البطولة الرجاء الشطرنج echecs']);
