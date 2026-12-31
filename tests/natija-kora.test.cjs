@@ -37,7 +37,7 @@ await d(()=>PV.go('nt'));await p.click('.pvseg button:has-text("الترتيب")
 assert((await L()).join()==='الكوكب المراكشي,الجيش الملكي,الوداد,الرجاء'&&/19\*/.test(await p.textContent('.bzc'))&&/بقرار الجامعة/.test(await p.textContent('.nt')),'Wydad : 19 points, rang refait, raison dite');await shot(p,'ko-tableau');
 wyd={pts:19};await d(()=>{BZ.S={};PV.rr()});await wait(300);assert((await L())[0]==='الوداد'&&!/\*/.test(await p.textContent('.bzc')),'source déjà corrigée : rien n’est enlevé deux fois');
 await p.click('.bzl button:has-text("أبطال إفريقيا")');await p.waitForSelector('text=المجموعة B');assert(await p.locator('.bzc').count()===2,'groupes');
-for(const x of [320,390]){await p.setViewportSize({width:x,height:800});for(const o of ['m','c']){await d(o=>{PV.nto=o;PV.rr()},o);await wait(200);assert(await d(()=>{const w=document.querySelector('.pvc');return w.scrollWidth<=w.clientWidth}),x+' px '+o+' : rien ne dépasse')}}
-mode='quota';await d(()=>{BZ.J={};PV.nto='m';PV.rr()});await p.waitForSelector('text=الطلبات ديال اليوم تسالاو');assert(true,'quota dit');mode='ok';
+for(const x of [320,390]){await p.setViewportSize({width:x,height:800});for(const o of ['m','c']){await d(o=>{PV.ntf=o;PV.rr()},o);await wait(200);assert(await d(()=>{const w=document.querySelector('.pvc');return w.scrollWidth<=w.clientWidth}),x+' px '+o+' : rien ne dépasse')}}
+mode='quota';await d(()=>{BZ.J={};PV.ntf='m';PV.rr()});await p.waitForSelector('text=الطلبات ديال اليوم تسالاو');assert(true,'quota dit');mode='ok';
 await d(()=>{PV.d.bz.k='perimee';BZ.J={};PV.rr()});await p.waitForSelector('text=ما بقاش مقبول');assert(true,'clé périmée dite');
 assert(!p.errs.length,'aucune erreur');await br.close()})();
