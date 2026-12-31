@@ -7,7 +7,7 @@ const T={MAR1:16,MAR2:16,ENG1:20,ENG2:24,ESP1:20,ESP2:22,ITA1:20,ITA2:20,GER1:18
 assert(Object.keys(T).every(l=>D.clubs.filter(c=>c[3]===l).length>=14),'chaque championnat est complet');assert(D.clubs.every(c=>c[0]&&c[4]>40&&c[4]<92&&c[10].every(p=>p[0]&&p[5]>30&&p[5]<96&&p[3].split('/').every(x=>G.MD_PO[x]))),'forces, notes et postes valides');assert(/^\d{4}-\d\d-\d\d$/.test(D.date),'date des effectifs');
 assert(D.clubs.every(c=>c.slice(7,9).every(x=>/^[0-9a-f]{6}$/.test(x))),'couleurs des maillots');
 /* deux saisons */
-let S=G.mdNeuf(D,k('Raja CA'),7,2);const L0=Object.keys(G.MD_L).map(l=>S.K[l].e.length).join();assert(S.C[S.me.c].n==='Raja CA'&&S.me.obj.r>0&&S.me.obj.r<5,'carrière neuve : club et objectif');
+let S=G.mdNeuf(D,k('Raja CA'),7,2);const L0=Object.keys(G.MD_L).map(l=>S.K[l].e.length).join();assert(S.C[S.me.c].n==='Raja CA'&&S.me.obj.r>0&&S.me.obj.r<5,'carrière neuve : club et objectif');assert(S.J.every(p=>!p||p.k<0||p.no>0),'chaque joueur a un numéro');
 let mx=0,mo=0,am=0;for(let y=0;y<2;y++){for(;;){const m=G.mdMoiMatch(S);let X=null;if(m){X=G.mdMonMatch(S,m);G.mdFinir(S,X);mo++}const t=Date.now();const f=G.mdCreneau(S,X);mx=Math.max(mx,Date.now()-t);if(S.me.vire)S.me.vire=0;if(f)break}
 const nf=Object.keys(S.K).filter(q=>!q.startsWith('B_')&&S.K[q].win==null);assert(!nf.length,'saison '+S.an+' : toutes les compétitions ont un vainqueur '+nf);
 assert(Object.keys(G.MD_L).every(l=>S.K[l].e.every(c=>S.K[l].t[c][0]===(l==='EGY1'?S.K[l].t[c][0]:2*(S.K[l].e.length-1)))),'tous les matchs de championnat sont joués');

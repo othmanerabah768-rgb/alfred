@@ -70,7 +70,7 @@ function mdNeuf(D,k,g,dif){const S={v:1,g:g|0,an:D.an,s:MD_S0,dn:D.date,dif,C:[]
 D.clubs.forEach(c=>{S.C.push({n:c[0],a:c[1],p:c[2],l:c[3],s:c[4],st:c[5],cap:c[6]||Math.round(900*Math.exp((c[4]-50)*.09)),c1:c[7],c2:c[8],c3:c[9],bal:mdBud(c[4]),T:null})});
 D.clubs.forEach((c,x)=>c[10].forEach(j=>{const b=j[4]||D.an+1-22-mdE(S,10),a=D.an+1-b,P=j[3].split('/'),r=j[5];const q=a<25?mdB(r+(25-a)*(.7+.5*mdG(S))+(a<20&&r>70?2:0),r,95):r;
 S.J.push({n:j[0],a:j[1]||0,c:j[2],P,b,r,q,k:x,no:j[6],ct:D.an+1+(a<30?1+mdE(S,4):mdE(S,3)),w:mdSal(r),f:96,m:62+mdE(S,16),x:6.6,ij:0,su:0,st:[0,0,0,0,0,0],ln:j[7]>=0&&j[7]!==x?j[7]:-1,li:0,gb:j[8]?j[8]/100:0})}));
-mdIdx(S);mdNoms(S);S.C.forEach((c,x)=>mdComplete(S,x,22));
+mdIdx(S);mdNoms(S);S.C.forEach((c,x)=>{const pris=new Set(mdEq(S,x).map(i=>S.J[i].no));mdEq(S,x).forEach(i=>{const p=S.J[i];for(let n=2;!p.no;n++)if(!pris.has(n)){p.no=n;pris.add(n)}});mdComplete(S,x,22)});
 S.C.forEach((c,x)=>c.T=mdTact(S,x));S.q={};for(const q in MD_CT)S.q[q]=D.comp[q].slice();mdSaison(S);
 S.me={c:k,rep:S.C[k].s,cf:60,av:0,mt:0,v:0,n:0,d:0,sc:[],hc:[],su:[],fin:{},w0:0,cs:{ac:2,en:2,st:0,sc:1},en:'eq',fam:{},obj:null,of:[],dt:[],ok:{},serie:0,inv:0};mdArrive(S,k);return S}
 /* un effectif trop court est complété par des jeunes du club */
