@@ -1,0 +1,22 @@
+/* Boxe de النتائج : Boxerbook (boxerbook.com, API v1 ouverte, sans clé, 50 à 100 demandes par jour : gardé deux heures). Crédit et lien obligatoires.
+   Rien en direct chez cette source. Les bilans des boxeurs y sont parfois faux : ils ne sont pas montrés. */
+const BK={d:null,t:0};
+const bkLit=async p=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch('https://boxerbook.com/v1/'+p,{signal:c.signal});if(!r.ok)throw {status:r.status};return await r.json()}finally{clearTimeout(t)}};
+/* titre mondial : une des quatre grandes ceintures, sans les ceintures régionales */
+const bkMonde=t=>/\b(WBC|WBA|IBF|WBO)\b/.test(t||'')&&!/africa|asia|gold|international|inter-?cont|continental|youth|latin|pacific|north america|silver|global|europ|oriental|\bnab[aof]\b|regional|fecarbox|francophone/i.test(t);
+const bkElim=t=>/eliminator/i.test(t||'');
+const BK_D={min:'القشة',lfly:'الذبابة الخفيف',fly:'الذبابة',sfly:'الذبابة الممتاز',ban:'الديك',sban:'الديك الممتاز',fea:'الريشة',sfea:'الريشة الممتاز',lig:'الخفيف',slig:'الخفيف الممتاز',wel:'الويلتر',swel:'الويلتر الممتاز',mid:'المتوسط',smid:'المتوسط الممتاز',lhea:'خفيف الثقيل',cru:'الكروزر',hea:'الثقيل'};
+const bkPoids=d=>{const f=/^w_/.test(d||''),n=BK_D[String(d||'').replace(/^w_/,'')];return n?'وزن '+n+(f?' (سيدات)':''):''};
+const BK_M={KO:'بالضربة القاضية',TKO:'بالضربة القاضية التقنية',RTD:'بالانسحاب',UD:'بالنقط',PTS:'بالنقط',SD:'بالنقط (حكام مختالفين)',MD:'بالنقط (بالأغلبية)',DEC:'بالنقط',TD:'بالنقط من بعد توقف',DQ:'بالإقصاء'};
+const bkFin=b=>b.winner==='draw'?'تعادل':!b.winner?'':(BK_M[b.method]||'')+(b.round&&/KO|RTD|TD|DQ/.test(b.method||'')?' · الجولة '+b.round:'');
+/* de chaque soirée : les titres mondiaux, les combats de 12 rounds et, si elle est diffusée, le premier combat annoncé (10 rounds) */
+const bkGrands=E=>(E.events||[]).flatMap(e=>(e.bouts||[]).filter((b,i)=>!/cancel|postpon/.test(b.status||'')&&(bkMonde(b.title_text)||b.scheduled_rounds>=12||!i&&b.scheduled_rounds>=10&&(e.broadcasts||[]).length)).map(b=>({...b,q:e.start_utc,v:e.city}))).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+const bkResultats=R=>{const vu=new Set();return (R.bouts||[]).filter(b=>b.winner&&bkMonde(b.title_text)).filter(b=>{const k=[b.a.name,b.b.name].sort().join('|');return !vu.has(k)&&vu.add(k)}).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)};
+function bkCarte(b){const c=el('div','ntm bk'),t=[bkMonde(b.title_text)?(bkElim(b.title_text)?'تصفية للقب العالم':'🏆 لقب العالم')+' '+[...new Set(b.title_text.match(/\b(WBC|WBA|IBF|WBO)\b/g))].join(' · '):'',bkPoids(b.division)].filter(Boolean).join(' · ');if(t)c.append(el('small','bkt',t));
+(b.display&&b.display.length===2?b.display:['a','b']).forEach(k=>{const l=el('div','ntj'+(b.winner===k?' g':b.winner?'':' g')),n=el('bdi',null,(b[k]||{}).name||'؟');l.append(n);if(b.winner===k)l.append(el('b',null,'✓'));c.append(l)});
+const bas=b.winner?bkFin(b):[b.q?bzH(Date.parse(b.q)):'',b.scheduled_rounds?b.scheduled_rounds+' جولة':'',b.v].filter(Boolean).join(' · ');if(bas)c.append(el('small','bkb',bas));return c}
+function bkPage(B,re){const v=++NT.v,ok=()=>NT.v===v&&B.isConnected,k=PV.bkk||'j',sg=el('div','pvseg'),C=el('div');[['j','الجايين'],['f','النتائج']].forEach(([c,t])=>{const y=el('button',c===k?'on':'',t);y.type='button';y.setAttribute('aria-pressed',c===k);y.onclick=()=>{PV.bkk=c;re()};sg.append(y)});B.append(sg,C);
+const voir=()=>{C.innerHTML='';const L=k==='j'?bkGrands(BK.d.j):bkResultats(BK.d.f);if(!L.length)ntDit(C,k==='j'?'ما كاين حتى نزال كبير فهاد 30 يوم.':'ما كان حتى لقب ديال العالم فهاد 14 يوم.');let j='';L.forEach(b=>{const d=k==='j'&&b.q?alIso(new Date(b.q)):b.date;if(d!==j){j=d;const h=el('h2','alh');h.append(el('span',null,alJour(d)));C.append(h)}C.append(bkCarte(b))});
+const p=el('p','pvmeta plno',k==='j'?'النزالات الكبار ديال 30 يوم الجاية. ':'ألقاب العالم ديال 14 يوم اللي فاتو. '),a=el('a',null,'Data from Boxerbook');a.href='https://boxerbook.com';a.target='_blank';a.rel='noopener';a.dir='ltr';p.append(a);C.append(p)};
+const lire=async()=>{try{if(!BK.d||Date.now()-BK.t>72e5){const [j,f]=await Promise.all([bkLit('schedule?when=30d'),bkLit('results?days=14&limit=50')]);BK.d={j,f};BK.t=Date.now()}if(ok())voir()}catch(e){if(!ok())return;if(BK.d)voir();else ntDit(C,e&&e.status===429?'الطلبات ديال اليوم تسالاو. غادي يرجعو غدا.':'ما قدرتش نجيب النتائج. شوف الإنترنت.',()=>{ntDit(C,'كنجيب النزالات…');lire()})}};
+if(BK.d)voir();else ntDit(C,'كنجيب النزالات…');lire()}
