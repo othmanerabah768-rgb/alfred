@@ -119,10 +119,10 @@ const open=PV.cxv;if(open){PV.cxre=re;cxReview(box,open,()=>{PV.cxv=null;re()});
 w.appendChild(el('div','chml','الأستاذ كيحلل كل حركة ديالك، وكيوريك الأخطاء والحركة الأحسن. كلشي محلي.'));
 if(!list.length){w.appendChild(el('div','chp','ما كاينة حتى لعبة للتحليل. لعب لعبة (4 حركات على الأقل) وجي هنا.'));return}
 const rs={win:'ربحتي',loss:'خسرتي',draw:'تعادل',abd:'ما كملتيهاش',w:'الأبيض ربح',b:'الأسود ربح'};
-list.forEach(({lab,g})=>{const b=el('button','pvcard chlr');b.type='button';b.append(el('span',null,lab+' · '+(g.mode==='ai'?'🤖 '+(g.elo?'Elo '+g.elo:['','سهل','متوسط','قوي'][g.lvl||2]):'👥')+' · '+Math.ceil(g.mv.length/2)+' حركة'+(g.res?' · '+(rs[g.res]||''):'')),el('em',null,'›'));b.onclick=()=>{PV.cxv=g;PV.cxre=re;re()};w.appendChild(b)})}
+list.forEach(({lab,g})=>{const b=el('button','pvcard chlr');b.type='button';b.append(el('span',null,lab+' · '+(g.o?'🌍 '+g.o:g.mode==='ai'?'🤖 '+(g.elo?'Elo '+g.elo:['','سهل','متوسط','قوي'][g.lvl||2]):'👥')+' · '+Math.ceil(g.mv.length/2)+' حركة'+(g.res?' · '+(rs[g.res]||''):'')),el('em',null,'›'));b.onclick=()=>{PV.cxv=g;PV.cxre=re;re()};w.appendChild(b)})}
 function pvChess(bd,re){const D=PV.d,s=PV.cxs||'train',T=[['train','🎯 تدريب'],['play','♟ لعب'],['ouv','📚 افتتاحات'],['learn','🎓 دروس'],['rev','📊 تحليل']];
 const tb=el('div','chr cxtb');T.forEach(([k,l])=>{const b=el('button','chc'+(s===k?' on':''),l);b.type='button';b.onclick=()=>{if(s!==k){PV.cxs=k;PV.cxv=null;PV.cxl=null;PV.cxm=null;PV.cxb=null;re()}};tb.appendChild(b)});bd.appendChild(tb);
-PV.cxre=re;const box=el('div');bd.appendChild(box);
+PV.cxre=re;if((s==='train'||s==='play')&&!PV.cxm&&typeof btCarte==='function')btCarte(bd);const box=el('div');bd.appendChild(box);
 if(s==='train')pvCxTrain(box,re);else if(s==='ouv')pvCxOuv(box,re);else if(s==='learn')pvCxLearn(box,re,D);else if(s==='rev')pvCxRev(box,re,D);else pvCxPlay(box,re,D)}
 function pvCxPlay(bd,re,D){let G=D.chess;if(!G||!G.mv)G=D.chess={mode:'ai',lvl:0,me:1,mv:[],st:{w:0,l:0,d:0},th:'vert'};G.st=G.st||{w:0,l:0,d:0};G.th=G.th||'vert';
 let hist,legal,sel=-1,flip=false,busy=0,promo=null,opt=0;
