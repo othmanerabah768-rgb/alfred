@@ -1,0 +1,7 @@
+/* النتائج */
+[data-s=nt],#pv [data-s=nt]{--g1:#8fd0f0!important;--g2:#2f7fb0!important}
+.ntd{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#ff9b8d}.ntd:before{content:"";width:8px;height:8px;border-radius:50%;background:#ff6b57}
+.ntm{margin:0 0 10px;padding:12px 16px;border-radius:18px;background:var(--s1)}.ntm .ntd{margin-bottom:4px}
+.ntj{display:flex;align-items:center;gap:10px;min-height:32px;color:var(--doux)}.ntj bdi{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}.ntj small{font-size:13px}.ntj b{min-width:20px;text-align:center;font-size:18px;color:var(--clair)}.ntj.g bdi{color:var(--clair);font-weight:600}
+.ntq b{display:block;font-size:18px;text-align:right}.nt .pvseg{margin:12px 0}.nt>.pvb{width:100%;margin-top:12px}
+.ntt{width:100%;border-collapse:collapse;border-radius:18px;overflow:hidden;background:var(--s1);font-size:15px;table-layout:fixed}.ntt th,.ntt td{padding:11px 6px;text-align:center;border-bottom:1px solid var(--trait)}.ntt th{font-weight:400;font-size:13px;color:var(--doux)}.ntt tr>:first-child{width:44px}.ntt tr>:nth-child(2){text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntt tr>:nth-child(n+3){width:58px}.ntt td:last-child{font-weight:600;direction:ltr}
