@@ -54,11 +54,12 @@ return {n,v:2,rows,ev,sf:ev?1:0}}
 /* ---- adversaire : niveau Elo approximatif (Stockfish regarde moins loin et choisit parfois un coup moins bon).
    Demande d’Othman (30/12/2026) : jamais « bête ». Un coup trop mauvais (cxMarge) n’est plus jamais choisi ; ses erreurs sont petites, ou viennent de ce qu’il ne regarde pas assez loin. « المستوى ديالي » joue 100 points au-dessus de lui ---- */
 const CXLV={1:1000,2:1500,3:2100},cxNiv=l=>CXLV[l]||Math.max(500,Math.round((cxTr().gr+100)/50)*50),cxMarge=e=>60+340*Math.exp(-(e-500)/500);
-/* h : les positions de la partie ; quand il gagne, il ne tourne pas en rond */
-async function cxReply(s,elo,h){const lg=cxLegal(s);if(!lg.length)return null;if(lg.length===1)return lg[0];
-try{if(elo>=2100){const r=await cxGo(cxToFen(s),{d:elo>=2400?16:11,mt:900});return cxParse(s,r[0].pv[0])||lg[0]}
-const r=await cxGo(cxToFen(s),{d:elo<900?3:elo<1300?5:elo<1700?7:9,mt:700,mp:Math.min(lg.length,elo<1300?16:8)});
-const T=260*Math.exp(-(elo-500)/480),v=x=>Math.max(-1200,Math.min(1200,x.cp)),vu=new Set((v(r[0])>50&&h||[]).map(cxKey)),R0=r.filter(x=>v(r[0])-v(x)<=cxMarge(elo)),R1=R0.filter(x=>!vu.has(cxKey(cxMake(s,cxParse(s,x.pv[0]))))),R=R1.length?R1:R0,W=R.map(x=>Math.exp((v(x)-v(r[0]))/T));let z=Math.random()*W.reduce((a,b)=>a+b,0),i=0;while(i<W.length-1&&(z-=W[i])>0)i++;
+/* h : les positions de la partie ; quand il gagne, il ne tourne pas en rond.
+   go.g(m) : ce que l’adversaire aime, en centipions (« رحلة بطل العالم », js/99-batal-partie.js) ; ne change que son choix entre des coups déjà acceptables ; go.d : sa profondeur, sinon elle suit elo */
+async function cxReply(s,elo,h,go){const lg=cxLegal(s);if(!lg.length)return null;if(lg.length===1)return lg[0];
+try{if(elo>=2100){const r=await cxGo(cxToFen(s),{d:elo>=2400?16:11,mt:900,mp:go&&go.g?3:1});let b=r[0],n=0;if(go&&go.g)r.forEach((x,i)=>{const m=cxParse(s,x.pv[0]);if(!m||r[0].cp-x.cp>25)return;const y=x.cp+go.g(m);if(!i||y>n){b=x;n=y}});return cxParse(s,b.pv[0])||lg[0]}
+const r=await cxGo(cxToFen(s),{d:go&&go.d||(elo<900?3:elo<1300?5:elo<1700?7:9),mt:700,mp:Math.min(lg.length,elo<1300?16:8)});
+const T=260*Math.exp(-(elo-500)/480),v=x=>Math.max(-1200,Math.min(1200,x.cp)),vu=new Set((v(r[0])>50&&h||[]).map(cxKey)),R0=r.filter(x=>v(r[0])-v(x)<=cxMarge(elo)),R1=R0.filter(x=>!vu.has(cxKey(cxMake(s,cxParse(s,x.pv[0]))))),R=R1.length?R1:R0,W=R.map(x=>Math.exp((v(x)-v(r[0]))/T+(go&&go.g?go.g(cxParse(s,x.pv[0]))/40:0)));let z=Math.random()*W.reduce((a,b)=>a+b,0),i=0;while(i<W.length-1&&(z-=W[i])>0)i++;
 return cxParse(s,R[i].pv[0])||lg[0]}catch(_){return cxBest(s,elo<1000?1:elo<1700?2:3)}}
 /* ---- progression ---- */
 const cxTr=()=>{const D=PV.d,X=D.cxt=D.cxt||{};X.pr=X.pr||1000;X.pn=X.pn||0;X.gr=X.gr||900;X.gn=X.gn||0;X.th=X.th||{};X.h=X.h||[];X.my=X.my||[];X.seen=X.seen||[];X.st=X.st||{d:'',n:0};X.fin=X.fin||{};return X};
