@@ -13,7 +13,7 @@ if([15,20,23].includes(q.type)&&f[0]&&!/^(رجع|حتى وحدة)$/.test(f[0].te
 (async()=>{const br=await chromium.launch(),p=await phone(br,{sess:false,ai:()=>'["2 ورقات: جبد 2."]'}),d=(f,x)=>p.evaluate(f,x);
 let gets=0;p.on('request',r=>{if(/\/yugioh\/(?!index)/.test(r.url()))gets++});
 await p.goto(A);await p.waitForSelector('.algb .pvb.g');await d(async()=>{await pvCreate('code-yugi-1',true);alEnter(document.getElementById('pv'))});await wait(300);
-await d(()=>PV.go('p'));assert(/مبارزات، ديكات/.test(await d(()=>document.getElementById('pv').textContent)),'la section est dans الأقسام');
+await d(()=>PV.go('p'));assert(/يو غي يو/.test(await d(()=>document.getElementById('pv').textContent)),'la section est dans الأقسام');
 await d(()=>PV.go('yg'));await p.waitForSelector('.ygin .pvb');assert(gets===0,'rien n’est téléchargé avant son accord');await p.click('.ygin .pvb');await p.waitForSelector('.yggo',{timeout:60000});
 assert(gets>=Object.keys(IX.f).length,'téléchargement au premier passage');
 /* cartes */
