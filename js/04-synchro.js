@@ -96,8 +96,8 @@ PV.d=Object.assign(pvEmpty(),d);PV.key=k;PV.salt=rec.salt;PV.enc=1;PV.hash=null;
 const sy=await pvSyGet(),loc=await pvGet();/* ce que ce téléphone n’avait pas encore envoyé est mis de côté, pas perdu */
 if(loc&&loc.enc&&(!sy.up||(sy.lv||0)>(sy.pv||0)))await svAvant(loc,1);
 await pvPut(rec);await pvBase(c.updated_at,rec);await pvSySet({up:c.updated_at,pv:sy.lv||0,at:Date.now(),err:''});return true}
-/* documents du coffre, et croquis du journal (jr[].p, js/66) : tous les fichiers « doc:<id> » qu’un coffre D cite */
-const pvFich=D=>((D&&D.docs)||[]).concat(((D&&D.jr)||[]).filter(e=>e.p&&e.p.id).map(e=>({id:e.p.id,type:e.p.type,n:'رسمة '+e.d})));
+/* documents du coffre, croquis du journal (jr[].p, js/66) et copie de la carrière d’entraîneur (pl.md.cp, js/99-mdreb.js) : tous les fichiers « doc:<id> » qu’un coffre D cite */
+const pvFich=D=>((D&&D.docs)||[]).concat(((D&&D.jr)||[]).filter(e=>e.p&&e.p.id).map(e=>({id:e.p.id,type:e.p.type,n:'رسمة '+e.d}))).concat(D&&D.pl&&D.pl.md&&D.pl.md.cp?[{id:D.pl.md.cp.id,type:D.pl.md.cp.type,n:'المسيرة ديال المدرّب'}]:[]);
 const pvDocPath=async id=>'photos/'+(await sbUid())+'/alf/'+encodeURIComponent(id);
 async function pvStor(method,path,body,ct){const tk=await sbTok(),h={apikey:SB.key,Authorization:'Bearer '+tk};if(ct)h['Content-Type']=ct;return fetch(SB.url+'/storage/v1/object/'+path,{method,headers:h,body})}
 async function pvDocKeys(){const d=await pvIdb();return new Promise(ok=>{const q=d.transaction('k').objectStore('k').getAllKeys();q.onsuccess=()=>ok((q.result||[]).filter(k=>typeof k==='string'&&k.startsWith('doc:')).map(k=>k.slice(4)));q.onerror=()=>ok([])})}

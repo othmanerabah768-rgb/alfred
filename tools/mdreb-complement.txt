@@ -1,0 +1,144 @@
+# المدرّب : effectifs que Wikipédia (en) n’a pas, relevés à la main sur les pages publiques des clubs (besoccer, fotmob) le 30/12/2026.
+# « = article Wikipédia du club », puis une ligne par joueur : numéro|nom|poste (GK DF MF FW)|pays (code FIFA)|âge
+= COD Meknès
+1|Anas Zniti|GK|MAR|38
+13|A. Majid|GK|MAR|31
+44|Soufiane Taher|GK|MAR|22
+5|K. El Bounagat|DF|MAR|26
+4|B. Gaddarine|DF|MAR|29
+18|A. Nouader|DF|MAR|28
+97|A. Lakhlifi|DF|MAR|25
+32|D. Jabali|DF|MAR|28
+2|A. Lourhraz|DF|MAR|25
+16|O. Daoui|DF|MAR|31
+3|Chouaib Boutrid|DF|MAR|26
+14|M. Aanane|DF|MAR|28
+29|Larbi Naji|MF|MAR|36
+19|M. Zrida|MF|MAR|27
+24|Benktib|MF|MAR|28
+6|A. Berdad|MF|MAR|33
+17|T. Razko|MF|MAR|24
+30|Yassine Miloudi|MF|MAR|17
+27|S. El Morsli|FW|MAR|28
+21|H. El Janati|FW|MAR|27
+7|Zakaria Bahrou|FW|MAR|29
+22|H. Elowasti|FW|MAR|31
+99|Zouhir Eddib|FW|MAR|24
+10|Leandre Onana|FW|CMR|26
+33|Karim L'koucha|FW|MAR|26
+45|J. Gnadou|FW|CIV|32
+11|Mohamed Zinaf|FW|MAR|23
+= WS Témara
+33|Rabie Ajlid|GK|MAR|33
+12|Brahim El Yamlahi|GK|MAR|29
+13|Hatim Siouah|GK|MAR|22
+20|Nizar Cherki|DF|MAR|26
+19|Zakaria Labib|DF|MAR|23
+18|M. Gari|DF|MAR|24
+6|Imad Babassa|DF|MAR|21
+3|Reda Bakkouri|DF|MAR|21
+32|Omar El Khattab|DF|MAR|19
+17|Lahcen Kabiri|DF|MAR|29
+25|S. Amri|DF|MAR|29
+22|A. Cherrad|MF|MAR|25
+99|Rabiae Bounnit|MF|MAR|23
+34|Mohamed Belkaida|MF|MAR|22
+88|F. El Kaaba|MF|MAR|22
+8|Othman Sabri|MF|MAR|24
+5|K. Mohamed|MF|MAR|26
+11|M. Assraoui|MF|MAR|28
+14|I. Essabah|MF|MAR|29
+30|Ayoub Belcadi|MF|MAR|22
+21|Wael Mohamed Babah|MF|MAR|26
+2|Omar El Bribri|MF|MAR|
+10|Akram Khouidssi|FW|MAR|22
+77|Zakaria Oulbenna|FW|MAR|31
+9|Oussama Essafi|FW|MAR|25
+70|O. Essabri|FW|MAR|24
+7|T. Ijrouten|FW|MAR|36
+27|I. Sagna|FW|SEN|26
+= US Amal Tiznit
+1|M. El Jourbaoui|GK|MAR|33
+22|Y. Faqir|GK|MAR|27
+26|Y. Tafay|GK|MAR|23
+40|T. Asstati|DF|MAR|35
+13|J. Assouab|DF|MAR|31
+2|Reda Ait Boughima|DF|MAR|26
+25|A. Malki|DF|MAR|31
+66|Mamadou Tounkara|DF|MLI|27
+4|K. Holete|DF|TOG|23
+5|A. Bifinzi|DF|MAR|25
+14|Ayoub Adila|MF|MAR|30
+99|M. Goulouss|MF|MAR|33
+33|Zakaria Essalhi|MF|MAR|24
+36|S. Sodiq|MF|NGA|32
+10|A. Ait Ouaarab|MF|MAR|23
+3|A. El Kouhil|MF|MAR|31
+55|Hassan Boulaabar|MF|MAR|29
+98|Omar Housni|MF|MAR|28
+7|O. Fadiz|MF|MAR|29
+8|Nour-Eddine Komh|MF|MAR|32
+23|Saad Benlahsen|MF|MAR|
+16|Y. Anouar|FW|MAR|36
+92|Y. Zraa|FW|MAR|26
+17|Y. Sakhi|FW|MAR|26
+6|H. Bouhbouh|FW|MAR|29
+21|Soufiane El Azhari|FW|MAR|29
+= RCA Zemamra
+|Marouane Fakhr|GK|MAR|
+22|Mohamed Ferni|GK|MAR|
+|Hamza Jlid|GK|MAR|
+|Reda-Allah Belmine|DF|MAR|
+|Soufiane Chakerni|DF|MAR|
+2|James Ajako|DF|NGA|
+3|Ousmane Diallo|DF|MLI|
+4|Bilal Soufi|DF|MAR|
+|Ismail Soubai|DF|MAR|
+|Achraf Eddahbi|DF|MAR|
+14|Aiman El Aatga|DF|MAR|
+19|Mohamed Abdouramane|DF|NIG|
+|Oussama El Attar|DF|MAR|
+|Abdessamad Badaoui|DF|MAR|
+|Ayoub Joulale|MF|MAR|
+6|Abdellatif El Bajjani|MF|MAR|
+|Mohsine Moutaouali|MF|MAR|
+|Mouad Mouzalim|MF|MAR|
+|Oussama Dahr|MF|MAR|
+|Moustapha Chichane|MF|MAR|
+|Hassane Adamou|MF|NIG|
+51|Anass El Ghannouj|MF|MAR|
+|Emmanuel Obounou|FW|CMR|
+|Ziad Nejjary|FW|MAR|
+7|Youness Moukhlis|FW|MAR|
+|Youssef Dalouzi|FW|MAR|
+|Zakaria Ajoughlal|FW|MAR|
+17|Abdelaziz El Hamzaoui|FW|MAR|
+31|Mohamed Kamal|FW|MAR|
+= Smouha SC
+28|Ahmed Mayhoub|GK|EGY|30
+1|Hussein Taimour|GK|EGY|26
+16|Mohamed Haidar|GK|EGY|22
+3|Mohamed Desouki|DF|EGY|29
+4|Ahmed Abdelrasoul|DF|EGY|31
+2|Hesham Hafez|DF|EGY|25
+30|Ali Gamal|DF|EGY|27
+24|M. Ragab|DF|EGY|27
+13|C. Niyigena|DF|RWA|25
+25|Omar Mohsen|DF|EGY|21
+10|K. El Ghandour|MF|EGY|32
+8|Samir Fekri|MF|EGY|31
+7|Amr El Sisi|MF|EGY|32
+19|Mohamed Adel|MF|EGY|31
+6|Abdel Rahman Amer|MF|EGY|35
+17|Ahmed El Nadry|MF|EGY|27
+15|S. Attidjikou|MF|BEN|22
+66|Mohamed Koné|MF|CIV|20
+20|P. Badji|FW|SEN|27
+23|Fady Farid|FW|EGY|29
+29|Gabrila Chukwudi|FW|NGA|23
+21|Abdelghani Mohamed|FW|EGY|24
+9|Marwan Hamdi|FW|EGY|25
+22|Mohamed Abdelsamia|FW|EGY|26
+14|Makarona|FW|EGY|24
+11|Mohamed Farouk|FW|EGY|28
+27|Hesham Balaha|FW|EGY|30
