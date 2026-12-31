@@ -1,19 +1,19 @@
 /* النقّاز : les 200 étapes, fabriquées à partir de leur numéro (aucune donnée à charger, toujours les mêmes). Une étape = une suite de passages (NQ_G) choisis dans ceux de son monde ; chaque monde apporte du nouveau, puis mélange avec l’ancien.
    Étape 10 d’un monde : la tempête poursuit le joueur. Étape 20 : le grand adversaire du monde.
    Après tout changement ici ou dans js/94 : node tools/naqqaz-etapes.cjs. Il joue chaque étape (jusqu’à la porte, en passant par les trois étoiles) et retire au sort celles qui bloquent ou qui ressemblent trop à une autre (NQ_RE). */
-const NQ_RE={6:1,8:2,11:2,16:1,20:2,22:1,23:1,28:2,29:1,35:1,36:1,39:1,44:3,45:1,47:1,48:1,53:1,54:2,56:3,58:2,59:4,62:1,70:2,72:1,76:1,78:1,83:2,84:1,85:1,86:1,88:3,90:1,91:1,94:2,95:2,96:2,99:1,100:9,101:1,103:1,114:1,118:2,120:2,124:1,129:1,130:2,131:1,132:1,134:1,135:1,136:2,140:1,141:5,143:5,146:2,147:1,148:3,149:3,151:4,152:1,154:10,155:12,158:2,159:22,160:19,163:1,164:1,166:4,167:1,168:1,172:3,174:3,175:1,178:5,181:1,182:12,183:2,184:3,185:1,186:1,188:3,190:6,193:4,195:1,196:2,197:1};
-/* nom, passages courants, passages nouveaux, bêtes [k marche, q pique, h saute], sol glissant, eau ou feu au fond, grand adversaire {m façon, ti lance, v vitesse, pv coups} */
+const NQ_RE={15:1,20:2,47:1,51:1,53:2,55:1,72:1,86:1,87:1,91:1,92:1,93:4,95:2,96:2,97:2,98:2,99:1,120:5,131:1,147:1,152:1,154:2,155:1,156:1,159:3,160:11,161:1,167:1,171:1,174:1,175:1,183:1,189:1,195:2,200:3};
+/* nom, passages courants, passages nouveaux, bêtes [k marche, q pique, h saute], sol glissant, eau ou feu au fond, grand adversaire {m façon, sp son attaque, v vitesse, pv coups} */
 const NQ_M=[
-['المدينة القديمة',['plat','marches','trous','blocs'],['piliers','haut','cave'],'kk',0,0,{m:'c',v:.8,pv:3}],
-['غابة الأرز',['plat','marches','trous','blocs','haut'],['ressort','oiseaux','pont'],'kh',0,0,{m:'s',v:.85,pv:3}],
-['الصحرا',['plat','trous','haut','piliers','oiseaux'],['tombe','pics','ressort'],'kq',0,0,{m:'c',v:1,ti:1,pv:3}],
-['المغارة',['marches','blocs','pont','cave','piliers'],['plafond','pics','gouttes'],'kqo',0,1,{m:'v',v:.85,pv:3}],
-['شط البحر',['plat','pont','haut','oiseaux','tombe'],['mobile','canon','ressort'],'kq',0,1,{m:'c',v:1.1,ti:1,pv:4}],
-['السطوح',['trous','pont','haut','blocs','oiseaux'],['ascens','gouttes','tour'],'kh',0,0,{m:'v',v:1,ti:1,pv:4}],
-['جبال الأطلس',['plat','marches','trous','pont','pics'],['canon','mobile','gouttes'],'kqh',1,0,{m:'s',v:1,ti:1,pv:4}],
-['المعمل',['blocs','piliers','mobile','tombe','plafond'],['tapis','jets','scies'],'kq',0,1,{m:'c',v:1.25,ti:1,pv:4}],
-['فوق السحاب',['pont','oiseaux','ressort','tombe','haut'],['cligne','ascens','mobile'],'kho',0,0,{m:'v',v:1.2,ti:1,pv:5}],
-['القصبة',['piliers','pics','canon','cave','tour','oiseaux'],['jets','scies','cligne','tapis','mobile','gouttes'],'kqh',0,1,{m:'s',v:1.25,ti:1,pv:5}]];
+['المدينة القديمة',['plat','marches','trous','blocs'],['piliers','haut','cave'],'kk',0,0,{m:'c',v:.8,pv:3,sp:0}],
+['غابة الأرز',['plat','marches','trous','blocs','haut'],['ressort','oiseaux','pont'],'kh',0,0,{m:'s',v:.85,pv:3,sp:1}],
+['الصحرا',['plat','trous','haut','piliers','oiseaux'],['tombe','pics','ressort'],'kq',0,0,{m:'c',v:1,pv:3,sp:2}],
+['المغارة',['marches','blocs','pont','cave','piliers'],['plafond','pics','gouttes'],'kqo',0,1,{m:'v',v:.85,pv:3,sp:3}],
+['شط البحر',['plat','pont','haut','oiseaux','tombe'],['mobile','canon','ressort'],'kq',0,1,{m:'c',v:1.1,pv:4,sp:4}],
+['السطوح',['trous','pont','haut','blocs','oiseaux'],['ascens','gouttes','tour'],'kh',0,0,{m:'v',v:1,pv:4,sp:5}],
+['جبال الأطلس',['plat','marches','trous','pont','pics'],['canon','mobile','gouttes'],'kqh',1,0,{m:'s',v:1,pv:4,sp:6}],
+['المعمل',['blocs','piliers','mobile','tombe','plafond'],['tapis','jets','scies'],'kq',0,1,{m:'c',v:1.25,pv:4,sp:7}],
+['فوق السحاب',['pont','oiseaux','ressort','tombe','haut'],['cligne','ascens','mobile'],'kho',0,0,{m:'v',v:1.2,pv:5,sp:8}],
+['القصبة',['piliers','pics','canon','cave','tour','oiseaux'],['jets','scies','cligne','tapis','mobile','gouttes'],'kqh',0,1,{m:'s',v:1.25,pv:5,sp:9}]];
 function nqHas(o){let t=o.g=(o.g+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function nqBat(m,u,o){const B={T:[],E:[],et:[],cp:[],cy:[],g:11,u,m},R=B.R=n=>Math.floor(nqHas(o)*n),M=NQ_M[m];
 const terre=()=>M[4]&&R(3)?9:1;let tr=1;
@@ -32,6 +32,21 @@ B.arc=(x,y,n)=>{for(let i=0;i<n;i++)B.sous(x+i,y-(i>0&&i<n-1?1:0))};
 return B}
 /* passages : chacun commence et finit sur un sol sûr */
 const NQ_G={
+/* une bête propre au monde (NQ_NV), avec la place qu’il lui faut */
+garde(B,R,u,g){const m=B.m;if(g===undefined)g=m===9&&!R(4)?R(18):m*2+R(2);const w=12+R(4),P=Math.round(150-u*30)+R(3)*8,f=R(200),E=(c,d,o)=>B.E.push(Object.assign({k:'n',g,a:c*16+1,b:d*16+1,y:B.g*16-14,P,f,v:+(.45+u*.3).toFixed(2)},o||{}));
+if(g===9){B.sol(4);const x=B.x();B.vide(3);E(x+1,x+1,{y:(B.g-3)*16,am:20+R(10)});B.arc(x,B.g-5,3);B.etoile(x+1,B.g-5);B.sol(5);return}
+B.sol(w);const x=B.x()-w,G=B.g;const y=G*16;
+/* relief tiré au sort : marches de pierre aux deux bouts, planches, jarres et caisses au-dessus */
+const marche=(c,h)=>{for(let j=1;j<=h;j++)B.met(c,G-j,2)};if(R(3))marche(x,1+R(2));if(R(3))marche(x+w-1,1+R(2));if(!R(3)&&g!==2&&g!==0)marche(x+1,1);
+if(![3,5,10,15,16].includes(g)){const c=x+2+R(4),l=2+R(3);if(R(2)){const h=3+R(2);for(let i=0;i<l;i++){B.met(c+i,G-h,3);if(R(2))B.sous(c+i,G-h-1)}}else for(let i=0;i<l;i++)if(R(4))B.met(c+i,G-4,[5,5,6,2][R(4)])}else if(R(2)&&g!==5)B.met(x+3+R(w-6),G-4,[5,6][R(2)]);
+B.etoile(x+3+R(3),G-6);B.etoile(x+w-4,G-5);
+if(NQ_IMM.has(g)){E(x+w-3,x+w-3,{d:58+R(4)*10,po:(w-5)*16});if(g===7&&u>.4)E(x+4,x+4,{f:f+70});if(R(2))B.arc(x+3,G-2,4)}
+else if(g===2||g===13||g===18||g===6||g===11){E(x+3,x+w-3,g===6?{y:y-18}:g===13?{P:P-30}:{});for(let i=3;i<w-2;i+=3)B.sous(x+i,G-1)}
+else if(g===3){E(x+4,x+4,{y:Math.max(0,G-7)*16,z:y-15,P:P+20});E(x+w-4,x+w-4,{y:Math.max(0,G-7)*16,z:y-15,P:P+36,f:f+60})}
+else if(g===4){for(let i=3;i<w-1;i+=u>.5?3:4)E(x+i,x+i,{f:f+i*17});for(let i=2;i<w;i+=3)B.sous(x+i,G-1)}
+else if(g===5)E(x+1,x+w-2,{y:Math.max(1,G-7)*16,z:y-15,P:P+10});
+else if(g===17){E(x+(w>>1),x+(w>>1),{y:y-46});B.arc(x+2,G-1,3)}
+else{E(x+2,x+w-3,{y:Math.max(1,G-(g===16?6:7))*16,z:y,v:.4});B.arc(x+3,G-2,4)}},
 plat(B,R,u){const w=7+R(5);B.sol(w);const x=B.x()-w;B.bete(x+2,x+w-2);if(u>.3&&w>8)B.bete(x+1,x+w-1);const k=R(3);if(k===0)B.arc(x+2,B.g-2,5);else if(k===1){B.met(x+4,B.g-4,6);B.sous(x+3,B.g-4);B.sous(x+5,B.g-4)}else for(let i=2;i<w-1;i+=2)B.sous(x+i,B.g-1);B.etoile(x+3+R(3),B.g-(k===1?6:5))},
 marches(B,R,u){const n=3+R(3),s=B.g>9?-1:B.g<8?1:R(2)?1:-1;for(let i=0;i<n;i++){const d=(R(5)?s:-s)*(1+R(u>.25?3:2));B.niv(d);const w=2+R(4);B.sol(w);const x=B.x()-w;if(w>3&&R(3))B.bete(x,x+w-1);else B.sous(x+1,B.g-1);if(i===n-2)B.etoile(x+1,B.g-4)}B.sol(1)},
 trous(B,R,u){const n=2+R(3);B.sol(2);for(let i=0;i<n;i++){const d=R(3)-1,g=2+R(u<.1?1:u<.45?2:3);const x=B.x();B.vide(d<0?Math.min(3,g):g);if(R(2))B.arc(x,B.g-3,g);if(i===1)B.etoile(x+(g>>1),B.g-4);B.niv(d);const w=2+R(4);B.sol(w);if(w>3&&u>.15&&R(2))B.bete(B.x()-w+1,B.x()-1)}},
@@ -55,6 +70,7 @@ scies(B,R,u){const n=2+R(2);B.sol(2);for(let i=0;i<n;i++){const x=B.x(),v=R(2),w
 cligne(B,R,u){const n=3+R(3);B.sol(3);let y=B.g,k=R(2);for(let i=0;i<n;i++){const l=2+R(2),x=B.x()+(u>.7?1:R(2));B.vide(l+x-B.x());y=Math.max(6,Math.min(12,y+R(3)-1));for(let a=0;a<l;a++)B.met(x+a,y,15+k);if(R(2))B.sous(x,y-2);if(i===1)B.etoile(x+1,y-4);k=1-k}B.vide(1);B.g=y;B.sol(3)},
 canon(B,R,u){const w=11+R(5);B.sol(w);const x=B.x()-w,p=w-2;B.met(x+p,B.g-1,2);B.E.push({k:'c',a:(x+p)*16-4,y:B.g*16-14-(R(3)?0:0),v:+(.95+u*.45).toFixed(2),P:Math.round(125-u*25),po:p*16-10,f:R(100)});const c=x+3+R(3);if(R(2)){B.met(c,B.g-3,3);B.met(c+1,B.g-3,3);B.sous(c,B.g-4)}else B.arc(c,B.g-3,4);B.etoile(c+1,B.g-6);B.sol(2)}};
 const NQ_LENT=['jets','cligne','ascens','mobile','scies','tour','cave','gouttes'];/* rien à attendre quand la tempête arrive */
+const NQ_ATT=[4,14,16,19];/* bêtes qu’il faut attendre : pas dans la tempête */
 let nqDer=null;
 function nqNiv(n,re){if(re===undefined){if(nqDer&&nqDer.n===n)return nqDer;const L=nqFait(n,NQ_RE[n]||0);return nqDer=L}return nqDer=nqFait(n,re)}
 function nqFait(n,re){const m=Math.floor((n-1)/NQ_PM),i=(n-1)%NQ_PM,bo=i===NQ_PM-1,ch=i===9,o={g:Math.imul(n,2654435761)^Math.imul(re+1,40503)},M=NQ_M[m];
@@ -62,8 +78,8 @@ function nqFait(n,re){const m=Math.floor((n-1)/NQ_PM),i=(n-1)%NQ_PM,bo=i===NQ_PM
 const u=Math.min(1,m*.085+i*.012*(1+m*.06)),B=nqBat(m,u,o),R=B.R;B.g=10+R(2);
 let P=[...M[1],...M[2]];if(ch)P=P.filter(k=>!NQ_LENT.includes(k));
 const nf=ch?null:M[2][i<M[2].length*2?Math.floor(i/2)%M[2].length:R(M[2].length)],ch4=[];if(nf)ch4.push(nf);while(ch4.length<Math.min(P.length,ch||bo?4:5+R(2))){const k=P[R(P.length)];if(!ch4.includes(k))ch4.push(k)}
-B.neuf();B.sol(6);const nb=bo?4:n===1?5:7+Math.floor(i/5)+R(2)+(m>4?1:0),su=[];
-for(let k=0;k<nb;k++){let c=nf;if(!nf||k!==1&&k!==nb-2||su.slice(-1)[0]===nf){const F=ch4.filter(x=>!su.slice(-(ch4.length>3?3:2)).includes(x)&&!(x===nf&&(k===0||k===nb-3)));c=F[R(F.length)]}if(n===1)c=['plat','trous','blocs','marches','plat'][k];su.push(c);if(R(3)===0)B.neuf();const d=B.x();NQ_G[c](B,R,u);B.et.forEach(e=>{if(e.length<3)e.push(k)});
+B.neuf();B.sol(11);B.met(7,B.g-4,22);const nb=bo?3:n===1?5:6+Math.floor(i/6)+R(2)+(m>4?1:0),su=[],sq=[];
+for(let k=0;k<nb;k++){let c=nf;if(!nf||k!==1&&k!==nb-2||sq.slice(-1)[0]===nf){const F=ch4.filter(x=>!sq.slice(-(ch4.length>3?3:2)).includes(x)&&!(x===nf&&(k===0||k===nb-3)));c=F[R(F.length)]}if(n===1)c=['plat','trous','blocs','marches','plat'][k];su.push(c);sq.push(c);if(R(3)===0)B.neuf();const d=B.x();NQ_G[c](B,R,u);if(!bo&&n>1&&k%3===1||bo&&k===1){let g=m*2+(k%2^i%2);if(m===9&&!R(3))g=R(18);if(ch&&NQ_ATT.includes(g))g=[1,0,5,7,8,11,13,15,17,18][m];NQ_G.garde(B,R,u,g);su.push('garde'+g)}else if(n===1&&k===3){NQ_G.garde(B,R,u,0);su.push('garde0')}B.et.forEach(e=>{if(e.length<3)e.push(k)});
 if(k===Math.floor(nb/3)-1&&nb>6||k===Math.floor(nb*2/3)-(nb>6?0:1)||bo&&k===nb-1){B.sol(5,1);B.cp.push(B.x()-3);B.cy.push(B.g*16)}if(M[3].includes('o')&&!R(4))B.oiseau(d+1,B.x()-2,Math.max(2,B.g-6))}
 /* trois étoiles, une par tiers */
 const et=[];for(let t=0;t<3;t++){const V=B.et.filter(e=>e[2]>=Math.floor(t*nb/3)&&e[2]<Math.max(1,Math.floor((t+1)*nb/3))&&!B.lit(e[0],e[1])&&e[1]>=0);const e=V.length?V[R(V.length)]:null;if(e){B.met(e[0],e[1],19);et.push(e)}}
