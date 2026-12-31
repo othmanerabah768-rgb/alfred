@@ -41,7 +41,8 @@ function whEntre(B,ev){for(const s of whSl(B).sort((x,y)=>whVit(B,y)-whVit(B,x))
 const whAct=(B,s)=>B.c[s].q[B.c[s].a],whAz=(B,s)=>B.c[s].z[B.c[s].a];
 const whMd=n=>n<0?2/(2-n):(2+n)/2;
 const whVit=(B,s)=>whAz(B,s).s[3]*whMd(whAz(B,s).md[2])*(whAct(B,s).st==='k'?.5:1)*(whAct(B,s).h==='hv'?1.2:1);
-const whPeut=(B,s)=>{const c=whAct(B,s),z=whAz(B,s),L=c.m.filter(m=>WH_M[m][4]<=z.en&&!(WH_M[m][5]==='bo'&&z.bl));return L.length?L:['nat']};
+/* نطحة est là dès qu’aucun coup qui frappe n’est à portée de souffle : sans elle, un coup d’aide qui coûte ce que le tour rend bloquerait le combat */
+const whPeut=(B,s)=>{const c=whAct(B,s),z=whAz(B,s),L=c.m.filter(m=>WH_M[m][4]<=z.en&&!(WH_M[m][5]==='bo'&&z.bl));return L.some(m=>WH_M[m][2])?L:['nat',...L]};
 /* dégâts moyens d’un coup de s sur l’autre, sans hasard */
 function whDeg(B,s,m,o){if(o==null)o=whVs(B,s);const a=whAct(B,s),d=whAct(B,o),za=whAz(B,s),zd=whAz(B,o),M=WH_M[m],p=whAb(a),q=whAb(d);if(!M[2]||q==='ab'+M[1])return 0;
 let x=((.4*a.l+2)*M[2]*(za.s[1]*whMd(za.md[0])*(a.st==='b'?.75:1))/(zd.s[2]*whMd(p==='ign'?Math.min(0,zd.md[1]):zd.md[1])))/43+2;if(WH_S[a.e].el.includes(M[1]))x*=1.25;const f=whEff(M[1],WH_S[d.e].el);x*=f;if(zd.bo)x*=.25;
@@ -79,6 +80,7 @@ function whChange(B,s,i,ev){const C=B.c[s];if(whAb(whAct(B,s))==='gue'&&whAct(B,
 function whChance(B,q){const c=whAct(B,1),p=c.pv/whMax(c),r=[0,.55,.42,.3,.2,.15,.075][WH_S[c.e].r];return Math.min(.96,r*q*(1.65-1.25*p)*(c.st==='z'||c.st==='f'?1.5:c.st?1.25:1))}
 /* objet o sur la créature i du camp s ; rend faux si ça ne sert à rien */
 function whObjet(c,o,mx){const f=WH_O[o][3];if(f==='vie'){if(c.pv>0)return false;c.pv=Math.ceil(mx/2);c.st='';return true}if(c.pv<=0)return false;if(f.startsWith('pv')){if(c.pv>=mx)return false;c.pv=Math.min(mx,c.pv+ +f.slice(2));return true}if(f==='st'){if(!c.st)return false;c.st='';c.sn=0;return true}if(f.startsWith('iv')){const i=+f[2];if(c.dt[i]>=5)return false;const a=whMax(c);c.dt[i]++;c.pv+=whMax(c)-a;return true}return false}
+const WH_FAT=40;
 /* un tour. A[s] : {t:'m',m} coup | {t:'c',i} changer | {t:'o',o,i} objet | {t:'p',q} panier | {t:'f'} fuir | null rien. Rend les événements ; B.fin = 'g' gagné, 'p' perdu, 'a' attrapé, 'f' fui */
 function whTour(B,A,R){const ev=[];B.n++;const SL=whSl(B);SL.forEach(s=>B.tg[s]=A[s]?A[s].tg:null);
 const ordre=SL.map(s=>{const a=A[s];if(!a)return{s,p:-9};if(a.t!=='m')return{s,p:10+(a.t==='c'?1:0),v:0};const E=WH_M[a.m][5];return{s,p:E==='bo'?3:E.includes('pr')||whAz(B,s).t===0&&whAb(whAct(B,s))==='pr1'?1:0,v:whVit(B,s)}}).sort((x,y)=>y.p-x.p||y.v-x.v||(R.moy?0:R()-.5));
@@ -88,25 +90,29 @@ else if(a.t==='o'){const c=B.c[s].q[a.i==null?B.c[s].a:a.i];whObjet(c,a.o,whMax(
 else if(a.t==='p'){const p=whChance(B,a.q),n=[0,0,0].reduce((x,_,i)=>x===i&&R()<Math.cbrt(p)?x+1:x,0);ev.push({k:'panier',n,ok:n===3});if(n===3)B.fin='a'}
 else if(a.t==='f'){B.fu=(B.fu||0)+1;const ok=R()<Math.min(1,.5+.5*whVit(B,0)/whVit(B,1)*.8+.2*(B.fu-1));ev.push({k:'fuite',ok});if(ok)B.fin='f'}
 else if(whVif(B,whVs(B,s))||!WH_M[a.m][2])whCoup(B,s,a.m,R,ev)}
-/* fin du tour : feu, poison, souffle */
+/* fin du tour : fatigue après WH_FAT tours sans KO (toujours plus forte, tout combat finit), feu, poison, souffle */
+const fat=B.n-(B.ko||0)-WH_FAT;if(!B.fin&&fat>0)for(const s of SL){const c=whAct(B,s);if(c.pv>0){c.pv=Math.max(0,c.pv-Math.max(1,Math.floor(whAz(B,s).s[0]*fat/40)));ev.push({k:'mal',s,st:'t',pv:c.pv})}}
 if(!B.fin)for(const s of SL){const c=whAct(B,s),z=whAz(B,s);if(c.pv>0&&(c.st==='b'||c.st==='p')&&whVif(B,whVs(B,s))){c.sn=Math.min(4,(c.sn||0)+1);const n=Math.max(1,Math.floor(z.s[0]*(c.st==='b'?1/14:c.sn/20)));c.pv=Math.max(0,c.pv-n);ev.push({k:'mal',s,st:c.st,pv:c.pv})}
 if(c.pv>0){const g=(whAb(c)==='reg'?1:0)+(c.h==='hr'?1:0);if(g&&c.pv<z.s[0]){c.pv=Math.min(z.s[0],c.pv+Math.max(1,Math.round(z.s[0]*g/16)));if(c.h==='hr')z.vh=1;ev.push({k:'reg',s,pv:c.pv,h:c.h==='hr'?1:0})}if(c.st&&whAb(c)==='mue'&&!R.moy&&R()<.35){c.st='';c.sn=0;ev.push({k:'ab',s,a:'mue'},{k:'gueri',s})}}z.t++;
 z.bo=0;if(z.bl)z.bl--;if(z.im)z.im--;if(c.pv>0){z.en=Math.min(WH_ENM,z.en+(c.st==='f'?1:2));ev.push({k:'souffle',s,en:z.en,fin:1})}}
-for(const s of[...SL].sort((a,b)=>(b&1)-(a&1)||a-b))if(whAct(B,s).pv<=0){whAct(B,s).st='';ev.push({k:'ko',s,i:B.c[s].a})}
+for(const s of[...SL].sort((a,b)=>(b&1)-(a&1)||a-b))if(whAct(B,s).pv<=0){whAct(B,s).st='';B.ko=B.n;ev.push({k:'ko',s,i:B.c[s].a})}
 if(!B.fin){if(B.c[0].q.every(c=>c.pv<=0))B.fin='p';else if(B.c[1].q.every(c=>c.pv<=0))B.fin='g'}return ev}
 /* ---- l’adversaire : il essaie ses coups contre les réponses possibles, deux tours en avant au niveau « صعيب » ---- */
 const WH_MOY=Object.assign(()=>.5,{moy:1});
-function whCopie(B){const N={n:0,g:B.g,dbl:B.dbl,tg:[],sac:[...B.sac],c:B.c.slice(0,2).map(C=>({a:C.a,part:[],vu:C.vu,q:C.q.map(c=>({e:c.e,l:c.l,pv:c.pv,st:c.st,sn:c.sn,m:c.m,iv:c.iv,dt:c.dt,h:c.h})),z:C.z.map(z=>({en:z.en,md:[z.md[0],z.md[1],z.md[2]],bo:z.bo,bl:z.bl,im:z.im,u:z.u,hu:z.hu,vh:z.vh,t:z.t,s:z.s}))}))};for(const s of[2,3])if(B.c[s])N.c.push({a:B.c[s].a,part:[],vu:B.c[s].vu,q:N.c[s-2].q,z:N.c[s-2].z});return N}
+function whCopie(B){const N={n:B.n,ko:B.ko,g:B.g,dbl:B.dbl,tg:[],sac:[...B.sac],c:B.c.slice(0,2).map(C=>({a:C.a,part:[],vu:C.vu,q:C.q.map(c=>({e:c.e,l:c.l,pv:c.pv,st:c.st,sn:c.sn,m:c.m,iv:c.iv,dt:c.dt,h:c.h})),z:C.z.map(z=>({en:z.en,md:[z.md[0],z.md[1],z.md[2]],bo:z.bo,bl:z.bl,im:z.im,u:z.u,hu:z.hu,vh:z.vh,t:z.t,s:z.s}))}))};for(const s of[2,3])if(B.c[s])N.c.push({a:B.c[s].a,part:[],vu:B.c[s].vu,q:N.c[s-2].q,z:N.c[s-2].z});return N}
 const WH_PE={z:.24,k:.16,p:.14,b:.13,f:.09};
 function whNote(B){const f=s=>{let t=0;B.c[s].q.forEach((c,i)=>{if(c.pv<=0)return;const z=B.c[s].z[i];t+=.4+c.pv/z.s[0]-(WH_PE[c.st]||0);if(i===B.c[s].a||B.dbl&&i===B.c[s+2].a)t+=z.en*.022+(z.md[0]*.09+z.md[1]*.07+z.md[2]*.05)*Math.min(1,.3+c.pv/z.s[0])});return t};const a=f(1),b=f(0);return b===0?9+a:a===0?-9-b:a-b}
 /* il ne sait pas ce que porte le joueur tant que ça n’a pas servi */
 const whCache=C=>{C.c[0].q.forEach((c,i)=>{if(!C.c[0].z[i].vh)c.h=null});return C};
 /* ce qu’il croit que le joueur peut faire */
 function whSuppose(B,s){const C=B.c[s||0],c=whAct(B,s||0),vu=C.vu[C.a],K=whConnus({e:c.e,l:c.l}).filter(m=>!vu.includes(m)).slice(-(4-Math.min(4,vu.length)));return[...vu,...(vu.length<4?K:[])]}
-function whActions(B,s,large){const C=B.c[s],L=whPeut(B,s).map(m=>({t:'m',m}));if(large){C.q.forEach((c,i)=>{if(i!==C.a&&c.pv>0)L.push({t:'c',i})});if(s===1&&B.sac.length&&whAct(B,1).pv<whAz(B,1).s[0]*.5)L.push({t:'o',o:B.sac[0]})}return L}
+/* coup d’aide qui ne changerait rien (bonus déjà au plus haut, vie pleine, autre déjà malade) : l’adversaire ne le choisit pas */
+function whVain(B,s,m){const M=WH_M[m],o=whVs(B,s),ok=whVif(B,o);if(M[2])return!B.dbl&&ok&&whAb(whAct(B,o))==='ab'+M[1];const c=whAct(B,s),z=whAz(B,s),d=ok&&whAct(B,o),zd=ok&&whAz(B,o);return M[5].split(' ').every(x=>{let q;if(q=x.match(/^([adv])([+-])/)){const i='adv'.indexOf(q[1]);return q[2]==='+'?z.md[i]>=3:!ok||zd.md[i]<=-3||whAb(d)==='fix'}if(/^h\d/.test(x))return c.pv>=z.s[0];if(/^[bpkzf]\d/.test(x))return!ok||!!d.st;return false})}
+const whUtile=(B,s)=>{const L=whPeut(B,s),U=L.filter(m=>!whVain(B,s,m));return U.length?U:L};
+function whActions(B,s,large){const C=B.c[s],L=whUtile(B,s).map(m=>({t:'m',m}));if(large){C.q.forEach((c,i)=>{if(i!==C.a&&c.pv>0)L.push({t:'c',i})});if(s===1&&B.sac.length&&whAct(B,1).pv<whAz(B,1).s[0]*.5)L.push({t:'o',o:B.sac[0]})}return L}
 function whVal(B,d,large){const N=[];const X=whActions(B,1,large),Y=whActions(B,0,0);for(const a of X){let mn=99,so=0;for(const b of Y){const C=whCopie(B);whTour(C,[b,a],WH_MOY);let v;if(d>1&&!C.fin&&whAct(C,0).pv>0&&whAct(C,1).pv>0){v=Math.max(...whVal(C,d-1,0).map(x=>x.v))}else{v=whNote(C);if(whAct(C,1).pv<=0&&!C.fin)v-=.05}mn=Math.min(mn,v);so+=v}N.push({a,v:.65*mn+.35*so/Y.length-(a.t==='c'?.06:0)})}return N}
 /* 2 contre 2 : il essaie toutes ses paires d’actions contre trois façons de jouer du joueur (chacun son meilleur coup, ou les deux sur le même). Rend [,action de 1,,action de 3] */
-function whActions2(B,s){const L=[];for(const m of whPeut(B,s)){const M=WH_M[m],F=[s^1,s^3].filter(t=>whVif(B,t));if(whVise(m)&&F.length)F.forEach(tg=>L.push({t:'m',m,tg}));else L.push({t:'m',m})}return L}
+function whActions2(B,s){const L=[];for(const m of whUtile(B,s)){const M=WH_M[m],F=[s^1,s^3].filter(t=>whVif(B,t));if(whVise(m)&&F.length)F.forEach(tg=>L.push({t:'m',m,tg}));else L.push({t:'m',m})}return L}
 const whVise=m=>!!WH_M[m][2]||/(^| )([bpkzf]\d|[adv]-)/.test(WH_M[m][5]);
 function whPense2(B,R){const moi=[1,3].filter(s=>whVif(B,s)),A=[],h=[.4,.12,0][B.niv];const C=whCache(whCopie(B)),lui=[0,2].filter(s=>whVif(B,s));lui.forEach(s=>{B.c[s].a>=0&&(C.c[s].q[C.c[s].a].m=whSuppose(B,s))});
 if(!moi.length||!lui.length)return A;const prix=(s,a)=>{if(a.tg==null||!WH_M[a.m][2])return.05;const d=whAct(C,a.tg),x=whDeg(C,s,a.m,a.tg)*WH_M[a.m][3]/100;return Math.min(1.25,x/d.pv)+.3*Math.min(1,x/whAz(C,a.tg).s[0])},best=(s,L)=>L.reduce((b,a)=>prix(s,a)>prix(s,b)?a:b,L[0]);
@@ -115,7 +121,7 @@ let N=[];for(const a of X[0])for(const b of X[1]||[null]){if(b&&(a.t==='c'&&b.t=
 const m=Math.max(...N.map(x=>x.v)),c=whPick(N.filter(x=>x.v>=m-.012),R);A[moi[0]]=c.a;if(moi[1]!=null)A[moi[1]]=c.b;for(const s of moi)if(R()<h){const L=whActions2(B,s);A[s]=whPick(L,R)}return A}
 /* qui entre à la place s d’un 2 contre 2 ; -1 : personne */
 function whSuivant2(B,s){const L=whLibre(B,s);let b=-1,bv=-1e9;for(const i of L){if(B.niv<1)return L[0];const K=whCopie(B);K.c[s].a=i;let v=K.c[s].q[i].pv/K.c[s].z[i].s[0]*.4;for(const t of[s^1,s^3])if(whVif(K,t)){const d=(u,w,ms)=>Math.max(...ms.map(m=>whDeg(K,u,m,w)*WH_M[m][3]/100))/K.c[w].z[K.c[w].a].s[0];v+=d(s,t,whAct(K,s).m)-d(t,s,s&1?whSuppose(B,t):whAct(K,t).m)}if(v>bv){bv=v;b=i}}return b}
-function whPense(B,R){const c=whAct(B,1),hasard=()=>({t:'m',m:whPick(whPeut(B,1),R)});if(R()<(B.g==='s'?.45:[.4,0,0][B.niv]))return hasard();
+function whPense(B,R){const c=whAct(B,1),hasard=()=>({t:'m',m:whPick(whUtile(B,1),R)});if(R()<(B.g==='s'?.45:[.4,0,0][B.niv]))return hasard();
 const C=whCache(whCopie(B));C.c[0].q[C.c[0].a].m=whSuppose(B);const N=whVal(C,B.g!=='s'&&B.niv>1?2:1,B.g!=='s'&&B.niv>0),br=B.g==='s'?.3:[.3,.1,0][B.niv];N.forEach(x=>x.v+=br*(R()-.5));const m=Math.max(...N.map(x=>x.v));return whPick(N.filter(x=>x.v>=m-.012),R).a}
 /* qui entre après un KO */
 function whSuivant(B,R){const C=B.c[1],L=C.q.map((c,i)=>i).filter(i=>C.q[i].pv>0);if(B.niv<1)return L[0];let b=L[0],bv=-99;for(const i of L){const K=whCache(whCopie(B));K.c[1].a=i;whEntre(K,[]);K.c[0].q[K.c[0].a].m=whSuppose(B);const v=whAct(K,0).pv>0?Math.max(...whVal(K,1,0).map(x=>x.v)):whNote(K);if(v>bv){bv=v;b=i}}return b}
