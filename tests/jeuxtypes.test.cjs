@@ -13,13 +13,13 @@ const r=await p.evaluate(L=>L.map(n=>[n,pvgTy({k:pvgKey(n),kind:pvgKind(n)})]),O
 const S=await p.evaluate(()=>({dbl:Object.entries(PVG_TY).filter(([,x])=>new Set(x.T.map(y=>y[1])).size!==x.T.length||x.T.length<5).map(x=>x[0]),en:Object.keys(PVG_TY).sort().join()===Object.keys(PVG_TYEN).sort().join(),nom:PVG_NOM.every(x=>PVG_TY[x[0]]),ic:[...new Set(Object.values(PVG_TY).flatMap(x=>x.T.map(y=>y[0].replace('\ufe0f',''))))].filter(i=>!AL_EM.includes(i))}));
 assert(!S.dbl.length&&S.en&&S.nom&&!S.ic.length,'types complets, boutons uniques, icônes connues '+JSON.stringify(S));
 // foot
-await go('efootball');await p.waitForSelector('.pvgr');let t=await T();assert(t.includes('التشكيلة')&&t.includes('الدفاع')&&!t.some(x=>/القتال|أسرار|Troph/.test(x)),'eFootball : boutons de foot '+t.join('، '));
+await go('efootball');await p.waitForSelector('.pvgtb');assert(!await p.$('.pvgr'),'aucun bouton ouvert tout seul');await p.click('.pvgtb button:has-text("بداية")');await p.waitForSelector('.pvgr');let t=await T();assert(t.includes('التشكيلة')&&t.includes('الدفاع')&&!t.some(x=>/القتال|أسرار|Troph/.test(x)),'eFootball : boutons de foot '+t.join('، '));
 assert(EXT.every(x=>/HowLongToBeat/.test(x))&&/GARDE/.test(await p.textContent('.pvgr')),'jeu connu : l’IA n’est pas appelée, la bonne réponse gardée reste');assert(await p.evaluate(()=>!pvgD().c['efootball|القتال|4']),'réponse de combat retirée');
-assert(!await p.$('.pvgpr')&&!await p.$('.pvghl')&&await p.evaluate(()=>pvgSt(pvgGame('efootball'))==='inf'),'jeu sans fin : ni étape ni durée');assert(/تشكيلة/.test(await p.getAttribute('.pvc textarea','placeholder')),'exemple de question de foot');
+assert(!await p.$('.pvgpr')&&!await p.$('.pvghl')&&await p.evaluate(()=>pvgSt(pvgGame('efootball'))==='inf'),'jeu sans fin avec guide : ni champ libre ni durée');assert(/تشكيلة/.test(await p.getAttribute('.pvc textarea','placeholder')),'exemple de question de foot');
 await p.click('.pvgtb button:has-text("التشكيلة")');await p.waitForFunction(()=>/نصيحة/.test(document.querySelector('.pvgr').textContent));assert(EXT.some(x=>/نوع اللعبة: كرة القدم/.test(x)&&/formations/.test(x)),'demande : type du jeu et tactique');assert((await p.$$('.pvgtb .on')).length===1&&/التشكيلة/.test(await p.textContent('.pvgtb .on')),'bouton choisi marqué');
 await p.evaluate(()=>document.querySelector('.pvgcs').scrollIntoView({block:'center'}));await shot(p,'80-foot');
 // histoire : inchangé
-await go('ghost of tsushima');await p.waitForSelector('.pvgr');t=await T();assert(t.join()==='بداية,القتال,التطوير,أسرار,Trophées'&&await p.$('.pvgpr'),'Ghost : combat, secrets et étape restent');
+await go('ghost of tsushima');await p.waitForSelector('.pvgtb');t=await T();assert(t.join()==='بداية,القتال,التطوير,أسرار,Trophées'&&await p.$('.pvgpr'),'Ghost : combat, secrets et étape restent');
 // inconnu : classé une fois
 await go('zorblax turbo');await p.waitForSelector('.pvgtb');t=await T();assert(t.includes('السياقة')&&await ty('zorblax turbo')==='course'&&nIA()===1,'jeu inconnu classé par l’IA '+t.join('، '));await go('zorblax turbo');await wait(300);assert(nIA()===1,'classé une seule fois');await shot(p,'82-course');
 // réponse inutilisable : boutons neutres, pas de boucle ; puis choix à la main

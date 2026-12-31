@@ -119,4 +119,4 @@ function menu(){if(fini)return;pvPanel('الحلوى',(p,cl)=>{if(!C)p.append(el
 const D=hwDit(S.n);not.hidden=!D||!!S.jo;if(!not.hidden)not.append(hwIcone(D[0],30),el('span',null,D[1]));
 addEventListener('resize',taille);document.addEventListener('visibilitychange',garde);outils();pose();taille();garde();requestAnimationFrame(t=>{vif=der=t;tour(t)})}
 AL_V.hl=['الحلوى',(b,r)=>hwPage(b,r)];AL_HD.hl=()=>{const f=Object.keys(hwG().et).length;return f?'كملتي '+f+' من '+HW_N+' مرحلة':HW_N+' مرحلة ديال تجميع الحلوى'};
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['hl','🍬','الحلوى',()=>plLit('alf-hl')?'مرحلة كتسناك':HW_N+' مرحلة ديال تجميع الحلوى','candy crush kandi crash halwa l7alwa 7alwa bonbon match 3 كاندي كراش حلوى حلويات بونبون تجميع','m']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['hl','🍬','الحلوى',()=>plLit('alf-hl')?'مرحلة كتسناك':HW_N+' مرحلة ديال تجميع الحلوى','candy crush kandi crash halwa l7alwa 7alwa bonbon match 3 كاندي كراش حلوى حلويات بونبون تجميع','m']);

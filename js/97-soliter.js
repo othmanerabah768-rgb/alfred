@@ -72,4 +72,4 @@ tz=setInterval(()=>{if(!ok()){clearInterval(tz);removeEventListener('resize',tai
 const taille=()=>{if(!ok())return;mesure();ta.classList.add('fixe');dessine();void ta.offsetWidth;ta.classList.remove('fixe')};addEventListener('resize',taille);taille();garde();etat()}
 SO_REG.push(...SO_MAN);
 AL_V.so=['سوليتير',(b,r)=>soPage(b,r)];AL_HD.so=()=>sjHd('so','بوحدك مع الكارطة، وكل توزيعة ممكن تتربح');
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['so','🂡','سوليتير',()=>plLit('alf-so')?'طرح كيتسناك':'الكارطة بوحدك، بلا تكرار','solitaire soliter klondike patience carta karta cartes سوليتار سولتير سوليتر الكارطة كارطة بوحدي ورق']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['so','🂡','سوليتير',()=>plLit('alf-so')?'طرح كيتسناك':'الكارطة بوحدك، بلا تكرار','solitaire soliter klondike patience carta karta cartes سوليتار سولتير سوليتر الكارطة كارطة بوحدي ورق']);

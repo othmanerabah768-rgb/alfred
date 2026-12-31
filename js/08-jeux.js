@@ -3,9 +3,9 @@ const pvgD=()=>{const D=PV.d;D.gm=D.gm||{};const G=D.gm;G.L=G.L||[];G.c=G.c||{};
 const pvgKind=n=>/wild\s*rift|\bwr\b/i.test(n)?'wr':/league\s*of\s*legends|^\s*lol\b/i.test(n)?'lol':'';
 const pvgKey=n=>nrm(n).replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim();
 const PVG_SUG=['League of Legends (PC)','Wild Rift'];
-/* choix d’Othman (26/12/2026) : la section ne montre que LoL et Wild Rift. Les autres jeux gardent tout, derrière « ألعاب أخرى » (PV.gv.au), jusqu’à ce qu’il en ramène un (g.vu).
+/* section E-Sports : tous ses vrais jeux, chacun avec son guide (js/51 ; choix d’Othman du 31/12/2026, qui remplace celui du 26/12 où seuls LoL et Wild Rift se voyaient). g.vu===0 : jeu qu’il a caché lui-même, rangé derrière « ألعاب مخبية » (PV.gv.au).
    Un jeu caché ne lance aucune recherche tout seul et Alfred n’en parle pas de lui-même ; ouvrir sa page, ou le nommer, marche comme avant. */
-const pvgVis=g=>!!(g.kind||g.vu),pvgVus=()=>((PV.d.gm||{}).L||[]).filter(pvgVis),pvgRet=g=>pvgVis(g)?null:{au:1};
+const pvgVis=g=>!!(g.kind||g.vu!==0),pvgVus=()=>((PV.d.gm||{}).L||[]).filter(pvgVis),pvgRet=g=>pvgVis(g)?null:{au:1};
 /* v249 : statut d'un jeu : 'cur' en cours, 'done' terminé (date + note ⭐), 'inf' sans fin (LoL, Wild Rift, jeux en ligne) */
 const pvgSt=g=>g.st||(pvgInf(g)?'inf':'cur');
 const PVG_ST=[['cur','🎮 كنلعب دابا'],['done','✅ ختمتها'],['inf','♾ ديما (ماكتختمش)']];
@@ -150,29 +150,27 @@ function pvgChampPage(bd,g,re){qsVol(g.k+'|'+PV.gv.ch);const v=PV.gv,G=pvgD(),fa
   'كتب بهاد الشكل بالضبط، وعمر غير بلاصة النقط:\n## Patch و role\n- Patch … · role: …\n## Runes\n- **Keystone**: …\n- **الأولى**: … > … > …\n'+(wr?'':'- **الثانية**: … > …\n- **Shards**: … > … > …\n')+'## Summoner spells\n- … > …\n## Build\n- **البداية**: …\n- **Core**: … > … > …\n- **Boots**: …'+(wr?' + enchantment: …':'')+'\n- **ضد AD**: …\n- **ضد AP**: …\n- **ضد tanks**: …\n- **ضد heal**: …\n## Skill order\n- **طلع بالأول**: … > … > …\n- علاش: جملة وحدة\n## Combos\n- **باش تقتل**: … > … > …\n- **poke**: … > …\n## Power spikes\n- **level ولا item**: شنو كيتبدل فيك\n## Counters\n- **كيغلبو '+v.cn+'**: 3 champions، وعلاش فجملة\n- **'+v.cn+' كيغلبهم**: 3 champions، وعلاش فجملة\n## نصائح\n- 4 نصائح، كل وحدة فسطر\nإلا كان '+v.cn+' ماكاينش فـ '+(wr?'Wild Rift':'LoL PC')+' قولها من اللول.',re,{kind:g.kind,n:g.n,ch:[v.cn],sk:v.cn,/* sans IA, donc toujours là quand la recherche est épuisée */url:wr?'':'https://u.gg/lol/champions/'+({nunuwillump:'nunu',renataglasc:'renata'}[pvgCk(v.cn)]||pvgCk(v.cn))+'/build'});
  if(typeof pvgVs==='function')pvgVs(bd,g,v,re);
  pvgAsk(bd,g.kind+'|'+v.ch,v.cn+' — '+game,{kind:g.kind,n:g.n,ch:[v.cn],sk:v.cn})}
-function pvgPage(bd,g,re){const top=el('div','pvgtop'),bk=el('button','pvi',pvgVis(g)?'‹ الألعاب':'‹ ألعاب أخرى');bk.onclick=()=>{PV.gv=pvgRet(g);re()};
+function pvgPage(bd,g,re){const top=el('div','pvgtop'),bk=el('button','pvi',pvgVis(g)?'‹ E-Sports':'‹ ألعاب مخبية');bk.onclick=()=>{PV.gv=pvgRet(g);re()};
  const del=el('button','pvi','🗑');del.title='مسح';del.onclick=()=>pvAsk('نحيدو '+g.n+' من اللائحة ديالك ؟',()=>{const G=pvgD();G.L=G.L.filter(x=>x!==g);Object.keys(G.c).forEach(k=>{if(k.startsWith(g.k+'|'))delete G.c[k]});delete G.qa[g.k];pvSv();PV.gv=pvgRet(g);re()});top.append(bk,del);bd.appendChild(top);
  bd.appendChild(el('h2','pvgh',(g.kind?'🏆 ':'🎮 ')+g.n));
  {const st=pvgSt(g),sc=el('div','pvch pvgst');PVG_ST.forEach(([k,l])=>{const b=el('button',k===st?'on':'',l);b.type='button';b.onclick=()=>{if(k==='done')pvgFinish(g,re);else{g.st=k;delete g.fin;pvSv();re()}};sc.appendChild(b)});bd.appendChild(sc);
   if(st==='done'){const c=el('div','pvcard pvgdone');c.append(el('b',null,'🏆 ختمتيها نهار '+String(g.fin||'').split('-').reverse().join('/')+(g.rate?' · '+pvgStars(g.rate):'')));if(g.note){const q=el('div','pvmeta',g.note);q.dir='auto';c.appendChild(q)}c.style.cursor='pointer';c.onclick=()=>pvgFinish(g,re);bd.appendChild(c)}}
- if(!g.kind){const b=el('button','pvb g pvgvu',g.vu?'🙈 خبيها مع ألعاب أخرى':'📌 رجعها للقائمة');b.type='button';b.dir='rtl';b.onclick=()=>{g.vu=g.vu?0:1;pvSv();toast(g.vu?'رجعات للقائمة ✅':'تخبات، وكلشي ديالها باقي');re()};bd.appendChild(b)}
+ const cache=()=>{const b=el('button','pvb g pvgvu',pvgVis(g)?'🙈 خبيها':'📌 رجعها للقائمة');b.type='button';b.dir='rtl';b.onclick=()=>{g.vu=pvgVis(g)?0:1;pvSv();toast(g.vu?'رجعات للقائمة ✅':'تخبات، وكلشي ديالها باقي');re()};bd.appendChild(b)};if(!g.kind)dlPage(bd,g,re);
  if(typeof pvgPlus==='function')pvgPlus(bd,g,re);
  if(g.kind){bqBoutons(bd,g,re);pvgChampGrid(bd,g,re)}
- else jlBloc(bd,g,re);
  pvgConseils(bd,g,re);
- pvgAsk(bd,g.k,pvgLbl(g),{kind:g.kind,n:g.n,q:g.kind?'':PVG_TY[pvgTy(g)||'autre'].q})}
+ pvgAsk(bd,g.k,pvgLbl(g),{kind:g.kind,n:g.n,q:g.kind?'':PVG_TY[pvgTy(g)||'autre'].q});if(!g.kind)cache()}
 function pvGames(bd,re){const G=pvgD(),v=PV.gv;
- if(v&&v.k){const g=pvgGame(v.k);if(g){if(v.ch&&g.kind)pvgChampPage(bd,g,re);else if(v.bq&&g.kind)bqPage(bd,g,re);else if(v.bq)jlPage(bd,g,re);else pvgPage(bd,g,re);return}PV.gv=null}
+ if(v&&v.k){const g=pvgGame(v.k);if(g){if(v.ch&&g.kind)pvgChampPage(bd,g,re);else if(v.bq&&g.kind)bqPage(bd,g,re);else pvgPage(bd,g,re);return}PV.gv=null}
  if(v&&v.au){pvgAutres(bd,re);return}
  const go=n=>{const g=pvgAdd(n);if(g){PV.gv={k:g.k};PV.gq='';re()}},sug=PVG_SUG.filter(n=>!G.L.some(x=>x.kind===pvgKind(n)));
  if(sug.length){const card=el('div','pvcard'),sg=el('div','pvch');card.append(el('div','pvl','🎮 كل champion مع build ديالو'),sg);sug.forEach(n=>{const b=el('button',null,'＋ '+n);b.type='button';b.onclick=()=>go(n);sg.appendChild(b)});bd.appendChild(card)}
  qsVol('');if(G.L.some(pvgVis))qsPerche(bd);pvgListe(bd,G.L.filter(pvgVis),re);
- const n=G.L.filter(g=>!pvgVis(g)).length,w=el('div','alli pvgau');w.appendChild(alLigne('🎮','ألعاب أخرى',n?alNb(n,'لعبة وحدة','جوج لعبات','لعبات','لعبة')+' · كلشي ديالهم محفوظ':'زيد لعبة خرى',{fn:()=>{PV.gv={au:1};re()}}));bd.appendChild(w)}
-/* les jeux cachés, et l’ajout d’un jeu */
-function pvgAutres(bd,re){const top=el('div','pvgtop'),bk=el('button','pvi','‹ الألعاب'),L=pvgD().L.filter(g=>!pvgVis(g));bk.onclick=()=>{PV.gv=null;re()};top.appendChild(bk);bd.append(top,el('h2','pvgh','🎮 ألعاب أخرى'));
+ const card=el('div','pvcard');card.appendChild(el('div','pvl','＋ زيد لعبة'));const f=el('div','pvoin'),i=el('input'),ad=el('button','pvb','＋');i.dir='auto';i.placeholder='سمية اللعبة';f.append(i,ad);card.appendChild(f);ad.onclick=()=>go(i.value);i.onkeydown=e=>{if(e.key==='Enter')go(i.value)};bd.appendChild(card);if(typeof pvgNextAdd==='function')pvgNextAdd(f,i,re);
+ const n=G.L.filter(g=>!pvgVis(g)).length;if(!n)return;const w=el('div','alli pvgau');w.appendChild(alLigne('🎮','ألعاب مخبية',alNb(n,'لعبة وحدة','جوج لعبات','لعبات','لعبة')+' · كلشي ديالهم محفوظ',{fn:()=>{PV.gv={au:1};re()}}));bd.appendChild(w)}
+/* les jeux cachés */
+function pvgAutres(bd,re){const top=el('div','pvgtop'),bk=el('button','pvi','‹ E-Sports'),L=pvgD().L.filter(g=>!pvgVis(g));bk.onclick=()=>{PV.gv=null;re()};top.appendChild(bk);bd.append(top,el('h2','pvgh','🎮 ألعاب مخبية'));
  if(L.length)bd.appendChild(el('div','pvmeta','مخبيين، وما كيقلب Alfred على والو ديالهم حتى تحل شي وحدة. باش ترجع وحدة للقائمة: حلها وورك على « رجعها للقائمة ».'));
- const card=el('div','pvcard');card.appendChild(el('div','pvl','＋ زيد لعبة'));const f=el('div','pvoin'),i=el('input'),ad=el('button','pvb','＋');i.dir='auto';i.placeholder='سمية اللعبة';f.append(i,ad);card.appendChild(f);
- const go=n=>{const g=pvgAdd(n);if(g){PV.gv={k:g.k};PV.gq='';re()}};ad.onclick=()=>go(i.value);i.onkeydown=e=>{if(e.key==='Enter')go(i.value)};bd.appendChild(card);if(typeof pvgNextAdd==='function')pvgNextAdd(f,i,re);
  pvgListe(bd,L,re)}
 function pvgListe(bd,T,re){const G=pvgD();
  const grp=[['cur','🎮 كنلعب دابا'],['next','⏭ الألعاب الجاية'],['inf','♾ ألعاب ديما (ماكتختمش)'],['done','✅ الألعاب اللي ختمت']];
@@ -180,4 +178,4 @@ function pvgListe(bd,T,re){const G=pvgD();
  bd.appendChild(el('label','pvl',lb+' · '+L.length+(sk==='next'&&typeof pvgHlSum==='function'?pvgHlSum(L):'')));const gr=el('div','pvgl');
  L.forEach(g=>{const b=el('button','pvcard pvgi');const n=Object.keys(G.c).filter(k=>k.startsWith(g.k+'|')||(g.kind&&k.startsWith(g.kind+'|'))).length+((G.qa[g.k]||[]).length);
   b.style.setProperty('--hu',[...g.n].reduce((a,c)=>(a*31+c.charCodeAt(0))%997,7)*137%360);b.dataset.i=g.n.slice(0,1).toUpperCase();const dn=sk==='done';if(dn)b.classList.add('dn');
-  b.append(el('span','pvgie',dn?'🏆':g.kind==='lol'?'🖥':g.kind==='wr'?'📱':sk==='inf'?'♾':'🎮'),el('b',null,g.n),el('span','pvmeta',dn?String(g.fin||'').split('-').reverse().join('/')+(g.rate?' · '+pvgStars(g.rate):''):g.kind?'champions · builds · tips':(n?n+' جواب محفوظ':'tips · أسرار · مساعدة')));if(typeof pvgListX==='function')pvgListX(b,g,sk);b.onclick=()=>{PV.gv={k:g.k};PV.gq='';re()};gr.appendChild(b)});bd.appendChild(gr)})}
+  b.append(el('span','pvgie',dn?'🏆':g.kind==='lol'?'🖥':g.kind==='wr'?'📱':sk==='inf'?'♾':'🎮'),el('b',null,g.n),el('span','pvmeta',dn?String(g.fin||'').split('-').reverse().join('/')+(g.rate?' · '+pvgStars(g.rate):''):g.kind?'champions · builds · tips':'القصة · كيفاش تلعب · نصائح'));if(typeof pvgListX==='function')pvgListX(b,g,sk);b.onclick=()=>{PV.gv={k:g.k};PV.gq='';re()};gr.appendChild(b)});bd.appendChild(gr)})}

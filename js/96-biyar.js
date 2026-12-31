@@ -128,4 +128,4 @@ debut()}
 /* pourquoi le cadre s’est fini, gardé pour l’écran de fin */
 {const j=blJuge;blJuge=function(S,c,r){const E=j(S,c,r),f=E.find(e=>e.k==='fin');if(f)S.why=S.df?f.why:BL_FIN[f.why]||'';return E}}
 AL_V.bl=['البيار والسنوكر',(b,r)=>blPage(b,r)];AL_HD.bl=()=>sjHd('bl','8 كورات، سنوكر و300 تحدي');
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['bl','🎱','البيار والسنوكر',()=>plLit('alf-bl')?'طرح كيتسناك':'صوب بصبعك: بيار 8، سنوكر وتحديات','billard biyar biar billiard pool 8ball 8 ball snooker بيار بيارد بلياردو بليارد سنوكر سنوكير كورات']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['bl','🎱','البيار والسنوكر',()=>plLit('alf-bl')?'طرح كيتسناك':'صوب بصبعك: بيار 8، سنوكر وتحديات','billard biyar biar billiard pool 8ball 8 ball snooker بيار بيارد بلياردو بليارد سنوكر سنوكير كورات']);

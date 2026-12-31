@@ -89,4 +89,4 @@ plFin(w,h,g===0&&h?'ربحتي! 🏆':nm(g)+' ربح',S.ph==='fin'&&S.j.length>2
 function menu(){pvPanel('بارشيسي',(p,cl)=>{plVit(p);p.append(plBtn('📖 القوانين','g',()=>{cl();plRegles(S.rg==='m'?'القانون المغربي':'القانون الإسباني',PC_REG[S.rg])}),plBtn('خرج وكمل من بعد','g',()=>{cl();w._sort()}));if(S.ph!=='fin'&&!S.cl.length)p.append(plBtn('🏳 استسلم','r',()=>ask('تستسلم؟ الطرح كيتمسح'+(plSeul(S)?' وكيتحسب خسارة.':'.'),()=>{cl();if(plSeul(S))sjNote('pc','l',{...plDet(S),ab:1});localStorage.removeItem('alf-pc');w._sort()})))})}
 X.S=S;w._S=S;tourne()}
 AL_V.pc=['بارشيسي',(b,r)=>pcPage(b,r)];AL_HD.pc=()=>sjHd('pc','القانون المغربي والإسباني');
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['pc','🎲','بارشيسي',()=>plLit('alf-pc')?'طرح كيتسناك':'ضد التيليفون ولا مع صحابك','parchis parchisi parcheesi ludo barchi بارتشي بارشي بارتشيسي لودو زهر نرد']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['pc','🎲','بارشيسي',()=>plLit('alf-pc')?'طرح كيتسناك':'ضد التيليفون ولا مع صحابك','parchis parchisi parcheesi ludo barchi بارتشي بارشي بارتشيسي لودو زهر نرد']);

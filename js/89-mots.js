@@ -65,4 +65,4 @@ const ferme=()=>{removeEventListener('keydown',touche);removeEventListener('resi
 addEventListener('keydown',touche);addEventListener('resize',taille);document.addEventListener('visibilitychange',cache);
 w._km={E,C,M};scelle();taille();va(liste.find(m=>!juste(m))||liste[0]);garde();if(M.every(juste))fin()}
 AL_V.km=['الكلمات المتقاطعة',(b,r)=>kmPage(b,r)];AL_HD.km=()=>{const n=kmFaites();return n?'حليتي '+n+' شبكة':'180 شبكة بالعربية، بلا تكرار'};
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['km','✏️','الكلمات المتقاطعة',()=>{const n=kmFaites();return kmS().d!=null?'شبكة كتسناك':n?'حليتي '+n+' من 180':'180 شبكة بالعربية، من الساهل للصعيب'},'kalimat mota9ati3a mots croises crossword كلمات متقاطعة شبكة مسهمة ألغاز الغاز تعريفات']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['km','✏️','الكلمات المتقاطعة',()=>{const n=kmFaites();return kmS().d!=null?'شبكة كتسناك':n?'حليتي '+n+' من 180':'180 شبكة بالعربية، من الساهل للصعيب'},'kalimat mota9ati3a mots croises crossword كلمات متقاطعة شبكة مسهمة ألغاز الغاز تعريفات']);

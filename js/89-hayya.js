@@ -113,4 +113,4 @@ function menu(){if(fini)return;pvPanel('الحية',(p,cl)=>{p.append(el('p','pv
 taille();garde();requestAnimationFrame(t=>{last=t;tour(t)});/* la fenêtre au-dessus arrête le jeu : le compte part quand il la ferme */
 const I=S.pas||C?null:hyIntro(S);if(I)pvPanel(I[0],(p,cl)=>p.append(el('p','pvp',I[1]),plBtn('▶ يلاه','yggo',cl)))}
 AL_V.hy=['الحية',(b,r)=>hyPage(b,r)];AL_HD.hy=()=>{const G=hyG(),f=hyFaites(G);return f?'كملتي '+f+' من '+HY_N+' مرحلة':HY_N+' مرحلة، والكلاسيكية ديال زمان'};
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['hy','🐍','الحية',()=>plLit('alf-hy')?'طرح كيتسناك':HY_N+' مرحلة، والكلاسيكية ديال زمان','snake serpent hayya lhayya 7ayya l7ya الحية حية سنيك سناك ثعبان nokia نوكيا']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['hy','🐍','الحية',()=>plLit('alf-hy')?'طرح كيتسناك':HY_N+' مرحلة، والكلاسيكية ديال زمان','snake serpent hayya lhayya 7ayya l7ya الحية حية سنيك سناك ثعبان nokia نوكيا']);

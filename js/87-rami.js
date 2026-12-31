@@ -80,4 +80,4 @@ function fin(){const g=S.g,h=S.j[g].t==='h';fini=null;bt.innerHTML='';dit('');if
 function menu(){pvPanel('رامي',(p,cl)=>{plVit(p);p.append(plBtn('📖 القوانين','g',()=>{cl();plRegles('قوانين رامي',rmReg(S.o))}),plBtn('خرج وكمل من بعد','g',()=>{cl();w._sort()}));if(S.ph!=='fin')p.append(plBtn('🏳 استسلم','r',()=>ask('تستسلم؟ الطرح كيتمسح'+(plSeul(S)?' وكيتحسب خسارة.':'.'),()=>{cl();if(plSeul(S))sjNote('rm','l',{...plDet(S),ab:1});localStorage.removeItem('alf-rm');w._sort()})))})}
 touche();tourne()}
 AL_V.rm=['رامي',(b,r)=>rmPage(b,r)];AL_HD.rm=()=>sjHd('rm','التهبيطة بـ '+rmG().seuil);
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['rm','🪭','رامي',()=>plLit('alf-rm')?'طرح كيتسناك':'14 ورقة، ضد التيليفون ولا مع صحابك','rami rummy remi carta karta cartes الرامي رمي كارطة كرطة ورق طلاج تهبيطة تيرسي']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['rm','🪭','رامي',()=>plLit('alf-rm')?'طرح كيتسناك':'14 ورقة، ضد التيليفون ولا مع صحابك','rami rummy remi carta karta cartes الرامي رمي كارطة كرطة ورق طلاج تهبيطة تيرسي']);

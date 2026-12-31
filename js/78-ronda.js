@@ -70,4 +70,4 @@ plFin(w,h,seul&&h?'ربحتي! 🏆':N===4?rnCNom(S,s)+' ربحو':nm(s)+' رب�
 function menu(){pvPanel('روندا',(p,cl)=>{plVit(p);plSeg(p,'روندا وترينكا',[[0,'أنا كنقولها'],[1,'التيليفون كيقولها عليا']],G.au,k=>G.au=k);p.append(plBtn('📖 القوانين','g',()=>{cl();plRegles('قوانين روندا',rnReg({nb:N,ch2:S.o.ch2,der:S.o.der,but:S.o.but}))}),plBtn('خرج وكمل من بعد','g',()=>{cl();w._sort()}));if(S.ph!=='fin')p.append(plBtn('🏳 استسلم','r',()=>ask('تستسلم؟ الطرح كيتمسح'+(plSeul(S)?' وكيتحسب خسارة.':'.'),()=>{cl();if(plSeul(S))sjNote('rn','l',{...plDet(S),ab:1});localStorage.removeItem('alf-rn');w._sort()})))})}
 reprend();tourne()}
 AL_V.rn=['روندا',(b,r)=>rnPage(b,r)];AL_HD.rn=()=>sjHd('rn','الكارطة المغربية');
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['rn','🎴','روندا',()=>plLit('alf-rn')?'طرح كيتسناك':'الكارطة، ضد التيليفون ولا مع صحابك','ronda rounda karta carta cartes الروندة رونضا كارطة كرطة ورق مغربية']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['rn','🎴','روندا',()=>plLit('alf-rn')?'طرح كيتسناك':'الكارطة، ضد التيليفون ولا مع صحابك','ronda rounda karta carta cartes الروندة رونضا كارطة كرطة ورق مغربية']);
