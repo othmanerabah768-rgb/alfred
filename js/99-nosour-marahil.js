@@ -1,0 +1,51 @@
+/* نسور الجو : les 200 étapes, fabriquées à partir de leur numéro (dix ciels de vingt), et le mode sans fin. Une étape = une suite de vagues ; une vague = une ou deux figures.
+   Après un changement ici ou dans js/99-nosour-regles.js : node tools/nosour-etapes.cjs (un pilote automatique, avec le premier avion et rien d’acheté, doit finir chaque étape). */
+const NS_N=200,NS_PM=20,NS_L=10;
+/* nom, ennemis de l’air, ennemis du sol */
+const NS_M=[['شط المحيط','aab','s'],['السهول الخضرا','aabe','t'],['المدينة البيضا','abf','u'],['غابة الأرز','abec','tu'],['الجبال المثلجة','bgce','u'],['بحر الرمال','beda','t'],['المضيق','gcfb','s'],['المعمل الكبير','cfdb','ut'],['قلب العاصفة','gbde',''],['القلعة السودا','bcdefg','ut']];
+/* étapes tirées une nouvelle fois : {numéro: essai}, écrit par tools/nosour-etapes.cjs */
+const NS_RE={};
+/* les figures : (R tirage, k ennemi, d difficulté) -> [description, ennemis] */
+const nsE=(R,a,b)=>a+Math.floor(R()*(b-a+1)),nsF=(R,a,b)=>a+R()*(b-a),nsCh=(R,L)=>L[Math.floor(R()*L.length)];
+const NS_FG={
+file(R,k,d){const n=nsE(R,4,6+Math.round(2*d)),x=nsF(R,60,300),am=nsF(R,20,Math.min(x-24,336-x)),w=nsF(R,.016,.034),v=nsF(R,1.7,2.3)+d*.6;return['n'+n+'x'+(x/40|0),Array.from({length:n},(_,i)=>({k,p:1,x,am,w,v,dl:i*17}))]},
+oie(R,k,d){const n=nsCh(R,[3,5,5,7]),x=nsF(R,110,250),v=nsF(R,1.5,2.1)+d*.6,e=nsF(R,24,32);return['n'+n+'x'+(x/40|0),Array.from({length:n},(_,i)=>{const j=Math.ceil(i/2)*(i%2?1:-1);return{k,p:0,x:Math.max(18,Math.min(342,x+j*e)),v,dl:Math.abs(j)*12}})]},
+ligne(R,k,d){const n=nsE(R,4,6),v=nsF(R,1.4,1.9)+d*.5,am=nsF(R,0,16),r=nsE(R,0,2);return['n'+n+'r'+r,Array.from({length:n},(_,i)=>({k,p:1,x:30+i*300/(n-1),am,w:.03,v,dl:r===1?i*13:r===2?(n-i)*13:0}))]},
+croise(R,k,d){const n=nsE(R,3,4+Math.round(d*1.5)),y=nsE(R,1,5)*36+20,z=nsE(R,1,4)*36+20,v=nsF(R,2,2.7)+d*.5,am=nsF(R,6,34);return['n'+n+'y'+y+z,Array.from({length:2*n},(_,i)=>({k,p:3,m:i%2?1:-1,y0:i%2?y:z,am,w:.035,v,dl:(i>>1)*22}))]},
+passe(R,k,d){const n=nsE(R,4,7),m=nsCh(R,[1,-1]),y0=nsE(R,1,6)*34,v=nsF(R,2.1,2.8)+d*.5,am=nsF(R,10,46);return['n'+n+'m'+m+'y'+y0,Array.from({length:n},(_,i)=>({k,p:3,m,y0,am,w:.03,v,dl:i*18}))]},
+plonge(R,k,d){const n=nsE(R,4,6+Math.round(d*2)),g=nsCh(R,[0,1]),cy=nsF(R,520,760),ex=nsF(R,40,320),T=Math.round(nsF(R,190,240)-40*d),x=nsF(R,20,120);return['n'+n+'g'+g+'c'+(cy/60|0)+'e'+(ex/60|0),Array.from({length:n},(_,i)=>({k,p:2,x:g?x:360-x,cx:g?ex:360-ex,cy,ex:g?380:-20,ey:NS_HT,T,dl:i*16}))]},
+diag(R,k,d){const n=nsE(R,4,6),g=nsCh(R,[0,1]),cy=nsF(R,60,300),T=Math.round(nsF(R,200,250)-40*d);return['n'+n+'g'+g+'c'+(cy/60|0),Array.from({length:n},(_,i)=>({k,p:2,x:g?20:340,cx:g?40:320,cy,ex:g?390:-30,ey:640,T,dl:i*18}))]},
+boucle(R,k,d){const n=nsE(R,4,6),m=nsCh(R,[1,-1]),x=m>0?nsF(R,60,190):nsF(R,170,300),am=nsF(R,42,66),y0=nsF(R,110,220),v=nsF(R,2.2,2.8)+d*.4;return['n'+n+'m'+m+'x'+(x/40|0)+'y'+(y0/40|0),Array.from({length:n},(_,i)=>({k,p:4,m,x,am,y0,v,dl:i*17}))]},
+ronde(R,k,d){const n=nsE(R,4,6),m=nsCh(R,[1,-1]),cx=nsF(R,140,220),am=nsF(R,74,104),w=nsF(R,.026,.036),T=nsE(R,240,330);return['n'+n+'m'+m+'a'+(am/8|0),Array.from({length:n},(_,i)=>({k,p:8,m,cx,am,w,T,dl:i*Math.round(6.283/w/n)}))]},
+poste(R,k,d){const f=nsE(R,0,6),y=nsF(R,50,90),P=[[[60,0],[140,0],[220,0],[300,0]],[[50,0],[115,34],[180,54],[245,34],[310,0]],[[180,0],[120,44],[240,44],[180,88]],[[80,0],[180,0],[280,0],[130,56],[230,56]],[[60,0],[300,0],[110,40],[250,40],[160,80],[200,80]],[[40,0],[90,30],[140,60],[190,90],[240,120]],[[50,70],[110,20],[180,0],[250,20],[310,70]]][f],T=nsE(R,170,260),bas=nsCh(R,[0,0,1]),x=nsCh(R,[-20,180,380]),g=nsCh(R,[0,1]);return['f'+f+'g'+g+'b'+bas+'x'+x,P.map(([a,b],i)=>({k,p:5,x:x===180?(g?360-a:a):x,sx:g?360-a:a,sy:y+b,T,bas,am:nsE(R,4,14),ph:i,dl:i*9}))]},
+pique(R,k,d){const n=nsE(R,3,4+Math.round(d*2)),e=nsE(R,16,34),r=nsE(R,0,2);return['n'+n+'r'+r,Array.from({length:n},(_,i)=>{const x=r===0?50+i*260/(n-1):r===1?(i%2?60+i*18:300-i*18):nsF(R,40,320);return{k:'e',p:9,x,sx:x,sy:nsF(R,30,90),T:30+i*e,am:5,dl:i*6}})]},
+lourd(R,k,d){const n=d>.35&&R()<.45?2:1,x=nsF(R,110,250),T=nsE(R,330,430),q=nsE(R,0,1),s=nsCh(R,['a','b','a']);return['n'+n+'q'+q+s+'x'+(x/50|0),[...Array.from({length:n},(_,i)=>({k,p:5,x:n>1?90+i*180:x,sx:n>1?90+i*180:x,sy:nsF(R,60,110),T,am:n>1?18:46,bas:0,dl:0})),...Array.from({length:q?4:0},(_,i)=>({k:s,p:0,x:i%2?40+i*8:320-i*8,v:1.9,dl:60+i*22}))]]},
+sol(R,k,d){const n=nsE(R,2,3+Math.round(d*2)),r=nsE(R,0,2),x=nsF(R,40,320);return['n'+n+'r'+r+'x'+(x/50|0),Array.from({length:n},(_,i)=>({k,p:7,x:r===0?nsF(R,30,330):r===1?60+i*240/(n-1):(i%2?360-x:x),am:k==='u'?0:nsF(R,0,22),dl:r===1?0:i*30}))]},
+mines(R,k,d){const n=nsE(R,5,7),g=nsF(R,70,290);return['n'+n+'g'+(g/40|0),Array.from({length:n},(_,i)=>{let x=24+i*312/(n-1);if(Math.abs(x-g)<34)x=x<g?g-44:g+44;return{k:'m',p:0,x:Math.max(16,Math.min(344,x)),v:1.25,dl:nsE(R,0,50)}})]}};
+const NS_FA=['file','oie','ligne','croise','passe','plonge','diag','boucle','ronde','poste'];
+/* une vague : m = ciel, d = difficulté 0…1, g = genre d’étape, av = noms à éviter (vagues d’avant) */
+function nsVague(R,m,d,g,i,av){const M=NS_M[m],A=[...M[1]].filter(k=>k!=='d'&&k!=='e'),k=()=>nsCh(R,A),S=M[2];let L=[];
+const une=t=>{for(let j=0;;j++){let f;const h=R();if(t)f=t;else if(M[1].includes('d')&&h<.13)f='lourd';else if(M[1].includes('e')&&h<.27)f='pique';else if(S&&h>.84)f='sol';else if(g==='mines'&&h>.5||m>3&&h>.8&&h<.84)f='mines';else f=nsCh(R,NS_FA);if(!t&&j<8&&av.slice(-3).includes(f))continue;const e=f==='sol'?nsCh(R,[...S]):f==='lourd'?'d':f==='pique'?'e':f==='mines'?'m':k();const [s,E]=NS_FG[f](R,e,d);av.push(f);return[f+e+s,E]}};
+if(g==='sol'&&i%2===0)L.push(une('sol'));L.push(une());if(L.length<2&&R()<.1+.45*d){const x=une();x[1].forEach(e=>e.dl=(e.dl||0)+nsE(R,40,80));L.push(x)}
+const E=L.flatMap(x=>x[1]);return{su:L.map(x=>x[0]).join('+'),E,d,de:Math.round((E.some(e=>e.p===5&&e.k==='d')?430:330)-70*d)}}
+/* cadeaux portés par le premier avion d’une vague */
+const NS_CA=['p','','h','p','s','p','w','h','p','b','s','p','h','w'];
+function nsNiv(n,re){const C=nsNiv.c=nsNiv.c||{};if(C[n]&&re==null)return C[n];if(!n)return C[0]={n:0,m:0,V:[],g:'infini'};
+const o={g:n*48271+(re==null?NS_RE[n]||0:re)*6151+7},R=()=>nsHas(o),m=Math.floor((n-1)/NS_PM),i=(n-1)%NS_PM,x=(n-1)/(NS_N-1),d=Math.min(1,.02+x*.86+(i%10)*.012);
+const g=i===9||i===19?'boss':i===4||i===14?'chef':i===2||i===12?'sauve':i===7||i===17?'mines':i===8||i===16||i===10?(NS_M[m][2]?'sol':''):'';
+const nb=g==='boss'?4+Math.round(2*x):g==='chef'?6+Math.round(3*x):Math.round(9+6*x+(i%4)),V=[],av=[];for(let j=0;j<nb;j++)V.push(nsVague(R,m,d,g,j,av));const dc=nsE(R,0,3);
+V.forEach((v,j)=>{const c=g==='boss'||g==='chef'?(j<3?'p':NS_CA[(j+dc)%NS_CA.length]):j===0?'p':NS_CA[(j+dc)%NS_CA.length],e=v.E.find(e=>e.k!=='m')||v.E[0];if(c)e.dr=c;if(g==='sauve')v.J=Array.from({length:1+(j%2)},(_,q)=>[Math.round(nsF(R,40,320)),nsE(R,30,90)+q*50])});
+return C[n]={n,m,i,d,g,V,he:nsE(R,0,3),ec:m===8?Math.round(260-90*(i/19)):0,bo:g==='boss'?nsBossDe(m,i===19?1:0,d):g==='chef'?nsChefDe(m*2+(i===14?1:0),d):null}}
+/* ---- les grands adversaires : dix machines, chacune deux fois (la deuxième mieux armée), et vingt chefs d’escadrille ---- */
+const NS_BO=[['القرش الحديدي',['eventail','rond','serpent'],['mur','aiguilles','fleur']],['الجرادة',['pluie','eventail','escorte'],['croix','pluie','rayon']],['الغراب',['aiguilles','spirale','rond'],['ciseaux','fusees','spirale']],['العنكبوت',['fleur','mines','eventail'],['fusees','croix','mur']],['الدب الأبيض',['ciseaux','mur','rond'],['rayon','fleur','aiguilles']],['العقرب',['fusees','serpent','eventail'],['spirale','mur','mines']],['الأخطبوط',['spirale','aiguilles','mines'],['serpent','rayon','croix']],['المطرقة',['rayon','eventail','croix'],['mur','fusees','ciseaux']],['الرعاد',['rayon','pluie','fleur'],['spirale','rayon','escorte']],['القلعة الطايرة',['fusees','mur','ciseaux'],['spirale','rayon','fleur','mur']]];
+/* canons : place et rayon, par machine (les quatre premiers la première fois) */
+const NS_CP=[[[0,-52,15],[0,46,15],[-34,0,13],[34,0,13],[-30,34,12],[30,34,12]],[[-62,6,15],[62,6,15],[-104,0,14],[104,0,14],[-30,34,12],[30,34,12]],[[-84,-8,18],[84,-8,18],[-34,30,13],[34,30,13],[0,46,13]],[[-70,-28,15],[70,-28,15],[-70,30,15],[70,30,15],[0,42,14]],[[-54,20,16],[54,20,16],[-96,-10,14],[96,-10,14],[0,46,14]],[[-78,26,17],[78,26,17],[-36,-34,13],[36,-34,13],[0,48,14]],[[-80,-30,15],[80,-30,15],[-80,32,15],[80,32,15],[0,50,15],[0,-48,14]],[[-92,10,17],[92,10,17],[-40,32,13],[40,32,13],[0,46,13]],[[-60,4,15],[60,4,15],[-112,24,14],[112,24,14],[0,38,14]],[[-100,0,17],[100,0,17],[-56,40,14],[56,40,14],[0,54,16],[0,-36,14]]];
+const NS_BT=[[130,150],[260,120],[220,120],[190,120],[240,120],[200,130],[210,130],[240,120],[280,110],[260,140]];
+const nsPh=A=>[[[A[0]],[A[1]]],[[A[1]],[A[2]],[A[0]]],A[3]?[[A[2],A[3]],[A[0]],[A[1]]]:[[A[2]],[A[0]],[A[1]]]];
+function nsBossDe(m,v,d){const B=NS_BO[m],P=NS_CP[m].slice(0,v?6:3+(m>2?1:0)),t=(310+850*d)*(v?1.2:1);return{k:m,v,nom:B[0]+(v?' الكبير':''),l:NS_BT[m][0],h:NS_BT[m][1],y:118,vi:.009+.004*d,jeu:-20,P,pv:t*.6,pp:t*.4/P.length,A:nsPh(B[1+v]),d,co:30+Math.round(40*d)+v*15}}
+const NS_CN=['الزنبور','الخفاش','البرق','السيف','الذيب','العاصف','الشوكة','اللهب','الظل','الناب'];
+function nsChefDe(i,d){const K=Object.keys(NS_AT).filter(k=>k!=='escorte'&&k!=='mur'),a=K[i%12],b=K[(i*5+3+(i>11?1:0))%12],c=b===a?K[(i+4)%12]:b,t=140+330*d;return{k:10+i%10,v:i>9?1:0,nom:NS_CN[i%10]+(i>9?' الثاني':''),l:130,h:84,y:105,vi:.015+.006*d,jeu:-10,P:[[-38,8,13],[38,8,13]],pv:t*.7,pp:t*.15,A:[[[a]],[[c],[a]],[[a],[c]]],d,co:16+Math.round(20*d)}}
+/* ce que la partie demande : étape finie d’avance, ou mode sans fin fabriqué au fur et à mesure (douze vagues par ciel, puis un grand adversaire) */
+const NS_SF=12;
+function nsVagueN(S,L,v){if(S.n)return L.V[v];const c=Math.floor(v/NS_SF);if(v&&v%NS_SF===0&&S.bv!==c)return null;const m=c%10,d=Math.min(1,.04+v*.0085),o={g:(S.gr||1)*7717+v*30011},R=()=>nsHas(o),V=nsVague(R,m,d,'',v,S.fv=S.fv||[]);const k=NS_CA[(v+(S.gr||0))%NS_CA.length],e=V.E.find(e=>e.k!=='m')||V.E[0];if(k)e.dr=k;S.m=m;return V}
+function nsBossN(S,L){if(S.n)return L.bo;const c=Math.floor(S.v/NS_SF);S.bv=c;const D=nsBossDe((c-1)%10,c>10?1:0,Math.min(1,.04+S.v*.0085));return D}
