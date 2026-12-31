@@ -72,4 +72,4 @@ taille();garde();requestAnimationFrame(t=>{last=t;tour(t)})}
 const ZL_MAN=['جر بصبعك على الطبلة لليمن ولا لليسر: القطعة كتبعو.','تيكي على الطبلة: القطعة كتدور.','جر لتحت بشوية: كتنزل. جرة سريعة لتحت: كتطيح نيشان.','جر لفوق: كتخبيها.','ولا خدم غير بالزرارات اللي لتحت، كيديرو نفس الشي.'];
 ZL_REG.push(...ZL_MAN);
 AL_V.zl=['الزليج',(b,r)=>zlPage(b,r)];AL_HD.zl=()=>zlG().j==='r'?'حط القطع، وعمر السطورة':sjHd('zl','القطع كيطيحو، ونتا كتعمر السطورة');
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['zl','🧩','الزليج',()=>plLit('alf-zl')||plLit('alf-zr')?'طرح كيتسناك':'بحال Tetris، وبحال Block Blast','block blast blok bloc blast بلوك بلاست رص الزليج tetris tetriss tetrice تيتريس تتريس تيتريز بلوك blocs briques zellij zellige zlij زليج طوب']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['zl','🧩','الزليج',()=>plLit('alf-zl')||plLit('alf-zr')?'طرح كيتسناك':'بحال Tetris، وبحال Block Blast','block blast blok bloc blast بلوك بلاست رص الزليج tetris tetriss tetrice تيتريس تتريس تيتريز بلوك blocs briques zellij zellige zlij زليج طوب']);

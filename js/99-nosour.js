@@ -74,4 +74,4 @@ function menu(){if(fini)return;pvPanel('نسور الجو',(p,cl)=>{p.append(el(
 p.append(plBtn('📖 القوانين','g',()=>{cl();plRegles('قوانين نسور الجو',NS_REG)}),plBtn('🔁 عاود من الأول','g',()=>{cl();clot();autre(n)}),plBtn('خرج وكمل من بعد','g',()=>{cl();garde();w._sort()}))})}
 taille();garde();requestAnimationFrame(t=>{last=t;tour(t)})}
 AL_V.ns=['نسور الجو',(b,r)=>nsPage(b,r)];AL_HD.ns=()=>{const G=nsG(),f=nsFaites(G);return f?'كملتي '+f+' من '+NS_N+' مرحلة':NS_N+' مرحلة ديال الطيران والقتال'};
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['ns','✈️','نسور الجو',()=>plLit('alf-ns')?'مرحلة كتسناك':NS_N+' مرحلة ديال الطيران والقتال','nosour nsour avion avions tayara 1945 air force shooter shoot طيارة طيارات طائرة طائرات نسور حرب قتال رصاص','h']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['ns','✈️','نسور الجو',()=>plLit('alf-ns')?'مرحلة كتسناك':NS_N+' مرحلة ديال الطيران والقتال','nosour nsour avion avions tayara 1945 air force shooter shoot طيارة طيارات طائرة طائرات نسور حرب قتال رصاص','h']);

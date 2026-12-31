@@ -38,13 +38,14 @@ const AL_GR=[['حياتي',[
 ['الخدمة',[
 ['cd','💼','طلبات الخدمة',D=>{const L=(D.cand||[]).length,n=cdDue(today()).length;return n?'📨 '+alNb(n,'طلب واحد خاصو تفكير','جوج طلبات خاصهم تفكير','طلبات خاصهم تفكير','طلب خاصو تفكير'):L?alNb(L,'طلب واحد','جوج طلبات','طلبات','طلب'):'مايل مع CV، ومقابلة تجريبية'},'candidature cv entretien خدمة']]],
 ['وقت الراحة',[
-['g','🎮','الألعاب',D=>{const n=pvgVus().length;return n?alNb(n,'لعبة وحدة','جوج لعبات','لعبات','لعبة'):'نصائح وبيلدات'},'jeux games لعب'],
+['g','🎮','E-Sports',D=>{const n=pvgVus().length;return n?alNb(n,'لعبة وحدة','جوج لعبات','لعبات','لعبة')+' · دليل ونصائح':'نصائح وبيلدات'},'jeux games لعب ألعاب الألعاب esports e-sports سبورتس lol wild rift دليل نصائح']]],
+['الألعاب',[
 ['x','♟','الشطرنج',()=>alElo()||'تدريب، لعب، دروس','echecs chess']]],
 ['Alfred',[
 ['qs','🐾','القصر',()=>{const n=drVus().length;return n?alNb(n,'حيوان واحد','جوج حيوانات','حيوانات','حيوان')+'، السميات والحركات':'كلهم مخبيين'},'animaux qasr حيوانات قط كلب بومة صقر عود سنجاب'],
 ['mem','🧠','شنو كيعقل عليك',D=>{const n=((D.oz||{}).mem||[]).length;return n?alNb(n,'معلومة وحدة','جوج معلومات','معلومات','معلومة'):'مازال ما كيعرف عليك والو'},'memoire ذاكرة'],
 ['s','⚙️','الإعدادات',()=>'الكود، النسخة، الذكاء','reglages parametres إعدادات']]]];
-/* ---- « وقت الراحة » dans الأقسام : les jeux par genre, en petites cases, au lieu d’une ligne chacun. Un jeu nouveau s’ajoute à AL_JX, ou donne son genre en sixième place de sa ligne d’AL_GR ('k' | 't' | 'm' | 'h'). Ce qui n’a pas de genre (راديو, سجل…) reste une ligne ---- */
+/* ---- « الألعاب » (les jeux d’Alfred) dans الأقسام : les jeux par genre, en petites cases, au lieu d’une ligne chacun. Un jeu nouveau s’ajoute à AL_JX, ou donne son genre en sixième place de sa ligne d’AL_GR ('k' | 't' | 'm' | 'h'). Ce qui n’a pas de genre (رحلة, سجل…) reste une ligne ---- */
 const AL_JX=[['k','الكارطة',['rn','rm','un','so','yg']],['t','الطابلة',['x','da','pc','mp']],['m','المخ',['sd','km']],['h','الحركة والمغامرة',['wh','nq','bl','hy','zl']]];
 const alGenre=a=>a[5]||(AL_JX.find(g=>g[2].includes(a[0]))||[])[0];
 function alJeux(g,L,D){AL_JX.forEach(([k,t,O])=>{const M=L.filter(a=>alGenre(a)===k),i=a=>(O.indexOf(a[0])+99)%99;if(!M.length)return;g.append(el('h3','aljt',t));const b=el('div','aljx');M.sort((x,y)=>i(x)-i(y)).forEach(a=>{const c=el('button','altile aljc'),att=/تسناك/.test(a[3](D));c.type='button';c.dataset.s=a[0];c.append(el('span','almd',a[1]),el('b',null,a[2]));if(att){c.classList.add('att');c.append(el('small',null,'كيتسناك'))}c.onclick=()=>PV.go(a[0]);b.append(c)});g.append(b)})}

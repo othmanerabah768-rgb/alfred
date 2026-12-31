@@ -47,4 +47,4 @@ p.append(plBtn('🤝 اقترح التعادل','g',()=>{if(!seul)return ask('م
 plBtn('🏳 استسلم','r',()=>ask('تستسلم؟ الطرح كيتمسح'+(seul?' وكيتحسب خسارة.':'.'),()=>{cl();if(seul)sjNote('da','l',{...plDet(S),ab:1});localStorage.removeItem('alf-da');w._sort()})))})}
 tourne()}
 AL_V.da=['ضامة',(b,r)=>daPage(b,r)];AL_HD.da=()=>sjHd('da','القانون المغربي');
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['da','⛁','ضامة',()=>plLit('alf-da')?'طرح كيتسناك':'ضد التيليفون ولا واحد معاك','dama damma draughts checkers dames الضامة الداما داما دامة ضاما']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['da','⛁','ضامة',()=>plLit('alf-da')?'طرح كيتسناك':'ضد التيليفون ولا واحد معاك','dama damma draughts checkers dames الضامة الداما داما دامة ضاما']);

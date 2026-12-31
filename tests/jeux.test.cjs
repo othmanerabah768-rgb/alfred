@@ -21,7 +21,7 @@ const L=await p.textContent('.pvc');assert(/الألعاب الجاية · 2/.te
 assert(await p.evaluate(()=>{const G=pvgD();return G.L.find(g=>g.k==='hades').hl.all===95&&G.L.find(g=>g.k==='jeu inconnu').hl.main===0}),'durées HowLongToBeat gardées (jeu inconnu : 0)');
 const nx=await p.evaluate(()=>[...document.querySelectorAll('.pvgi b')].map(b=>b.textContent));assert(nx.indexOf('Hades')<nx.indexOf('Jeu Inconnu'),'le plus court d’abord');
 // ajout « plus tard »
-await p.click('.pvgau button');await p.fill('.pvc .pvoin input','Hollow Knight');await p.click('.pvc .pvoin .pvb.g');assert(await p.evaluate(()=>pvgGame('hollow knight').st==='next'),'⏭ ajoute aux jeux à venir');
+await p.fill('.pvc .pvoin input','Hollow Knight');await p.click('.pvc .pvoin .pvb.g');assert(await p.evaluate(()=>pvgGame('hollow knight').st==='next'),'⏭ ajoute aux jeux à venir');
 await p.evaluate(()=>{const G=pvgD();G.L.find(g=>g.k==='hollow knight').hl={main:27,extra:42,all:63,d:today(),web:true};G.lol=null;PV.gv=null;pvSv();PV.rr()});await wait(300);
 // LoL : patch détecté au chargement des champions
 await p.click('.pvgi:has-text("League of Legends")');await p.waitForSelector('.pvgpt:has-text("26.24")',{timeout:8000});

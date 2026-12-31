@@ -59,7 +59,7 @@ if(k==='jr'){l.appendChild(el('small',null,'📓 اليوميات'));const L=rzF
 if(k==='cand'){l.appendChild(el('small',null,'💼 طلبات الخدمة'));const L=cdL().slice().reverse();if(!L.length)l.appendChild(el('div','pvmeta','مازال ما مسجل حتى طلب.'));L.slice(0,6).forEach(x=>row(cdNm(x),CD_S[x.st][0]+' '+cdFr(x.d)));go='cd'}
 if(k==='chess'){l.appendChild(el('small',null,'♟ الشطرنج'));const X=D.cxt||{};row('Elo ديال التمارين',X.pr?String(Math.round(X.pr)):'-');row('Elo ديال الماتشات',X.gr?String(Math.round(X.gr)):'-');go='x'}
 if(k==='prog'){l.appendChild(el('small',null,'📈 التقدم'));knLignes().forEach(([a,b])=>row(a,b));go='p'}
-if(k==='games'){l.appendChild(el('small',null,'🎮 الألعاب'));const L=pvgVus().filter(g=>pvgSt(g)!=='done');if(!L.length)l.appendChild(el('div','pvmeta','مازال مازدتي حتى لعبة.'));L.slice(0,6).forEach(g=>row(g.n,g.kind?'♾':'🎮'));go='g'}
+if(k==='games'){l.appendChild(el('small',null,'🎮 E-Sports'));const L=pvgVus().filter(g=>pvgSt(g)!=='done');if(!L.length)l.appendChild(el('div','pvmeta','مازال مازدتي حتى لعبة.'));L.slice(0,6).forEach(g=>row(g.n,g.kind?'♾':'🎮'));go='g'}
 c.append(l,el('span','alst','حل ›'));c.onclick=()=>{close();PV.go(go)};return c}
 /* ---- discussion ---- */
 /* Une réponse en route (AL_JOB) ne dépend pas de la fenêtre de discussion : on peut la fermer, changer d’application ou laisser Alfred se verrouiller.

@@ -68,12 +68,14 @@ function pvgPatch(bd,g,re){const G=pvgD(),P=G.pt=G.pt||{},fav=pvgFavN(g.kind),wr
   '## Items و runes اللي تبدلو وكيأثرو على هاد champions (إلا كاينين).\nإلا شي champion ماتذكرش فـ patch notes، قول ⚪ ماتبدل والو. ماتخترعش تغييرات.',re,{kind:g.kind,n:g.n,ch:fav})}
 
 /* ---------- 2. où j'en suis : conseils pour la partie actuelle, sans spoilers ---------- */
-function pvgProg(bd,g,re){const card=el('div','pvcard pvgpr');card.appendChild(el('div','pvl','📍 فين وصلتي فاللعبة؟'));
- const f=el('div','pvoin'),i=el('input'),go=el('button','pvb','✓');i.dir='auto';i.value=g.pr||'';i.placeholder='مثلا: Act 2، Toyotama، مور boss الأول…';f.append(i,go);card.appendChild(f);
- if(g.pr)card.appendChild(el('div','pvmeta','🛡 النصائح غير على هاد الجزء، بلا ما نحرق ليك القصة · '+String(g.prd||'').split('-').reverse().join('/')));
+/* jeu avec guide (js/51) : seulement pour un endroit précis ; sinon c’est ici qu’il dit son étape */
+function pvgProg(bd,g,re){const D=dlDe(g),inf=pvgInf(g),card=el('div','pvcard pvgpr');card.appendChild(el('div','pvl',D?'🎯 حابس فشي بلاصة بالضبط؟ كتبها':'📍 نصائح على حسب المرحلة: فين وصلتي؟'));
+ const f=el('div','pvoin'),i=el('input'),go=el('button','pvb','✓');i.dir='auto';i.value=g.pr||'';i.placeholder=inf?'مثلا: level 20، Division 5، مازال جديد…':D?'مثلا: سمية المهمة ولا الـ boss':'مثلا: Act 2، مور boss الأول…';f.append(i,go);card.appendChild(f);
+ if(g.pr&&!inf)card.appendChild(el('div','pvmeta','🛡 النصائح غير على هاد الجزء، بلا ما نحرق ليك القصة · '+String(g.prd||'').split('-').reverse().join('/')));
  bd.appendChild(card);
  const sv=()=>{const t=i.value.trim();if(t===(g.pr||''))return;if(t){g.pr=t;g.prd=today()}else{delete g.pr;delete g.prd}pvSv();re()};go.onclick=sv;i.onkeydown=e=>{if(e.key==='Enter')sv()};
  if(!g.pr)return;
+ if(inf){pvgBlock(bd,g.k+'|prog3|'+pvgKey(g.pr),'📍 '+g.pr,'اللعبة: '+pvgLbl(g)+'.\n'+pvgNat(g)+'أنا واصل لـ: «'+g.pr+'».\nعطيني نصائح لهاد المرحلة بالضبط، ماشي نصائح عامة.\n## دابا: شنو ندير بالأولوية فهاد المرحلة، بالترتيب.\n## كيفاش نلعب: شنو خاصني نتقن باش ندوز للمرحلة الجاية.\n## الأخطاء: شنو كيحبس اللاعبين هنا.\n## اللي جاي: شنو نوجد من دابا.',re,{kind:'',n:g.n,rec:'year'});return}
  pvgBlock(bd,g.k+'|prog2|'+pvgKey(g.pr),'📍 '+g.pr,
   'اللعبة: '+pvgLbl(g)+'.\nأنا وصلت لـ: «'+g.pr+'».\nعطيني نصائح لهاد الجزء بالضبط. قاعدة مهمة بزاف: بلا spoilers. ماتقولش شنو غادي يوقع فالقصة من بعد، وماتذكرش شخصيات ولا أحداث ولا boss ولا بلايص اللي مازال ماوصلتلهمش، ولا شكون غادي يموت ولا يخون. هضر غير على gameplay.\n'+
   '## دابا: كيفاش ندوز هاد البلاصة بالضبط، خطوة بخطوة. إلا كانت قتالة مع boss: كل phase بوحدها، سميات الـ attacks ديالو، باش نرد على كل وحدة (gadget، skill، الزر)، ومتى نضرب.\n## طور دابا: غير skills، gadgets، upgrades اللي كيعاونو فهاد البلاصة، وعلاش.\n## ماتفوتش: side quests و collectibles اللي كيتفاتو (missable) من هنا.\n## اللي جاي: نصيحة gameplay للمرحلة الجاية بلا ما تقول شنو فيها.\nأول عنوان هو المهم: 6 حتى لـ 10 نقط. العنوان اللي ما عندو معنى هنا (مثلا أنا فآخر قتالة) ما تكتبوش كاع. قلب على walkthrough ديال هاد القتالة ولا المهمة بالسمية ديالها.\nإلا ما فهمتيش فين وصل بالضبط، قول ليا شنو تكتب باش تفهم.',re,{kind:'',n:g.n})}
@@ -103,6 +105,6 @@ function pvgNextAdd(f,i,re){const b=el('button','pvb g','⏭');b.title='نلعب
 
 /* crochet de la page d'un jeu */
 function pvgPlus(bd,g,re){if(g.kind){pvgPatch(bd,g,re);pvgCounter(bd,g,re);return}
- /* foot, MOBA… : ni durée ni histoire */if(pvgInf(g))return;pvgHlCard(bd,g);if(pvgSt(g)==='cur')pvgProg(bd,g,re)}
+ /* foot, MOBA… : pas de durée ; leur étape est dans le guide, sinon il l’écrit */if(pvgInf(g)){if(!dlDe(g))pvgProg(bd,g,re);return}if(pvgSt(g)==='cur')pvgProg(bd,g,re);pvgHlCard(bd,g)}
 /* liste : badge quand un nouveau patch touche mes ⭐ */
 pvgListX=(function(old){return function(b,g,sk){old(b,g,sk);if(g.kind==='lol'&&pvgPatchNew('lol'))b.appendChild(el('span','pvgpb','🩹 patch جديد'))}})(pvgListX);

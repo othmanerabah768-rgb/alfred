@@ -88,4 +88,4 @@ function mpEch(S,j,a,go){pvPanel('تبادل مع '+S.j[a].n,(p,cl)=>{const E={d
 if(S.j[q].cl.length){const b=el('button','mpcb','ورقة ديال الحبس');b.type='button';b.style.setProperty('--c','#c9b27a');b.onclick=()=>{X.l=X.l?0:1;b.classList.toggle('on',!!X.l)};g.append(b)}if(!g.children.length)g.append(el('span','pvmeta','ما عندو حتى ملك'));p.append(g);const i=pvIn(p,'فلوس (حتى لـ '+mpF(S.j[q].c)+')','');i.inputMode='numeric';i.oninput=()=>{X.c=Math.max(0,parseInt(i.value.replace(/\D/g,'')||'0',10))}});
 p.append(plBtn('🤝 صيفط العرض','',()=>{const n=mpNonEch(S,E);if(n)return toast(n);cl();go(E)}))})}
 AL_V.mp=['مونوبولي',(b,r)=>mpPage(b,r)];AL_HD.mp=()=>sjHd('mp','مدن المغرب، والقوانين الكلاسيكية');
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['mp','🏠','مونوبولي',()=>plLit('alf-mp')?'طرح كيتسناك':'شري، بني، وبدل ضد التيليفون ولا صحابك','monopoly مونوبولي مونوبلي بنك الحظ عقارات immobilier']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['mp','🏠','مونوبولي',()=>plLit('alf-mp')?'طرح كيتسناك':'شري، بني، وبدل ضد التيليفون ولا صحابك','monopoly مونوبولي مونوبلي بنك الحظ عقارات immobilier']);

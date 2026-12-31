@@ -89,4 +89,4 @@ plFin(w,h,seul&&h?'ربحتي! 🏆':nm(g)+' ربح',[],[plBtn('عاود طرح 
 function menu(){pvPanel('أونو',(p,cl)=>{plVit(p);p.append(plBtn('📖 القوانين','g',()=>{cl();plRegles('قوانين أونو',unReg(S.o))}),plBtn('خرج وكمل من بعد','g',()=>{cl();w._sort()}));if(S.ph!=='fin')p.append(plBtn('🏳 استسلم','r',()=>ask('تستسلم؟ الطرح كيتمسح'+(plSeul(S)?' وكيتحسب خسارة.':'.'),()=>{cl();if(plSeul(S))sjNote('un','l',{...plDet(S),ab:1});localStorage.removeItem('alf-un');w._sort()})))})}
 reprend();tourne()}
 AL_V.un=['أونو',(b,r)=>unPage(b,r)];AL_HD.un=()=>sjHd('un','الألوان و+4');
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['un','🎨','أونو',()=>plLit('alf-un')?'طرح كيتسناك':'الألوان و+4، ضد التيليفون ولا مع صحابك','uno ono اونو أونو كارطة ورق ألوان +4 +2 cartes']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['un','🎨','أونو',()=>plLit('alf-un')?'طرح كيتسناك':'الألوان و+4، ضد التيليفون ولا مع صحابك','uno ono اونو أونو كارطة ورق ألوان +4 +2 cartes']);

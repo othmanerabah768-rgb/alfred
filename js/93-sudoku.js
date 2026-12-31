@@ -61,4 +61,4 @@ const h=setInterval(()=>{const t=performance.now(),d=t-last;last=t;if(!w.isConne
 addEventListener('keydown',cl);document.addEventListener('visibilitychange',garde);garde();montre()}
 SJ_NV.sd=SD_NV;
 AL_V.sd=['سودوكو',(b,r)=>sdPage(b,r)];AL_HD.sd=()=>{const G=sdG(),n=SD_NV.reduce((a,_,i)=>a+sdFini(G,i),0);return n?sdSb(n)+' لعبتي':'5 مستويات، وكل شبكة بحل واحد'};
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['sd','🔢','سودوكو',()=>plLit('alf-sd')?'شبكة كتسناك':'من الساهل حتى للأسطوري','sudoku sodoku soduko سودوكو سدوكو صودوكو أرقام ارقام شبكة grille chiffres']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['sd','🔢','سودوكو',()=>plLit('alf-sd')?'شبكة كتسناك':'من الساهل حتى للأسطوري','sudoku sodoku soduko سودوكو سدوكو صودوكو أرقام ارقام شبكة grille chiffres']);

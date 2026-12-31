@@ -78,4 +78,4 @@ function menu(){if(fini)return;pvPanel('الكوموندو',(p,cl)=>{p.append(el
 p.append(plBtn('📖 القوانين','g',()=>{cl();plRegles('قوانين الكوموندو',KD_REG)}),plBtn('🔁 عاود من الأول','g',()=>{cl();clot();autre(n)}),plBtn('خرج وكمل من بعد','g',()=>{cl();garde();w._sort()}))})}
 w._t={taille,arrete};taille();garde();requestAnimationFrame(t=>{last=t;tour(t)})}
 AL_V.kd=['الكوموندو',(b,r)=>kdPage(b,r)];AL_HD.kd=()=>{const G=kdG(),f=kdFaites(G);return f?'كملتي '+f+' من '+KD_N+' مهمة':KD_N+' مهمة مع الفرقة ديالك'};
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['kd','🪖','الكوموندو',()=>plLit('alf-kd')?'مهمة كتسناك':KD_N+' مهمة مع الفرقة ديالك','komando commando kommando soldat soldats cannon fodder medal of honor infiltrator guerre army جنود عسكر حرب فرقة مهمات تسلل قنابل','h']);
+AL_GR.find(g=>g[0]==='الألعاب')[1].push(['kd','🪖','الكوموندو',()=>plLit('alf-kd')?'مهمة كتسناك':KD_N+' مهمة مع الفرقة ديالك','komando commando kommando soldat soldats cannon fodder medal of honor infiltrator guerre army جنود عسكر حرب فرقة مهمات تسلل قنابل','h']);
