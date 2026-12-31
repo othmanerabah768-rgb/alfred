@@ -49,9 +49,11 @@ if(moi.some((p,i)=>p>0&&p<65&&moi.indexOf(p)!==i&&pcMur(S,j,p)))v+=5;S.p.forEach
 /* copie rapide d’une partie, sans l’historique */
 const pcCop=S=>({...S,p:S.p.map(L=>L.slice()),tm:S.tm.map(L=>L.slice()),pr:S.pr.slice(),cp:S.cp.slice(),cl:S.cl.slice()});
 /* niveau fort : la position vue par j, risques et barrages des deux côtés. Poids réglés par des milliers de parties contre l’ancien niveau fort */
-function pcNote2(S,j){if(S.cl.length)return S.cl[0]===j?500:-500;let v=0;const n=S.j.length;for(let a=0;a<n;a++){const L=S.p[a];let x=0;for(let i=0;i<4;i++){const p=L[i];x+=p===PC_FIN?95:p?12+p:0;if(p>0&&p<65){if(pcSur(S,a,p))x+=5;x-=pcRisque(S,a,p)*(p+14)*(a===j?1:.5)}else if(p>64&&p<PC_FIN)x+=6;
-if(i&&p>0&&p<65&&L.indexOf(p)<i&&pcMur(S,a,p)){x+=5;S.p.forEach((M,b)=>{if(b!==a)for(const q of M)if(q>0&&q<65){const d=(pcCase(S.j[a].k,p)-pcCase(S.j[b].k,q)+PC_N)%PC_N;if(d>0&&d<13&&q+d<65)x+=2}})}}
-v+=a===j?x:-x*.8/(n-1)}return v}
+/* y : sa façon de jouer (الرحلة, js/99-rihla.js) : su = cases sûres, ri = peur d’être mangé, mu = barrages, en = gêner et manger, te = faire courir la première pièce, qu = amener la dernière ; pr = lancers regardés d’avance */
+const PC_ORD={su:5,ri:1,mu:5,en:.8,te:0,qu:0,pr:2};
+function pcNote2(S,j){if(S.cl.length)return S.cl[0]===j?500:-500;let v=0;const n=S.j.length,Y=S.j[j].s?{...PC_ORD,...S.j[j].s}:PC_ORD;for(let a=0;a<n;a++){const L=S.p[a],y=a===j?Y:PC_ORD;let x=a===j&&(Y.te||Y.qu)?Y.te*Math.max(...L)+Y.qu*Math.min(...L):0;for(let i=0;i<4;i++){const p=L[i];x+=p===PC_FIN?95:p?12+p:0;if(p>0&&p<65){if(pcSur(S,a,p))x+=y.su;x-=pcRisque(S,a,p)*(p+14)*(a===j?y.ri:.5)}else if(p>64&&p<PC_FIN)x+=6;
+if(i&&p>0&&p<65&&L.indexOf(p)<i&&pcMur(S,a,p)){x+=y.mu;S.p.forEach((M,b)=>{if(b!==a)for(const q of M)if(q>0&&q<65){const d=(pcCase(S.j[a].k,p)-pcCase(S.j[b].k,q)+PC_N)%PC_N;if(d>0&&d<13&&q+d<65)x+=2}})}}
+v+=a===j?x:-x*Y.en/(n-1)}return v}
 /* joue c, puis les 20 et les 10 au mieux */
 function pcSuiteDe(S,c,j,N){const T=pcCop(S);pcJoue(T,c);while(T.q===j&&T.ph==='compte'){const C=pcCoups(T);let b=C[0],m=-1e9;if(C.length>1)for(const d of C){const U=pcCop(T);pcJoue(U,d);const x=N(U,j);if(x>m){m=x;b=d}}pcJoue(T,b)}return T}
 /* deux pièces sur la même case : un seul coup à étudier */
@@ -61,6 +63,6 @@ function pcEspere(S,j,pr){if(S.cl.length||!pr)return pcNote2(S,j);let t=0;const 
 let m=-1e9,B=null;for(const c of pcDiff(T,pcCoups(T))){const U=pcSuiteDe(T,c,q,pcNote2),x=pcNote2(U,q);if(x>m){m=x;B=U}}t+=B.q===q&&B.ph==='lance'?pcNote2(B,j):pcEspere(B,j,pr-1)}return t/6}
 /* 0 : avance, mange, se met à l’abri ; 1 : pèse aussi les risques ; 2 : regarde en plus les deux lancers suivants */
 function pcIA(S){const L=pcDiff(S,pcCoups(S)),j=S.q,v=S.j[j].v;if(L.length<2)return L[0];let b=L[0],m=-1e9;for(const c of L){let n;if(v<1){const T=pcCop(S);pcJoue(T,c);n=T.p[j].reduce((a,p)=>a+(p?p+8:0),0)+(T.p.some((X,a)=>a!==j&&X.some((p,i)=>!p&&S.p[a][i]))?40:0)+(c.i!=null&&pcSur(T,j,T.p[j][c.i])?4:0)}
-else n=v<2?pcNote(pcSuiteDe(S,c,j,pcNote),j):pcEspere(pcSuiteDe(S,c,j,pcNote2),j,2);if(n>m){m=n;b=c}}return b}
+else n=v<2?pcNote(pcSuiteDe(S,c,j,pcNote),j):pcEspere(pcSuiteDe(S,c,j,pcNote2),j,S.j[j].s&&S.j[j].s.pr!=null?S.j[j].s.pr:2);if(n>m){m=n;b=c}}return b}
 /* le même fichier sert de travailleur (plPense, js/71) : l’écran reste fluide pendant qu’il réfléchit */
 if(typeof document==='undefined'&&typeof WorkerGlobalScope!=='undefined')onmessage=e=>{const{id,S}=e.data;postMessage({id,r:pcIA(S)})};

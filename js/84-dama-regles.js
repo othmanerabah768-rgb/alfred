@@ -41,13 +41,15 @@ function daVaut(b){let a=0,h=0,A=0,H=0,s=0,ra=-1,rh=-1;for(let i=0;i<32;i++){con
 const x=a+A,y=h+H;if(x!==y)s+=(x-y)*120/(x+y);
 /* une ضامة seule contre deux, ou contre trois en tenant la grande diagonale : presque toujours nulle */
 const dg=i=>{const [r,c]=daRC(i);return r===c};if(!h&&H===1&&!a&&(A<3||A===3&&dg(rh))||!a&&A===1&&!h&&(H<3||H===3&&dg(ra)))s/=6;return s}
+/* sa façon de jouer (الرحلة, js/99-rihla.js), pour ses pièces à lui : av = avancer, bo = les bords, ce = le centre, ar = garder sa dernière rangée, ro = ses ضامة, ec = échanger, li = pièces qui se tiennent ; aussi p, b, ms (profondeur, hésitation, temps) et sk = prises oubliées sur 100 quand النفخ est allumé */
+function daGout(b,q,y){let s=0,n=0;const R=q?-2:2,P=q?-1:1;for(let i=0;i<32;i++){const v=b[i];if(!v)continue;n++;if(v===R)s+=y.ro||0;if(v!==P)continue;const r=i>>2,c=2*(i&3)+(r&1),a=q?r:7-r;s+=(y.av||0)*a;if(c===0||c===7)s+=y.bo||0;if(c>1&&c<6&&r>1&&r<6)s+=y.ce||0;if(!a)s+=y.ar||0;if(y.li)for(let d=q?0:2,e=d+2;d<e;d++){const t=DA_R[i*4+d];if(t.length&&b[t[0]]===P)s+=y.li}}return s+(y.ec||0)*(24-n)}
 const DA_TT={n:1<<18};
 function daCherche(b0,q0,o){const b=b0.slice(),N=DA_TT.n,Z=DA_Z,T=DA_TT.k?DA_TT:Object.assign(DA_TT,{k:new Int32Array(N),v:new Int32Array(N),d:new Int8Array(N),g:new Uint8Array(N),m:new Int16Array(N)});T.d.fill(-1);
 let h=0,k=0,nd=0;const zz=(i,v)=>{const x=i*5+v+2;h^=Z[0][x];k^=Z[1][x]},tour=()=>{h^=Z[0][160];k^=Z[1][160]},H=Array(1024).fill(0),fin=o.ms?Date.now()+o.ms:Infinity,g0=(o.g||0)|0,STOP={},V=[];
 const cle=(B,q)=>{let x=0;B.forEach((v,i)=>{if(v)x^=Z[0][i*5+v+2]});return q?x^Z[0][160]:x};(o.h||[]).forEach(s=>V.push(cle([...s.slice(0,32)].map(c=>'NnoBb'.indexOf(c)-2),+s[32])));
 b.forEach((v,i)=>{if(v)zz(i,v)});if(q0)tour();
 const fais=(m,q)=>{const v=b[m.f],u=[v];zz(m.f,v);b[m.f]=0;for(const x of m.c){u.push(b[x]);zz(x,b[x]);b[x]=0}const w=(v===1||v===-1)&&daBout(m.t,q)?v*2:v;b[m.t]=w;zz(m.t,w);tour();return u},defais=(m,u)=>{b[m.t]=0;for(let i=0;i<m.c.length;i++)b[m.c[i]]=u[i+1];b[m.f]=u[0]};
-const juge=q=>{let s=daVaut(b);if(o.b){let x=Math.imul(h^g0,0x5bd1e995);x^=x>>>15;x=Math.imul(x,0x27d4eb2f);x^=x>>>13;s+=((x>>>0)%2001/1000-1)*o.b}return Math.round(q?-s:s)};
+const juge=q=>{let s=daVaut(b);if(o.y){const x=daGout(b,q0,o.y);s+=q0?-x:x}if(o.b){let x=Math.imul(h^g0,0x5bd1e995);x^=x>>>15;x=Math.imul(x,0x27d4eb2f);x^=x>>>13;s+=((x>>>0)%2001/1000-1)*o.b}return Math.round(q?-s:s)};
 const range=(L,x)=>{if(L.length<2)return L;for(const m of L){const i=m.f|m.t<<5;m.s=i===x?1e9:H[i]+(m.c.length?5e5:0)}if(L[0].c.length>1){const vu=new Set();L=L.filter(m=>{const c=m.f+'.'+m.t+'.'+m.m;return!vu.has(c)&&vu.add(c)})}return L.sort((a,b)=>b.s-a.s)};
 const va=(q,d,al,be,pl)=>{if(!(++nd&1023)&&Date.now()>fin)throw STOP;if(V.includes(h))return 0;const L0=daPrises(b,q);if(d<=0&&!L0.length||pl>70)return daPas(b,q).length?juge(q):pl-20000;
 const L1=L0.length?L0:daPas(b,q);if(!L1.length)return pl-20000;const i=h&N-1;let x=-1;if(T.k[i]===k&&T.d[i]>=0){x=T.m[i];if(T.d[i]>=Math.max(d,0)&&Math.abs(T.v[i])<15000){const v=T.v[i],g=T.g[i];if(g===0||g===1&&v>=be||g===2&&v<=al)return v}}
@@ -60,8 +62,8 @@ let L=daCoups(b,q0),R=null;V.push(h);const h0=h,k0=k;if(!L.length)return{v:-2000
 try{for(let d=1;d<=o.p;d++){let al=-30000,bm=null;for(let j=0;j<L.length;j++){const m=L[j],u=fais(m,q0);let v;try{if(j){v=-va(1-q0,d-1,-al-1,-al,1);if(v>al)v=-va(1-q0,d-1,-30000,-al,1)}else v=-va(1-q0,d-1,-30000,30000,1)}finally{defais(m,u);h=h0;k=k0}if(v>al){al=v;bm=m}}R={v:al,m:bm,d,nd};L=[bm,...L.filter(m=>m!==bm)];if(Math.abs(al)>15000)break}}catch(e){if(e!==STOP)throw e}
 return R||{v:0,m:L[0],d:0}}
 /* le téléphone à son tour : {s: pièce à souffler ou null, m: son coup} ; g : hasard de la partie */
-function daIA(S,v,g){const o=Object.assign({g,h:S.h.slice(0,-1)},DA_NIV[v]);let s=null;if(S.nf){let best=-Infinity;for(const x of [null,...S.nf]){const b=S.b.slice();if(x!=null)b[x]=0;const r=daCherche(b,S.q,{p:4,b:0,v:1});if(!daNb(b,1-S.q))r.v=20000;if(r.v>best){best=r.v;s=x}}}
-const b=S.b.slice();if(s!=null){b[s]=0;o.h=[]}return{s,m:daCherche(b,S.q,o).m}}
+function daIA(S,v,g){const y=(S.j[S.q]||{}).s,o=Object.assign({g,h:S.h.slice(0,-1)},DA_NIV[v]);if(y)Object.assign(o,{y,ms:1300},y.p?{p:y.p}:{},y.b!=null?{b:y.b}:{});let s=null;if(S.nf){let best=-Infinity;for(const x of [null,...S.nf]){const b=S.b.slice();if(x!=null)b[x]=0;const r=daCherche(b,S.q,{p:4,b:0,v:1});if(!daNb(b,1-S.q))r.v=20000;if(r.v>best){best=r.v;s=x}}}
+const b=S.b.slice();if(s!=null){b[s]=0;o.h=[]}if(y&&y.sk&&S.o.nf&&s==null&&Math.random()*100<y.sk&&daPrises(b,S.q).length){const L=daPas(b,S.q);if(L.length)return{s,m:L[Math.random()*L.length|0]}}return{s,m:daCherche(b,S.q,o).m}}
 /* accepte-t-il la nulle ? il faut peu de pièces et rien à gagner */
 const daNulle=(S,j)=>{if(S.b.filter(Boolean).length>8)return false;const r=daCherche(S.b,S.q,{p:7,b:0,v:1});return(S.q===j?r.v:-r.v)<=45};
 /* le même fichier sert de travailleur : l’écran reste fluide pendant qu’il réfléchit */

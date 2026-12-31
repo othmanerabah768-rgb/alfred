@@ -99,17 +99,19 @@ const w=Math.pow(.8,k);W+=w;const pris=new Uint8Array(H.length);let jk=R.jp||0;f
 return u.map(x=>x/W)}
 const RM_FOIS=[0,0,48];
 /* le prochain geste : {a:'pioche'|'prend'|'premiere'|'echange'|'pose'|'ajoute'|'jette', …}. Générateur : l’écran peut respirer entre deux calculs */
-function*rmPense(S){const j=S.q,v=S.j[j].v,M=S.m[j],fois=RM_FOIS[v]||0;
-if(S.et==='pioche'){const pr=rmPeutPremiere(S),pd=rmPeutPrendre(S)&&S.tl[S.tl.length-1]!==S.pr;if(pd&&(v||rmHasard(2)))return{a:'prend'};
-if(pr){const H=[...M,S.pr];if(rmJk(S.pr))return{a:'premiere'};if(v>1){const T={...S,sa:[...S.sa,S.pr]},u=yield*rmUtile(T,j,H,24);if(u[H.length-1]>.42)return{a:'premiere'}}else if(v&&rmVoisins(H,S.pr)>=2.9)return{a:'premiere'}}return{a:'pioche'}}
+function*rmPense(S){const j=S.q,v=S.j[j].v,M=S.m[j],y=S.j[j].s||{},fois=y.fo||RM_FOIS[v]||0;
+/* sa façon de jouer (الرحلة, js/99-rihla.js) : ox = attend une ouverture de tant de points (pas au-delà du douzième tour, ni si un autre a ouvert), pt = laisse le طلاج tant de fois sur 100, ra = oublie de compléter la table, dg = peur de donner, tr et se = goût des تريا et des سيرية, pr = envie de la première carte */
+const attend=y.ox&&!S.ov[j]&&S.n<S.j.length*12&&S.ov.every(x=>!x);
+if(S.et==='pioche'){const pr=rmPeutPremiere(S),pd=rmPeutPrendre(S)&&S.tl[S.tl.length-1]!==S.pr;if(pd&&(v||rmHasard(2))&&!attend&&!(y.pt&&rmHasard(100)<y.pt))return{a:'prend'};
+if(pr){const H=[...M,S.pr];if(rmJk(S.pr))return{a:'premiere'};if(v>1){const T={...S,sa:[...S.sa,S.pr]},u=yield*rmUtile(T,j,H,24);if(u[H.length-1]>(y.pr||.42))return{a:'premiere'}}else if(v&&rmVoisins(H,S.pr)>=2.9)return{a:'premiere'}}return{a:'pioche'}}
 /* ouvert sous le seuil monté (S.cd) : il faut finir dans ce tour, le calcul a déjà prévu chaque carte ; prendre un joker ici casserait ce plan et le bloquerait */
 if(S.ov[j]&&v&&!S.cd){for(const c of S.ob>=0?[S.ob]:M)for(let k=0;k<S.tb.length;k++)if(rmTroc(S.tb[k],c)>=0)return{a:'echange',k,c}}
 if(S.ov[j]&&!v&&S.ob>=0)for(let k=0;k<S.tb.length;k++)if(rmTroc(S.tb[k],S.ob)>=0&&!rmPlaces(S.tb[k],S.ob).length)return{a:'echange',k,c:S.ob};
 const seuls=S.j.every((_,i)=>i===j||!rmVivant(S,i)||S.ov[i]),R=rmResout(S,M,{ob:S.ob,wp:seuls?0:v>1?.35:.1});
-if(R.ok){const X=rmVrai(S,M,R);if(X.pose.length)return{a:'pose',l:X.pose};if(X.plus.length&&(v||S.ob>=0||rmHasard(3)||S.cd)){const [k,c,o]=X.plus[0];return{a:'ajoute',k,c,o}}
+if(R.ok&&!(attend&&S.ob<0&&R.p<y.ox&&R.n<M.length-1)){const X=rmVrai(S,M,R);if(X.pose.length)return{a:'pose',l:X.pose};if(X.plus.length&&(S.ob>=0||S.cd||!(y.ra&&rmHasard(100)<y.ra))&&(v||S.ob>=0||rmHasard(3)||S.cd)){const [k,c,o]=X.plus[0];return{a:'ajoute',k,c,o}}
 /* un joker de reste : gardé tant qu’il ne fait pas finir et que personne n’est près du but, il ira partout */
 const J=M.filter(rmJk),pres=Math.min(...S.j.map((_,i)=>i!==j&&rmVivant(S,i)&&S.ov[i]?S.m[i].length:99));if(J.length&&(S.cd||S.ob>=0||M.length-R.jp<2||pres<4||!v)&&M.length>1){const c=S.ob>=0?S.ob:J[0],k=S.tb.findIndex(m=>rmPlaces(m,c).length);if(k>=0)return{a:'ajoute',k,c}}}
 if(v===0&&rmHasard(10)<3){const L=M.filter(c=>!rmJk(c));if(L.length)return{a:'jette',c:L[rmHasard(L.length)]}}
-if(M.length===1)return{a:'jette',c:M[0]};const u=fois?yield*rmUtile(S,j,M,fois):M.map(c=>rmVoisins(M,c));let b=0,mi=1e9;M.forEach((c,i)=>{const x=u[i]+(rmJk(c)?5:0)+(v>1?rmDanger(S,j,c)*.5:0)+rmHasard(100)/1e5;if(x<mi){mi=x;b=i}});return{a:'jette',c:M[b]}}
+if(M.length===1)return{a:'jette',c:M[0]};const u=fois?yield*rmUtile(S,j,M,fois):M.map(c=>rmVoisins(M,c));let b=0,mi=1e9;M.forEach((c,i)=>{const x=u[i]+(rmJk(c)?5:0)+(v>1?rmDanger(S,j,c)*(y.dg==null?.5:y.dg):0)+(y.tr&&M.some(x=>x!==c&&!rmJk(x)&&!rmJk(c)&&rmR(x)===rmR(c)&&rmF(x)!==rmF(c))?y.tr:0)+(y.se&&M.some(x=>x!==c&&!rmJk(x)&&!rmJk(c)&&rmF(x)===rmF(c)&&Math.abs(rmR(x)-rmR(c))===1)?y.se:0)+rmHasard(100)/1e5;if(x<mi){mi=x;b=i}});return{a:'jette',c:M[b]}}
 const rmIA=S=>{const g=rmPense(S);let r;do r=g.next();while(!r.done);return r.value};
 const rmFait=(S,x)=>x.a==='pioche'?rmPioche(S):x.a==='prend'?rmPrendre(S):x.a==='premiere'?rmPremiere(S):x.a==='pose'?rmPose(S,x.l):x.a==='ajoute'?rmAjoute(S,x.k,x.c,x.o):x.a==='echange'?rmEchange(S,x.k,x.c):rmJette(S,x.c);

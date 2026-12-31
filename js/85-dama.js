@@ -8,7 +8,7 @@ o.nf?'النفخ شاعل: إلا نسيتي ما كليتيش، ولا كليت
 const daTete={n:0,at:{}};
 function daPense(S,v){const g=S.gr|0,ici=(x)=>new Promise(r=>setTimeout(()=>r(daIA(S,x,g)),30));let W=daTete.w;if(!W&&!daTete.non)try{W=daTete.w=new Worker('js/84-dama-regles.js');W.onmessage=e=>{const f=daTete.at[e.data.id];delete daTete.at[e.data.id];if(f)f(e.data.r)};W.onerror=()=>{daTete.non=1;daTete.w=null;const A=Object.values(daTete.at);daTete.at={};A.forEach(f=>f(null))}}catch(_){daTete.non=1}
 if(!W)return ici(v);const id=++daTete.n;return new Promise(r=>{daTete.at[id]=r;setTimeout(()=>{if(daTete.at[id]){delete daTete.at[id];W.terminate();daTete.w=null;r(null)}},9000);W.postMessage({id,S:JSON.parse(JSON.stringify(S)),v,g})}).then(x=>x||ici(Math.min(v,1)))}
-function daPage(bd,re){const G=daG();plEnCours(bd,'alf-da',S=>S.j.map((x,j)=>x.n+' '+daNb(S.b,j)).join(' · '),S=>daJeu(S),re);
+function daPage(bd,re){const G=daG();plEnCours(bd,'alf-da',S=>S.j.map((x,j)=>x.n+' '+daNb(S.b,j)).join(' · '),S=>daJeu(S),re);rhCarte(bd,'da');
 plSeg(bd,'ضد شكون؟',[['b','التيليفون'],['h','واحد معايا']],G.s[1],k=>G.s[1]=k,re);if(G.s[1]==='b')plSeg(bd,'قوة الخصم',PL_NV.map((l,i)=>[i,l]),G.niv,k=>G.niv=k);
 plSeg(bd,'شكون يبدا (بالبيض)؟',[[0,'أنا'],[1,'الخصم'],[2,'القرعة']],G.qui,k=>G.qui=k);plSeg(bd,'النفخ',[[0,'طافي'],[1,'شاعل، بحال القهوة']],G.nf,k=>G.nf=k,re);
 bd.append(el('p','pvmeta plno',G.nf?'إلا نسيتي ما كليتيش، الخصم ينفخ ليك الحجرة. التيليفون ما كينبهكش.':'ملي تكون الماكلة ضرورية، التيليفون كيضوي ليك الحجرات اللي خاصهم ياكلو.'),plBtn('📖 القوانين كاملين','g',()=>plRegles('قوانين ضامة',daReg(G))),

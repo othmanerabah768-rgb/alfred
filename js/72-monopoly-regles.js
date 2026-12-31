@@ -98,19 +98,23 @@ case'fin:fin':if(S.rj){S.rj=0;S.ph='lance';return true}mpTour(S);return true;
 default:return false}
 mpSuite(S);return true}
 /* fin au temps : la plus grande fortune gagne */
+/* partie de الرحلة : S.max tours, puis on compte. true = c’est fini */
+function mpLimite(S){if(!S.max||S.n<=S.max||S.f.length||!['lance','prison'].includes(S.ph))return false;mpCompte(S);return true}
 function mpCompte(S){const V=mpViv(S);S.ph='gagne';S.cpt=1;S.f=[];S.ech=null;S.qui=V.sort((a,b)=>mpFort(S,b)-mpFort(S,a))[0]}
 
 /* ---- l’adversaire : valeur d’une situation pour le joueur p, en argent ---- */
 /* niveaux : 0 joue bien mais accepte des échanges trop bons pour l’autre ; 1 s’en méfie ; 2 pèse mieux les couleurs, hypothèque pour bâtir, et essaie chaque échange (mpSonde) avant de dire oui */
-function mpVal(S,p){const f=S.j[p].v===2;let v=S.j[p].c+S.j[p].cl.length*30;for(let g=0;g<10;g++){const G=MP_GR[g],L=G.filter(c=>mpA(S,c).o===p);if(!L.length)continue;if(g===8)v+=[0,200,460,780,1150][L.length];else if(g===9)v+=[0,140,330][L.length];else{const plein=L.length===G.length;L.forEach(c=>{const C=MP_C[c];v+=C.p*(1+(f?.3:.15)*(L.length-1))+(S.a[c].h||0)*C.b;if(plein)v+=C.l[3]*.5})}L.forEach(c=>{if(S.a[c].m)v-=mpLever(c)})}return v}
+/* s : sa façon de jouer (الرحلة, js/99-rihla.js) : g = {groupe:goût} (8 gares, 9 services), rs = réserve d’argent qu’il garde (× l’ordinaire), en = jusqu’où il monte aux enchères, bg = gain qui lui suffit pour proposer un échange, ec = ce qu’il laisse passer quand on lui en propose un, ba = argent qu’il garde en achetant */
+function mpVal(S,p){const f=S.j[p].v===2,y=S.j[p].s;let v=S.j[p].c+S.j[p].cl.length*30;if(y&&y.g){const T=mpVal0(S,p,f);return v+T.reduce((s,x,g)=>s+x*(x>0&&y.g[g]||1),0)}return v+mpVal0(S,p,f).reduce((s,x)=>s+x,0)}
+function mpVal0(S,p,f){const T=[];for(let g=0;g<10;g++){const G=MP_GR[g],L=G.filter(c=>mpA(S,c).o===p);let v=0;T[g]=0;if(!L.length)continue;if(g===8)v+=[0,200,460,780,1150][L.length];else if(g===9)v+=[0,140,330][L.length];else{const plein=L.length===G.length;L.forEach(c=>{const C=MP_C[c];v+=C.p*(1+(f?.3:.15)*(L.length-1))+(S.a[c].h||0)*C.b;if(plein)v+=C.l[3]*.5})}L.forEach(c=>{if(S.a[c].m)v-=mpLever(c)});T[g]=v}return T}
 /* gain de p, et ce que cela donne au mieux servi des autres */
 const mpSi=(S,fait)=>{const T={...S,j:S.j.map(x=>({...x,cl:x.cl.slice()})),a:{},f:S.f.map(t=>({...t})),de:S.de.slice(),ev:[]};for(const c in S.a)T.a[c]={...S.a[c]};fait(T);return T};
 function mpPrix(S,p,c){const g=mpVal(mpSi(S,T=>{T.a[c]={o:p,h:0}}),p)-mpVal(S,p);let m=0;mpViv(S).forEach(i=>{if(i!==p)m=Math.max(m,mpVal(mpSi(S,T=>{T.a[c]={o:i,h:0}}),i)-mpVal(S,i)-MP_C[c].p*1.3)});return Math.round(g+Math.max(0,m)*.4)}
 /* loyers qui l’attendent au prochain lancer : [moyenne, pire] */
 function mpDanger(S,p){let e=0,m=0;const a=S.j[p].p;for(let n=2;n<13;n++){const c=(a+n)%40,o=mpA(S,c).o,r=MP_C[c].t==='tx'?MP_C[c].m:o!=null&&o!==p?mpLoyer(S,c,{de:n}):0;e+=r*(6-Math.abs(7-n))/36;m=Math.max(m,r)}return[e,m]}
-const mpReserve=(S,p)=>{const v=S.j[p].v,[e,m]=mpDanger(S,p);return v===2?Math.round(60+e+m*.45):v===1?Math.round(40+e+m*.35):150};
+const mpReserve=(S,p)=>{const v=S.j[p].v,y=S.j[p].s,[e,m]=mpDanger(S,p);return Math.round((v===2?60+e+m*.45:v===1?40+e+m*.35:150)*(y&&y.rs!=null?y.rs:1))};
 /* ce qu’un échange lui rapporte, une fois compté ce qu’il donne à l’autre : accepté à partir de 0 */
-function mpGain(S,E){const v=S.j[E.a].v,T=mpSi(S,T=>mpEchange(T,E,1)),me=mpVal(T,E.a)-mpVal(S,E.a),lui=mpVal(T,E.de)-mpVal(S,E.de),h=E.d.p.reduce((s,c)=>s+(mpA(S,c).m?mpInt(c):0),0);if(T.j[E.a].c<h)return -1e9;return me-h-15-Math.max(0,lui)*[.2,.4,.4][v]}
+function mpGain(S,E){const v=S.j[E.a].v,T=mpSi(S,T=>mpEchange(T,E,1)),me=mpVal(T,E.a)-mpVal(S,E.a),lui=mpVal(T,E.de)-mpVal(S,E.de),h=E.d.p.reduce((s,c)=>s+(mpA(S,c).m?mpInt(c):0),0);if(T.j[E.a].c<h)return -1e9;return me-h-15+((S.j[E.a].s||{}).ec||0)-Math.max(0,lui)*[.2,.4,.4][v]}
 const mpAccepte=(S,E)=>mpGain(S,E)>=0;
 const mpMel2=L=>{L=L.slice();for(let i=L.length;i>1;){const k=Math.random()*i--|0;[L[i],L[k]]=[L[k],L[i]]}return L};
 /* force d’un joueur en cours de route : sa fortune et les loyers qu’il touche */
@@ -119,7 +123,7 @@ const mpRente=(S,p)=>(mpFort(S,p)+mpDe(S,p).reduce((s,c)=>s+mpLoyer(S,c,{de:7}),
 function mpSonde(L,p,n,ms){const V=L.map(()=>0),t=Date.now();let k=0;for(;k<n&&(k<8||Date.now()-t<ms);k++)L.forEach((S,i)=>{const T=mpSi(S,()=>{});T.j.forEach(x=>{x.v=1;x.t='b'});T.ca=mpMel2(S.ca);T.co=mpMel2(S.co);T.ref={};const fin=T.n+mpViv(S).length*35;while(T.ph!=='gagne'&&(T.n<=fin||T.f.length)){T.prop=T.n;T.ev.length=0;if(!mpJoue(T,mpIA(T)))break}
 if(T.ph==='gagne')V[i]+=T.qui===p?1:0;else{const F=mpViv(T);V[i]+=F.includes(p)?mpRente(T,p)/F.reduce((a,q)=>a+mpRente(T,q),0):0}});return V.map(x=>x/k)}
 /* cherche un échange qui complète une couleur : ce qu’il donne, plus l’argent qu’il faut */
-function mpPropose(S,p){const J=S.j[p];let b=null,bg=40;const Q=[];for(let g=0;g<8;g++){const M=MP_GR[g].filter(c=>mpA(S,c).o!==p);if(M.length!==1||MP_GR[g].length===M.length)continue;const c=M[0],o=mpA(S,c).o;if(o==null)continue;
+function mpPropose(S,p){const J=S.j[p];let b=null,bg=(J.s||{}).bg||40;const Q=[];for(let g=0;g<8;g++){const M=MP_GR[g].filter(c=>mpA(S,c).o!==p);if(M.length!==1||MP_GR[g].length===M.length)continue;const c=M[0],o=mpA(S,c).o;if(o==null)continue;
 const X=[[],...mpDe(S,p).filter(x=>MP_C[x].g!==g&&!mpBati(S,MP_C[x].g)&&!(MP_C[x].g<8&&mpTout(S,p,MP_C[x].g))).map(x=>[x])];
 for(const P of X)for(const s of [-200,-100,0,50,100,200,300,450,600,800]){if(s>J.c-60||-s>S.j[o].c)continue;const E={de:p,a:o,d:{c:Math.max(0,s),p:P,l:0},v:{c:Math.max(0,-s),p:[c],l:0}};if(S.ref[mpCleE(E)]>S.n-S.j.length*8||mpNonEch(S,E))continue;const T=mpSi(S,T=>mpEchange(T,E,1)),me=mpVal(T,p)-mpVal(S,p);if(me<=bg)continue;const F=S.j[o].t==='h'?{...S,j:S.j.map((x,i)=>i===o?{...x,v:1}:x)}:S;if(!mpAccepte(F,E))continue;if(J.v===2)Q.push([me,E]);else{b=E;bg=me}}}
 if(!Q.length)return b;/* fort : les trois meilleures offres sont essayées, et il ne propose que si ses chances montent vraiment */const V=[];for(const [,E] of Q.sort((x,y)=>y[0]-x[0]))if(V.length<3&&!V.some(x=>x.a===E.a&&x.v.p[0]===E.v.p[0]&&x.d.p[0]===E.d.p[0]))V.push(E);const A=mpSonde([S,...V.map(E=>mpSi(S,T=>mpEchange(T,E,1)))],p,30,900),i=A.indexOf(Math.max(...A.slice(1)),1);return A[i]>A[0]+.04?V[i-1]:null}
@@ -135,8 +139,8 @@ if(S.prop!==S.n){S.prop=S.n;const E=mpPropose(S,p);if(E){S.ref[mpCleE(E)]=S.n;re
 function mpIA(S){const p=S.qui,J=S.j[p],t=S.f[0],v=J.v;switch(S.ph){
 case'lance':return mpGere(S,p)||{t:'lance'};case'fin':return mpGere(S,p)||{t:'fin'};
 case'prison':{const G=mpGere(S,p);if(G)return G;const libre=MP_C.filter((c,i)=>c.p&&!S.a[i]).length,[,m]=mpDanger(S,p),veut=libre>5||m<150;if(J.pr<3&&veut){if(J.cl.length)return{t:'carte'};if(J.c>50+mpReserve(S,p))return{t:'payer'}}return{t:'lance'}}
-case'achat':{const C=MP_C[t.c];if(J.c<C.p)return{t:'refuse'};return{t:J.c-C.p>=(v?Math.min(60,mpReserve(S,p)):100)||mpPrix(S,p,t.c)>C.p*1.7?'achete':'refuse'}}
-case'enchere':{const mx=Math.min(J.c-(v?20:80),Math.round(mpPrix(S,p,t.c)*[.85,1,.85][v]));const pas=t.b<100?10:20,m=t.b?t.b+pas:10;return m<=mx?{t:'mise',m}:{t:'passe'}}
+case'achat':{const C=MP_C[t.c];if(J.c<C.p)return{t:'refuse'};const y=J.s;if(y&&(y.ba>400||y.g&&(y.g[C.g]||1)<.7))return{t:y.ba>400?J.c-C.p>=y.ba?'achete':'refuse':mpPrix(S,p,t.c)>C.p*1.7?'achete':'refuse'};return{t:J.c-C.p>=(J.s&&J.s.ba!=null?J.s.ba:v?Math.min(60,mpReserve(S,p)):100)||mpPrix(S,p,t.c)>C.p*1.7?'achete':'refuse'}}
+case'enchere':{const mx=Math.min(J.c-(v?20:80),Math.round(mpPrix(S,p,t.c)*(J.s&&J.s.en||[.85,1,.85][v])));const pas=t.b<100?10:20,m=t.b?t.b+pas:10;return m<=mx?{t:'mise',m}:{t:'passe'}}
 case'encb':{const k=t.k,L=p===t.p?[t.c]:mpSites(S,p,k),v1=Math.max(...L.map(c=>{const C=MP_C[c],h=S.a[c].h;return C.b+(C.l[h+1]-C.l[h])*.25})),m=Math.max(t.b+10,mpMin(S,p,k));return m<=Math.min(J.c-mpReserve(S,p),v1)?{t:'mise',m}:{t:'passe'}}
 case'place':return{t:'place',c:t.L.slice().sort((a,b)=>(MP_C[b].l[S.a[b].h+1]-MP_C[b].l[S.a[b].h])-(MP_C[a].l[S.a[a].h+1]-MP_C[a].l[S.a[a].h]))[0]};
 case'hypo':return{t:J.c-mpLever(t.c)>mpReserve(S,p)?'leve':'garde'};case'echange':{const g=mpGain(S,S.ech);if(v<2||g<-600)return{t:g>=0?'oui':'non'};const C={...S,ph:S.ret||'lance',qui:S.q,ech:null,ret:null},A=mpSonde([C,mpSi(C,T=>mpEchange(T,S.ech,1))],p,60,900);return{t:A[1]>A[0]+.02?'oui':'non'}};

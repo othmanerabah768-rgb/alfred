@@ -25,7 +25,7 @@ const sjFois=n=>alNb(n,'مرة وحدة','جوج مرات','مرات','مرة'),
 function sjKlam(){const J=sjJeux(),T=sjTri(),n=J.reduce((a,j)=>a+sjN(j.s),0),me=pvoMe();if(!n)return['clin','الدفتر واجد والقلم مبري. لعب أول طرح، والباقي عليا.'];
 if(T.length){const g=sjJeu(T[0].k),L=sjTri(g.k),z=sjSerie(L),b=sjBest();
 if(z.n>=3&&z.r==='w')return['fier',sjV(z.n)+' متابعين ف'+sjF(g.n)+'. '+(g.k==='so'?'الورق':'التيليفون')+' بدا كيشك فراسو، سي '+me+'.'];
-if(z.n>=3&&z.r==='l')return['coeur',sjD(z.n)+' متابعين ف'+sjF(g.n)+'. كتوقع حتى للكبار. '+(L[0].niv?'نقص المستوى شي طرح، ومن بعد رجع ليه.':g.k==='yg'&&b&&b.c!==L[0].m?'جرب ترجع لـ '+sjI(b.n)+'، هو اللي كيربح ليك.':'كاس ديال أتاي، ومن بعد نعاودو.')]}
+if(z.n>=3&&z.r==='l')return['coeur',sjD(z.n)+' متابعين ف'+sjF(g.n)+'. كتوقع حتى للكبار. '+(L[0].niv&&!L[0].c?'نقص المستوى شي طرح، ومن بعد رجع ليه.':g.k==='yg'&&b&&b.c!==L[0].m?'جرب ترجع لـ '+sjI(b.n)+'، هو اللي كيربح ليك.':'كاس ديال أتاي، ومن بعد نعاودو.')]}
 const O=[],F=J.filter(j=>sjN(j.s)>=5).sort((a,b)=>sjForce(b.s)-sjForce(a.s)),b=sjBest();
 if(b)O.push(['content',sjI(b.n)+' هو أحسن ديك عندك: ربحتي بيه '+b.s.w+' من '+sjN(b.s)+'. ما كنبدلوش فرس كيربح.']);
 if(F.length>1&&F[0].s.w)O.push(['idee','أحسن لعبة عندك هي '+F[0].n+': كتربح '+sjPc(F[0].s)+'% من الطروحة. '+(sjPc(F[0].s)-sjPc(F[F.length-1].s)>15?F[F.length-1].n+' باقي كيعاند.':'والباقي ماشي بعيد عليها.')]);
@@ -37,7 +37,7 @@ const sjF=n=>/^ال/.test(n)?n:'ـ '+n,sjI=s=>'\u2068'+s+'\u2069';
 /* ---- la page ---- */
 const sjBar=s=>{const b=el('span','sjb'),i=el('i'),d=el('u');b.setAttribute('aria-hidden','true');i.style.width=100*s.w/sjN(s)+'%';d.style.width=100*s.d/sjN(s)+'%';b.append(i,d);return b};
 const sjRang=(j,o)=>{const x=alLigne(j.ic,j.n,sjTxt(j.s),Object.assign({s:j.k,fin:el('em','sjp',sjPc(j.s)+'%')},o));x.querySelector('.allt').append(sjBar(j.s));return x};
-const sjQui=x=>(x.c?x.c+' · ':'')+(x.k==='yg'?(x.mn?sjI(sjDk(x)):'')+(x.o?' ضد '+sjI(x.o):''):x.e?'ضد Elo '+x.e:x.niv!=null?'المستوى: '+sjNv(x.k)[x.niv]:'ضد التيليفون')+(x.ab?' · استسلمتي':'');
+const sjQui=x=>(x.c?x.c+' · ':'')+(x.k==='yg'?(x.mn?sjI(sjDk(x)):'')+(x.o?' ضد '+sjI(x.o):''):x.o?'ضد '+sjI(x.o):x.e?'ضد Elo '+x.e:x.niv!=null?'المستوى: '+sjNv(x.k)[x.niv]:'ضد التيليفون')+(x.ab?' · استسلمتي':'');
 /* noms des niveaux d’un jeu qui n’a pas les trois habituels : SJ_NV[clé] (sudoku) */
 const SJ_NV={},sjNv=k=>SJ_NV[k]||PL_NV;
 const SJ_R={w:['✅','ربحة'],l:['❌','خسارة'],d:['➖','تعادل']};
