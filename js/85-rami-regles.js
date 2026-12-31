@@ -102,7 +102,8 @@ const RM_FOIS=[0,0,48];
 function*rmPense(S){const j=S.q,v=S.j[j].v,M=S.m[j],fois=RM_FOIS[v]||0;
 if(S.et==='pioche'){const pr=rmPeutPremiere(S),pd=rmPeutPrendre(S)&&S.tl[S.tl.length-1]!==S.pr;if(pd&&(v||rmHasard(2)))return{a:'prend'};
 if(pr){const H=[...M,S.pr];if(rmJk(S.pr))return{a:'premiere'};if(v>1){const T={...S,sa:[...S.sa,S.pr]},u=yield*rmUtile(T,j,H,24);if(u[H.length-1]>.42)return{a:'premiere'}}else if(v&&rmVoisins(H,S.pr)>=2.9)return{a:'premiere'}}return{a:'pioche'}}
-if(S.ov[j]&&v){for(const c of S.ob>=0?[S.ob]:M)for(let k=0;k<S.tb.length;k++)if(rmTroc(S.tb[k],c)>=0)return{a:'echange',k,c}}
+/* ouvert sous le seuil monté (S.cd) : il faut finir dans ce tour, le calcul a déjà prévu chaque carte ; prendre un joker ici casserait ce plan et le bloquerait */
+if(S.ov[j]&&v&&!S.cd){for(const c of S.ob>=0?[S.ob]:M)for(let k=0;k<S.tb.length;k++)if(rmTroc(S.tb[k],c)>=0)return{a:'echange',k,c}}
 if(S.ov[j]&&!v&&S.ob>=0)for(let k=0;k<S.tb.length;k++)if(rmTroc(S.tb[k],S.ob)>=0&&!rmPlaces(S.tb[k],S.ob).length)return{a:'echange',k,c:S.ob};
 const seuls=S.j.every((_,i)=>i===j||!rmVivant(S,i)||S.ov[i]),R=rmResout(S,M,{ob:S.ob,wp:seuls?0:v>1?.35:.1});
 if(R.ok){const X=rmVrai(S,M,R);if(X.pose.length)return{a:'pose',l:X.pose};if(X.plus.length&&(v||S.ob>=0||rmHasard(3)||S.cd)){const [k,c,o]=X.plus[0];return{a:'ajoute',k,c,o}}
