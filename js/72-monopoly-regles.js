@@ -141,3 +141,5 @@ case'encb':{const k=t.k,L=p===t.p?[t.c]:mpSites(S,p,k),v1=Math.max(...L.map(c=>{
 case'place':return{t:'place',c:t.L.slice().sort((a,b)=>(MP_C[b].l[S.a[b].h+1]-MP_C[b].l[S.a[b].h])-(MP_C[a].l[S.a[a].h+1]-MP_C[a].l[S.a[a].h]))[0]};
 case'hypo':return{t:J.c-mpLever(t.c)>mpReserve(S,p)?'leve':'garde'};case'echange':{const g=mpGain(S,S.ech);if(v<2||g<-600)return{t:g>=0?'oui':'non'};const C={...S,ph:S.ret||'lance',qui:S.q,ech:null,ret:null},A=mpSonde([C,mpSi(C,T=>mpEchange(T,S.ech,1))],p,60,900);return{t:A[1]>A[0]+.02?'oui':'non'}};
 case'dette':if(J.c>=t.m)return{t:'payer'};return J.c+mpLiq(S,p)<t.m?{t:'faillite'}:mpTrouve(S,p)}}
+/* le même fichier sert de travailleur (plPense, js/71) : l’écran reste fluide pendant qu’il réfléchit */
+if(typeof document==='undefined'&&typeof WorkerGlobalScope!=='undefined')onmessage=e=>{const{id,S}=e.data;postMessage({id,r:mpIA(S),m:{prop:S.prop,ref:S.ref}})};
