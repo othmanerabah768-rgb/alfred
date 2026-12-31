@@ -1,0 +1,36 @@
+// الحلوى : chaque règle, puis les 500 étapes (différentes, saines, gagnées par le joueur automatique avec les coups donnés).
+const assert=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok  ',m)};
+const {charge,signe,sens,joue}=require('../tools/halwa-etapes.cjs'),Z=charge(),{HW_L:L,HW_H:H,HW_T:T}=Z;
+/* terrain sans alignement ni coup possible, puis on pose ce qu’il faut */
+const neuf=(o,n)=>{const S=Z.hwPartie(n||0,5);S.K=[0,1,2,3,4];S.P=S.P.map((_,i)=>({k:S.id++,c:(i%L+2*Math.floor(i/L))%5,s:0}));S.T=Array(T).fill(0);S.B=S.T.slice();S.Z=S.T.slice();S.M=S.T.slice();S.cp=S.co=20;S.th=0;S.bu={p:1e9};S.n=1;for(const k in o||{}){const [q,i]=[k[0],+k.slice(1)];if(q==='P')S.P[i]=Object.assign({k:S.id++,c:-1,s:0},o[k]);else S[q][i]=o[k]}return S},i=(x,y)=>y*L+x,c=(c,s)=>({c,s:s||0});
+const cass=ev=>ev.find(e=>e.k==='casse');
+{const S=neuf();assert(!Z.hwGroupes(S).length&&!Z.hwCoups(S).length,'terrain d’essai : ni alignement ni coup');const a=JSON.stringify(S);assert(Z.hwCoup(S,0,1)===null&&JSON.stringify({...S,tu:0})===JSON.stringify({...JSON.parse(a),tu:0}),'échange sans effet : refusé, rien ne change')}
+const ligne=(n,extra)=>neuf(Object.assign({},...Array.from({length:n},(_,k)=>k===2?{['P'+i(k,5)]:c(3),['P'+i(k,4)]:c(5)}:{['P'+i(k,5)]:c(5)}),extra||{}));
+{const S=ligne(3),ev=Z.hwCoup(S,i(2,4),i(2,5));assert(cass(ev).x.length===3&&!cass(ev).n.length&&S.cp===19,'trois alignées : cassées, un coup de moins')}
+for(const [n,s,t] of [[4,2,'quatre en rangée : flèche en colonne'],[5,4,'cinq : khatam']]){const S=ligne(n),e=cass(Z.hwCoup(S,i(2,4),i(2,5)));assert(e.x.length===n&&e.n.length===1&&e.n[0][3]===s&&e.n[0][0]===i(2,5),t+', là où le doigt l’a mise')}
+{const S=neuf({['P'+i(3,2)]:c(5),['P'+i(3,3)]:c(5),['P'+i(3,4)]:c(2),['P'+i(4,4)]:c(5),['P'+i(5,4)]:c(5),['P'+i(2,4)]:c(5)}),e=cass(Z.hwCoup(S,i(2,4),i(3,4)));assert(e.x.length===5&&e.n[0][3]===3,'forme L : pétard')}
+{const S=ligne(3,{['P'+i(0,5)]:c(5,1)});assert(cass(Z.hwCoup(S,i(2,4),i(2,5))).x.length===L,'flèche cassée : toute la rangée')}
+{const S=ligne(3,{['P'+i(0,5)]:c(5,2)});assert(cass(Z.hwCoup(S,i(2,4),i(2,5))).x.length===H+2,'flèche en colonne : toute la colonne')}
+{const S=ligne(3,{['P'+i(1,5)]:c(5,3)});assert(cass(Z.hwCoup(S,i(2,4),i(2,5))).x.length===12,'pétard : 13 cases autour (une hors du terrain)')}
+{const S=neuf({['P'+i(3,3)]:c(-1,4),['M'+i(4,3)]:1}),n=S.P.filter(p=>p.c===S.P[i(4,3)].c).length,e=cass(Z.hwCoup(S,i(3,3),i(4,3)));assert(e.x.length===n+1&&!S.M[i(4,3)],'khatam : toute une couleur, et le miel dessous')}
+{const S=neuf({['P'+i(3,3)]:c(-1,4),['P'+i(4,3)]:c(-1,4)});assert(cass(Z.hwCoup(S,i(3,3),i(4,3))).x.length===T,'deux khatams : tout le terrain')}
+{const S=neuf({['P'+i(3,3)]:c(1,1),['P'+i(4,3)]:c(2,2)});assert(cass(Z.hwCoup(S,i(3,3),i(4,3))).x.length===L+H-1,'deux flèches : rangée et colonne')}
+{const S=neuf({['P'+i(3,3)]:c(1,3),['P'+i(4,3)]:c(2,1)});assert(cass(Z.hwCoup(S,i(3,3),i(4,3))).x.length===3*L+3*H-9,'flèche et pétard : trois rangées et trois colonnes')}
+{const S=neuf({['P'+i(3,3)]:c(1,3),['P'+i(4,3)]:c(2,3)});assert(cass(Z.hwCoup(S,i(3,3),i(4,3))).x.length>=28,'deux pétards : grand souffle')}
+{const S=neuf({['P'+i(3,3)]:c(1,1),['P'+i(4,3)]:c(-1,4)}),ev=Z.hwCoup(S,i(3,3),i(4,3));assert(ev.some(e=>e.k==='change'&&e.n.length>8)&&cass(ev).x.length>30,'khatam et flèche : la couleur entière devient flèches')}
+{const S=ligne(3,{['B'+i(3,5)]:2,['B'+i(0,4)]:1,['B'+i(6,5)]:1,['M'+i(0,5)]:2,['M'+i(1,5)]:1});S.P[i(3,5)]=S.P[i(0,4)]=S.P[i(6,5)]=0;const e=cass(Z.hwCoup(S,i(2,4),i(2,5)));assert(JSON.stringify(e.b.sort((a,b)=>a[0]-b[0]))===JSON.stringify([[i(0,4),0],[i(3,5),1]]),'caisses voisines : un coup chacune, pas les autres');assert(JSON.stringify(e.m.sort((a,b)=>a[0]-b[0]))===JSON.stringify([[i(0,5),1],[i(1,5),0]]),'miel : une couche')}
+{const S=ligne(3,{['Z'+i(0,5)]:1}),k=S.P[i(0,5)].k,e=cass(Z.hwCoup(S,i(2,4),i(2,5)));assert(e.x.length===2&&e.z[0][1]===0&&!e.x.some(x=>x[1]===k),'sucre dur : il fond, la douceur reste');const U=neuf({['Z'+i(0,5)]:1});assert(Z.hwCoup(U,i(0,5),i(1,5),0,1)===null,'sucre dur : ne s’échange pas')}
+{const S=ligne(3,{['P'+i(1,8)]:c(-1,9)});S.P[i(1,8)].s=9;S.bu.t=1;const ev=Z.hwCoup(S,i(2,4),i(2,5));assert(ev.some(e=>e.k==='the')&&S.bu.t===0,'thé en bas : il sort')}
+{const S=ligne(3,{['B'+i(6,1)]:9});S.P[i(6,1)]=0;const ev=Z.hwCoup(S,i(2,4),i(2,5));assert(ev.some(e=>e.k==='fourmi')&&S.B.filter(v=>v===9).length===2,'fourmis : une case de plus');const U=ligne(3,{['B'+i(3,5)]:9});U.P[i(3,5)]=0;const e2=Z.hwCoup(U,i(2,4),i(2,5));assert(!e2.some(e=>e.k==='fourmi')&&!U.B.includes(9),'fourmis touchées : elles partent et n’avancent pas')}
+{const S=neuf({['B'+i(3,4)]:1});S.P[i(3,4)]=0;for(let y=5;y<H;y++)S.P[i(3,y)]=0;Z.hwPince(S,i(0,0));assert(S.P.every((p,j)=>p||S.B[j]),'sous une caisse : remplie par les côtés')}
+{const S=ligne(3);S.bu={c5:3};const ev=Z.hwCoup(S,i(2,4),i(2,5));assert(S.fin==='ok'&&S.re===19&&ev.some(e=>e.fete)&&Z.hwEt(S)===3,'but atteint : fête, et 3 étoiles s’il reste des coups');const U=ligne(3);U.cp=1;Z.hwCoup(U,i(2,4),i(2,5));assert(U.fin==='non'&&Z.hwCoup(U,0,1)===null,'plus de coups : fini')}
+{const S=neuf(),cp=S.cp;S.K=[0,1,2,3,4];Z.hwPince(S,i(3,3));assert(S.cp===cp&&S.P.every(p=>p),'pinces : sans perdre de coup');const U=neuf();assert(Z.hwCoup(U,0,1,0,1)&&U.cp===20&&Z.hwCoups(U).length>0,'main : échange libre, et un terrain bloqué est mélangé')}
+{const S=Z.hwPartie(40,3),J=JSON.parse(JSON.stringify(S)),m=Z.hwMieux(S);Z.hwCoup(S,...m);Z.hwCoup(J,...m);assert(JSON.stringify(S)===JSON.stringify(J),'partie reprise après JSON : même suite')}
+/* les étapes */
+const t0=Date.now(),SG=[],P=sens(L,H);let mal=[],dbl=[],perdu=[],vide=[],essais=0;assert(Z.HW_CO.length===2*Z.HW_N&&/^\d+$/.test(Z.HW_CO),'coups écrits pour '+Z.HW_N+' étapes');
+for(let n=1;n<=Z.HW_N;n++){const N=Z.hwNiv(n),s=signe(N);if(!N||N.co<7||N.co>40||!Object.keys(N.bu).length||N.bu.m&&!N.M.some(v=>v)||N.bu.b&&!N.B.some(v=>v>0&&v<9)||N.bu.f&&!N.B.includes(9)||N.T.some((t,i)=>t&&(N.B[i]||N.M[i]||N.Z[i])))mal.push(n);
+SG.forEach((t,m)=>{for(const p of P){let d=0;for(let i=0;i<T&&d<10;i++)if(s[i]!==t[p[i]])d++;if(d<10){dbl.push(m+1+'='+n);break}}});SG.push(s);
+let ok=0;for(let g=1;g<25&&!ok;g++){essais++;ok=joue(Z,n,g*104729+n)<99}if(!ok)perdu.push(n)
+const S=Z.hwPartie(n,n*31);if(!S.P.some(p=>p)||Z.hwGroupes(S).length||!Z.hwCoups(S,1).length)vide.push(n)}
+assert(!mal.length,'chaque étape a un but présent et un nombre de coups raisonnable '+mal);assert(!dbl.length,'toutes différentes d’au moins 10 cases, miroirs compris '+dbl);assert(!vide.length,'au départ : aucun alignement tout fait, au moins un coup '+vide);assert(!perdu.length,'les '+Z.HW_N+' étapes gagnées avec leurs coups ('+Math.round(100*Z.HW_N/essais)+' % des parties, '+(Date.now()-t0)+' ms) '+perdu);
+{const O=[];for(let n=3;n<=500;n+=7)for(let g=0;g<2;g++){const S=Z.hwPartie(n,g*99+n),o={g:n};for(let k=0;k<12&&!S.fin;k++){const m=Z.hwMieux(S,()=>Z.hwHas(o));if(!m)break;Z.hwCoup(S,...m);const K=S.P.filter(p=>p).map(p=>p.k);if(S.P.some((p,i)=>p&&(S.T[i]||S.B[i]))||new Set(K).size!==K.length||!S.fin&&(Z.hwGroupes(S).length||!Z.hwCoups(S,1).length)||S.Z.some((z,i)=>z&&!S.P[i]))O.push(n)}}assert(!O.length,'pendant la partie : jamais deux douceurs au même endroit, ni alignement oublié, ni blocage '+O)}
