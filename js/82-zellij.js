@@ -1,5 +1,5 @@
 /* الزليج : la page et l’écran de jeu. Les règles et l’adversaire sont dans js/81 ; fenêtre, choix et fin de partie viennent de js/71, le registre de js/74.
-   Réglages : PV.d.pl.zl = {m:'d' duel|'s' seul, niv, nv niveau de départ, v pièces par seconde du joueur, top:[{p,li,nv,d}]}. Partie en cours : localStorage alf-zl. */
+   Réglages : PV.d.pl.zl = {j:'t' ce jeu|'r' رصّ القطع (js/83), m:'d' duel|'s' seul, niv, nv niveau de départ, v pièces par seconde du joueur, top:[{p,li,nv,d}]}. Partie en cours : localStorage alf-zl. */
 const zlG=()=>{const D=plD();D.zl=D.zl||{};const G=D.zl;G.m=G.m||'d';if(G.niv==null)G.niv=2;G.nv=G.nv||1;G.top=G.top||[];return G};
 const ZL_COU=['','#f0e2bd','#2f6fd6','#eab22f','#17a68c','#a35fcb','#de4b3f','#86bd3d','#66736c'];
 const ZL_REG=['قطع ديال الزليج كيطيحو وحدة بوحدة. عمر سطر كامل بلا حتى خاوية، كيتمسح.','كل 7 قطع كتجيك وحدة من كل شكل، غير الترتيب كيتبدل. القطع الجاية كيبانو ليك على ليمن.','ملي القطعة كتوصل للتحت، عندك نص ثانية باش تزحلقها ولا تدورها. كل حركة كتعاود تعطيك نص ثانية، حتى لـ 15 مرة.','الخيال اللي كيبان لتحت كيوريك فين غادي تطيح.','خبي: كتخلي القطعة للحاجة، وكتخرج اللي مخبية. مرة وحدة فكل قطعة.',
@@ -13,7 +13,7 @@ x.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,r=n*(i%2?.23:.33);x.line
 /* petite pièce centrée dans une boîte */
 function zlMini(x,t,cx,cy,n,pale){const C=ZL_C[t][0],X=C.map(c=>c[0]),Y=C.map(c=>c[1]),w=Math.max(...X)-Math.min(...X)+1,h=Math.max(...Y)-Math.min(...Y)+1;x.globalAlpha=pale?.35:1;C.forEach(([a,b])=>x.drawImage(zlCarre(t,n),Math.round(cx+(a-Math.min(...X)-w/2)*n),Math.round(cy+(Math.max(...Y)-b-h/2)*n)));x.globalAlpha=1}
 const zlSc=n=>!n?'حتى سطر':alNb(n,'سطر واحد','جوج سطورة','سطورة','سطر');
-function zlPage(bd,re){const G=zlG();plEnCours(bd,'alf-zl',S=>S.d?'ضد التيليفون · مسحتي '+zlSc(S.p[0].li):S.p[0].pts+' نقطة · المستوى '+S.p[0].nv,S=>zlJeu(S),re);
+function zlPage(bd,re){const G=zlG();plSeg(bd,'اللعبة',[['t','القطع كيطيحو'],['r','رصّ القطع']],G.j||'t',k=>G.j=k,re);if(G.j==='r')return rsPage(bd,re);plEnCours(bd,'alf-zl',S=>S.d?'ضد التيليفون · مسحتي '+zlSc(S.p[0].li):S.p[0].pts+' نقطة · المستوى '+S.p[0].nv,S=>zlJeu(S),re);
 const ev=el('canvas','zlev'),x=ev.getContext('2d');ev.width=640;ev.height=150;ev.setAttribute('aria-hidden','true');[1,3,4,2,6].forEach((t,i)=>zlMini(x,t,70+i*125,75,i?34:30));bd.append(ev);
 plSeg(bd,'كيفاش تلعب',[['d','ضد التيليفون'],['s','بوحدي']],G.m,k=>G.m=k,re);
 if(G.m==='d'){plSeg(bd,'قوة الخصم',PL_NV.map((l,i)=>[i,l]),G.niv,k=>G.niv=k);bd.append(el('p','pvmeta plno',G.v?'السرعة ديالو كتبع السرعة ديالك فآخر الطروحة، باش يبقى التحدي.':'من بعد أول طرح، السرعة ديالو كتبع السرعة ديالك.'))}
@@ -71,5 +71,5 @@ function menu(){pvPanel('الزليج',(p,cl)=>{p.append(el('p','pvp','اللع�
 taille();garde();requestAnimationFrame(t=>{last=t;tour(t)})}
 const ZL_MAN=['جر بصبعك على الطبلة لليمن ولا لليسر: القطعة كتبعو.','تيكي على الطبلة: القطعة كتدور.','جر لتحت بشوية: كتنزل. جرة سريعة لتحت: كتطيح نيشان.','جر لفوق: كتخبيها.','ولا خدم غير بالزرارات اللي لتحت، كيديرو نفس الشي.'];
 ZL_REG.push(...ZL_MAN);
-AL_V.zl=['الزليج',(b,r)=>zlPage(b,r)];AL_HD.zl=()=>sjHd('zl','القطع كيطيحو، ونتا كتعمر السطورة');
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['zl','🧩','الزليج',()=>plLit('alf-zl')?'طرح كيتسناك':'بحال Tetris: بوحدك ولا ضد التيليفون','tetris tetriss tetrice تيتريس تتريس تيتريز بلوك blocs briques zellij zellige zlij زليج طوب']);
+AL_V.zl=['الزليج',(b,r)=>zlPage(b,r)];AL_HD.zl=()=>zlG().j==='r'?'حط القطع، وعمر السطورة':sjHd('zl','القطع كيطيحو، ونتا كتعمر السطورة');
+AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['zl','🧩','الزليج',()=>plLit('alf-zl')||plLit('alf-zr')?'طرح كيتسناك':'بحال Tetris، وبحال Block Blast','block blast blok bloc blast بلوك بلاست رص الزليج tetris tetriss tetrice تيتريس تتريس تيتريز بلوك blocs briques zellij zellige zlij زليج طوب']);
