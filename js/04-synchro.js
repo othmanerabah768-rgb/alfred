@@ -40,7 +40,7 @@ async function pvBaseLit(up,cles){const q=up&&await pvGet('base');if(!q||q.up!==
 const pvEg=(a,b)=>{if(a===b||a==null&&b==null)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;if(Array.isArray(a))return a.length===b.length&&a.every((v,i)=>pvEg(v,b[i]));for(const k in a)if(!pvEg(a[k],b[k]))return false;for(const k in b)if(b[k]!=null&&a[k]==null)return false;return true};
 /* fusion à trois : z = version commune. Changé des deux côtés : champ par champ, et ce téléphone gagne ; effacé d’un côté mais modifié de l’autre : gardé */
 function pvM3(k,x,y,z){if(pvEg(x,y))return x;if(pvEg(x,z))return y;if(pvEg(y,z))return x;if(x==null)return y;if(y==null)return x;
-if(k==='ac'&&pvObj(x)&&pvObj(y)&&[x,y].some(v=>v.isor||v.gm||v.acs))return acUnir(JSON.parse(JSON.stringify(x)),y);if(k==='tv'&&pvObj(x)&&pvObj(y))return (y.m||0)>(x.m||0)?y:x;
+if(k==='ac'&&pvObj(x)&&pvObj(y)&&[x,y].some(v=>v.isor||v.gm||v.acs))return acUnir(JSON.parse(JSON.stringify(x)),y);if((k==='tv'||k==='bz')&&pvObj(x)&&pvObj(y))return (y.m||0)>(x.m||0)?y:x;
 if(Array.isArray(x)&&Array.isArray(y)){const Z=Array.isArray(z)?z:[],f=pvListKey(k,x.concat(y,Z));
 if(!f){if(!x.concat(y,Z).every(pvObj))return x;/* paiements, versements : sans identifiant, comptés */const J=JSON.stringify,moins=(A,B)=>{const r=B.map(v=>J(v));return A.filter(v=>{const i=r.indexOf(J(v));if(i<0)return true;r.splice(i,1);return false})};return moins(x,moins(Z,y)).concat(moins(y,Z))}
 const M=L=>new Map(L.map(v=>[f(v),v])),X=M(x),Y=M(y),B=M(Z),R=[];for(const q of new Set([...Y.keys(),...X.keys()])){const p=X.get(q),r=Y.get(q),b=B.get(q);const v=p&&r&&!pvEg(p,r)&&!pvEg(p,b)&&!pvEg(r,b)?k==='jr'?pvPage(p,r,0):k==='ap'?apUnir(p,r):(k==='mdp'||k==='tel'||k==='wr')?(r.m||0)>(p.m||0)?r:p:pvM3('',p,r,b):pvM3('',p,r,b);if(v!=null)R.push(v)}
@@ -59,7 +59,7 @@ function pvMerge(a,b,md){const o=Object.assign({},b,a);for(const k of Object.key
 if(k==='ac'&&pvObj(x)&&pvObj(y)&&[x,y].some(v=>v.isor||v.gm||v.acs)){o[k]=acUnir(JSON.parse(JSON.stringify(x)),y);continue}/* الأكاديمية : les progrès s’additionnent */
 if(Array.isArray(x)&&Array.isArray(y)){const f=pvListKey(k,x.concat(y));if(!f){if(!x.length||md===1&&y.length)o[k]=y;continue}
 const m=new Map();y.forEach(v=>m.set(f(v),v));x.forEach(v=>{const q=f(v);m.set(q,k==='jr'&&m.has(q)?pvPage(v,m.get(q),md):k==='ap'&&m.has(q)?apUnir(v,m.get(q)):(k==='mdp'||k==='tel'||k==='wr')&&md!==2&&m.has(q)&&(m.get(q).m||0)>(v.m||0)?m.get(q)/* comptes, numéros et papiers : le dernier changé gagne */:v)});o[k]=[...m.values()];if(k==='h'&&o[k].every(v=>typeof v.d==='number'))o[k].sort((p,q)=>p.d-q.d);continue}
-if(k==='tv'&&pvObj(x)&&pvObj(y)){o[k]=(y.m||0)>(x.m||0)?y:x;continue}/* clé Tavily : la dernière changée gagne */
+if((k==='tv'||k==='bz')&&pvObj(x)&&pvObj(y)){o[k]=(y.m||0)>(x.m||0)?y:x;continue}/* clés Tavily et Bzzoiro : la dernière changée gagne */
 if(pvObj(x)&&pvObj(y))o[k]=pvMerge(x,y,md);else if(md===1)o[k]=y}return o}
 /* deux coffres réunis : les documents de l’un sont rechiffrés avec la clé de l’autre (sinon ils deviennent illisibles). Un document déjà converti est laissé tel quel. */
 async function pvReDk(docs,de,vers){if(!de||!vers||de===vers)return;const K=k=>crypto.subtle.importKey('raw',pvUnB(k),'AES-GCM',false,['encrypt','decrypt']),a=await K(de),b=await K(vers);

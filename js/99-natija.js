@@ -1,5 +1,5 @@
 /* النتائج : seulement ce qu’Othman suit. Échecs : retransmissions officielles de Lichess (API ouverte, sans clé), grands tournois seulement (niveau 4 et 5 de Lichess).
-   Rien n’est gardé dans le coffre. Une page ouverte se relit toute seule pendant qu’un tour se joue ; cachée ou quittée, elle ne demande plus rien. */
+   Football : js/99-natija-kora.js. Rien n’est gardé dans le coffre, sauf la clé du football. Une page ouverte se relit toute seule pendant qu’un tour se joue ; cachée ou quittée, elle ne demande plus rien. */
 const NT={v:0,t:0,C:null};
 const ntLi=async p=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch('https://lichess.org/'+p,{signal:c.signal,headers:{Accept:'application/json'}});if(!r.ok)throw {status:r.status};return await r.json()}finally{clearTimeout(t)}};
 /* « Carlsen, Magnus » -> « Magnus Carlsen » */
@@ -34,6 +34,8 @@ const vM=()=>{C.innerHTML='';if(!G.length)return ntDit(C,x.r.startsAt&&x.r.start
 const vC=()=>{C.innerHTML='';if(!L.length)return ntDit(C,'مازال ما كاين ترتيب.');C.append(ntTable(tout?L:L.slice(0,20)));if(!tout&&L.length>20)C.append(plus(vC,'الترتيب كامل ('+L.length+')'))};
 const lire=async()=>{try{if(k==='c'){L=await ntLi('broadcast/'+x.id+'/players');if(!ok())return;L=Array.isArray(L)?L.filter(p=>p&&p.name):[];vC()}else{const d=await ntLi('api/broadcast/-/-/'+x.r.id);if(!ok())return;x.r={...x.r,...d.round,ongoing:!!d.round.ongoing};G=ntParties(d.games);vM()}if(x.r.ongoing)ntRelit(B,v,k==='c'?6e4:2e4,lire)}catch(e){if(!ok())return;if(G||L)ntRelit(B,v,6e4,lire);else ntDit(C,ntPanne(e),()=>{ntDit(C,'كنجيب…');lire()})}};
 ntDit(C,'كنجيب…');lire()}
-function ntPage(bd,re){const B=el('div','nt');bd.append(B);PV.ntq?ntTournoi(B,re):ntEchecs(B,re)}
+const NT_O=[['m','المباريات'],['c','الترتيب'],['x','الشطرنج']];
+function ntPage(bd,re){const k=PV.nto||'m',sg=el('div','pvseg'),B=el('div','nt');NT_O.forEach(([c,t])=>{const y=el('button',c===k?'on':'',t);y.type='button';y.setAttribute('aria-pressed',c===k);y.onclick=()=>{PV.nto=c;PV.ntq=null;re()};sg.append(y)});bd.append(sg,B);
+k==='x'?PV.ntq?ntTournoi(B,re):ntEchecs(B,re):!bzCle()?bzForm(B,re):k==='c'?bzClassement(B,re):bzMatchs(B,re)}
 AL_V.nt=['النتائج',(b,r)=>ntPage(b,r)];AL_HD.nt=()=>'المباريات والترتيب ديال داكشي اللي كتبع';
-AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['nt','🏆','النتائج',()=>'المباريات مباشرة والترتيب','score resultat classement match foot نتائج نتيجة ماتش مباراة ترتيب مباشر الشطرنج echecs']);
+AL_GR.find(g=>g[0]==='وقت الراحة')[1].push(['nt','🏆','النتائج',()=>'المباريات مباشرة والترتيب','score resultat classement match foot botola raja نتائج نتيجة ماتش مباراة ترتيب مباشر البطولة الرجاء الشطرنج echecs']);
