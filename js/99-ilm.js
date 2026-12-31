@@ -3,7 +3,7 @@
    Une fiche : i identifiant, g domaine, k statut, t nom, e/f noms anglais et français, w qui, y année (~ approchée), s explication, m exemple, d preuves, h limites, x mots de recherche, a page Wikipédia arabe (sinon p, anglaise).
    PV.d.il = {v:{id:1} lues, fv:[{id}] favoris}. PV.il = {g domaine | '*' tout | 'fv', k statut, q recherche, o fiche ouverte, y défilement de la liste}. */
 /* empreinte écrite par tools/version.mjs */
-const IM_SHA={'ilm.json':'614c5472b8ae07bd8305db177e5fb644c219ad2e418c13feceef72cb74c3238c'};
+const IM_SHA={'ilm.json':'7aae15514714c13a24a7d090ac3142e0224d7b68541d2716e84d0115c87d5528'};
 const IM_N=302;/* nombre de fiches, vérifié par tests/ilm.test.cjs : montré avant que le fichier soit lu */
 const IM_K={k:['نظرية مؤكدة','عليها دلائل قوية، وبها كيخدمو العلماء اليوم.'],q:['قانون ولا مبرهنة','تقاس بزاف ديال المرات، ولا تبرهن بالرياضيات.'],n:['نموذج','طريقة مفيدة باش نفهمو، ماشي الحقيقة كاملة.'],j:['فيها نقاش','العلماء مازال ما متافقينش عليها.'],f:['فرضية','فكرة عندها علاش، ولكن مازال ما تأكداتش.'],x:['تجاوزها العلم','كانت منتشرة، ومن بعد بان بلي غالطة ولا ناقصة.']};
 const IM={},ilD=()=>PV.d.il||(PV.d.il={}),ilLu=i=>!!((PV.d.il||{}).v||{})[i],ilFv=i=>((PV.d.il||{}).fv||[]).some(x=>x.id===i),ilNb=n=>alNb(n,'وحدة','جوج','ديال النظريات','نظرية');
