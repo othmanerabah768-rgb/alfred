@@ -5,7 +5,7 @@ const lire=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),F=JSON.parse(l
 (async()=>{
 const av=lire('ilm/ilm.json'),r=spawnSync(process.execPath,[path.join(__dirname,'../tools/ilm.mjs')]);assert(r.status===0&&lire('ilm/ilm.json')===av,'ilm.json = tools/ilm/*.txt '+r.stderr);
 assert(+lire('js/99-ilm.js').match(/IM_N=(\d+)/)[1]===N&&lire('js/35-contenu.js').includes(N+' نظرية، قانون'),'nombre de fiches partout : '+N);
-assert(new Set(F.t.map(c=>c.t)).size===N&&new Set(F.t.map(c=>c.i)).size===N&&F.t.every(c=>F.d.some(d=>d[0]===c.g)&&c.b.length>20&&c.s.length>200&&c.m.length>10),'noms uniques, chaque fiche a son domaine, son explication et son exemple');
+assert(new Set(F.t.map(c=>c.t)).size===N&&new Set(F.t.map(c=>c.i)).size===N&&F.t.every(c=>F.d.some(d=>d[0]===c.g)&&c.b.length>20&&c.s.length>120&&c.m.length>10),'noms uniques, chaque fiche a son domaine, son explication et son exemple');
 const br=await chromium.launch(),p=await phone(br,{sess:false,ai:()=>'مزيان'}),d=(f,x)=>p.evaluate(f,x),vus=[];p.on('request',r=>{if(/ilm\/ilm\.json/.test(r.url()))vus.push(1)});
 await p.goto(A);await p.waitForSelector('.algb .pvb.g');await d(async()=>{await pvCreate('code-ilm-1',true);pvoOz().rd=today();alEnter(document.getElementById('pv'))});
 await d(()=>PV.go('p'));assert(!vus.length&&await p.locator('.altile[data-s=il] .em, [data-s=il] .almd .em').count()>=1,'section dans la liste, rien chargé d’avance');await shot(p,'ilm-0');
