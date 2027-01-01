@@ -1,0 +1,59 @@
+/* الطبيعة : animaux, plantes, mers, dinosaures, lieux, et comment marche la nature, expliqués en arabe standard simple ; une partie propre au Maroc.
+   Le texte vient de tabi3a/tabi3a.json, fait par tools/tabi3a.mjs à partir de tools/tabi3a/*.txt ; il est écrit à la main, jamais demandé à l’IA du téléphone. Lu une fois, puis gardé hors ligne (alLire, empreinte TY_SHA).
+   Une fiche : i identifiant, g groupe, t nom, e/f noms anglais et français, k statut UICN (TY_K), q chiffres [[nom,valeur]], b l’idée en une phrase, s explication (un paragraphe par ligne), m « هل تعلم », d ce qui le menace, ma au Maroc (mk 'g' on l’y trouve, 'x' il en a disparu, 'r' disparu puis ramené), x mots de recherche, a page Wikipédia arabe (sinon p, anglaise).
+   PV.d.tb = {v:{id:1} lues, fv:[{id}] favoris}. PV.tb = {g groupe | '*' tout | 'fv' | 'ma' Maroc | 'mh' menacés, k filtre, q recherche, o fiche ouverte, y défilement de la liste}. */
+/* empreinte écrite par tools/version.mjs */
+const TY_SHA={'tabi3a.json':'07aa70b2ad3fb2d62e18083cc0c5f58472dff48262a032bb7c99bae52f83f151'};
+const TY_N=262;/* nombre de fiches, vérifié par tests/tabi3a.test.cjs : montré avant que le fichier soit lu */
+const TY_K={l:['غير مهدد','عدده كاف اليوم، ولا خطر قريب عليه.'],n:['قريب من الخطر','ليس مهددا بعد، لكنه قد يصبح كذلك قريبا.'],v:['معرض للخطر','عدده ينقص، وقد ينقرض إذا لم يتغير شيء.'],e:['مهدد بالانقراض','الخطر عليه كبير جدا.'],c:['مهدد جدا','على حافة الانقراض: لم يبق منه إلا القليل.'],w:['انقرض في البرية','لم يبق منه إلا ما يربيه الإنسان أو يعيده إلى الطبيعة.'],x:['انقرض','لم يعد موجودا في أي مكان من العالم.'],i:['معلومات ناقصة','لا يعرف العلماء ما يكفي للحكم عليه.'],f:['عاش قديما','نعرفه من الحفريات: اختفى قبل زمننا بكثير.'],d:['يربيه الإنسان','يعيش أو ينمو بعناية الإنسان، فلا يصنف مع الحيوانات والنباتات البرية.']};
+/* la liste « المغرب » : ce qu’on y trouve, ce qui en a disparu, les fossiles */
+const TY_M={g:['كاينين اليوم','حيوانات ونباتات وأماكن موجودة في المغرب، أو لها علاقة به.'],x:['اختفاو منو','عاشت في المغرب ثم اختفت منه. بعضها ما زال حيا في بلدان أخرى.'],r:['رجعو ليه','اختفت من البرية في المغرب، ثم أعادها الإنسان إلى محميات فيه.'],f:['حفريات','كائنات قديمة وجدت بقاياها في المغرب.']};
+const TY={},tyD=()=>PV.d.tb||(PV.d.tb={}),tyLu=i=>!!((PV.d.tb||{}).v||{})[i],tyFv=i=>((PV.d.tb||{}).fv||[]).some(x=>x.id===i),tyNb=n=>alNb(n,'بطاقة وحدة','جوج بطاقات','ديال البطاقات','بطاقة');
+const tyTout=()=>TY.p||(TY.p=(async()=>{const o=JSON.parse(new TextDecoder().decode(await alLire('tabi3a','tabi3a.json',TY_SHA['tabi3a.json'])));TY.d=o.d;TY.t=o.t;TY.i=Object.fromEntries(o.t.map(c=>[c.i,c]))})().catch(e=>{TY.p=null;throw e}));
+const tyDom=k=>TY.d.find(d=>d[0]===k),tyMa=c=>!c.ma||c.g==='kf'?'':c.mk!=='g'?c.mk:c.k==='f'||c.g==='dn'?'f':'g',tyMh=c=>'vecw'.includes(c.k||'-');
+/* la même fiche toute la journée ; une fiche pas encore lue d’abord */
+function tyJour(){const n=alDayN(today()),N=TY.t.length;if(TY.jr&&TY.jr[0]===n)return TY.i[TY.jr[1]];let k=n*101%N;for(let i=0;i<N&&tyLu(TY.t[k].i);i++)k=(k+1)%N;TY.jr=[n,TY.t[k].i];return TY.t[k]}
+const tyT=c=>[knN(c.t+' '+c.e+' '+(c.f||'')),knN(c.x+' '+(c.a||'')+' '+tyDom(c.g)[1]+' '+tyDom(c.g)[3]+' '+(c.k?TY_K[c.k][0]:'')),knN([c.b,c.s,c.m,c.d,c.ma,...c.q.map(q=>q.join(' '))].join(' '))];
+/* « حيوان الفنك », « شجرة الأركان » : le mot commun ne compte que s’il est seul */
+const TY_G=/^(?:حيوان|نبات|نبته|شجر|طائر|طاير|طير|animal|animaux|animals|plante|plant|arbre|tree|oiseau|bird)/;
+function tyCherche(q){const M=knMots(q),P=M.filter(m=>!TY_G.test(m)),W=(P.length?P:M).map(knRe);if(!W.length)return [];TY.ix=TY.ix||TY.t.map(tyT);
+return TY.t.map((c,i)=>{let n=0;for(const r of W){const a=r.test(TY.ix[i][0])?6:r.test(TY.ix[i][1])?3:r.test(TY.ix[i][2])?1:0;if(!a)return null;n+=a}return [c,n,i]}).filter(Boolean).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(x=>x[0])}
+/* ---- l’écran ---- */
+function tyVa(i){const b=$('#pv .pvc'),e=PV.tb=PV.tb||{};if(!e.o)e.y=b?b.scrollTop:0;e.o=i;const D=tyD();D.v=D.v||{};if(!D.v[i]){D.v[i]=1;pvSv()}PV.rr();ilHaut()}
+function tyRetour(){const e=PV.tb;if(!e)return false;if(e.o){const y=e.y;e.o=null;PV.rr();ilHaut(y);return true}if(e.g||e.q){PV.tb=null;PV.rr();ilHaut();return true}return false}
+const tyPt=k=>{const s=el('i','ilp');s.dataset.u=k;return s};
+function tyLigne(c){const b=alLigne(tyDom(c.g)[2],c.t,'',{s:'tb',fn:()=>tyVa(c.i)}),s=el('small'),x=b.querySelector('.allt');b.dataset.i=c.i;if(c.k)s.append(tyPt(c.k),TY_K[c.k][0]);if(c.mk==='x'||c.mk==='r')s.append((c.k?' · ':'')+(c.mk==='x'?'اختفى من المغرب':'رجع للمغرب'));if(tyLu(c.i))s.append((s.childNodes.length?' · ':'')+'قريتيها');if(s.childNodes.length)x.append(s);return b}
+function tyVue(bd,re){if(TY.t){tyEcran(bd,re);return}const w=alVide('🌿','كنحل الطبيعة…');w.dir='rtl';bd.append(w);
+tyTout().then(()=>{if(PV.d&&PV.tab==='tb')PV.rr()}).catch(e=>{if(!w.isConnected)return;w.lastChild.textContent=/empreinte/.test(e.message)?'الملف ديال الطبيعة وصل ناقص. عاود من بعد.':'المرة الأولى خاصها الإنترنت (330 Ko تقريبا). من بعد كتخدم بلا إنترنت.';const b=el('button','pvb','عاود');b.onclick=re;w.append(b)})}
+function tyEcran(bd,re){const e=PV.tb=PV.tb||{};if(e.o&&TY.i[e.o])return tyPage(bd,TY.i[e.o]);
+const lb=el('label','alchi'),i=el('input'),out=el('div','ilo');lb.append(el('span',null,'🔎'),i);i.type='search';i.autocomplete='off';i.enterKeyHint='search';i.dir='auto';i.placeholder='مثلا: الفنك، dauphin، أركان';i.setAttribute('aria-label','قلب فالطبيعة');i.value=e.q||'';bd.append(lb,out);
+const dr=()=>{out.innerHTML='';e.q?tyTrouve(out,e.q):e.g?tyListe(out,e,dr):tyAccueil(out)};let t;i.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{e.q=i.value.trim();if(out.isConnected)dr()},180)};dr()}
+function tyTrouve(o,q){const L=tyCherche(q),A=()=>{const b=el('button','pvb g','💬 سول Alfred عليها');b.type='button';b.onclick=()=>pvoChat('هضر ليا على: '+q);o.append(b)};
+if(!L.length){const c=el('div','pvcard');c.append(el('p','pvp','ما لقيتهاش هنا. جرب سمية أخرى ولا بالفرنسية، ولا سول Alfred: غادي يجاوبك من عندو، ماشي من هاد القسم.'));o.append(c);A();return}
+o.append(el('p','pvmeta plno',L.length+' '+(L.length<11?'نتائج':'نتيجة')));ilBloc(o,L.slice(0,40).map(tyLigne));if(L.length>40)o.append(el('p','pvmeta plno','زيد كلمة باش تنقص اللائحة.'));A()}
+function tyAccueil(o){const j=tyJour(),c=el('button','iljr'),n=Object.keys(tyD().v||{}).filter(i=>TY.i[i]).length,F=(tyD().fv||[]).filter(x=>TY.i[x.id]);c.type='button';c.append(el('small',null,'بطاقة اليوم · '+tyDom(j.g)[1]),el('b',null,j.t),el('span',null,j.b));c.onclick=()=>tyVa(j.i);o.append(c);
+const va=g=>()=>{PV.tb={g};PV.rr();ilHaut()},l=(g,ic,t,s)=>{const b=alLigne(ic,t,s,{s:'tb',fn:va(g)});b.dataset.g=g;return b};
+const P=[l('ma','📍','المغرب',tyNb(TY.t.filter(tyMa).length)+': شنو كاين، شنو اختفى، والحفريات'),l('mh','⚠','المهددين بالانقراض',tyNb(TY.t.filter(tyMh).length)+'، من الأخطر')];if(F.length)P.push(l('fv','⭐','المفضلة',tyNb(F.length)));ilBloc(o,P);
+alTitre(o,'الأقسام',n?'قريتي '+n+' من '+TY.t.length:TY.t.length+' بطاقة');
+ilBloc(o,TY.d.map(d=>{const L=TY.t.filter(c=>c.g===d[0]),u=L.filter(c=>tyLu(c.i)).length;return l(d[0],d[2],d[1],tyNb(L.length)+(u?' · قريتي '+u:''))}).concat(l('*','📚','كلشي','كل الأقسام مجموعين')));
+const h=el('details','pvcard ildf'),s=el('summary',null,'ماذا تعني حالة الانقراض؟');h.append(s,el('p','pvp','يدرس الاتحاد الدولي لحفظ الطبيعة (IUCN) الأنواع البرية، ويضع كل نوع في درجة حسب عدده وسرعة نقصه. ويسمى هذا العمل «القائمة الحمراء». وهذه الدرجات تتغير مع السنين: قد يتحسن نوع إذا حميناه.'));
+Object.entries(TY_K).forEach(([k,x])=>{const p=el('p','pvp ilk');p.append(tyPt(k),el('b',null,x[0]+': '),x[1]);h.append(p)});o.append(h,el('p','pvmeta plno','هذه ليست كل الحيوانات والنباتات، بل مختارات من كل نوع. الشرح مكتوب بعربية مبسطة، والأرقام وحالة الانقراض قورنت مع Wikipedia في يناير 2027.'))}
+function tyListe(o,e,dr){const ma=e.g==='ma',mh=e.g==='mh',R=ma?TY_M:TY_K,kl=ma?tyMa:c=>c.k,T=ma?TY.t.filter(tyMa):mh?TY.t.filter(tyMh):e.g==='*'?TY.t:e.g==='fv'?(tyD().fv||[]).map(x=>TY.i[x.id]).filter(Boolean):TY.t.filter(c=>c.g===e.g),n=k=>T.filter(c=>kl(c)===k).length,g=el('div','pvch ilf'),K=Object.entries(R).filter(([k])=>n(k));
+alTitre(o,ma?'المغرب':mh?'المهددين بالانقراض':e.g==='*'?'كل الأقسام':e.g==='fv'?'المفضلة':tyDom(e.g)[1],T.length+'');if(e.k&&!n(e.k))e.k='';
+[['','كلشي'],...K.map(([k,x])=>[k,x[0]+' '+n(k)])].forEach(([k,l])=>{const b=el('button',(e.k||'')===k?'on':'',l);b.type='button';b.dataset.u=k;b.setAttribute('aria-pressed',(e.k||'')===k);b.onclick=()=>{e.k=k;dr()};g.append(b)});if(K.length>1)o.append(g);
+if(!T.length){o.append(el('p','alnul','مازال ما عندك حتى مفضلة.'));return}if(e.k)o.append(el('p','pvmeta plno',R[e.k][1]));const L=T.filter(c=>!e.k||kl(c)===e.k);
+/* les menacés : du plus grave au moins grave ; les longues listes : groupe par groupe */
+if(mh)[...'wcev'].forEach(k=>{const l=L.filter(c=>c.k===k);if(!l.length)return;if(!e.k)o.append(el('h3','tyh',TY_K[k][0]));ilBloc(o,l.map(tyLigne))});
+else if(ma||e.g==='*')TY.d.forEach(d=>{const l=L.filter(c=>c.g===d[0]);if(!l.length)return;o.append(el('h3','tyh',d[1]));ilBloc(o,l.map(tyLigne))});else ilBloc(o,L.map(tyLigne))}
+/* une fiche ; les titres suivent ce qu’elle montre (un lieu ne « vit » pas) */
+const tyTitre=(c,k)=>k==='b'?'الفكرة باختصار':k==='m'?'هل تعلم؟':k==='ma'?(c.mk==='x'?'في المغرب: اختفى منه':c.mk==='r'?'في المغرب: اختفى ثم أعيد':'في المغرب'):k==='s'?(c.g==='bi'?'وصف المكان':c.g==='kf'||c.g==='dn'&&!c.k?'الشرح':c.k==='f'||c.k==='x'?'كيف كان يعيش؟':'كيف يعيش؟'):c.g==='bi'?'ما الذي يهدد هذا المكان؟':['dn','in','kf','bl'].includes(c.g)?'معلومة تكمل الصورة':'ما الذي يهدده؟';
+function tyCorps(c){return ['b','s','ma','m','d'].filter(k=>c[k]).map(k=>{const s=el('section','ils '+k);s.append(el('h3',null,tyTitre(c,k)),...c[k].split('\n').map(x=>el('p',null,x)));return s})}
+function tyPage(bd,c){const d=tyDom(c.g),L=TY.t.filter(x=>x.g===c.g),i=L.indexOf(c),a=el('article','ilpg'),h=el('header'),t=el('div','ilt'),f=el('button','pvi ilfv');f.type='button';
+const fv=()=>{const o=tyFv(c.i);f.textContent=o?'★':'☆';f.classList.toggle('on',o);f.setAttribute('aria-pressed',o);f.setAttribute('aria-label',(o?'حيد من المفضلة: ':'زيد للمفضلة: ')+c.t)};fv();f.onclick=()=>{const D=tyD();D.fv=tyFv(c.i)?D.fv.filter(x=>x.id!==c.i):[...(D.fv||[]),{id:c.i}];pvSv();fv();toast(tyFv(c.i)?'تزادت للمفضلة':'تحيدات من المفضلة')};
+t.append(el('small',null,d[1]),el('h2',null,c.t));h.append(t,f);const n=el('p','iln');[c.e,c.f!==c.e&&c.f].filter(Boolean).forEach(x=>{const b=el('bdi',null,x);b.dir='ltr';n.append(b)});a.append(h,n);
+if(c.k){const k=el('p','ilst'),kx=el('span');k.dataset.u=c.k;kx.append(el('b',null,TY_K[c.k][0]+'. '),TY_K[c.k][1]);k.append(tyPt(c.k),kx);a.append(k)}
+const q=el('dl','tyq');c.q.forEach(([x,y])=>{const r=el('div');r.append(el('dt',null,x),el('dd',null,y));q.append(r)});const C=tyCorps(c);a.append(C[0],q,...C.slice(1));
+const s=el('button','pvb','💬 سول Alfred عليها');s.type='button';s.onclick=()=>pvoChat('هضر ليا كثر على « '+c.t+' » ('+c.e+')');const w=el('a','pvb g ilw','🌐 تصاور ومعلومات فـ Wikipedia'+(c.a?'':' (بالإنجليزية)'));w.href='https://'+(c.a?'ar':'en')+'.wikipedia.org/wiki/'+encodeURIComponent((c.a||c.p||c.e).replace(/ /g,'_'));w.target='_blank';w.rel='noopener noreferrer';a.append(s,w);
+const v=el('div','ilnv');[[L[i-1],'اللي قبل'],[L[i+1],'اللي من بعد']].forEach(([x,l])=>{if(!x)return;const b=el('button');b.type='button';b.append(el('small',null,l),el('b',null,x.t));b.onclick=()=>tyVa(x.i);v.append(b)});a.append(v);bd.append(a)}
+AL_V.tb=['الطبيعة',(b,r)=>tyVue(b,r)];AL_HD.tb=()=>TY_N+' بطاقة على الحيوانات والنباتات';
+AL_GR.find(g=>g[0]==='ديني وعلمي')[1].push(['tb','🌿','الطبيعة',D=>{const n=Object.keys((D.tb||{}).v||{}).length;return n?'قريتي '+n+' من '+TY_N:'حيوانات، نباتات، بحار وديناصورات، مع جزء ديال المغرب'},'nature animaux animal plantes arbres mer oiseaux insectes dinosaures extinction طبيعة حيوان حيوانات نبات نباتات أشجار بحر طيور حشرات ديناصورات انقراض بيئة']);

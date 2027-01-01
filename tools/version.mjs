@@ -7,7 +7,7 @@ for(const m of page.matchAll(/(?:src|href)="([^"]+)"/g))if(!F.includes(m[1])){co
 /* ouverture rapide : seuls ces fichiers sont lus avant l’écran du code ; toute section est une « suite » (js/13) */
 const G=['01','02','03','04','09','11','12','13','15','27','29','31'];
 for(const m of page.matchAll(/<script src="js\/(\d+)[^"]*"/g))if(!G.includes(m[1])){console.error('index.html : écrire <script type="suite" '+m[0].slice(8));process.exit(1)}
-/* fichiers lus à la demande : leur empreinte est écrite dans js/34, js/46, js/67, js/99-mdreb, js/99-ilm et js/99-tarikh */
+/* fichiers lus à la demande : leur empreinte est écrite dans js/34, js/46, js/67, js/99-mdreb, js/99-ilm, js/99-tarikh et js/99-tabi3a */
 const A=path.join(R,'js/34-academie.js'),a=fs.readFileSync(A,'utf8'),b=a.replace(/const AC_SHA=\{[^}]*\}/,()=>'const AC_SHA={'+['outils.js','cours.js','jeu.js','ecrans.js'].map(f=>"'"+f+"':'"+crypto.createHash('sha256').update(fs.readFileSync(path.join(R,'academie',f))).digest('hex')+"'").join(',')+'}');
 if(a!==b){if(process.argv[2]==='--check'){console.error('empreintes de academie/ pas à jour : lancer « node tools/version.mjs »');process.exit(1)}fs.writeFileSync(A,b)}
 const D=path.join(R,'js/46-pdf.js'),d=fs.readFileSync(D,'utf8'),e=d.replace(/const PQ_SHA=\{[^}]*\}/,()=>'const PQ_SHA={'+['pdf.min.mjs','pdf.worker.min.mjs'].map(f=>"'"+f+"':'"+crypto.createHash('sha256').update(fs.readFileSync(path.join(R,'pdf',f))).digest('hex')+"'").join(',')+'}');
@@ -20,7 +20,9 @@ const I=path.join(R,'js/99-ilm.js'),i0=fs.readFileSync(I,'utf8'),i1=i0.replace(/
 if(i0!==i1){if(process.argv[2]==='--check'){console.error('empreinte de ilm/ pas à jour : lancer « node tools/version.mjs »');process.exit(1)}fs.writeFileSync(I,i1)}
 const X=path.join(R,'js/99-tarikh.js'),x0=fs.readFileSync(X,'utf8'),x1=x0.replace(/const TK_SHA=\{[^}]*\}/,()=>'const TK_SHA={'+['tarikh.json','carte.json'].map(f=>"'"+f+"':'"+crypto.createHash('sha256').update(fs.readFileSync(path.join(R,'tarikh',f))).digest('hex')+"'").join(',')+'}');
 if(x0!==x1){if(process.argv[2]==='--check'){console.error('empreintes de tarikh/ pas à jour : lancer « node tools/version.mjs »');process.exit(1)}fs.writeFileSync(X,x1)}
-/* après js/34, js/46, js/67, js/99-mdreb, js/99-ilm et js/99-tarikh, qui viennent peut-être d’être réécrits */
+const N=path.join(R,'js/99-tabi3a.js'),t0=fs.readFileSync(N,'utf8'),t1=t0.replace(/const TY_SHA=\{[^}]*\}/,()=>"const TY_SHA={'tabi3a.json':'"+crypto.createHash('sha256').update(fs.readFileSync(path.join(R,'tabi3a/tabi3a.json'))).digest('hex')+"'}");
+if(t0!==t1){if(process.argv[2]==='--check'){console.error('empreinte de tabi3a/ pas à jour : lancer « node tools/version.mjs »');process.exit(1)}fs.writeFileSync(N,t1)}
+/* après js/34, js/46, js/67, js/99-mdreb, js/99-ilm, js/99-tarikh et js/99-tabi3a, qui viennent peut-être d’être réécrits */
 const s=s0.replace(/const H=\{[^}]*\}/,()=>'const H={'+F.map(f=>"'"+f+"':'"+crypto.createHash('sha256').update(fs.readFileSync(path.join(R,f))).digest('hex').slice(0,16)+"'").join(',')+'}');
 const h=crypto.createHash('sha256');h.update(s.replace(/const V='[^']*'/,''));for(const f of F)h.update(f).update(fs.readFileSync(path.join(R,f)));
 const v="const V='alfred-"+h.digest('hex').slice(0,10)+"'",t=s.replace(/const V='[^']*'/,()=>v);
