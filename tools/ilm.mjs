@@ -3,7 +3,8 @@
 //   node tools/ilm.mjs --wiki    lit la page Wikipédia de chaque fiche nouvelle : noms et date présents dans la page, liens ar/fr gardés
 // Forme d’un fichier : « @ clé|nom|symbole|mots de recherche » puis, par fiche :
 //   = statut|nom|nom anglais (page Wikipédia)|qui|année (~ approchée, - avant J.-C.)|mots de recherche
-//   w autre page Wikipédia (facultatif) · s شرح · m مثال · d دليل · h حدود
+//   w autre page Wikipédia (facultatif) · b l’idée en une phrase · s شرح (une ligne = un paragraphe, deux d’habitude) · m مثال · d دليل · h حدود
+// Langue : arabe standard simple, sans mot savant non expliqué (demande d’Othman, 1/1/2027).
 // L’identifiant vient du nom anglais : ne pas le changer une fois en ligne (favoris et « قريتها » s’en servent).
 import fs from 'node:fs';import path from 'node:path';import {execFile} from 'node:child_process';
 const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),T=R+'/tools/ilm/',LF=T+'liens.json',W=fs.existsSync(LF)?JSON.parse(fs.readFileSync(LF)):{};
@@ -12,8 +13,8 @@ const D=[],L=[],er=[];
 for(const f of fs.readdirSync(T).filter(f=>f.endsWith('.txt')).sort()){let c,g;fs.readFileSync(T+f,'utf8').split('\n').forEach((l,n)=>{const ou=f+':'+(n+1)+' ';if(!l.trim())return;const k=l[0],r=l.slice(2).trim();if(l[1]!==' '){er.push(ou+'forme');return}
 if(k==='@'){const [a,b,i,x]=r.split('|');g=a;D.push([a,b,i,x])}
 else if(k==='='){const [s,t,e,w,y,x]=r.split('|');if(!/^[kqnjfx]$/.test(s)||!t||!e||x==null||!/^(~?-?\d+)?$/.test(y))er.push(ou+'titre');L.push(c={i:id(e),g,k:s,t,e,w,y,x,p:e})}
-else if(k==='w')c.p=r;else if('smdh'.includes(k)){if(c[k])er.push(ou+'deux fois '+k);c[k]=r.replace(/« /g,'«\u00a0').replace(/ »/g,'\u00a0»').replace(/ـ (?=[A-Za-z])/g,'ـ\u00a0')/* rien ne se coupe après un guillemet ou « الـ » */}else er.push(ou+'ligne inconnue')})}
-const vu=new Set();for(const c of L){if(vu.has(c.i))er.push('deux fois '+c.i);vu.add(c.i);if(!c.s||!c.m)er.push(c.i+' : شرح ou مثال manque');if('jfx'.includes(c.k)&&!c.h)er.push(c.i+' : une idée discutée, non prouvée ou dépassée doit dire pourquoi (h)');if('kq'.includes(c.k)&&!c.d&&!c.h)er.push(c.i+' : دليل manque')}
+else if(k==='w')c.p=r;else if('bsmdh'.includes(k)){if(c[k]&&k!=='s')er.push(ou+'deux fois '+k);c[k]=(c[k]?c[k]+'\n':'')+r.replace(/« /g,'«\u00a0').replace(/ »/g,'\u00a0»').replace(/ـ (?=[A-Za-z])/g,'ـ\u00a0')/* rien ne se coupe après un guillemet ou « الـ » */}else er.push(ou+'ligne inconnue')})}
+const vu=new Set();for(const c of L){if(vu.has(c.i))er.push('deux fois '+c.i);vu.add(c.i);if(!c.b||!c.s||!c.m)er.push(c.i+' : الفكرة, شرح ou مثال manque');if('jfx'.includes(c.k)&&!c.h)er.push(c.i+' : une idée discutée, non prouvée ou dépassée doit dire pourquoi (h)');if('kq'.includes(c.k)&&!c.d&&!c.h)er.push(c.i+' : دليل manque')}
 if(er.length){console.error(er.join('\n'));process.exit(1)}
 if(process.argv[2]==='--wiki'){const N=L.filter(c=>!W[c.p]),dec=s=>decodeURIComponent(s).replace(/_/g,' ');console.log(N.length+' pages à lire');let i=0;
 const lit=p=>new Promise(ok=>execFile('curl',['-sL','--max-time','20','-w','\n%{http_code}','https://en.wikipedia.org/wiki/'+encodeURIComponent(p.replace(/ /g,'_'))],{maxBuffer:3e7},(e,o)=>ok(/\n200$/.test(o||'')?o:'')));
