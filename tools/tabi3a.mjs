@@ -30,7 +30,9 @@ else{const y=x.replace(/(\d)[,  ](?=\d{3})/g,'$1'),pas=[];for(const t of [...c.q
 if(pas.length)console.log('NOMBRE '+c.p+'\n   '+pas.join('\n   '))}
 W[c.p]=[l('ar'),l('fr'),s]}}));
 const P=new Set(L.map(c=>c.p));fs.writeFileSync(LF,'{'+Object.keys(W).filter(p=>P.has(p)).sort().map(k=>JSON.stringify(k)+':'+JSON.stringify(W[k])).join(',\n')+'}\n')}
-const O={d:D,t:L.map(({p,...c})=>{const w=W[p];if(!w){console.error('lancer --wiki : '+p);process.exitCode=1}const [a,f,s]=w||[];return {...c,k:c.k===undefined?s||'':c.k,e:p.replace(/ \(.*\)$/,''),...(a?{a}:{p}),...(f?{f:f.replace(/ \(.*\)$/,'')}:{})}})};
+/* images : tools/sowar.json, écrit par tools/sowar.py */
+const IMG=JSON.parse(fs.readFileSync(R+'/tools/sowar.json'));
+const O={d:D,t:L.map(({p,...c})=>{const im=IMG['tabi3a/'+c.i];const w=W[p];if(!w){console.error('lancer --wiki : '+p);process.exitCode=1}const [a,f,s]=w||[];return {...c,...(im?{im}:{}),k:c.k===undefined?s||'':c.k,e:p.replace(/ \(.*\)$/,''),...(a?{a}:{p}),...(f?{f:f.replace(/ \(.*\)$/,'')}:{})}})};
 /* une espèce menacée doit dire ce qui la menace */
 for(const c of O.t)if(/[vecwx]/.test(c.k||'-')&&!c.d){console.error(c.i+' : menacée, sans « d »');process.exitCode=1}
 fs.mkdirSync(R+'/tabi3a',{recursive:true});fs.writeFileSync(R+'/tabi3a/tabi3a.json',JSON.stringify(O)+'\n');

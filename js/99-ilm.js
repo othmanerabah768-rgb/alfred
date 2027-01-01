@@ -3,7 +3,7 @@
    Une fiche : i identifiant, g domaine, k statut, t nom, e/f noms anglais et français, w qui, y année (~ approchée), b l’idée en une phrase, s explication (un paragraphe par ligne), m exemple, d preuves, h limites, x mots de recherche, a page Wikipédia arabe (sinon p, anglaise).
    PV.d.il = {v:{id:1} lues, fv:[{id}] favoris}. PV.il = {g domaine | '*' tout | 'fv', k statut, q recherche, o fiche ouverte, y défilement de la liste}. */
 /* empreinte écrite par tools/version.mjs */
-const IM_SHA={'ilm.json':'f0abbb3c29392c8612cb73319cfd173a8fce250a646fdc0d553b2cfb094c3be4'};
+const IM_SHA={'ilm.json':'b08aabf18e740250163f4709e76d3b4ad0e7e41b7b2030c4eb598b67c3587b70'};
 const IM_N=302;/* nombre de fiches, vérifié par tests/ilm.test.cjs : montré avant que le fichier soit lu */
 const IM_K={k:['نظرية مؤكدة','تدعمها أدلة قوية، ويعمل بها العلماء اليوم.'],q:['قانون أو مبرهنة','قيس مرات كثيرة، أو بُرهن بالرياضيات.'],n:['نموذج','طريقة مفيدة للفهم، وليست الحقيقة كلها.'],j:['فيها نقاش','لم يتفق عليها العلماء بعد.'],f:['فرضية','فكرة لها ما يبررها، لكنها لم تتأكد بعد.'],x:['تجاوزها العلم','كانت منتشرة، ثم تبين أنها خاطئة أو ناقصة.']};
 const IM={},ilD=()=>PV.d.il||(PV.d.il={}),ilLu=i=>!!((PV.d.il||{}).v||{})[i],ilFv=i=>((PV.d.il||{}).fv||[]).some(x=>x.id===i),ilNb=n=>alNb(n,'وحدة','جوج','ديال النظريات','نظرية');
@@ -47,7 +47,7 @@ if(!T.length){o.append(el('p','alnul','مازال ما عندك حتى مفضل�
 function ilCorps(c){const o=[];[['b','الفكرة باختصار'],['s','الشرح'],['m','مثال'],['d','لماذا يثق بها العلماء؟'],['h',c.k==='x'?'لماذا تخلى عنها العلماء؟':c.k==='f'?'لماذا ما زالت فرضية؟':'الحدود والنقد']].forEach(([k,t])=>{if(!c[k])return;const s=el('section','ils '+k);s.append(el('h3',null,k==='d'&&(c.k==='f'||c.k==='j')?'ما الذي يدعمها؟':t),...c[k].split('\n').map(x=>el('p',null,x)));o.push(s)});return o}
 function ilPage(bd,c,re){const d=ilDom(c.g),L=IM.t.filter(x=>x.g===c.g),i=L.indexOf(c),a=el('article','ilpg'),h=el('header'),t=el('div','ilt'),f=el('button','pvi ilfv');f.type='button';
 const fv=()=>{const o=ilFv(c.i);f.textContent=o?'★':'☆';f.classList.toggle('on',o);f.setAttribute('aria-pressed',o);f.setAttribute('aria-label',(o?'حيد من المفضلة: ':'زيد للمفضلة: ')+c.t)};fv();f.onclick=()=>{const D=ilD();D.fv=ilFv(c.i)?D.fv.filter(x=>x.id!==c.i):[...(D.fv||[]),{id:c.i}];pvSv();fv();toast(ilFv(c.i)?'تزادت للمفضلة':'تحيدات من المفضلة')};
-t.append(el('small',null,d[1]),el('h2',null,c.t));h.append(t,f);const n=el('p','iln');[c.e,c.f!==c.e&&c.f].filter(Boolean).forEach(x=>{const b=el('bdi',null,x);b.dir='ltr';n.append(b)});a.append(h,n);
+t.append(el('small',null,d[1]),el('h2',null,c.t));h.append(t,f);const n=el('p','iln');[c.e,c.f!==c.e&&c.f].filter(Boolean).forEach(x=>{const b=el('bdi',null,x);b.dir='ltr';n.append(b)});a.append(h,n,...[swFig('ilm',c)].filter(Boolean));
 if(c.w||c.y){const q=el('p','ilq');if(c.w){const b=el('bdi',null,c.w);b.dir='ltr';q.append(b)}if(c.y)q.append(el('span',null,ilAn(c.y)));a.append(q)}
 const k=el('p','ilst');k.dataset.k=c.k;const kx=el('span');kx.append(el('b',null,IM_K[c.k][0]+'. '),IM_K[c.k][1]);k.append(ilPt(c.k),kx);a.append(k,...ilCorps(c));
 const s=el('button','pvb','💬 سول Alfred عليها');s.type='button';s.onclick=()=>pvoChat('شرح ليا كثر « '+c.t+' » ('+c.e+')');const w=el('a','pvb g ilw','🌐 زيد قرا فـ Wikipedia'+(c.a?'':' (بالإنجليزية)'));w.href='https://'+(c.a?'ar':'en')+'.wikipedia.org/wiki/'+encodeURIComponent((c.a||c.p||c.e).replace(/ /g,'_'));w.target='_blank';w.rel='noopener noreferrer';a.append(s,w);

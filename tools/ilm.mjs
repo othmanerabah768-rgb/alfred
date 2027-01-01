@@ -22,6 +22,8 @@ await Promise.all([0,1,2].map(async()=>{while(i<N.length){const c=N[i++];let h='
 const x=nu(h.replace(/<(script|style)[\s\S]*?<\/\1>/g,'').replace(/<[^>]+>/g,' ')),l=k=>dec((h.match(new RegExp('href="https://'+k+'\\.wikipedia\\.org/wiki/([^"#?]+)"[^>]*(?:interlanguage|hreflang)'))||[])[1]||''),no=c.w.split(', ').filter(n=>!x.includes(nu(n.split(' ').pop())));
 if(no.length)console.log('NOM   '+c.p+' : '+no);if(c.y&&!x.includes(c.y.replace(/\D/g,'')))console.log('ANNÉE '+c.p+' : '+c.y);W[c.p]=[l('ar'),l('fr')]}}));
 fs.writeFileSync(LF,'{'+Object.keys(W).sort().map(k=>JSON.stringify(k)+':'+JSON.stringify(W[k])).join(',\n')+'}\n')}
-const O={d:D,t:L.map(({p,...c})=>{const w=W[p];if(!w){console.error('lancer --wiki : '+p);process.exitCode=1}const [a,f]=w||[];return {...c,...(a?{a}:{p}),...(f&&p===c.e?{f:f.replace(/ \(.*\)$/,'')}:{})}})};
+/* images : tools/sowar.json, écrit par tools/sowar.py */
+const IMG=JSON.parse(fs.readFileSync(R+'/tools/sowar.json'));
+const O={d:D,t:L.map(({p,...c})=>{const im=IMG['ilm/'+c.i];const w=W[p];if(!w){console.error('lancer --wiki : '+p);process.exitCode=1}const [a,f]=w||[];return {...c,...(im?{im}:{}),...(a?{a}:{p}),...(f&&p===c.e?{f:f.replace(/ \(.*\)$/,'')}:{})}})};
 fs.mkdirSync(R+'/ilm',{recursive:true});fs.writeFileSync(R+'/ilm/ilm.json',JSON.stringify(O)+'\n');
 const n={};L.forEach(c=>n[c.k]=(n[c.k]||0)+1);console.log(L.length+' fiches, '+D.length+' domaines',n,Math.round(fs.statSync(R+'/ilm/ilm.json').size/1024)+' Ko');
