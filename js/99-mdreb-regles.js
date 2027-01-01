@@ -28,7 +28,7 @@ CCL:{n:'دوري أبطال إفريقيا',z:'A',N:16,m:6,gr:4,ko:[['ربع ا�
 ACL:{n:'دوري أبطال آسيا للنخبة',z:'S',N:32,m:8,gr:2,ko:[['دور 16',[29,30]],['ربع النهائي',[33]],['نصف النهائي',[36]],['النهائي',[37]]]}};
 const MD_AF=['MAR','EGY','TUN','ALG','SDN','TAN','ANG','RSA','MTN','GUI','CMR','COD','LBY','MLI','MOZ','TOG','ZAM'],MD_AO=['UAE','QAT','IRN','UZB','IRQ','JOR','KSA'],MD_AE=['JPN','KOR','THA','CHN','AUS','MAS','VIE'];
 const mdZone=p=>MD_AF.includes(p)?'A':MD_AO.includes(p)?'So':MD_AE.includes(p)?'Sa':'E';
-const mdNomK=k=>MD_L[k]?MD_L[k].n:MD_CT[k]?MD_CT[k].n:k==='LC'?'كأس الرابطة الإنجليزية':k.startsWith('C_')?MD_CP[k.slice(2)]:k.startsWith('B_')?'ملحق '+MD_L[k.slice(2)].n:k==='AM'?'ماتش ودي':k;
+const mdNomK=k=>MD_NT[k]?MD_NT[k].n:k==='QL'?'تصفيات المنتخبات':MD_L[k]?MD_L[k].n:MD_CT[k]?MD_CT[k].n:k==='LC'?'كأس الرابطة الإنجليزية':k.startsWith('C_')?MD_CP[k.slice(2)]:k.startsWith('B_')?'ملحق '+MD_L[k.slice(2)].n:k==='AM'?'ماتش ودي':k;
 /* ---- postes, dispositifs ---- */
 const MD_PO={G:'حارس',DC:'مدافع وسط',DD:'ظهير يمن',DG:'ظهير يسر',MD:'ارتكاز',MC:'وسط ميدان',MO:'صانع ألعاب',AD:'جناح يمن',AG:'جناح يسر',BU:'مهاجم'},MD_PC={G:'ح',DC:'د.و',DD:'د.ي',DG:'د.س',MD:'رت',MC:'وس',MO:'ص.ل',AD:'ج.ي',AG:'ج.س',BU:'مه'};
 /* [poste, x de gauche à droite, y de son but vers l’autre] */
@@ -78,7 +78,7 @@ function mdComplete(S,x,n){const c=S.C[x],q={G:3,DC:4,DG:2,DD:2,MD:2,MC:4,MO:1,A
 if(!(v.G>1)){for(let i=v.G||0;i<2;i++)mdVa(S,mdAdd(S,mdJeune(S,c.p,c.s,{P:'G',a:vide?22+mdE(S,8):18+i*4,x:vide?4:2})),x);v.G=2}
 while(mdEq(S,x).length<n){const P=Object.keys(q).sort((a,b)=>(v[a]||0)/q[a]-(v[b]||0)/q[b])[0];v[P]=(v[P]||0)+1;const a=vide?19+mdE(S,13):17+mdE(S,4),p=mdJeune(S,c.p,c.s,{P,a:Math.min(a,24)});if(vide){p.b=S.an+1-a;p.r=mdB(c.s-1.5+mdG(S)*2.6-(a<22?3:0),36,90);p.q=Math.max(p.r,p.q);p.w=mdSal(p.r)}mdVa(S,mdAdd(S,p),x)}}
 /* prise en main d’un club */
-function mdArrive(S,k){const M=S.me,c=S.C[k];M.c=k;M.cf=60;M.av=0;M.mt=0;M.fam={};M.cs={ac:mdB(Math.round((c.s-52)/9),1,4),en:mdB(Math.round((c.s-52)/9),1,4),st:0,sc:mdB(Math.round((c.s-55)/9),1,4)};M.fin={};const w=mdEq(S,k).reduce((a,i)=>a+S.J[i].w,0);M.w0=w;M.s0=c.s;M.of=[];M.dt=[];M.jv=null;M.su=[];M.serie=0;M.pl=[];M.gh=0;M.wc=Math.round(w*1.12+3);c.T=mdTact(S,k);M.fam[mdCle(c.T)]=55;mdObjectif(S)}
+function mdArrive(S,k){const M=S.me,c=S.C[k];M.c=k;M.dtc=[];M.sv=[];M.cf=60;M.av=0;M.mt=0;M.fam={};M.cs={ac:mdB(Math.round((c.s-52)/9),1,4),en:mdB(Math.round((c.s-52)/9),1,4),st:0,sc:mdB(Math.round((c.s-55)/9),1,4)};M.fin={};const w=mdEq(S,k).reduce((a,i)=>a+S.J[i].w,0);M.w0=w;M.s0=c.s;M.of=[];M.dt=[];M.jv=null;M.su=[];M.serie=0;M.pl=[];M.gh=0;M.wc=Math.round(w*1.12+3);c.T=mdTact(S,k);M.fam[mdCle(c.T)]=55;mdObjectif(S)}
 const mdCle=T=>T.f+T.st;
 /* rang attendu dans son championnat, d’après la force */
 const mdAttendu=(S,k)=>{const l=S.C[k].l;return S.K[l]?[...S.K[l].e].sort((a,b)=>S.C[b].s-S.C[a].s).indexOf(k)+1:0};
@@ -121,7 +121,7 @@ const L=K.or?K.or.map(i=>V[i]):V;K.or=null;const P=[];for(let i=0;i<L.length;i+=
 /* ---- fin de championnat : descentes, montées, barrages ---- */
 const mdB2=c=>/\b(B|II)$|Fortuna$/.test(c.n)&&c.l==='ESP2'||/^(Real Sociedad B|Celta Fortuna)/.test(c.n);/* une équipe réserve ne monte pas */
 function mdBarrages(S){const P=S.pro={up:{},dn:{}};
-for(const l in MD_L){const L=MD_L[l],K=S.K[l],c=K.cl||(K.cl=mdClas(S,K)),n=c.length;P.dn[l]=c.slice(n-L.d);if(L.h){const m=c.filter(k=>!mdB2(S.C[k]));P.up[l]=m.slice(0,L.up);
+for(const l in MD_L){const L=MD_L[l],K=S.K[l];if(!K)continue;const c=K.cl||(K.cl=mdClas(S,K)),n=c.length;P.dn[l]=c.slice(n-L.d);if(L.h){const m=c.filter(k=>!mdB2(S.C[k]));P.up[l]=m.slice(0,L.up);
 const B=S.K['B_'+l]={b:1,rd:0,e:[]},H=S.K[L.h].cl||(S.K[L.h].cl=mdClas(S,S.K[L.h])),hn=H.length,q=m.slice(2,8);
 if(L.po==='huit'){B.F=[q[0],q[1]];B.m=[[q[2],q[5]],[q[3],q[4]]];B.t='huit'}else if(L.po==='quatre'){B.m=[[q[0],q[3]],[q[1],q[2]]];B.t='quatre';B.rd=1}
 else if(MD_L[L.h].po==='bar'){B.m=[[H[hn-3],q[0]]];B.t='bar';B.rd=1}else if(MD_L[L.h].po==='fra'){B.F=[q[0],H[hn-3]];B.m=[[q[1],q[2]]];B.t='fra'}
@@ -151,8 +151,8 @@ function mdCamp(S,k,T,cp,h){T={...T};const xi=mdOnze(S,k,T.f,cp,T.xi),bc=T.bc?T.
 return{k,T,on:xi.map((i,s)=>i<0?null:{i,s,f:S.J[i].f,n:6.4,j:0,y:0,d:0}).filter(x=>x),bc,so:[],sb:5,g:0,t:0,tc:0,po:0,xg:0,co:0,fa:0,h,mo:0,pen:0,ho:0}}
 const mdJ=(S,o)=>S.J[o.i];
 function mdForce(S,A){const F=MD_F[A.T.f];let a=0,wa=0,m=0,wm=0,d=0,wd=0,g=40,la=0,ln=0;for(const o of A.on){const p=S.J[o.i],s=F[o.s][0],f=p.f;p.f=o.f;const n=mdNote(S,p,s)+(o.j?-.5:0);p.f=f;if(s==='G'){g=n;continue}const w=MD_W[s];a+=w[0]*n;wa+=w[0];m+=w[1]*n;wm+=w[1];d+=w[2]*n;wd+=w[2];if(s==='AG'||s==='AD'||s==='DG'||s==='DD'){la+=n;ln++}}
-const L=(v,w,c)=>v/Math.max(.5,w)+9*Math.log(Math.max(.4,w)/c),T=A.T,fam=(A.fam-100)*.03;A.fl=ln?la/ln:50;
-A.A=L(a,wa,4.1)-5.5+T.me*2.2+fam+A.mo;A.M=L(m,wm,4.9)+[-1.5,0,1.8][T.pr]+[-1.5,0,1][T.li]+({p:1,d:-1,c:-1.4,w:0})[T.st]+fam+A.mo;A.D=L(d,wd,4.6)-T.me*2+[1.5,0,-.4][T.li]+fam+A.mo;A.G=g}
+const L=(v,w,c)=>v/Math.max(.5,w)+9*Math.log(Math.max(.4,w)/c),T=A.T,fam=(A.fam-100)*.03,aj=S.C[A.k].aj||0;A.fl=ln?la/ln:50;
+A.A=L(a,wa,4.1)-5.5+T.me*2.2+fam+A.mo+aj;A.M=L(m,wm,4.9)+[-1.5,0,1.8][T.pr]+[-1.5,0,1][T.li]+({p:1,d:-1,c:-1.4,w:0})[T.st]+fam+A.mo+aj;A.D=L(d,wd,4.6)-T.me*2+[1.5,0,-.4][T.li]+fam+A.mo+aj;A.G=g}
 /* effet du plan de jeu contre celui d’en face, en points d’attaque ; q = qualité des occasions, n = leur nombre */
 function mdPlan(A,B){const T=A.T,U=B.T,bas=U.li===0||U.me<0,haut=U.me>0||U.li===2;let a=0,q=1,n=1;if(T.st==='p'){n*=.94;q*=1.07;if(U.pr===2)a-=3;else if(U.pr===0)a+=2;if(U.li===0)a-=1}else if(T.st==='d'){n*=1.05;q*=.97;if(U.pr===2)a+=4.5;if(bas)a-=2}else if(T.st==='c'){if(haut){a+=4.5;q*=1.1}else if(bas)a-=3;else a+=.6}else{a+=mdB((A.fl-B.fl)*.16,-2.5,2.5);if(/^(3-|4-3-1-2)/.test(U.f))a+=2.4;if(U.li===0)a+=2.4;else if(U.li===2)a-=1}return{a,q,n}}
 /* les mots du jeu : listes de choix pour l’écran */
@@ -210,17 +210,17 @@ if(m.ko){const ag=m.ag||[0,0],a=X.a.g+ag[0],b=X.b.g+ag[1],v=a>b||a===b&&X.a.pen>
 /* ================= le temps ================= */
 const mdMoiMatch=S=>{const L=S.cal[S.s]||[];return L.find(m=>(m.a===S.me.c||m.b===S.me.c)&&!m.g)};
 const mdMarche=s=>s<=5||s>=42&&s<=49;
-const mdDate=(S,s)=>{const d=new Date(Date.UTC(S.an,7,10));d.setUTCDate(d.getUTCDate()+(10-d.getUTCDay())%7+Math.floor(s/2)*7+(s&1?3:0));return d};
+const mdDate=(S,s)=>{if(S.nat)return new Date(Date.UTC(S.d0[0],S.d0[1],S.d0[2]+s));const d=new Date(Date.UTC(S.an,7,10));d.setUTCDate(d.getUTCDate()+(10-d.getUTCDay())%7+Math.floor(s/2)*7+(s&1?3:0));return d};
 /* joue le créneau S.s ; X = match du joueur, déjà terminé (ou rien) ; puis avance */
 function mdCreneau(S,X){const I=mdPas(S,X);let r;do r=I.next();while(!r.done);return r.value}
 /* le même créneau en petits morceaux : l’écran rend la main entre deux, le téléphone ne se fige pas */
-function*mdPas(S,X){const L=S.cal[S.s]||[];for(const m of L){if(m.g)continue;mdNoteMatch(S,X&&X.m===m?X:mdVite(S,m));yield}
+function*mdPas(S,X){if(S.nat)return yield*mdNatPas(S,X);if(S.df&&X)mdDfNote(S,X);const L=S.cal[S.s]||[];for(const m of L){if(m.g)continue;mdNoteMatch(S,X&&X.m===m?X:mdVite(S,m));yield}
 /* tours suivants */
 for(const k in S.K){const K=S.K[k];if(K.ko&&K.rd<K.T&&K.D[K.rd]===S.s){K.rd++;K.q=K.v.concat(K.rd===1?K.ex:[]);if(K.rd>=K.T){K.win=K.q[0];K.fina=L.filter(m=>m.c===k).map(m=>m.a===K.win?m.b:m.a)[0]}else mdTour(S,k)}
 else if(K.ct){if(!K.ph&&S.s===MD_LP[MD_CT[k].m-1]||K.ph&&K.win==null&&S.s===K.fk)mdContSuite(S,k)}else if(K.b&&!K.fini&&S.s===MD_SB[B0(K)])mdBarSuite(S,k)}
 if(S.K.EGY1&&!S.K.EGY1.g2&&S.s===S.K.EGY1.d2[0]-1)mdEgypte(S);
-if(S.s===mdSa(39)){for(const l in MD_L){const K=S.K[l];K.cl=mdClasF(S,l);K.win=K.cl[0];K.fina=K.cl[1]}mdBarrages(S)}
-if(X&&X.m.c!=='AM')mdBilan(S,X);mdRepos(S);yield;if(S.s&1)yield*mdSemaine(S);S.s++;return S.s>MD_SF}
+if(S.s===mdSa(39)){for(const l in MD_L){const K=S.K[l];if(!K)continue;K.cl=mdClasF(S,l);K.win=K.cl[0];K.fina=K.cl[1]}mdBarrages(S)}
+if(S.df)for(const x of S.df.log)if(x.m){x.q=x.m.v===S.me.c?1:0;delete x.m}if(X&&X.m.c!=='AM')mdBilan(S,X);if(S.df){S.me.vire=0;S.me.av=0}mdRepos(S);yield;if(S.s&1)yield*mdSemaine(S);S.s++;return S.s>MD_SF}
 const B0=K=>K.rd;
 /* championnat d’Égypte : après un tour simple, les six premiers jouent le titre, les autres le maintien, points gardés */
 function mdEgypte(S){const K=S.K.EGY1,c=mdClas(S,K),h=c.slice(0,6),b=c.slice(6);K.g2=[h,b];const A=mdRonde(h),R=A.concat(A.map(d=>d.map(([x,y])=>[y,x]))),Q=mdRonde(b);K.d2.forEach((s,r)=>{(R[r]||[]).concat(Q[r]||[]).forEach(([x,y])=>mdMatch(S,s,{c:'EGY1',r:K.nj+r+1,a:x,b:y}))})}
@@ -231,7 +231,7 @@ function mdRepos(S){const j=S.s&1?4:3,M=S.me;for(const p of S.J){if(!p)continue;
 const mdFin=(S,k,v)=>{const M=S.me;S.C[M.c].bal+=v;M.fin[k]=(M.fin[k]||0)+v};
 function*mdSemaine(S){const M=S.me,c=S.C[M.c],t=S.s>>1;const w=mdEq(S,M.c).reduce((a,i)=>a+S.J[i].w,0);mdFin(S,'الأجور',-w);mdFin(S,'التلفزة والمستشهرين',M.w0*.98);if(((t%4)+4)%4===0)mdProgres(S);
 const T=c.T,k=mdCle(T);for(const x in M.fam)if(x!==k)M.fam[x]=Math.max(0,M.fam[x]-.8);M.fam[k]=Math.min(100,(M.fam[k]==null?45:M.fam[k])+(M.en==='ta'?6:3));
-yield;if(mdMarche(S.s))yield*mdMercato(S);mdVie(S);if(t===30)mdPromo(S);
+yield;mdPaieDettes(S);if(mdMarche(S.s)){yield*mdMercato(S);mdClauseIA(S)}mdVie(S);mdEvt(S);if(t===30)mdPromo(S);
 if(S.s===41)S.ev={};/* offres devenues vieilles */M.of=M.of.filter(o=>o.f>=S.s&&S.J[o.i]&&S.J[o.i].k===M.c)}
 /* progrès de tout le monde, une fois par mois */
 function mdProgres(S){const M=S.me;S.J.forEach(p=>{if(!p)return;const a=S.an+1-p.b+S.s/90-.4,moi=p.k===M.c,jeu=Math.min(1,p.st[0]/Math.max(6,(S.s+6)*.32));if(a<27){const e=p.q-p.r;p.r+=Math.max(0,e)*(a<20?.045:a<23?.055:.05)*(.45+.75*jeu)*(moi?.82+.1*M.cs.en+(M.ind===undefined?0:0)+(p.tr?.18:0):1.08)+mdG(S)*.08}
@@ -241,10 +241,10 @@ const mdDis=(S,k,x,o)=>{S.in.unshift({id:(S.nm=(S.nm||0)+1),s:S.s,an:S.an,k,x,..
 const MD_LG={ar:0},mdPN=p=>MD_LG.ar&&p.a||p.n,mdCN=c=>c.a||c.n;
 /* ---- marché ---- */
 const mdMini=E=>E.length>23;
-function mdVente(S,i,k,prix){const p=S.J[i],v=p.k;if(v>=0)S.C[v].bal+=prix;S.C[k].bal-=prix;p.ln=-1;p.ac=0;mdVa(S,i,k);p.w=mdSal(p.r);p.ct=S.an+2+mdE(S,4);p.m=70;(S.tr=S.tr||[]).unshift([S.an,S.s,mdPN(p),v,k,prix]);if(S.tr.length>120)S.tr.length=120}
+function mdVente(S,i,k,prix){const p=S.J[i],v=p.k;if(v>=0){S.C[v].bal+=prix;/* part promise à l’ancien club */if(p.sv&&p.sv[0]!==v&&prix>0){const a=p.sv[0],x=Math.round(prix*p.sv[1]/100);S.C[v].bal-=x;S.C[a].bal+=x;const M=S.me;if(M&&x)if(a===M.c){M.fin['نسبة من البيع']=(M.fin['نسبة من البيع']||0)+x;mdDis(S,'info',mdPN(p)+' تباع ل'+mdCN(S.C[k])+': النسبة ديالكم '+mdSous(x)+'.',{})}else if(v===M.c)M.fin['نسبة من البيع']=(M.fin['نسبة من البيع']||0)-x}}p.sv=0;p.cl=0;S.C[k].bal-=prix;p.ln=-1;p.ac=0;mdVa(S,i,k);p.w=mdSal(p.r);p.ct=S.an+2+mdE(S,4);p.m=70;(S.tr=S.tr||[]).unshift([S.an,S.s,mdPN(p),v,k,prix]);if(S.tr.length>120)S.tr.length=120}
 /* ce que le club demande pour un joueur */
 function mdPrix(S,i){const p=S.J[i],c=S.C[p.k],v=mdVal(S,p),rg=mdEq(S,p.k).filter(j=>S.J[j].r>p.r).length;return Math.round(v*(p.li?.9:rg<4?1.75:rg<11?1.4:1.1)*(p.ct<=S.an+1?.7:1)*(1+Math.max(0,c.s-70)*.008))}
-function*mdMercato(S){const M=S.me,n=S.s<0?52:S.s<10?40:26,V=[];S.J.forEach((p,i)=>{if(p&&p.ln<0&&!p.jn)V.push(i)});
+function*mdMercato(S){const M=S.me,n=S.s<0?52:S.s===5?60:S.s<10?40:S.s===49?50:26,V=[];S.J.forEach((p,i)=>{if(p&&p.ln<0&&!p.jn)V.push(i)});
 for(let z=0;z<n;z++){const k=mdE(S,S.C.length),c=S.C[k];if(k===M.c||!c.l&&mdR(S)<.5)continue;const E=mdEq(S,k);if(E.length>29){/* trop de monde : liste de vente */const o=E.filter(i=>S.J[i].ln<0).sort((a,b)=>S.J[a].r-S.J[b].r)[mdE(S,5)];if(o!=null)S.J[o].li=1;continue}
 /* poste le plus faible du onze */
 const xi=mdOnze(S,k,c.T.f,0),F=MD_F[c.T.f];let f=0,fv=1e9;xi.forEach((i,s)=>{const v=(i<0?20:S.J[i].r-mdHors(S.J[i].P,F[s][0]))+mdE(S,6);if(v<fv){fv=v;f=s}});const po=F[f][0];let b=-1,bs=0;
@@ -256,12 +256,14 @@ const E=mdEq(S,M.c).filter(i=>S.J[i].ln<0),of=S.J&&E.length>17?(mdR(S)<.42?1:0)+
 const mdSous=x=>{const a=Math.abs(x),s=x<0?'−':'';return a>=1e6?s+(a/1e6).toFixed(2)+'\u00a0مليار\u00a0€':a>=1000?s+(a/1000).toFixed(a<10000?1:0).replace(/\.0$/,'')+'\u00a0مليون\u00a0€':s+Math.round(a)+'\u00a0ألف\u00a0€'};
 /* offre de l’entraîneur : rend {r:'oui'|'non'|'contre', x prix demandé, t raison}. Le club accepte un peu moins que ce qu’il demande, mais jamais au hasard ; après trois offres refusées il ferme la porte jusqu’à la fenêtre suivante (S.ev) */
 function mdPeut(S,i){const p=S.J[i],E=mdEq(S,S.me.c);if(p.jn&&p.k>=0)return'باقي ولد الأكاديمية هاد العام';if(E.length>=34)return'عندك 34 لاعب، بيع ولا سرح شي واحد هو اللول';if(p.k<0)return'';if(!mdMarche(S.s))return'الميركاتو مسدود. اللاعبين الأحرار بوحدهم كيقدرو يوقعو دابا';if(p.ln>=0)return'اللاعب غير معار عندهم';if(!mdMini(mdEq(S,p.k))&&!p.li)return'ما بقاوش عندهم لاعبين بزاف، ما كيبيعوش';if((S.ev[i]||0)>2)return'سدو الباب: رفضو 3 عروض ديالك. عاود فالميركاتو الجاي';return''}
-function mdOffre(S,i,x){const p=S.J[i],c=S.C[S.me.c],t=mdPeut(S,i);if(t)return{r:'non',t};if(x>c.bal)return{r:'non',t:'ما عندكش هاد الفلوس'};if(p.k<0)return{r:'oui',x:0};const d=mdPrix(S,i),m=Math.round(d*(.86+(mdH(p.n+S.an+(S.s>20))%100)*.0014));if(x>=m)return{r:'oui',x};S.ev[i]=(S.ev[i]||0)+1;return x<d*.6?{r:'non',t:'العرض بعيد بزاف على اللي بغاو'}:{r:'contre',x:Math.round(Math.max(m,(d+x)/2)),t:'بغاو كثر شوية'}}
+/* o : pa payer 40 % maintenant et le reste en deux fois, sv part sur la revente en %, tr un de nos joueurs dans l’échange */
+function mdOffre(S,i,x,o){o=o||{};const p=S.J[i],c=S.C[S.me.c],t=mdPeut(S,i);if(t)return{r:'non',t};if(p.k<0)return{r:'oui',x:0};if((o.pa?x*.4:x)>Math.max(0,c.bal))return{r:'non',t:'ما عندكش هاد الفلوس'};if(o.pa&&mdDette(S)+x*.6>mdBud(c.s)*.8)return{r:'non',t:'الكريدي ديالك كبر بزاف، ما كيقبلوش التقسيط'};const cr=o.tr!=null?mdCredit(S,i,o.tr):0;if(o.tr!=null&&!cr)return{r:'non',t:'ما بغاوش '+mdPN(S.J[o.tr])};
+const d=mdPrix(S,i),m=Math.round(d*(.86+(mdH(p.n+S.an+(S.s>20))%100)*.0014)),f=(1+(o.sv||0)*.006)*(o.pa?.95:1),v=x*f+Math.min(cr,d*.8);if(v>=m)return{r:'oui',x};S.ev[i]=(S.ev[i]||0)+1;return v<d*.6?{r:'non',t:'العرض بعيد بزاف على اللي بغاو'}:{r:'contre',x:Math.ceil((Math.max(m,(d+v)/2)-Math.min(cr,d*.8))/f),t:'بغاو كثر شوية'}}
 /* ce que le joueur veut : salaire, ou refus */
 function mdVeut(S,i){const p=S.J[i],c=S.C[S.me.c],d=p.r-c.s,a=S.an+1-p.b,sa=mdSal(p.r)*(1.05+Math.max(0,d)*.06+(p.k>=0?Math.max(0,S.C[p.k].s-c.s)*.045:-.12));if(d>6.5&&!(a>33&&d<8.5))return{non:'كيشوف راسو كبر من هاد النادي'};if(p.k>=0&&S.C[p.k].s-c.s>10)return{non:'ما بغاش يهبط من '+mdCN(S.C[p.k])};return{w:Math.round(sa*10)/10}}
 const mdMasse=S=>mdEq(S,S.me.c).reduce((a,i)=>a+S.J[i].w,0);
-function mdAchete(S,i,x,w,an){const p=S.J[i],M=S.me,v=p.k;mdVente(S,i,M.c,x);p.w=w;p.ct=S.an+an;M.fin['شرا اللاعبين']=(M.fin['شرا اللاعبين']||0)-x;return v}
-function mdAccepte(S,o,x){const p=S.J[o.i],M=S.me;if(!p||p.k!==M.c||mdEq(S,M.c).length<17)return false;mdVente(S,o.i,o.k,x);M.fin['بيع اللاعبين']=(M.fin['بيع اللاعبين']||0)+x;S.tr[0][6]=1;M.of=M.of.filter(y=>y!==o);return true}
+function mdAchete(S,i,x,w,an,o){o=o||{};const p=S.J[i],M=S.me,v=p.k,j=o.tr;mdVente(S,i,M.c,x);p.w=w;p.ct=S.an+an;let y=x;if(o.pa&&x){const r=Math.round(x*.3);y=x-2*r;S.C[M.c].bal+=2*r;(M.dtc=M.dtc||[]).push(...(S.s<20?[[S.an,43],[S.an+1,2]]:[[S.an+1,2],[S.an+1,43]]).map(([an,s])=>({an,s,x:r,n:mdPN(p)})))}if(o.sv)p.sv=[v,o.sv];if(j!=null&&S.J[j]&&S.J[j].k===M.c){const q=S.J[j];mdVa(S,j,v);q.w=mdSal(q.r);q.ct=S.an+3;q.m=70;q.cl=q.sv=0;q.li=0;S.tr.unshift([S.an,S.s,mdPN(q),M.c,v,0])}M.fin['شرا اللاعبين']=(M.fin['شرا اللاعبين']||0)-y;return v}
+function mdAccepte(S,o,x,sv){const p=S.J[o.i],M=S.me;if(!p||p.k!==M.c||mdEq(S,M.c).length<17)return false;mdVente(S,o.i,o.k,x);M.fin['بيع اللاعبين']=(M.fin['بيع اللاعبين']||0)+x;S.tr[0][6]=1;if(sv)p.sv=[M.c,sv];M.of=M.of.filter(y=>y!==o);return true}
 /* prêt : k = club qui reçoit */
 function mdPrete(S,i,k){const p=S.J[i],o=p.k;mdVa(S,i,k);p.ln=o}
 /* ---- les choix de l’entraîneur hors marché ---- */
@@ -303,7 +305,7 @@ if(t>8&&t<38&&!M.dt.length&&mdR(S)<.2){const L=E.filter(i=>{const p=S.J[i];retur
 if(t>4&&t<39&&!M.dt.length&&mdR(S)<.2){const x=mdE(S,4);if(x===0){const L=E.filter(i=>S.J[i].x>7.15);if(L.length)M.dt.push({k:'forme',i:L[mdE(S,L.length)]})}else if(x===1&&M.serie<=-2)M.dt.push({k:'crise'});else if(x===2){const L=E.filter(i=>S.an+1-S.J[i].b<21&&S.J[i].q-S.J[i].r>5);if(L.length)M.dt.push({k:'jeune',i:L[mdE(S,L.length)]})}else if(M.serie>=3)M.dt.push({k:'euph'})}}
 /* ce que l’on répond à une situation : [phrase, réponses [texte, effet]] */
 const MD_DT={banc:p=>[p+' دخل عندك للبيرو: « بغيت نلعب كثر ».',[['وعد ليه بالدقايق','وعد',8,0],['قول ليه الحقيقة: خاصو يخدم كثر','حق',-4,1],['قول ليه الباب محلول إلا بغا يمشي','باب',-14,0]]],forme:p=>['الصحافة كتهضر غير على '+p+'. شنو تقول ليهم؟',[['شكرو قدام الناس','شكر',8,0],['الفرقة كاملة هي اللي كتلعب','فرقة',0,2],['مازال ما دار والو','ما زال',-8,1]]],crise:()=>['النتائج خايبة والجمهور كيصفر. كيفاش غادي تهضر مع الفرقة؟',[['هدنهم: النتائج غادي تجي','هدن',0,4],['غوت عليهم','غوت',0,-3],['تحمل المسؤولية بوحدك','مسؤول',0,6]]],jeune:p=>['المساعد ديالك كيقول '+p+' خاصو الثقة. شنو ندير؟',[['زيد ليه تدريب خاص','خاص',6,0],['خليه بشوية عليه','صبر',2,0]]],euph:()=>['الفرقة رابحة ورا رابحة، وبدا كيبان الكبر. شنو تدير؟',[['رد رجليهم للأرض','أرض',0,1],['خليهم يفرحو','فرح',0,4]]]};
-function mdRepond(S,d,n){const M=S.me,x=MD_DT[d.k]('')[1][n],p=d.i!=null?S.J[d.i]:null;if(p)p.m=mdB(p.m+x[2],10,100);const u=d.k==='crise'&&x[1]==='غوت'&&mdR(S)<.45?7:x[3];mdEq(S,M.c).forEach(i=>S.J[i].m=mdB(S.J[i].m+u,10,100));if(x[1]==='باب'&&p)p.li=1;if(x[1]==='خاص'&&p)p.tr=1;if(x[1]==='مسؤول')M.cf=Math.max(5,M.cf-3);M.dt=M.dt.filter(y=>y!==d)}
+function mdRepond(S,d,n){if(d.k==='ev')return mdEvRep(S,d,n);const M=S.me,x=MD_DT[d.k]('')[1][n],p=d.i!=null?S.J[d.i]:null;if(p)p.m=mdB(p.m+x[2],10,100);const u=d.k==='crise'&&x[1]==='غوت'&&mdR(S)<.45?7:x[3];mdEq(S,M.c).forEach(i=>S.J[i].m=mdB(S.J[i].m+u,10,100));if(x[1]==='باب'&&p)p.li=1;if(x[1]==='خاص'&&p)p.tr=1;if(x[1]==='مسؤول')M.cf=Math.max(5,M.cf-3);M.dt=M.dt.filter(y=>y!==d)}
 /* ---- confiance de la direction ---- */
 function mdBilan(S,X){const M=S.me,m=X.m,moi=X.a.k===M.c?X.a:X.b,lui=mdAutre(X,moi),v=m.v!=null&&!m.lg?(m.v===M.c?1:-1):Math.sign(moi.g-lui.g),d=S.C[M.c].s-S.C[lui.k].s+(moi.h?3:-3),att=1/(1+Math.exp(-d/6));M.mt++;M[v>0?'v':v<0?'d':'n']++;M.serie=v>0?Math.max(1,M.serie+1):v<0?Math.min(-1,M.serie-1):0;M.inv=v<0?0:(M.inv||0)+1;
 M.cf=mdB(M.cf+((v+1)/2-att)*(S.dif>1?8:6)+(moi.g-lui.g>2?1:lui.g-moi.g>2?-2:0),0,100);const T=moi.T0||S.C[M.c].T;M.su.unshift(T.st+T.pr+T.li);M.su.length=Math.min(M.su.length,7);
@@ -339,7 +341,7 @@ Object.defineProperty(S,'_no',{value:S._no||mdNoms(S),enumerable:false,writable:
 S.C.forEach((c,k)=>{if(k!==M.c)mdEq(S,k).slice().sort((a,b)=>S.J[b].r+(S.J[b].q-S.J[b].r)*.4-S.J[a].r-(S.J[a].q-S.J[a].r)*.4).slice(29).forEach(i=>{if(S.J[i].P[0]!=='G')mdVa(S,i,-1)});const m=mdMoy(S,k);c.s=mdB(c.s*.82+(m+1)*.18,44,91);if(k!==M.c)c.bal=Math.round(c.bal*.3+mdBud(c.s)*(MD_L[c.l]&&MD_L[c.l].h?.8:1));if(k!==M.c){const n=1+mdE(S,3);for(let z=0;z<n&&mdEq(S,k).length<29;z++)mdVa(S,mdAdd(S,mdJeune(S,mdR(S)<.75?c.p:['BRA','ARG','FRA','SEN','CIV','NGA','ESP','POR'][mdE(S,8)],c.s,{x:mdR(S)<.12?6:0})),k)}mdComplete(S,k,k===M.c?16:22)});
 /* la relève doit remplacer les vieux au plus haut niveau aussi : le plafond monte avec le club */
 S.C.forEach((c,k)=>{if(k!==M.c)c.T=mdTact(S,k)});S.s=MD_S0;S.ev={};S.tr=(S.tr||[]).slice(0,40);mdSaison(S);
-const c=S.C[M.c];M.mt=0;M.av=0;M.serie=0;M.of=[];M.dt=[];M.jv=null;M.fin={};const w=mdMasse(S);if(!S.K[c.l]){M.vire=2;return}M.w0=Math.max(w*.9,M.w0*Math.exp(((MD_L[c.l].h?-1:1)*0+c.s-(M.s0||c.s))*.08));M.s0=c.s;M.wc=Math.round(M.w0*1.2+3);c.bal=Math.max(0,c.bal)*.4+mdBud(c.s)*(.45+M.cf/140);M.cf=mdB(M.cf*.6+26,45,80);mdObjectif(S)}
+const c=S.C[M.c];M.mt=0;M.av=0;M.serie=0;M.of=[];M.dt=[];M.jv=null;M.fin={};const w=mdMasse(S);if(!S.K[c.l]){M.vire=2;mdNatSaison(S);return}M.w0=Math.max(w*.9,M.w0*Math.exp(((MD_L[c.l].h?-1:1)*0+c.s-(M.s0||c.s))*.08));M.s0=c.s;M.wc=Math.round(M.w0*1.2+3);c.bal=Math.max(0,c.bal)*.4+mdBud(c.s)*(.45+M.cf/140);M.cf=mdB(M.cf*.6+26,45,80);mdObjectif(S);mdNatSaison(S)}
 /* ================= exploits ================= */
 const MD_OK=[['v1','أول ربحة','ربح أول ماتش',S=>S.me.v>0],['v50','50 ربحة','ربح 50 ماتش',S=>S.me.v>=50],['v200','200 ربحة','ربح 200 ماتش',S=>S.me.v>=200],['s5','خمسة متابعين','ربح 5 ماتشات متابعين',S=>S.me.serie>=5],['s10','عشرة متابعين','ربح 10 ماتشات متابعين',S=>S.me.serie>=10],['i15','ما كيخسرش','15 ماتش بلا خسارة',S=>S.me.inv>=15],['i30','الحيط','30 ماتش بلا خسارة',S=>S.me.inv>=30],
 ['g5','الخمسة','ربح ماتش بفارق 5 أهداف',(S,X)=>X&&X.d>=5],['rt','الرجوع','ربح ماتش كنتي خاسر فيه بجوج',(S,X)=>X&&X.rt],['gr','صيد كبير','ربح نادي أقوى منك ب 8 نقط',(S,X)=>X&&X.d>0&&X.f>=8],['pn','الأعصاب','ربح بضربات الترجيح',(S,X)=>X&&X.pn],
@@ -347,7 +349,6 @@ const MD_OK=[['v1','أول ربحة','ربح أول ماتش',S=>S.me.v>0],['v50
 ['ucl','ملك أوروبا','ربح دوري أبطال أوروبا',S=>mdA(S,q=>q==='UCL')],['ccl','ملك إفريقيا','ربح دوري أبطال إفريقيا',S=>mdA(S,q=>q==='CCL')],['acl','ملك آسيا','ربح دوري أبطال آسيا للنخبة',S=>mdA(S,q=>q==='ACL')],['ct','كاس قارية','ربح أي كأس قارية',S=>mdA(S,q=>MD_CT[q])],
 ['mar','بطل المغرب','ربح البطولة الاحترافية',S=>mdA(S,q=>q==='MAR1')],['big','الكبار الخمسة','ربح بطولة فإنجلترا، إسبانيا، إيطاليا، ألمانيا ولا فرنسا',S=>mdA(S,q=>['ENG1','ESP1','ITA1','GER1','FRA1'].includes(q))],['p2','جوج بلدان','ربح البطولة فجوج بلدان',S=>new Set(S.ht.flatMap(h=>h.moi.tr.filter(q=>MD_L[q]&&!MD_L[q].h))).size>=2],
 ['up','الصعود','طلع بنادي من الدرجة الثانية',S=>S.ht.some(h=>h.moi.up>0)],['sf','من تحت للفوق','ربح لقب مع نادي كان متوقع ليه النص التحتي',S=>S.ht.some(h=>h.moi.sf)],['sv','المنقذ','حقق الهدف مع نادي كيلعب على البقاء',S=>S.ht.some(h=>h.moi.ok&&/البقاء/.test(h.moi.ob))],
-['ja','ولد الدار','لاعب من الأكاديمية ديالك وصل ل 75',S=>mdEq(S,S.me.c).some(i=>S.J[i].ac&&S.J[i].r>=75)],['bu','الهداف','لاعب ديالك سجل 25 هدف فموسم',S=>mdEq(S,S.me.c).some(i=>S.J[i].st[1]>=25)],['ve','البياع','بيع لاعب ب 50 مليون € ولا كثر',S=>(S.tr||[]).some(t=>t[5]>=50000&&t[6])],['x5','خمس مواسم','كمل 5 مواسم',S=>S.ht.length>=5],['x10','عشر مواسم','كمل 10 مواسم',S=>S.ht.length>=10],['x20','العمر كامل','كمل 20 موسم',S=>S.ht.length>=20]];
+['ja','ولد الدار','لاعب من الأكاديمية ديالك وصل ل 75',S=>mdEq(S,S.me.c).some(i=>S.J[i].ac&&S.J[i].r>=75)],['bu','الهداف','لاعب ديالك سجل 25 هدف فموسم',S=>mdEq(S,S.me.c).some(i=>S.J[i].st[1]>=25)],['ve','البياع','بيع لاعب ب 50 مليون € ولا كثر',S=>(S.tr||[]).some(t=>t[5]>=50000&&t[6])],['x5','خمس مواسم','كمل 5 مواسم',S=>S.ht.length>=5],['x10','عشر مواسم','كمل 10 مواسم',S=>S.ht.length>=10],['x20','العمر كامل','كمل 20 موسم',S=>S.ht.length>=20],['nc','سيد القارة','ربح كأس إفريقيا ولا أوروبا مع منتخب',S=>!!S.nt&&S.nt.h.some(h=>h.l===6&&h.k!=='CDM')],['nw','بطل العالم','ربح كأس العالم مع منتخب',S=>!!S.nt&&S.nt.h.some(h=>h.l===6&&h.k==='CDM')]];
 const mdA=(S,f)=>S.ht.some(h=>h.moi.tr.some(f)),mdNb=(S,f)=>S.ht.reduce((a,h)=>a+h.moi.tr.filter(f).length,0);
 function mdExploits(S,X){const N=[];for(const[k,n,,f]of MD_OK)if(!S.me.ok[k]&&f(S,X)){S.me.ok[k]=S.an;N.push(n)}return N}
-if(typeof module!=='undefined')module.exports={mdRefait,mdPas,mdMonMatch,mdFinir,mdCause,mdPeut,mdReste,mdLibere,mdMonte,mdCout,mdPlafond,mdSigne,mdPretable,mdPrete,mdAmi,mdConseil,MD_CA,MD_T,MD_CS,mdMonCamp,mdQual,mdTopB,mdSemaine,mdMercato,mdNoteMatch,mdNeuf,mdCreneau,mdMoiMatch,mdDebut,mdMinute,mdVite,mdPrepare,mdBilanS,mdNouvelle,mdArrive,mdBoulots,mdClas,mdClasF,mdMoy,mdEq,mdIdx,mdNoms,mdVal,mdSal,mdBud,mdPrix,mdOffre,mdVeut,mdAchete,mdAccepte,mdNomK,mdCN,mdPN,mdAttendu,mdExploits,mdOnze,mdChange,mdRempl,mdQual,mdDate,mdSous,mdMarche,mdRepond,mdTact,mdNote,mdHors,mdCle,MD_L,MD_CT,MD_F,MD_OK,MD_DT,MD_SF,MD_S0,MD_PO,MD_CP,mdE,mdR,mdZone,mdMasse};

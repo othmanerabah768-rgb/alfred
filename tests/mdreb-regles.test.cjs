@@ -1,5 +1,5 @@
 // المدرّب, sans écran : données, saisons entières, montées, coupes, match, changements, marché, contrats, renvoi, copie de la carrière.
-const G=require('../js/99-mdreb-regles.js'),D=JSON.parse(require('fs').readFileSync(__dirname+'/../mdreb/donnees.json'));
+const G=require('../tools/mdreb-charge.cjs'),D=JSON.parse(require('fs').readFileSync(__dirname+'/../mdreb/donnees.json'));
 const assert=(c,m)=>{if(!c){console.log('FAIL',m);process.exitCode=1}else console.log('ok  ',m)},k=n=>D.clubs.findIndex(c=>c[0]===n);
 /* données */
 assert(D.clubs.length>500&&D.clubs.reduce((a,c)=>a+c[10].length,0)>13000,'plus de 500 clubs et 13 000 joueurs');
