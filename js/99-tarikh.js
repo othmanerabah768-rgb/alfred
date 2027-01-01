@@ -5,7 +5,7 @@
    s ce qui est arrivé (un paragraphe par ligne), c causes, n suites, m détail, h désaccords, v verdict d’une énigme, x mots de recherche, a page Wikipédia arabe (sinon p, anglaise ; u une autre source).
    PV.d.tk = {v:{id:1} lues, fv:[{id}] favoris, qz:{époque:meilleur score}}. PV.tk = {g époque | '*' | 'fv' | 'mo' ce mois, k genre, q recherche, o fiche ouverte, y défilement, tm année de آلة الزمن, vu vue de la carte, qz partie de questions}. */
 /* empreintes écrites par tools/version.mjs */
-const TK_SHA={'tarikh.json':'69d9d83bf62d0006be6fda6e603411bc0d8617e47e72d30ef8649a8e5c929e99','carte.json':'f7edca55dcc2083a449445c5a52d5c3e84516ca65bd81f81ab8880096c3820b3'};
+const TK_SHA={'tarikh.json':'e590a5a320ed157d57a565a64d8bf4995b7ef74c5cc27ea475745fb8e6982c26','carte.json':'f7edca55dcc2083a449445c5a52d5c3e84516ca65bd81f81ab8880096c3820b3'};
 const TK_N=646;/* vérifié par tests/tarikh.test.cjs : montré avant que le fichier soit lu */
 const TK_K={p:['👤','شخصيات','الشخصيات الكبيرة','ملوك وعلماء وقادة وثوار'],w:['⚔','معارك وحروب','المعارك المشهورة','من قاتل، وأين، وماذا تغير بعدها'],d:['🏛','دول وحضارات','الحضارات والدول','من سومر إلى المايا وسونغاي'],t:['💡','اختراعات واكتشافات','الاختراعات والاكتشافات','من النار إلى الذكاء الاصطناعي'],j:['👥','جماعات','الجماعات','محاربون وفرق وجمعيات سرية ومقاومة وقراصنة'],c:['🏘','مدن','تاريخ المدن','فاس، مراكش، طنجة، بغداد، قرطبة…'],y:['🏠','الحياة اليومية','الحياة اليومية','الطعام واللباس والسكن والمال في كل عصر'],e:['📌','أحداث','الأحداث','اللحظات التي غيرت الطريق'],k:['⚠','كوارث ومآسي','الكوارث والمآسي','ومنها كوارث العمل ودروسها'],l:['🔮','ألغاز وأساطير','الألغاز والأساطير','ما هو مؤكد وما هو مجرد خرافة']};
 /* les cinq familles de جماعات */
