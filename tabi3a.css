@@ -1,0 +1,6 @@
+/* الطبيعة : la fiche et les listes reprennent ilm.css (.il*) */
+[data-s=tb],#pv [data-s=tb]{--g1:#a8e08c!important;--g2:#3f8f4a!important}
+[data-u=l]{--k:#6fdca6}[data-u=n]{--k:#c5e478}[data-u=v]{--k:#ffd479}[data-u=e]{--k:#ffab76}[data-u=c]{--k:#ff8a7a}[data-u=w]{--k:#e3a6ff}[data-u=x]{--k:#b4bdb8}[data-u=i]{--k:#9fb8c8}[data-u=f]{--k:#d9b98c}[data-u=d]{--k:#8fd3ff}
+.tyh{margin:20px 4px 8px;font:600 16px/1.5 var(--ti);color:var(--g1)}
+.tyq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 0}.tyq div{min-width:0;padding:10px 14px;border-radius:16px;background:var(--s1)}.tyq dt{font-size:13.5px;color:var(--doux)}.tyq dd{margin:2px 0 0;font-size:16px;font-weight:600;line-height:1.6;color:#fff;overflow-wrap:anywhere}.tyq div:last-child:nth-child(odd){grid-column:1/-1}
+.ils.ma{padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--g2) 26%,var(--s1))}
