@@ -5,7 +5,7 @@ const lire=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),F=JSON.parse(l
 (async()=>{
 const av=lire('tarikh/tarikh.json')+lire('tarikh/carte.json'),r=spawnSync(process.execPath,[path.join(__dirname,'../tools/tarikh.mjs')]);assert(r.status===0&&lire('tarikh/tarikh.json')+lire('tarikh/carte.json')===av,'tarikh/ = tools/tarikh/ '+r.stderr);
 assert(+lire('js/99-tarikh.js').match(/TK_N=(\d+)/)[1]===N&&lire('js/35-contenu.js').includes(N+' صفحة')&&lire('js/35-contenu.js').includes(N+' fiches d’histoire'),'nombre de fiches partout : '+N);
-assert(F.t.every(c=>F.d.some(d=>d[0]===c.g)&&c.s.length>120&&!/ديال|اللي|شنو|كيفاش/.test([c.s,c.n,c.c,c.m,c.h,c.q1,c.q2,c.jt].join(' '))&&c.n.length>10&&(!c.j||c.jt&&c.a1))&&F.t.every(c=>c.a||c.p||c.u),'chaque fiche : époque, ce qui est arrivé, suites, source ; un jour a son année');
+assert(F.t.every(c=>F.d.some(d=>d[0]===c.g)&&c.s.length>120&&!/(^|\s)(ديال[^ ]*|اللي|شنو|كيفاش|باش|بزاف)(\s|$)/.test([c.s,c.n,c.c,c.m,c.h,c.q1,c.q2,c.jt].join(' '))&&c.n.length>10&&(!c.j||c.jt&&c.a1))&&F.t.every(c=>c.a||c.p||c.u),'chaque fiche : époque, ce qui est arrivé, suites, source ; un jour a son année');
 const br=await chromium.launch(),p=await phone(br,{sess:false,ai:()=>'مزيان'}),d=(f,x)=>p.evaluate(f,x),vus=[];p.on('request',r=>{if(/tarikh\/\w+\.json/.test(r.url()))vus.push(1)});
 await p.goto(A);await p.waitForSelector('.algb .pvb.g');await d(async()=>{await pvCreate('code-tk-1',true);pvoOz().rd=today();alEnter(document.getElementById('pv'))});
 await d(()=>PV.go('p'));assert(!vus.length&&await p.locator('.altile[data-s=tk] .em, [data-s=tk] .almd .em').count()>=1,'section dans la liste, rien chargé d’avance');

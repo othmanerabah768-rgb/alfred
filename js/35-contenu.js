@@ -147,7 +147,7 @@ else if(k==='D'){petit('حصن المسلم');d.appendChild(el('b',null,x.t));co
 else if(k==='F'){petit('الفقه المالكي');d.appendChild(el('b',null,x.t));const n=el('div');if(x.n)n.append(...fqCasPart(x));else if(x.e){const o=el('ol','fqo');x.s.slice(0,1).forEach(s=>s.e.forEach(e=>o.appendChild(el('li',null,e.t+(e.b[0]?' ('+FQ_S[e.b[0][0]]+')':'')))));n.appendChild(o)}else x.s.forEach(s=>n.appendChild(fqPart(s)));d.appendChild(n);va('📖 حل فالفرائض',()=>{PV.go('q');fqVa(x.i)})}
 else if(k==='E'){petit('♟ الشطرنج');d.appendChild(el('b',null,x.t));va('♟ حل الشطرنج',()=>{if(x.b){cxbOuvre(x.b,()=>PV.go('x'));return}if(/^[oft]-/.test(x.id))PV.cxs='train';else{PV.cxs='learn';PV.cxl=x.id}PV.go('x')})}
 else if(k==='T'){petit('🔬 '+ilDom(x.g)[1]+' · '+IM_K[x.k][0]);d.append(el('b',null,x.t),ilCorps(x)[0]);va('🔬 حل فالعلم',()=>{PV.go('il');ilVa(x.i)})}
-else if(k==='K'){petit('📜 '+tkDom(x.g)[1]+' · '+tkQd(x));d.append(el('b',null,x.t),tkCorps(x)[0]);va('📜 حل فالتاريخ',()=>{PV.go('tk');tkVa(x.i)})}
+else if(k==='K'){petit('📜 '+tkDom(x.g)[1]+' · '+tkQd(x));d.append(el('b',null,x.t),tkCorps(x).find(s=>s.classList.contains('s')));va('📜 حل فالتاريخ',()=>{PV.go('tk');tkVa(x.i)})}
 else if(k==='J'){petit('🎮 E-Sports');d.appendChild(el('b',null,x.n));if(x.pr)petit('وصلتي لـ: '+x.pr);va('🎮 حل اللعبة',()=>{PV.go('g');PV.gv={k:x.k};PV.rr()})}
 else{petit('كيفاش كيخدم');d.appendChild(el('b',null,x[1]));if(x[2])va('حل ›',()=>PV.go(x[2]))}};
 d.appendChild(el('b',null,s.n));const S=KN_S[KN_OU[k]];const va0=()=>S.f().then(()=>{dr();if(fini)fini()}).catch(()=>{d.appendChild(el('small',null,'النص غادي يبان ملي يكون الإنترنت.'))});if(!S)return c;/* vieux messages : seulement le titre, le texte au toucher */if(ancien)va('وري النص',va0);else va0();return c}
